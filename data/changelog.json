@@ -2,6 +2,39 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "v2v0pk9p8n",
+      "hash": "",
+      "commit": "",
+      "rev": 46,
+      "at": "2026-11-28T20:19:47.312Z",
+      "title": "Edit Zulfa Ahmad Sidqi Al-Rayyis: birth-date privacy: full date; date of birth: 22 Jan 1960",
+      "summary": {
+        "en": [
+          "Edit Zulfa Ahmad Sidqi Al-Rayyis: birth-date privacy: full date; date of birth: 22 Jan 1960"
+        ],
+        "ar": [
+          "تعديل بيانات زلفى أحمد صدقي الريس: خصوصية تاريخ الميلاد: التاريخ كاملاً؛ تاريخ الميلاد: 22 يناير 1960"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "petlxraf"
+      ],
+      "touched": {
+        "people": [
+          "petlxraf"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "twcv0mt2kk",
       "hash": "",
       "commit": "",

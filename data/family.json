@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 45,
-    "updatedAt": "2026-11-28T20:19:13.665Z"
+    "revision": 46,
+    "updatedAt": "2026-11-28T20:19:47.312Z"
   },
   "people": {
     "pg8caja6": {
@@ -1188,12 +1188,20 @@
         "ar": "الريس"
       },
       "gender": "f",
-      "privacy": "year",
+      "birth": {
+        "date": "1960-01-22"
+      },
       "history": [
         {
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 46,
+          "at": "2026-11-28T20:19:47.312Z",
+          "action": "edit-person"
         }
       ]
     },
