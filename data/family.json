@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 43,
-    "updatedAt": "2026-11-28T20:18:22.003Z"
+    "revision": 44,
+    "updatedAt": "2026-11-28T20:18:56.694Z"
   },
   "people": {
     "pg8caja6": {
@@ -3210,13 +3210,21 @@
         "ar": "أم هاشم"
       },
       "gender": "f",
-      "privacy": "year",
+      "birth": {
+        "date": "1989-05-05"
+      },
       "history": [
         {
           "issue": null,
           "rev": 2,
           "at": "2026-11-26T01:49:48.119Z",
           "action": "add-person"
+        },
+        {
+          "issue": null,
+          "rev": 44,
+          "at": "2026-11-28T20:18:56.694Z",
+          "action": "edit-person"
         }
       ]
     },

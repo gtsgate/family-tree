@@ -2,6 +2,39 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "22juv0y8tt",
+      "hash": "",
+      "commit": "",
+      "rev": 44,
+      "at": "2026-11-28T20:18:56.694Z",
+      "title": "Edit Alyaa Essam Alam: birth-date privacy: full date; date of birth: 5 May 1989",
+      "summary": {
+        "en": [
+          "Edit Alyaa Essam Alam: birth-date privacy: full date; date of birth: 5 May 1989"
+        ],
+        "ar": [
+          "تعديل بيانات علياء عصام عالم: خصوصية تاريخ الميلاد: التاريخ كاملاً؛ تاريخ الميلاد: 5 مايو 1989"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pcs3v65e"
+      ],
+      "touched": {
+        "people": [
+          "pcs3v65e"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "w3wrrddn33",
       "hash": "",
       "commit": "",
