@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 60,
-    "updatedAt": "2026-11-28T21:43:35.091Z"
+    "revision": 61,
+    "updatedAt": "2026-11-28T21:43:49.351Z"
   },
   "people": {
     "pg8caja6": {
@@ -4485,6 +4485,23 @@
           "action": "add-person"
         }
       ]
+    },
+    "pi3xtqxn": {
+      "id": "pi3xtqxn",
+      "name": {
+        "ar": "نهال",
+        "en": "Nihal"
+      },
+      "gender": "f",
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 61,
+          "at": "2026-11-28T21:43:49.351Z",
+          "action": "add-person"
+        }
+      ]
     }
   },
   "unions": {
@@ -4734,7 +4751,8 @@
         "pzrdkx06"
       ],
       "children": [
-        "pbf88qwo"
+        "pbf88qwo",
+        "pi3xtqxn"
       ],
       "status": "married"
     },

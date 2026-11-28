@@ -2,6 +2,45 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "2dic5ktn93",
+      "hash": "",
+      "commit": "",
+      "rev": 61,
+      "at": "2026-11-28T21:43:49.351Z",
+      "title": "Add “Nihal” as daughter of Emad Al-Din Ali Alam and Amani Mahmoud Hussein Khalid",
+      "summary": {
+        "en": [
+          "Add “Nihal” as daughter of Emad Al-Din Ali Alam and Amani Mahmoud Hussein Khalid"
+        ],
+        "ar": [
+          "إضافة «نهال» ابنةً لـ عماد الدين علي عالم وأماني محمود حسين خالد"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pi3xtqxn"
+      ],
+      "touched": {
+        "people": [
+          "pi3xtqxn"
+        ],
+        "unions": [
+          "uocolb5a"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new64": "pi3xtqxn",
+        "newu65": "uocolb5a"
+      }
+    },
+    {
+      "issue": null,
       "proposalId": "pvrdtwkfjz",
       "hash": "",
       "commit": "",
