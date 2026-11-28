@@ -2,6 +2,39 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "y3nky68gup",
+      "hash": "",
+      "commit": "",
+      "rev": 47,
+      "at": "2026-11-28T20:20:49.398Z",
+      "title": "Edit Reema Adnan Al-Fawaz: birth-date privacy: full date; date of birth: 1 Dec 1986",
+      "summary": {
+        "en": [
+          "Edit Reema Adnan Al-Fawaz: birth-date privacy: full date; date of birth: 1 Dec 1986"
+        ],
+        "ar": [
+          "تعديل بيانات ريما عدنان الفواز: خصوصية تاريخ الميلاد: التاريخ كاملاً؛ تاريخ الميلاد: 1 ديسمبر 1986"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "psy6unmh"
+      ],
+      "touched": {
+        "people": [
+          "psy6unmh"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "v2v0pk9p8n",
       "hash": "",
       "commit": "",

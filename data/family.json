@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 46,
-    "updatedAt": "2026-11-28T20:19:47.312Z"
+    "revision": 47,
+    "updatedAt": "2026-11-28T20:20:49.398Z"
   },
   "people": {
     "pg8caja6": {
@@ -3324,7 +3324,9 @@
         "ar": "أم دان"
       },
       "gender": "f",
-      "privacy": "year",
+      "birth": {
+        "date": "1986-12-01"
+      },
       "history": [
         {
           "issue": null,
@@ -3336,6 +3338,12 @@
           "issue": null,
           "rev": 27,
           "at": "2026-11-26T17:02:03.539Z",
+          "action": "edit-person"
+        },
+        {
+          "issue": null,
+          "rev": 47,
+          "at": "2026-11-28T20:20:49.398Z",
           "action": "edit-person"
         }
       ]
