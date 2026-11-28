@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 42,
-    "updatedAt": "2026-11-28T12:45:06.619Z"
+    "revision": 43,
+    "updatedAt": "2026-11-28T20:18:22.003Z"
   },
   "people": {
     "pg8caja6": {
@@ -1057,6 +1057,9 @@
         "ar": "عصام"
       },
       "gender": "m",
+      "birth": {
+        "date": "1951"
+      },
       "deceased": true,
       "death": {
         "date": "2026-02-02"
@@ -1073,6 +1076,12 @@
           "rev": 2,
           "at": "2026-11-26T01:49:48.119Z",
           "action": "mark"
+        },
+        {
+          "issue": null,
+          "rev": 43,
+          "at": "2026-11-28T20:18:22.003Z",
+          "action": "edit-person"
         }
       ]
     },
