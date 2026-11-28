@@ -2,6 +2,39 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "jvftrixcqz",
+      "hash": "",
+      "commit": "",
+      "rev": 58,
+      "at": "2026-11-28T21:05:43.480Z",
+      "title": "Edit Sukaina Hassan Hussein Mansour: living or deceased: deceased",
+      "summary": {
+        "en": [
+          "Edit Sukaina Hassan Hussein Mansour: living or deceased: deceased"
+        ],
+        "ar": [
+          "تعديل بيانات سُكَينة حسن حسين منصور: الحياة أو الوفاة: متوفاة"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pglc330m"
+      ],
+      "touched": {
+        "people": [
+          "pglc330m"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "6799iqgr8d",
       "hash": "",
       "commit": "",
