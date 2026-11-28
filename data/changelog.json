@@ -2,6 +2,36 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "3w2w3cvejk",
+      "hash": "",
+      "commit": "",
+      "rev": 55,
+      "at": "2026-11-28T20:47:44.828Z",
+      "title": "Edit Alaa Muhammad Ali Mahmoud: gender: male",
+      "summary": {
+        "en": [
+          "Edit Alaa Muhammad Ali Mahmoud: gender: male"
+        ],
+        "ar": [
+          "تعديل بيانات علاء محمد علي محمود: الجنس: ذكر"
+        ]
+      },
+      "submitter": "gtsgate",
+      "approvedBy": "gtsgate",
+      "people": [
+        "po3uyog1"
+      ],
+      "touched": {
+        "people": [
+          "po3uyog1"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "ttudy31l2s",
       "hash": "",
       "commit": "",

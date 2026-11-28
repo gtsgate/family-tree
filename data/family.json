@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 54,
-    "updatedAt": "2026-11-28T20:44:02.468Z"
+    "revision": 55,
+    "updatedAt": "2026-11-28T20:47:44.828Z"
   },
   "people": {
     "pg8caja6": {
@@ -3172,12 +3172,19 @@
       "name": {
         "ar": "علاء"
       },
+      "gender": "m",
       "privacy": "year",
       "history": [
         {
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 55,
+          "at": "2026-11-28T20:47:44.828Z",
+          "action": "edit-person"
         }
       ]
     },
