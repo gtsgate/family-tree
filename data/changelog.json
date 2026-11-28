@@ -2,6 +2,39 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "twcv0mt2kk",
+      "hash": "",
+      "commit": "",
+      "rev": 45,
+      "at": "2026-11-28T20:19:13.665Z",
+      "title": "Edit Alaa Essam Alam: birth-date privacy: full date; date of birth: 5 Nov 1991",
+      "summary": {
+        "en": [
+          "Edit Alaa Essam Alam: birth-date privacy: full date; date of birth: 5 Nov 1991"
+        ],
+        "ar": [
+          "تعديل بيانات علاء عصام عالم: خصوصية تاريخ الميلاد: التاريخ كاملاً؛ تاريخ الميلاد: 5 نوفمبر 1991"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pxf7g9es"
+      ],
+      "touched": {
+        "people": [
+          "pxf7g9es"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "22juv0y8tt",
       "hash": "",
       "commit": "",

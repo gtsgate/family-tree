@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 44,
-    "updatedAt": "2026-11-28T20:18:56.694Z"
+    "revision": 45,
+    "updatedAt": "2026-11-28T20:19:13.665Z"
   },
   "people": {
     "pg8caja6": {
@@ -3237,13 +3237,21 @@
         "ar": "أبو رند"
       },
       "gender": "m",
-      "privacy": "year",
+      "birth": {
+        "date": "1991-11-05"
+      },
       "history": [
         {
           "issue": null,
           "rev": 2,
           "at": "2026-11-26T01:49:48.119Z",
           "action": "add-person"
+        },
+        {
+          "issue": null,
+          "rev": 45,
+          "at": "2026-11-28T20:19:13.665Z",
+          "action": "edit-person"
         }
       ]
     },
