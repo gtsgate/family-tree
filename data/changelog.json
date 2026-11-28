@@ -2,6 +2,39 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "ztia0nfzd6",
+      "hash": "",
+      "commit": "",
+      "rev": 56,
+      "at": "2026-11-28T21:05:28.745Z",
+      "title": "Edit Nizar Jamil Mahmoud: living or deceased: deceased",
+      "summary": {
+        "en": [
+          "Edit Nizar Jamil Mahmoud: living or deceased: deceased"
+        ],
+        "ar": [
+          "تعديل بيانات نزار جميل محمود: الحياة أو الوفاة: متوفى"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "poq5h66j"
+      ],
+      "touched": {
+        "people": [
+          "poq5h66j"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "3w2w3cvejk",
       "hash": "",
       "commit": "",

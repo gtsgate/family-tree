@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 55,
-    "updatedAt": "2026-11-28T20:47:44.828Z"
+    "revision": 56,
+    "updatedAt": "2026-11-28T21:05:28.745Z"
   },
   "people": {
     "pg8caja6": {
@@ -2591,12 +2591,19 @@
         "ar": "نزار"
       },
       "gender": "m",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 56,
+          "at": "2026-11-28T21:05:28.745Z",
+          "action": "edit-person"
         }
       ]
     },
