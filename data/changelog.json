@@ -2,6 +2,45 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "pvrdtwkfjz",
+      "hash": "",
+      "commit": "",
+      "rev": 60,
+      "at": "2026-11-28T21:43:35.091Z",
+      "title": "Add “Nouran” as daughter of Emad Al-Din Ali Alam and Amani Mahmoud Hussein Khalid",
+      "summary": {
+        "en": [
+          "Add “Nouran” as daughter of Emad Al-Din Ali Alam and Amani Mahmoud Hussein Khalid"
+        ],
+        "ar": [
+          "إضافة «نوران» ابنةً لـ عماد الدين علي عالم وأماني محمود حسين خالد"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pbf88qwo"
+      ],
+      "touched": {
+        "people": [
+          "pbf88qwo"
+        ],
+        "unions": [
+          "uocolb5a"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new62": "pbf88qwo",
+        "newu63": "uocolb5a"
+      }
+    },
+    {
+      "issue": null,
       "proposalId": "rx8j5duaba",
       "hash": "",
       "commit": "",

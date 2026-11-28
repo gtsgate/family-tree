@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 59,
-    "updatedAt": "2026-11-28T21:08:23.643Z"
+    "revision": 60,
+    "updatedAt": "2026-11-28T21:43:35.091Z"
   },
   "people": {
     "pg8caja6": {
@@ -4469,6 +4469,22 @@
           "action": "add-person"
         }
       ]
+    },
+    "pbf88qwo": {
+      "id": "pbf88qwo",
+      "name": {
+        "ar": "نوران"
+      },
+      "gender": "f",
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 60,
+          "at": "2026-11-28T21:43:35.091Z",
+          "action": "add-person"
+        }
+      ]
     }
   },
   "unions": {
@@ -4716,6 +4732,9 @@
       "partners": [
         "pul9r760",
         "pzrdkx06"
+      ],
+      "children": [
+        "pbf88qwo"
       ],
       "status": "married"
     },
