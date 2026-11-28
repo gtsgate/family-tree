@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 50,
-    "updatedAt": "2026-11-28T20:42:13.142Z"
+    "revision": 51,
+    "updatedAt": "2026-11-28T20:42:58.257Z"
   },
   "people": {
     "pg8caja6": {
@@ -4365,9 +4365,12 @@
     "pmdxehsr": {
       "id": "pmdxehsr",
       "name": {
-        "ar": "عادل"
+        "ar": "لجين"
       },
-      "gender": "m",
+      "gender": "f",
+      "birth": {
+        "date": "1988"
+      },
       "privacy": "year",
       "history": [
         {
@@ -4375,6 +4378,12 @@
           "rev": 50,
           "at": "2026-11-28T20:42:13.142Z",
           "action": "add-person"
+        },
+        {
+          "issue": null,
+          "rev": 51,
+          "at": "2026-11-28T20:42:58.257Z",
+          "action": "edit-person"
         }
       ]
     }

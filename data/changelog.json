@@ -2,6 +2,39 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "4u9cjgfbro",
+      "hash": "",
+      "commit": "",
+      "rev": 51,
+      "at": "2026-11-28T20:42:58.257Z",
+      "title": "Edit Adel Hassan Alam: Arabic name: “لجين”; gender: female; date of birth: 1988",
+      "summary": {
+        "en": [
+          "Edit Adel Hassan Alam: Arabic name: “لجين”; gender: female; date of birth: 1988"
+        ],
+        "ar": [
+          "تعديل بيانات عادل حسن عالم: الاسم بالعربية: «لجين»؛ الجنس: أنثى؛ تاريخ الميلاد: 1988"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pmdxehsr"
+      ],
+      "touched": {
+        "people": [
+          "pmdxehsr"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "bm8cfzrdc0",
       "hash": "",
       "commit": "",
