@@ -2,6 +2,45 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "bm8cfzrdc0",
+      "hash": "",
+      "commit": "",
+      "rev": 50,
+      "at": "2026-11-28T20:42:13.142Z",
+      "title": "Add “Adel” as son of Hassan Ali Alam and Ilham Ezzat",
+      "summary": {
+        "en": [
+          "Add “Adel” as son of Hassan Ali Alam and Ilham Ezzat"
+        ],
+        "ar": [
+          "إضافة «عادل» ابناً لـ حسن علي عالم وإلهام عزت"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pmdxehsr"
+      ],
+      "touched": {
+        "people": [
+          "pmdxehsr"
+        ],
+        "unions": [
+          "uws8bmtv"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new17": "pmdxehsr",
+        "newu18": "uws8bmtv"
+      }
+    },
+    {
+      "issue": null,
       "proposalId": "xh1mkmqc1f",
       "hash": "",
       "commit": "",
