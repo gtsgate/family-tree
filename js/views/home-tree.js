@@ -832,7 +832,22 @@ export function layoutFamily(fam, { rtl, lang: l }) {
   // Trunk outline, roots, bark lines.
   const tw2 = trunkW / 2;
   const H = trunkH;
-  // Trunk: narrower at the fork (rounded, hidden under the limbs), widening to a flared base.
+  const { trunk, roots, bark } = trunkParts(trunkW, trunkH);
+
+  // Bounds.
+  let minX = -tw2 * 3.2; let maxX = tw2 * 3.2; let minY = 0; const maxY = H + 34;
+  for (const it of [...all, ...sideLeaves]) {
+    const ext = it.kind === 'tag' ? Math.max(it.w, it.h) / 2 + 4 : it.L / 2 + 6;
+    minX = Math.min(minX, it.x - ext); maxX = Math.max(maxX, it.x + ext); minY = Math.min(minY, it.y - ext);
+  }
+  const pad = 14;
+  const bbox = { x: minX - pad, y: minY - pad, w: maxX - minX + pad * 2, h: maxY - minY + pad };
+  return { fam, items: [...all, ...sideLeaves], wood, twigs, trunk, roots, bark, names, trunkW, trunkH, crownR, bbox };
+}
+
+/** Trunk outline (narrower at the fork, rounded and hidden under the limbs, widening to a flared base), roots, bark. */
+function trunkParts(trunkW, H) {
+  const tw2 = trunkW / 2;
   const top = tw2 * 0.7;
   const trunk = [
     `M${r1(-top)} 4`,
@@ -853,16 +868,7 @@ export function layoutFamily(fam, { rtl, lang: l }) {
     `M${r1(-tw2 * 0.55)} ${r1(H * 0.08)}C${r1(-tw2 * 0.45)} ${r1(H * 0.4)} ${r1(-tw2 * 0.7)} ${r1(H * 0.7)} ${r1(-tw2 * 0.95)} ${r1(H * 0.95)}`,
     `M${r1(tw2 * 0.6)} ${r1(H * 0.12)}C${r1(tw2 * 0.5)} ${r1(H * 0.45)} ${r1(tw2 * 0.72)} ${r1(H * 0.72)} ${r1(tw2)} ${r1(H * 0.96)}`,
   ];
-
-  // Bounds.
-  let minX = -tw2 * 3.2; let maxX = tw2 * 3.2; let minY = 0; const maxY = H + 34;
-  for (const it of [...all, ...sideLeaves]) {
-    const ext = it.kind === 'tag' ? Math.max(it.w, it.h) / 2 + 4 : it.L / 2 + 6;
-    minX = Math.min(minX, it.x - ext); maxX = Math.max(maxX, it.x + ext); minY = Math.min(minY, it.y - ext);
-  }
-  const pad = 14;
-  const bbox = { x: minX - pad, y: minY - pad, w: maxX - minX + pad * 2, h: maxY - minY + pad };
-  return { fam, items: [...all, ...sideLeaves], wood, twigs, trunk, roots, bark, names, trunkW, trunkH, crownR, bbox };
+  return { trunk, roots, bark };
 }
 
 /** Tapered stroke along a cubic Bézier, as a filled outline. */
