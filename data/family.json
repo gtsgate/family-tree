@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 62,
-    "updatedAt": "2026-11-28T21:45:27.208Z"
+    "revision": 63,
+    "updatedAt": "2026-11-28T21:45:55.901Z"
   },
   "people": {
     "pg8caja6": {
@@ -4519,6 +4519,22 @@
           "action": "add-person"
         }
       ]
+    },
+    "prixd2ey": {
+      "id": "prixd2ey",
+      "name": {
+        "ar": "ياسمينا"
+      },
+      "gender": "f",
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 63,
+          "at": "2026-11-28T21:45:55.901Z",
+          "action": "add-person"
+        }
+      ]
     }
   },
   "unions": {
@@ -4770,7 +4786,8 @@
       "children": [
         "pbf88qwo",
         "pi3xtqxn",
-        "pn11q9zm"
+        "pn11q9zm",
+        "prixd2ey"
       ],
       "status": "married"
     },

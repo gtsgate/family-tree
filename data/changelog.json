@@ -2,6 +2,45 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "lng1zjpy3l",
+      "hash": "",
+      "commit": "",
+      "rev": 63,
+      "at": "2026-11-28T21:45:55.901Z",
+      "title": "Add “Yasmeena” as daughter of Emad Al-Din Ali Alam and Amani Mahmoud Hussein Khalid",
+      "summary": {
+        "en": [
+          "Add “Yasmeena” as daughter of Emad Al-Din Ali Alam and Amani Mahmoud Hussein Khalid"
+        ],
+        "ar": [
+          "إضافة «ياسمينا» ابنةً لـ عماد الدين علي عالم وأماني محمود حسين خالد"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "prixd2ey"
+      ],
+      "touched": {
+        "people": [
+          "prixd2ey"
+        ],
+        "unions": [
+          "uocolb5a"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new68": "prixd2ey",
+        "newu69": "uocolb5a"
+      }
+    },
+    {
+      "issue": null,
       "proposalId": "3zn25dfvfy",
       "hash": "",
       "commit": "",
