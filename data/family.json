@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 51,
-    "updatedAt": "2026-11-28T20:42:58.257Z"
+    "revision": 52,
+    "updatedAt": "2026-11-28T20:43:27.423Z"
   },
   "people": {
     "pg8caja6": {
@@ -4386,6 +4386,22 @@
           "action": "edit-person"
         }
       ]
+    },
+    "pljmnoca": {
+      "id": "pljmnoca",
+      "name": {
+        "ar": "عادل"
+      },
+      "gender": "m",
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 52,
+          "at": "2026-11-28T20:43:27.423Z",
+          "action": "add-person"
+        }
+      ]
     }
   },
   "unions": {
@@ -4592,7 +4608,8 @@
         "pdchduqz"
       ],
       "children": [
-        "pmdxehsr"
+        "pmdxehsr",
+        "pljmnoca"
       ],
       "status": "married"
     },

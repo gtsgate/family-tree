@@ -2,6 +2,45 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "b60677947e",
+      "hash": "",
+      "commit": "",
+      "rev": 52,
+      "at": "2026-11-28T20:43:27.423Z",
+      "title": "Add “Adel” as brother of Lujain Hassan Alam (same father and mother)",
+      "summary": {
+        "en": [
+          "Add “Adel” as brother of Lujain Hassan Alam (same father and mother)"
+        ],
+        "ar": [
+          "إضافة «عادل» شقيقاً لـ لجين حسن عالم"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pljmnoca"
+      ],
+      "touched": {
+        "people": [
+          "pljmnoca"
+        ],
+        "unions": [
+          "uws8bmtv"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new19": "pljmnoca",
+        "newu20": "uws8bmtv"
+      }
+    },
+    {
+      "issue": null,
       "proposalId": "4u9cjgfbro",
       "hash": "",
       "commit": "",
