@@ -31,7 +31,7 @@ import { applyProposal, newProposal, proposalHash } from '../../js/core/ops.js';
 import { normalizeData, serializeData, validateData } from '../../js/core/schema.js';
 import { buildGraph } from '../../js/core/graph.js';
 import { describeProposal } from '../../js/core/describe.js';
-import { lineageName, displayName, autoKunya, personName } from '../../js/core/names.js';
+import { lineageName, displayName, autoKunya, personName, setFamilyTitleOverrides } from '../../js/core/names.js';
 import { createFakeGitHub, FAKE_TOKEN } from '../fake-github-api.mjs';
 import { familyTrees, familyBridges, hasCrown } from '../../js/views/home-tree.js';
 
@@ -88,6 +88,7 @@ const BASE = `http://localhost:${PORT}/`;
 // Test data
 const FAMILY = JSON.parse(fs.readFileSync(path.join(SITE, 'data', 'family.json'), 'utf8'));
 const DATA = normalizeData(FAMILY);
+setFamilyTitleOverrides(JSON.parse(fs.readFileSync(path.join(SITE, 'config.json'), 'utf8')).familyTitles);
 const G = buildGraph(DATA);
 const ROOT = DATA.meta.rootPersonId;
 const people = G.people();
@@ -842,13 +843,14 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
   await load(page, '#/');
   check(await page.locator('.ht-chip[data-cat="daughters"]').getAttribute('aria-pressed') === 'true', W, 'daughters option lost after reload');
   check(await page.locator('.ht-leaf.ht-c-daughter').count() > 0, W, 'daughter leaves lost after reload');
-  for (const c of ['mothers', 'wives', 'others']) await page.locator(`.ht-chip[data-cat="${c}"]`).click();
+  check(await page.locator('.ht-chip[data-cat="mothers"], .ht-chip[data-cat="others"]').count() === 0, W, 'separate mothers / others options are back');
+  await page.locator('.ht-chip[data-cat="wives"]').click();
   await page.waitForTimeout(150);
-  check(await page.locator('.ht-leaf.ht-c-mother').count() > 0 && await page.locator('.ht-leaf.ht-c-wife').count() > 0, W, 'mothers / wives leaves missing');
+  check(await page.locator('.ht-leaf.ht-c-mother').count() > 0, W, 'mothers & wives leaves missing');
   const overlaps = await page.evaluate(OVERLAPS);
   check(overlaps.every((n) => n === 0), W, `overlapping leaves/tags with every option on: ${overlaps.join(', ')}`);
   await shot(page, 'home-trees-1-all-options');
-  for (const c of ['daughters', 'mothers', 'wives', 'others']) await page.locator(`.ht-chip[data-cat="${c}"]`).click();
+  for (const c of ['daughters', 'wives']) await page.locator(`.ht-chip[data-cat="${c}"]`).click();
   check(await page.locator('.ht-leaf:not(.ht-c-man)').count() === 0, W, 'options do not switch off');
   // Popover by pointer.
   const tag = page.locator('.ht-tree').first().locator('.ht-tag').first();
@@ -910,7 +912,7 @@ flow('owner mode: sign in → a child added on the person page is committed at o
   const W = 'owner';
   const CONFIG = JSON.parse(fs.readFileSync(path.join(SITE, 'config.json'), 'utf8'));
   const files = Object.fromEntries(['family.json', 'changelog.json', 'applied.json'].map((f) => [`data/${f}`, fs.readFileSync(path.join(SITE, 'data', f), 'utf8')]));
-  files['config.json'] = fs.readFileSync(path.join(SITE, 'config.json'), 'utf8');
+  files['config.json'] = JSON.stringify(BASE_CONFIG, null, 2) + '\n';
   const gh = createFakeGitHub({ files, owner: CONFIG.repo.owner, repo: CONFIG.repo.name, branch: CONFIG.repo.branch || 'main', login: CONFIG.approvers[0] });
   const context = await newContext(browser, { lang: 'en', width: 360, height: 740 });
   // Registered after newContext's stub, so it answers first: a fake GitHub with a real in-memory repository.
@@ -1073,8 +1075,13 @@ flow('owner mode: sign in → a child added on the person page is committed at o
 const KUNYA_MAN = people.find((p) => p.gender === 'm' && p.nameStatus === 'known' && personName(p, 'ar') && !p.nickname?.ar && !p.nickname?.en
   && !p.hideKunya && autoKunya(p, 'ar', G) && G.father(p.id) && p.id !== DLG_PERSON && p.id !== WIZ_FATHER)?.id;
 
+/** The site's config.json without the keeper's live home settings (hidden trees / «يلتقي» lines): the starting point. */
+const BASE_CONFIG = (() => { const { home: _home, ...rest } = JSON.parse(fs.readFileSync(path.join(SITE, 'config.json'), 'utf8')); return rest; })();
+
 /** A fake GitHub (tests/fake-github-api.mjs) holding this site's files, answering api.github.com for `context`. */
 async function fakeGitHubFor(context) {
+  await context.route((url) => url.hostname === 'localhost' && url.pathname.endsWith('/config.json'),
+    (route) => route.fulfill({ status: 200, contentType: 'application/json; charset=utf-8', body: JSON.stringify(BASE_CONFIG) }));
   const CONFIG = JSON.parse(fs.readFileSync(path.join(SITE, 'config.json'), 'utf8'));
   const files = Object.fromEntries(['family.json', 'changelog.json', 'applied.json'].map((f) => [`data/${f}`, fs.readFileSync(path.join(SITE, 'data', f), 'utf8')]));
   files['config.json'] = fs.readFileSync(path.join(SITE, 'config.json'), 'utf8');
@@ -1154,7 +1161,7 @@ flow('owner home settings: hide a tree and a «يلتقي» line (config.json on
   check(await page.locator('.ht-own-row .ht-own-item').count() === 2, W, 'the hidden row does not list the tree and the line');
   check(!/\bnull\b/.test(await page.locator('.home-trees').innerText()), W, 'a stray "null" in the trees section');
   const { home: _h, ...rest } = remoteConfig();
-  check(JSON.stringify(rest) === JSON.stringify(JSON.parse(fs.readFileSync(path.join(SITE, 'config.json'), 'utf8'))), W, 'other settings of config.json changed');
+  check(JSON.stringify(rest) === JSON.stringify(BASE_CONFIG), W, 'other settings of config.json changed');
   await page.locator('.ht-own-row').scrollIntoViewIfNeeded();
   await shot(page, 'owner-home-1-hidden');
   problemsOf(W, problems);

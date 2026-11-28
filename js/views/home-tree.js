@@ -49,12 +49,10 @@ register({
     'ht.treeOf': '{family} tree',
     'ht.show': 'Show on the trees',
     'ht.cat.men': 'Sons',
-    'ht.cat.mothers': 'Mothers',
-    'ht.cat.wives': 'Wives',
+    'ht.cat.wives': 'Mothers & wives',
     'ht.cat.daughters': 'Daughters',
     'ht.tip.men': 'Sons and grandsons — the branches and leaves of the tree (always shown)',
-    'ht.tip.mothers': 'Wives who are mothers of children in the family line',
-    'ht.tip.wives': 'Wives with no children recorded in the tree (mothers have their own option)',
+    'ht.tip.wives': 'The wives of the men in the line, mothers included (a divorced wife with no children is not shown)',
     'ht.tip.daughters': 'Daughters, on their father’s branch',
     'ht.families': 'Family',
     'ht.enlarge': 'Enlarge',
@@ -94,12 +92,10 @@ register({
     'ht.treeOf': 'شجرة {family}',
     'ht.show': 'الإظهار في الشجرة',
     'ht.cat.men': 'الأبناء',
-    'ht.cat.mothers': 'الأمهات',
-    'ht.cat.wives': 'الزوجات',
+    'ht.cat.wives': 'الأمهات والزوجات',
     'ht.cat.daughters': 'البنات',
     'ht.tip.men': 'الأبناء والأحفاد: أغصان الشجرة وأوراقها (يظهرون دائماً)',
-    'ht.tip.mothers': 'الزوجات اللواتي لهنّ أبناء في الشجرة',
-    'ht.tip.wives': 'الزوجات اللواتي لم يُسجَّل لهنّ أبناء في الشجرة (وللأمهات خيار مستقل)',
+    'ht.tip.wives': 'زوجات رجال العائلة، ومنهنّ الأمهات (ولا تظهر المطلّقة التي لم تُنجب)',
     'ht.tip.daughters': 'البنات على غصن الأب',
     'ht.families': 'العائلة',
     'ht.enlarge': 'تكبير',
@@ -161,12 +157,13 @@ function plural(base, n) {
 // Preferences (per device)
 
 const PREF = 'gft.hometree.';
-export const LEAF_CATS = ['mothers', 'wives', 'daughters'];
+export const LEAF_CATS = ['wives', 'daughters'];
 function readPref(k) { try { return localStorage.getItem(PREF + k); } catch { return null; } }
 function writePref(k, v) { try { localStorage.setItem(PREF + k, v); } catch { /* storage unavailable */ } }
 function readShow() {
   const show = {};
   for (const c of LEAF_CATS) show[c] = readPref(c) === '1';
+  if (readPref('wives') === null && readPref('mothers') === '1') show.wives = true; // the former separate «الأمهات» option
   return show;
 }
 
@@ -197,12 +194,12 @@ const sonsOf = (graph, id) => (graph.children(id) || []).filter((c) => c && c.ge
 
 /**
  * Families with their trees for the current options.
- *   show: {mothers, wives, daughters}
+ *   show: {wives (mothers included), daughters}
  * → [{ index, head, family:{ar,en}, chain:[persons bottom→top], top, items:[crown roots], side:[{person, items}],
  *      crown, stats:{men, women, gens} }]
  *   crown = the male line goes on above the trunk (the top of the trunk has sons): false for a family that is a single
  *   line of men, whatever the options (then `items` holds only the options' leaves) — see hasCrown.
- * Crown item: { kind:'tag'|'leaf', p, cat:'man'|'mother'|'wife'|'daughter', rel (related person), children }
+ * Crown item: { kind:'tag'|'leaf', p, cat:'man'|'wife'|'daughter', rel (related person), children }
  */
 export function familyTrees(graph, show = {}) {
   let branches = [];
@@ -227,6 +224,9 @@ export function familyTrees(graph, show = {}) {
   return fams;
 }
 
+/** A divorce with no children: the wife is not drawn or counted in her former husband's family. */
+const leftTheFamily = (graph, u) => !!u && u.status === 'divorced' && !(graph.childrenOfUnion(u.id) || []).length;
+
 function buildFamily(graph, fam, show, maleLine) {
   const visited = new Set();
   const women = new Set();
@@ -244,7 +244,11 @@ function buildFamily(graph, fam, show, maleLine) {
       if (c.gender === 'm') walk.push([c, depth + 1]);
       else if (c.gender === 'f') women.add(c.id);
     }
-    if (p.gender !== 'f') for (const s of graph.spouses(p.id) || []) if (s.person && s.person.gender !== 'm') women.add(s.person.id);
+    if (p.gender !== 'f') {
+      for (const s of graph.spouses(p.id) || []) {
+        if (s.person && s.person.gender !== 'm' && !leftTheFamily(graph, s.union)) women.add(s.person.id);
+      }
+    }
   }
   fam.stats.women = women.size;
   fam.stats.gens = gens;
@@ -272,9 +276,10 @@ function buildFamily(graph, fam, show, maleLine) {
     for (const u of graph.unionsOf(J.id) || []) {
       const partner = (u.partners || []).map((id) => graph.person(id)).find((q) => q && q.id !== J.id) || null;
       const kids = graph.childrenOfUnion(u.id) || [];
-      if (isMan && partner && partner.gender !== 'm') {
-        const mother = kids.length > 0;
-        if ((mother && show.mothers) || (!mother && show.wives)) out.push({ kind: 'leaf', p: partner, cat: mother ? 'mother' : 'wife', rel: J });
+      // Mothers and wives are one option and one colour; a divorced wife with no children from that marriage is
+      // left out (she is no longer part of this family's tree).
+      if (isMan && partner && partner.gender !== 'm' && show.wives && !leftTheFamily(graph, u)) {
+        out.push({ kind: 'leaf', p: partner, cat: 'wife', rel: J });
       }
       for (const c of kids) out.push(...childItems(c));
     }
@@ -897,7 +902,7 @@ function sv(tag, attrs, ...kids) {
 }
 
 let svgSeq = 0;
-const CAT_CLASS = { man: 'ht-c-man', mother: 'ht-c-mother', wife: 'ht-c-wife', daughter: 'ht-c-daughter' };
+const CAT_CLASS = { man: 'ht-c-man', wife: 'ht-c-mother', daughter: 'ht-c-daughter' }; // wives & mothers: the golden leaf
 
 /** Build the SVG of a laid-out family. focusAll: every leaf is a tab stop (viewer); else tags + trunk names only. */
 function treeSvg(lay, { focusAll = false, animate = false, label = '' } = {}) {
@@ -910,7 +915,7 @@ function treeSvg(lay, { focusAll = false, animate = false, label = '' } = {}) {
     preserveAspectRatio: 'xMidYMax meet',
     role: 'group', 'aria-label': label || null, focusable: 'false',
   });
-  const grads = ['man', 'mother', 'wife', 'daughter'].map((c) => sv('linearGradient', { id: `${id}-g-${c}`, x1: 0, y1: 0, x2: 0, y2: 1 },
+  const grads = ['man', 'wife', 'daughter'].map((c) => sv('linearGradient', { id: `${id}-g-${c}`, x1: 0, y1: 0, x2: 0, y2: 1 },
     sv('stop', { offset: '0%', class: `ht-s1 ${CAT_CLASS[c]}` }), sv('stop', { offset: '100%', class: `ht-s2 ${CAT_CLASS[c]}` })));
   const defs = sv('defs', null,
     sv('linearGradient', { id: `${id}-trunk`, x1: 0, y1: 0, x2: 1, y2: 0 },
@@ -918,7 +923,6 @@ function treeSvg(lay, { focusAll = false, animate = false, label = '' } = {}) {
     sv('linearGradient', { id: `${id}-hill`, x1: 0, y1: 0, x2: 0, y2: 1 },
       sv('stop', { offset: '0%', class: 'ht-hill-a' }), sv('stop', { offset: '100%', class: 'ht-hill-b' })),
     sv('filter', { id: `${id}-soft`, x: '-20%', y: '-20%', width: '140%', height: '140%' }, sv('feGaussianBlur', { stdDeviation: 9 })),
-    sv('pattern', { id: `${id}-dots`, width: 4.5, height: 4.5, patternUnits: 'userSpaceOnUse' }, sv('circle', { cx: 2.25, cy: 2.25, r: 0.85, class: 'ht-pat' })),
     ...grads);
   svg.appendChild(defs);
 
@@ -980,7 +984,6 @@ function treeSvg(lay, { focusAll = false, animate = false, label = '' } = {}) {
     const inner = sv('g', { class: 'ht-leaf-in', style: `--d:${it.depth || 1}` },
       sv('title', null, nameOf(it.p)),
       sv('path', { class: 'ht-leaf-shape', d: shape, fill: `url(#${id}-g-${it.cat})` }),
-      it.cat === 'wife' ? sv('path', { class: 'ht-leaf-pat', d: shape, fill: `url(#${id}-dots)` }) : null,
       it.cat === 'daughter' ? sv('path', { class: 'ht-leaf-inline', d: shape, transform: `translate(${r1(L * 0.09)} 0) scale(0.84 0.74)` }) : null,
       sv('path', { class: 'ht-leaf-rib', d: `M2 0H${r1(Math.max(3, tx - tw / 2 - 2))}M${r1(Math.min(L - 5, tx + tw / 2 + 2))} 0H${r1(L - 4)}` }),
       sv('text', {
@@ -1018,8 +1021,7 @@ function swatch(cat) {
   const d = leafPath(22, 12);
   return sv('svg', { class: `ht-swatch ${CAT_CLASS[cat]}`, viewBox: '-1 -7 24 14', width: 24, height: 14, 'aria-hidden': 'true', focusable: 'false' },
     sv('path', { class: 'ht-sw-shape', d }),
-    cat === 'daughter' ? sv('path', { class: 'ht-sw-inline', d, transform: 'translate(2 0) scale(0.84 0.7)' }) : null,
-    cat === 'wife' ? sv('g', { class: 'ht-sw-pat' }, sv('circle', { cx: 7, cy: -1.5, r: 1 }), sv('circle', { cx: 11, cy: 1.5, r: 1 }), sv('circle', { cx: 15, cy: -1.5, r: 1 })) : null);
+    cat === 'daughter' ? sv('path', { class: 'ht-sw-inline', d, transform: 'translate(2 0) scale(0.84 0.7)' }) : null);
 }
 
 // ---------------------------------------------------------------------------------------------------------
@@ -1047,7 +1049,7 @@ function openPop(host, anchor, item, fam, { focus = false } = {}) {
   const y = yearsOf(p);
   let role = '';
   if (item.founder) role = t('ht.role.founder');
-  else if ((item.cat === 'mother' || item.cat === 'wife') && personName(p, currentLang())) role = t('ht.role.wife', { name: lineageOf(item.rel, { depth: 2 }) });
+  else if (item.cat === 'wife' && personName(p, currentLang())) role = t('ht.role.wife', { name: lineageOf(item.rel, { depth: 2 }) });
   else if (item.husband) role = t('ht.role.husband', { name: lineageOf(item.rel, { depth: 2 }) });
   const bs = badges(p);
   const el = h('div', { class: 'ht-pop', dir: currentLang() === 'ar' ? 'rtl' : 'ltr', attrs: { role: 'dialog', 'aria-label': nameOf(p) } },
@@ -1420,7 +1422,7 @@ export function abstractTree(graph, { lang: l = currentLang(), home = store.conf
           draw({ leavesOnly: true });
         },
       },
-    }, swatch(c === 'mothers' ? 'mother' : c === 'wives' ? 'wife' : 'daughter'), h('span', null, t(`ht.cat.${c}`)))));
+    }, swatch(c === 'wives' ? 'wife' : 'daughter'), h('span', null, t(`ht.cat.${c}`)))));
 
   const hint = h('p', { class: 'ht-hint muted small' });
   const summary = h('div', { class: 'sr-only' });

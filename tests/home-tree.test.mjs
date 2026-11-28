@@ -18,7 +18,7 @@ import { patchHome } from '../js/owner.js';
 
 const raw = JSON.parse(readFileSync(fileURLToPath(new URL('../data/family.json', import.meta.url)), 'utf8'));
 const G = buildGraph(normalizeData(raw));
-const ALL = { mothers: true, wives: true, daughters: true };
+const ALL = { wives: true, daughters: true };
 
 /** Every item of a tree (crown, depth-first) + the trunk's side shoots. */
 function itemsOf(fam) {
@@ -112,23 +112,28 @@ describe('familyTrees — real data', () => {
     }
     assert.ok(fams.slice(0, 2).every(hasCrown));
   });
-  test('options add mothers, wives (no children recorded) and daughters — and nothing else', () => {
+  test('options add mothers & wives (one option) and daughters — and nothing else', () => {
     const [alam, mahmoud] = famsAll;
     const a = itemsOf(alam);
     const byId = (items, id) => items.filter((it) => it.p.id === id);
-    // فايزة: mother of علي's children; سوسن: عصام's wife with no children recorded → "wives"
-    assert.equal(byId(a, 'p10p5jzy')[0]?.cat, 'mother');
-    assert.equal(byId(a, 'po3n142y')[0]?.cat, 'wife');
+    // فايزة, mother of علي's children, is a "wife" leaf; سوسن, divorced from عصام with no children, is not drawn
+    assert.equal(byId(a, 'p10p5jzy')[0]?.cat, 'wife');
+    assert.equal(byId(a, 'po3n142y').length, 0);
+    // every wife leaf is a living marriage or one with children
+    for (const it of famsAll.flatMap(itemsOf).filter((x) => x.cat === 'wife')) {
+      const u = (G.unionsOf(it.rel.id) || []).find((x) => (x.partners || []).includes(it.p.id));
+      assert.ok(u && !(u.status === 'divorced' && !(G.childrenOfUnion(u.id) || []).length), it.p.id);
+    }
     assert.ok(a.some((it) => it.cat === 'daughter'));
     // علاء is a son of the line
     assert.equal(byId(itemsOf(mahmoud), 'po3uyog1')[0]?.cat, 'man');
     // there is no "others" category: every leaf is a man, a mother, a wife or a daughter; a child whose gender is
     // not recorded yet is not drawn, and daughters' husbands are not added
     const cats = new Set(famsAll.flatMap(itemsOf).map((it) => it.cat));
-    assert.ok([...cats].every((c) => ['man', 'mother', 'wife', 'daughter'].includes(c)), [...cats].join());
+    assert.ok([...cats].every((c) => ['man', 'wife', 'daughter'].includes(c)), [...cats].join());
     assert.ok(famsAll.flatMap(itemsOf).every((it) => it.p.gender === 'm' || it.p.gender === 'f'));
     assert.ok(!famsAll.flatMap(itemsOf).some((it) => it.husband));
-    assert.ok(!LEAF_CATS.includes('others'));
+    assert.deepEqual(LEAF_CATS, ['wives', 'daughters']);
     // with every option, the men are the same as with none (the options only add leaves); a man is a name tag
     // iff something hangs from him
     famsAll.forEach((f, i) => {
@@ -136,13 +141,13 @@ describe('familyTrees — real data', () => {
       assert.deepEqual(men(f), men(fams[i]), f.family.ar);
       assert.ok(itemsOf(f).every((it) => (it.kind === 'tag') === (it.cat === 'man' && (it.children || []).length > 0)), f.family.ar);
     });
-    // only mothers
-    for (const f of familyTrees(G, { mothers: true })) {
-      assert.ok(itemsOf(f).every((it) => it.cat === 'man' || it.cat === 'mother'), f.family.ar);
+    // only mothers & wives
+    for (const f of familyTrees(G, { wives: true })) {
+      assert.ok(itemsOf(f).every((it) => it.cat === 'man' || it.cat === 'wife'), f.family.ar);
     }
-    const only = itemsOf(familyTrees(G, { mothers: true })[0]);
-    assert.ok(only.some((it) => it.cat === 'mother'));
-    assert.ok(!only.some((it) => it.p.id === 'po3n142y'), 'a wife without children is not a mother');
+    const only = itemsOf(familyTrees(G, { wives: true })[0]);
+    assert.ok(only.some((it) => it.cat === 'wife'));
+    assert.ok(!only.some((it) => it.p.id === 'po3n142y'), 'a divorced wife with no children is not drawn');
   });
   test('counts: men of the line, women around them', () => {
     const [alam] = fams;
