@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 48,
-    "updatedAt": "2026-11-28T20:32:46.024Z"
+    "revision": 49,
+    "updatedAt": "2026-11-28T20:36:04.408Z"
   },
   "people": {
     "pg8caja6": {
@@ -1483,7 +1483,7 @@
     "pa9r3z2e": {
       "id": "pa9r3z2e",
       "name": {
-        "ar": "محمدعلي"
+        "ar": "محمد علي"
       },
       "gender": "m",
       "privacy": "year",
@@ -1492,6 +1492,12 @@
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 49,
+          "at": "2026-11-28T20:36:04.408Z",
+          "action": "edit-person"
         }
       ]
     },

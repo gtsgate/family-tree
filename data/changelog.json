@@ -2,6 +2,39 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "xh1mkmqc1f",
+      "hash": "",
+      "commit": "",
+      "rev": 49,
+      "at": "2026-11-28T20:36:04.408Z",
+      "title": "Edit Muhammad Ali Muhammad Ali Mahmoud: Arabic name: “محمد علي”",
+      "summary": {
+        "en": [
+          "Edit Muhammad Ali Muhammad Ali Mahmoud: Arabic name: “محمد علي”"
+        ],
+        "ar": [
+          "تعديل بيانات محمدعلي محمد علي محمود: الاسم بالعربية: «محمد علي»"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pa9r3z2e"
+      ],
+      "touched": {
+        "people": [
+          "pa9r3z2e"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "xhuyhbwcgx",
       "hash": "",
       "commit": "",
