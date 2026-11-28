@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 58,
-    "updatedAt": "2026-11-28T21:05:43.480Z"
+    "revision": 59,
+    "updatedAt": "2026-11-28T21:08:23.643Z"
   },
   "people": {
     "pg8caja6": {
@@ -2571,6 +2571,7 @@
         "ar": "عيد"
       },
       "gender": "f",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
@@ -2589,6 +2590,12 @@
           "rev": 36,
           "at": "2026-11-27T14:04:22.486Z",
           "action": "move-person"
+        },
+        {
+          "issue": null,
+          "rev": 59,
+          "at": "2026-11-28T21:08:23.643Z",
+          "action": "edit-person"
         }
       ]
     },

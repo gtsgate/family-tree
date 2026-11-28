@@ -2,6 +2,39 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "rx8j5duaba",
+      "hash": "",
+      "commit": "",
+      "rev": 59,
+      "at": "2026-11-28T21:08:23.643Z",
+      "title": "Edit Nawal Muhammad Eid: living or deceased: deceased",
+      "summary": {
+        "en": [
+          "Edit Nawal Muhammad Eid: living or deceased: deceased"
+        ],
+        "ar": [
+          "تعديل بيانات نوال محمد عيد: الحياة أو الوفاة: متوفاة"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "polekh5u"
+      ],
+      "touched": {
+        "people": [
+          "polekh5u"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "jvftrixcqz",
       "hash": "",
       "commit": "",
