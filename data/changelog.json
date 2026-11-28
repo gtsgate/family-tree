@@ -2,6 +2,228 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "ttudy31l2s",
+      "hash": "",
+      "commit": "",
+      "rev": 54,
+      "at": "2026-11-28T20:44:02.468Z",
+      "title": "Add “Muhammad” as brother of Lujain Hassan Alam (same father and mother)",
+      "summary": {
+        "en": [
+          "Add “Muhammad” as brother of Lujain Hassan Alam (same father and mother)"
+        ],
+        "ar": [
+          "إضافة «محمد» شقيقاً لـ لجين حسن عالم"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "ppytccse"
+      ],
+      "touched": {
+        "people": [
+          "ppytccse"
+        ],
+        "unions": [
+          "uws8bmtv"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new23": "ppytccse",
+        "newu24": "uws8bmtv"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "uxe1bwww43",
+      "hash": "",
+      "commit": "",
+      "rev": 53,
+      "at": "2026-11-28T20:43:45.410Z",
+      "title": "Add “Lina” as sister of Lujain Hassan Alam (same father and mother)",
+      "summary": {
+        "en": [
+          "Add “Lina” as sister of Lujain Hassan Alam (same father and mother)"
+        ],
+        "ar": [
+          "إضافة «لينا» شقيقةً لـ لجين حسن عالم"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "p0dr5ghw"
+      ],
+      "touched": {
+        "people": [
+          "p0dr5ghw"
+        ],
+        "unions": [
+          "uws8bmtv"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new21": "p0dr5ghw",
+        "newu22": "uws8bmtv"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "b60677947e",
+      "hash": "",
+      "commit": "",
+      "rev": 52,
+      "at": "2026-11-28T20:43:27.423Z",
+      "title": "Add “Adel” as brother of Lujain Hassan Alam (same father and mother)",
+      "summary": {
+        "en": [
+          "Add “Adel” as brother of Lujain Hassan Alam (same father and mother)"
+        ],
+        "ar": [
+          "إضافة «عادل» شقيقاً لـ لجين حسن عالم"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pljmnoca"
+      ],
+      "touched": {
+        "people": [
+          "pljmnoca"
+        ],
+        "unions": [
+          "uws8bmtv"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new19": "pljmnoca",
+        "newu20": "uws8bmtv"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "4u9cjgfbro",
+      "hash": "",
+      "commit": "",
+      "rev": 51,
+      "at": "2026-11-28T20:42:58.257Z",
+      "title": "Edit Adel Hassan Alam: Arabic name: “لجين”; gender: female; date of birth: 1988",
+      "summary": {
+        "en": [
+          "Edit Adel Hassan Alam: Arabic name: “لجين”; gender: female; date of birth: 1988"
+        ],
+        "ar": [
+          "تعديل بيانات عادل حسن عالم: الاسم بالعربية: «لجين»؛ الجنس: أنثى؛ تاريخ الميلاد: 1988"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pmdxehsr"
+      ],
+      "touched": {
+        "people": [
+          "pmdxehsr"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "bm8cfzrdc0",
+      "hash": "",
+      "commit": "",
+      "rev": 50,
+      "at": "2026-11-28T20:42:13.142Z",
+      "title": "Add “Adel” as son of Hassan Ali Alam and Ilham Ezzat",
+      "summary": {
+        "en": [
+          "Add “Adel” as son of Hassan Ali Alam and Ilham Ezzat"
+        ],
+        "ar": [
+          "إضافة «عادل» ابناً لـ حسن علي عالم وإلهام عزت"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pmdxehsr"
+      ],
+      "touched": {
+        "people": [
+          "pmdxehsr"
+        ],
+        "unions": [
+          "uws8bmtv"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new17": "pmdxehsr",
+        "newu18": "uws8bmtv"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "xh1mkmqc1f",
+      "hash": "",
+      "commit": "",
+      "rev": 49,
+      "at": "2026-11-28T20:36:04.408Z",
+      "title": "Edit Muhammad Ali Muhammad Ali Mahmoud: Arabic name: “محمد علي”",
+      "summary": {
+        "en": [
+          "Edit Muhammad Ali Muhammad Ali Mahmoud: Arabic name: “محمد علي”"
+        ],
+        "ar": [
+          "تعديل بيانات محمدعلي محمد علي محمود: الاسم بالعربية: «محمد علي»"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pa9r3z2e"
+      ],
+      "touched": {
+        "people": [
+          "pa9r3z2e"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "xhuyhbwcgx",
       "hash": "",
       "commit": "",
