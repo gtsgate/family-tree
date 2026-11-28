@@ -27,8 +27,11 @@ const FILES = {
   'data/changelog.json': read('../data/changelog.json'),
   'data/applied.json': read('../data/applied.json'),
 };
+// The real config.json minus the keeper's live home-page choices (they change whenever the keeper hides
+// or shows something): every test starts from "nothing hidden".
+const { home: _liveHome, ...REAL_CONFIG } = JSON.parse(read('../config.json'));
 const CONFIG = {
-  ...JSON.parse(read('../config.json')),
+  ...REAL_CONFIG,
   repo: { owner: 'gtsgate', name: 'family-tree', branch: 'main' },
   portalPath: '',
   approvers: ['GtsGate'], // logins compare case-insensitively
