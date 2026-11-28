@@ -2,6 +2,39 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "6799iqgr8d",
+      "hash": "",
+      "commit": "",
+      "rev": 57,
+      "at": "2026-11-28T21:05:35.582Z",
+      "title": "Edit Mazen Jamil Mahmoud: living or deceased: deceased",
+      "summary": {
+        "en": [
+          "Edit Mazen Jamil Mahmoud: living or deceased: deceased"
+        ],
+        "ar": [
+          "تعديل بيانات مازن جميل محمود: الحياة أو الوفاة: متوفى"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pt76cyow"
+      ],
+      "touched": {
+        "people": [
+          "pt76cyow"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "ztia0nfzd6",
       "hash": "",
       "commit": "",
