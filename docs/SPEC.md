@@ -44,7 +44,7 @@ family-tree/
   css/  base.css tree.css person.css forms.css pages.css home-tree.css flows.css owner.css
   js/
     core/                      # PURE logic (no DOM/fetch). Browser AND Node ES modules.
-      schema.js dates.js names.js graph.js ops.js codec.js describe.js kinship.js messages.js
+      schema.js dates.js names.js graph.js ops.js codec.js describe.js kinship.js messages.js special-trees.js
     i18n.js dom.js store.js app.js ui.js submit.js owner.js (owner mode: GitHub API, save queue) owner-ui.js
     views/   home.js home-tree.js tree.js person.js search.js wizard.js draft.js me.js relationship.js changes.js about.js admin.js preview.js
     forms/   person-form.js dialogs.js picker.js
@@ -345,6 +345,12 @@ Gender-unknown people use neutral forms ("قريب/Relative" fallback with a pat
 
 **messages.js** — `formatIssue(issue, lang)`; `ISSUE_CODES`. Every code has ar+en text; unknown → generic text with code.
 
+**special-trees.js** — config.json `"specialTrees"` (§6.1): `specialTreeConfigs(config)` (malformed entries dropped) ·
+`resolveSpecialTree(graph, entry)` → `{id, root, title, short, imams:[{p, n}], first, nodes, spine, line}` (each Imam hangs from the
+nearest Imam among his forefathers, else from the previous one; `first.spouse` = the first Imam's wife who is a child of the root; `spine`
+= first → last Imam; `line = {at, from, end, gens}`) · `specialTrees(graph, config)` · `specialTitleOf(config, personId)` ·
+`specialHideKeys(tree)` → `[id, rootId]` · `specialTreeWarnings(list, data, graph)` (validate-data).
+
 ## 5. Proposal transport (how a proposal reaches the owner)
 The site never holds a GitHub credential. `submit.js` precomputes (on every draft/sent change) the code and every target URL, and renders
 each link option as a plain `<a href>`; their click handlers do no async work (iOS/in-app browsers block windows/clipboard after awaits).
@@ -428,11 +434,12 @@ The one exception to "the site never holds a GitHub credential": the keeper's ow
   proposalId, commit: "", idMap, at, rev}}`, so the bot treats the same proposal arriving later as already applied; with a request
   number: a bilingual note (no "/"), label `applied`, close (best effort). Hash already applied → "already in the tree"; an id
   already used under another hash → refused. A relative's temp refs never become aliases (other devices' counters).
-* **Home-page settings** (keeper only; `config.json` `"home"`, §6.1): in owner mode each family tree on the home page carries a small
+* **Home-page settings** (keeper only; `config.json` `"home"`, §6.1): in owner mode each family tree (and special tree: its button writes its root's id) on the home page carries a small
   low-key «إخفاء من الصفحة الرئيسية» / "Hide from the home page" button (eye-off icon), each family of the «عائلات أخرى» line a small
   eye-off icon button and each «يلتقي» caption a small «إخفاء» / "Hide"; a compact row «مخفيّ من الصفحة الرئيسية: …» lists what the keeper
-  hid with «إظهار» / "Show" (captions hidden only with their family are not listed: they come back with it); `#/admin` has a «الصفحة الرئيسية» /
-  "Home page" disclosure listing every tree and «يلتقي» line with show/hide toggles (§7.8). After a hide / show the keyboard focus moves
+  hid with «إظهار» / "Show" (captions hidden only with their family are not listed: they come back with it; a hidden special tree is named by
+  its title); `#/admin` has a «الصفحة الرئيسية» / "Home page" disclosure listing every tree (the special trees first) and «يلتقي» line with
+  show/hide toggles (§7.8). After a hide / show the keyboard focus moves
   to the counterpart button (the page re-renders). People not saved yet (temporary ids) get no hide control (an id that is not `p…`
   would hide nothing). `owner.saveHome(patch)` (`patch` =
   `{hideTrees|showTrees|hideBridges|showBridges|keepBridges|unkeepBridges: [...]}`; keep/unkeep add to / remove from `shownBridges`;
@@ -460,14 +467,30 @@ The one exception to "the site never holds a GitHub credential": the keeper's ow
   "defaultLanguage":"ar", "arabicDigits":false, "arabicMonthNames":"standard", "primaryCalendar":"gregorian",
   "lineageStyle":"plain", "showDivorce":false, "treeDefaultDepth":3,
   "privacyDefaults": {"femaleNameStatus":"known", "photos":"all"},
-  "home": {"hiddenTrees": ["<head personId>"], "hiddenBridges": ["<husbandId>|<wifeId>"],
+  "specialTrees": [{ "id": "ahl-al-bayt", "root": "<personId>", "title": {"ar":"شجرة السادة آل البيت","en":"The Ahl al-Bayt tree"},
+                    "short": {"ar":"آل البيت","en":"Ahl al-Bayt"},      // optional: the phone switch label (else the title)
+                    "imams": ["<personId>", …],                          // in order: the n-th id is Imam n
+                    "lineTo": "<personId>",                              // optional: where the family's own line leaves the Imams
+                    "lineEnd": "<personId>" }],                          // optional: whom its link leads to (else found, below)
+  "home": {"hiddenTrees": ["<head personId>" | "<special tree id>"], "hiddenBridges": ["<husbandId>|<wifeId>"],
            "shownBridges": ["<husbandId>|<wifeId>"]} }   // optional; absent = nothing hidden
 ```
+`specialTrees` (optional, edited by hand; `js/core/special-trees.js`): trees drawn on the home page in their own way, first in the
+«أشجار العائلة» section (§7.2). `root` is drawn on the trunk; `imams` are numbered by their place in the list (an unknown or removed id is
+left out and the others keep their numbers), so the 12th Imam is drawn by appending his id once he is in the data — each Imam hangs from
+the nearest listed Imam among his forefathers (father, grandfather…), else from the previous one. `lineTo` (a son of one of the Imams)
+is shown on a side branch of the nearest Imam among his forefathers, with a link to the detailed tree focused on `lineEnd` — when absent:
+the first descendant of `lineTo` (nearest generation first) married into one of the ordinary family trees' male lines, else the end of the
+single line of children below `lineTo` — labelled with the number of generations between them. The root's own family branch (from
+`branches()`) is then neither an ordinary tree, a name of «عائلات أخرى», nor a family of a «يلتقي» caption; on `#/tree` it is called by
+the special title. `validate-data` warns on unknown ids, wrong shapes, an Imam without an earlier Imam among his forefathers, a first
+Imam who is neither a child of the root nor married to one, and a `lineTo` without a listed Imam among his forefathers.
 `home` is written by owner mode (§5.1). A tree is hidden when `hiddenTrees` holds its founder (head) or a man of its trunk (so adding an
-older ancestor later keeps it hidden). A caption is hidden by `"<husbandId>|<wifeId>"` or the same couple the other way round (a hand
+older ancestor later keeps it hidden); a special tree when it holds the special tree's `id` or its `root` (the hide button writes the
+root's id; «إظهار» removes both). A caption is hidden by `"<husbandId>|<wifeId>"` or the same couple the other way round (a hand
 edit); «إظهار» removes either. A caption naming a hidden family is hidden with it unless `shownBridges` names it (either spelling;
 `hiddenBridges` wins over it). `validate-data` warns on entries naming unknown/removed people, non-founders, non-couples or
-wrong shapes (they hide nothing).
+wrong shapes (they hide nothing); a special tree's `id` or `root` in `hiddenTrees` is fine.
 Label names are constants in `scripts/lib/labels.mjs` (not config): `family-tree, approve, approve-deletion, needs-changes, applied,
 deletion-request, duplicate, undone`.
 
@@ -626,7 +649,7 @@ trigger and sends a test e-mail; `stopRelay()` removes the trigger; `doGet` → 
 ### 7.2 Routes
 | hash | module | purpose |
 |---|---|---|
-| `#/` | home | owner welcome (config.owner) + "get to know me" link; search; primary actions (Explore tree, Add my family); "Who are you?" (set me); then one illustrated tree per family branch that has a crown (`home-tree.js`, titled «شجرة آل عالم» / "The Alam family tree" from `branches()[i].family`): trunk = founder + the single line of sons above him (names written on it), male line as branches, sons who have families as name tags, everyone else as a leaf with their first name («؟» when unknown); option chips (remembered, `gft.hometree.*`) add mothers / wives without children / daughters / others (unknown-gender children, daughters' husbands) as leaves in their own colour + outline/pattern; leaves never overlap; pending people dashed; tap → popover (profile, "show in the detailed tree" `#/tree/<head>?focus=<id>`); phones: family switch (visible drawn trees only) + full-screen pan/zoom viewer. A family whose male line has NO crown (every man on the trunk: no tags/leaves with men only — typically a family added for someone who married in) is not drawn as a bare trunk: under the trees one compact low-key line «عائلات أخرى: عائلة أحمد الريس، آل عيد» / "Other families: …" names each such family (its `branches()[i].family` title) as a link to `#/tree/<head>` (the test ignores the leaf options; when no shown family has a crown the line reads «العائلات: …» and nothing is drawn). Under that, up to three «يلتقي آل X وآل Y بزواج …» captions (marriages joining two families), those between two drawn families first, then a drawn and a named one, then two named ones. Families and captions listed in `config.home` (§6.1) are shown to nobody, and a caption naming a hidden family is hidden with it unless `home.shownBridges` names it; when every family is hidden the section shows nothing — except, in owner mode, the «مخفيّ من الصفحة الرئيسية» row; the keeper's hide/show controls are §5.1. No suggestions list (it lives on `#/me`), no birthdays. |
+| `#/` | home | owner welcome (config.owner) + "get to know me" link; search; primary actions (Explore tree, Add my family); "Who are you?" (set me); then, first, each special tree of `config.specialTrees` (§6.1) — «شجرة السادة آل البيت»: drawn in the same visual language with a dignified deep-green and gold accent (no other imagery), in a row of its own above the family trees on wide screens and first in the phone switch (labelled with `short`, «آل البيت»); the trunk carries the root (محمد) with his honorific (his nickname) in small text; at the top of the trunk one gold name tag «علي بن أبي طالب · فاطمة الزهراء» (the first Imam with his wife, the root's daughter; two buttons); from it two main limbs, الحسن المجتبى (the first-born: on the right in Arabic) and الحسين الشهيد, and from الحسين the leader rises through the Imams 4…11 (12 once listed) alternately left and right of it; every Imam is a GOLD name tag with a small number badge (١–١٢ in Arabic, 1–12 in English) — علي بن أبي طالب 1, الحسن 2, الحسين 3; small ornamental leaves (no names) at the outer ends of the tags; at علي الهادي a side branch carries جعفر الزكي (an ordinary tag) and a small link «إلى زلفى الريس — n جيلاً» / "Down to Zulfa Al-Rayyis — n generations" (`#/tree/<root>?focus=<lineEnd>`) — the generations between are not drawn; a tag opens the same popover (with «الإمام الرابع» / "The fourth Imam"…); keyboard order follows the Imams' numbers. Then one illustrated tree per family branch that has a crown (`home-tree.js`, titled «شجرة آل عالم» / "The Alam family tree" from `branches()[i].family`): trunk = founder + the single line of sons above him (names written on it), male line as branches, sons who have families as name tags, everyone else as a leaf with their first name («؟» when unknown); option chips (remembered, `gft.hometree.*`) add mothers / wives without children / daughters / others (unknown-gender children, daughters' husbands) as leaves in their own colour + outline/pattern; leaves never overlap; pending people dashed; tap → popover (profile, "show in the detailed tree" `#/tree/<head>?focus=<id>`); phones: family switch (visible drawn trees only) + full-screen pan/zoom viewer. A family whose male line has NO crown (every man on the trunk: no tags/leaves with men only — typically a family added for someone who married in) is not drawn as a bare trunk: under the trees one compact low-key line «عائلات أخرى: عائلة أحمد الريس، آل عيد» / "Other families: …" names each such family (its `branches()[i].family` title) as a link to `#/tree/<head>` (the test ignores the leaf options; when no shown family has a crown the line reads «العائلات: …» and nothing is drawn). Under that, up to three «يلتقي آل X وآل Y بزواج …» captions (marriages joining two families), those between two drawn families first, then a drawn and a named one, then two named ones. Families and captions listed in `config.home` (§6.1) are shown to nobody, and a caption naming a hidden family is hidden with it unless `home.shownBridges` names it; when every family is hidden the section shows nothing — except, in owner mode, the «مخفيّ من الصفحة الرئيسية» row; the keeper's hide/show controls are §5.1. No suggestions list (it lives on `#/me`), no birthdays. |
 | `#/tree/:id?` `?view=chart\|list&dir=down\|up` | tree | descendants chart, ancestors (`dir=up`), outline list (default when width < 700px) |
 | `#/p/:id` | person | family card (§7.5) |
 | `#/search?q=` | search | results with lineage & years |
@@ -689,6 +712,8 @@ mother / unspecified), Ties; then details (dates in both calendars, places, occu
 relative (`siteUrl#/add-family?near=<id>`), view in tree, how are we related; and last, set apart in red, "request removal".
 
 ### 7.6 Tree view
+* Heading and branch switch: each branch is called by its family title (`branches()[i].family`) — the branch rooted at a special tree's root
+  by that tree's title («شجرة السادة آل البيت», §6.1) instead of «عائلة محمد (…)».
 * Descendants chart: node = person card + spouse cards; each union's children hang below that union. Tidy layout (subtree widths), SVG
   connectors under absolutely positioned HTML cards, pan (pointer/touch), zoom (wheel, pinch, buttons), fit, center. Collapsible; default
   depth `config.treeDefaultDepth`; expand-all with a safety cap (e.g. 600 nodes). RTL mirrors (first child on the right). Blood-only: a
@@ -718,7 +743,7 @@ name "family-tree keeper", 1 year, only this repository, Contents + Issues: Read
 a link to the owner guide; signed in → "Signed in as {login} on this device" + "Sign out". With owner mode on, every preview
 offers "Apply now" and restores/photo paths save directly, and a **«الصفحة الرئيسية» / "Home page" disclosure** follows the owner card,
 closed by default with a one-line status («المخفيّ: n» / "Hidden: n", or «كلّ الأشجار والسطور ظاهرة» / "Every family tree and line is
-shown"); opened (it stays open across the re-render after a toggle), it lists every family tree (with its counts; a family without a crown notes that it is named under the trees) and every «يلتقي»
+shown"); opened (it stays open across the re-render after a toggle), it lists the special trees first (with their number of Imams; the root's ordinary family is not listed), then every family tree (with its counts; a family without a crown notes that it is named under the trees) and every «يلتقي»
 line, each with a checkbox «تظهر/يظهر في الصفحة الرئيسية» / "Shown on the home page" (saved as in §5.1); a line hidden with its family
 says so, and ticking it shows it anyway (`shownBridges`). The status counts what the keeper hid.
 Paste code(s) → preview → **"Create issue and approve"** (issue-form URL with `&labels=family-tree,approve` or `approve-deletion` — GitHub
@@ -742,6 +767,10 @@ links) and "weekly family news" generator from the changelog · photo tool: pick
   truncation detection, 1 MB inflate cap, describe both languages, kinship both languages (polygamy half-siblings, cousins, in-laws,
   milk ties), names (lineage plain/bin, withheld labels, normalization, skeleton search: Mohamed→محمد, Muhammad, abdulrahman→عبد الرحمن,
   alharbi→الحربي, 3li→علي), dates (partial, hijri, digits), branches, the real data file validates.
+* Special trees (`tests/special-trees.test.mjs`): config parsing (malformed entries, numbering kept), the keeper's config without
+  warnings, the Imams' numbers and order on the real data, the main line and side limbs, the line through جعفر الزكي to زلفى (lineEnd
+  explicit or found), appending a 12th Imam, layoutSpecial without overlaps (both languages, long names, 11/12 Imams, no joined tag, no
+  line), the root's family left out of the ordinary trees / «عائلات أخرى» / «يلتقي» captions, hiding by id or root.
 * i18n: every registered key exists in both languages; no Arabic string starts with a masculine imperative (§7.1).
 * Scripts: check & apply on fixture events with a fake GitHub client: label/comment/unauthorized/destructive/fp mismatch/edited body/
   duplicate hash/skip/force/dependsOn/undo/reject/push conflict retry.
@@ -764,5 +793,5 @@ links) and "weekly family news" generator from the changelog · photo tool: pick
   the request number), owner mode (api.github.com routed to the fake: sign in, a child added from the person dialog is committed at
   once and shown without a proposal, "Apply now", sign out → proposals again; hiding «شجرة آل محمود» and a «يلتقي» line commits
   config.json only, the lines naming آل محمود go with it, and a visitor loading that config does not see them; a family of the «عائلات
-  أخرى» line hidden and shown again; the #/admin "Home page" card; «إخفاء الكنية» from the edit form
+  أخرى» line hidden and shown again; the special tree hidden and shown again; the #/admin "Home page" card; «إخفاء الكنية» from the edit form
   removes the kunya from the person's page and card), and that there are no console errors.

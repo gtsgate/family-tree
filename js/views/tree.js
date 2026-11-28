@@ -16,6 +16,7 @@ import { personPicker } from '../forms/picker.js';
 import { t, register, lang, dir as textDir, fmtNumber, bi } from '../i18n.js';
 import { store } from '../store.js';
 import { nameOf, nameLabel, avatar, badges, yearsOf, lineageOf, emptyState } from '../ui.js';
+import { specialTitleOf } from '../core/special-trees.js';
 
 register({
   en: {
@@ -1244,7 +1245,10 @@ function build(root, params, query) {
     try { history.replaceState(history.state, '', treeHash(rootId, next)); } catch { /* ignore */ }
     ctx.redraw({ query: { ...(next.view ? { view: next.view } : {}), ...(next.dir === 'up' ? { dir: 'up' } : {}) } });
   };
-  const branches = (() => { try { return g.branches(); } catch { return []; } })();
+  // A branch whose head is the root of a special tree (config.json "specialTrees") is called by that tree's title
+  // («شجرة السادة آل البيت») rather than «عائلة محمد (…)».
+  const branches = (() => { try { return g.branches(); } catch { return []; } })()
+    .map((b) => { const title = specialTitleOf(store.config, b.person.id); return title ? { ...b, family: title } : b; });
   const inBranches = branches.some((b) => b.person.id === rootId);
   const branchButtons = branches.length > 1 && branches.length <= 4 && inBranches
     ? h('div', { class: ['segmented', 'tree-seg', 'tree-branches'], attrs: { role: 'group', 'aria-label': t('tree.branch') } },

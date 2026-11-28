@@ -15,7 +15,7 @@ import { t, register, lang, fmtNumber, bi } from '../i18n.js';
 import { store } from '../store.js';
 import { personChip, ownerName, spinner, nameOf, avatar, whatsappUrl, notifyAdded, ownerMode, lineageOf } from '../ui.js';
 import { ownerCard, saveHomeSetting } from '../owner-ui.js';
-import { familyTrees, familyBridges, homeView, bridgeParts, bridgeKey, bridgeToggle, treeHiddenBy, homeHidden, canHideTree, canHideBridge, hasCrown } from './home-tree.js';
+import { familyTrees, familyBridges, homeView, bridgeParts, bridgeKey, bridgeToggle, treeHiddenBy, homeHidden, canHideTree, canHideBridge, hasCrown, homeSpecials, specialHiddenBy } from './home-tree.js';
 import { personPicker } from '../forms/picker.js';
 import { buildGraph } from '../core/graph.js';
 import { validateData, serializeData } from '../core/schema.js';
@@ -127,6 +127,7 @@ register({
     'admin.home.statusHidden': 'Hidden: {n}',
     'admin.home.named': 'Named under the trees (a single line of men, nothing to draw yet)',
     'admin.home.withFamily': 'Hidden with {family} — tick to show it anyway',
+    'admin.home.special': 'A tree of its own: the Imams in their order ({n})',
     'admin.data.download': 'Download family.json',
     'admin.data.downloadHint': 'The published data (revision {rev}, {n} people) as a file — handy as a personal backup.',
     'admin.data.links': 'Useful links',
@@ -239,6 +240,7 @@ register({
     'admin.home.statusHidden': 'المخفيّ: {n}',
     'admin.home.named': 'تُذكر بالاسم تحت الأشجار (خطّ واحد من الرجال، لا أغصان تُرسم بعد)',
     'admin.home.withFamily': 'مخفيّ مع {family}، ويمكن إظهاره رغم ذلك',
+    'admin.home.special': 'شجرة خاصة تضمّ الأئمة بترتيبهم (عددهم {n})',
     'admin.data.download': 'تنزيل family.json',
     'admin.data.downloadHint': 'البيانات المنشورة (النسخة {rev}، عدد الأفراد {n}) في ملف، وهو نسخة احتياطية شخصية مفيدة.',
     'admin.data.links': 'روابط مفيدة',
@@ -759,7 +761,11 @@ function homeCard() {
   const bridges = all.length ? familyBridges(graph, all) : [];
   const home = store.config?.home;
   const hidden = homeHidden(home);
-  const view = homeView(all, bridges, home);
+  // Special trees («شجرة السادة آل البيت») first; their root's family is not listed again as an ordinary tree.
+  const specials = homeSpecials(graph, store.config);
+  const view = homeView(all, bridges, home, specials);
+  const ordinary = all.filter((f) => !specials.some((sp) => [f.head, ...(f.chain || [])].some((p) => p?.id === sp.root.id)));
+  const shownLines = bridges.filter((b) => view.bridges.includes(b) || view.hiddenBridges.includes(b));
   const hiddenTrees = new Set(view.hiddenTrees.map((f) => f.head.id));
   const hiddenLines = new Set(view.hiddenBridges.map(bridgeKey));
   // The page re-renders when the setting changes: keep the keyboard focus on the same toggle.
@@ -794,6 +800,16 @@ function homeCard() {
       toggle(`admin-home-t-${f.head.id}`, t('admin.home.showTree'), shown,
         (on) => (on ? { showTrees: treeHiddenBy(f, hidden) } : { hideTrees: [f.head.id] }), shown && !canHideTree(f)));
   };
+  const specialRow = (sp) => {
+    const shown = !specialHiddenBy(sp, hidden).length;
+    return h('li', { class: ['list-item', 'admin-home-row', 'admin-home-special', shown ? '' : 'is-hidden'], dataset: { head: sp.root.id, special: sp.id } },
+      h('span', { class: 'admin-home-icon', attrs: { 'aria-hidden': 'true' } }, icon(shown ? 'tree' : 'eyeOff', { size: 18 })),
+      h('div', { class: 'admin-home-main' },
+        h('p', { class: 'admin-home-name' }, bi(sp.title)),
+        h('p', { class: 'small muted' }, t('admin.home.special', { n: fmtNumber(sp.imams.length) }))),
+      toggle(`admin-home-t-${sp.root.id}`, t('admin.home.showTree'), shown,
+        (on) => (on ? { showTrees: specialHiddenBy(sp, hidden) } : { hideTrees: [sp.root.id] }), shown && !canHideTree({ head: sp.root })));
+  };
   // A line naming a hidden family is hidden with it unless the keeper ticks it (home.shownBridges; home-tree.js).
   const lineRow = (b) => {
     const key = bridgeKey(b);
@@ -810,7 +826,7 @@ function homeCard() {
   };
   // Low-key: a closed disclosure with a one-line status (the everyday controls are on the home page itself); it
   // stays open across the re-renders that follow a toggle.
-  const nHidden = hiddenTrees.size + view.hiddenBridges.filter((b) => !view.withFamily.has(b)).length; // what the keeper hid
+  const nHidden = hiddenTrees.size + view.hiddenSpecial.length + view.hiddenBridges.filter((b) => !view.withFamily.has(b)).length; // what the keeper hid
   const status = nHidden ? t('admin.home.statusHidden', { n: fmtNumber(nHidden) }) : t('admin.home.statusAll');
   return h('details', {
     class: 'card admin-section admin-home', open: homeOpen,
@@ -824,10 +840,12 @@ function homeCard() {
   h('div', { class: 'stack admin-home-body' },
     h('p', { class: 'small muted' }, t('admin.home.lead')),
     h('h3', { class: 'admin-sub' }, t('admin.home.trees')),
-    all.length ? h('ul', { class: 'list admin-home-list' }, all.map(treeRow)) : h('p', { class: 'small muted' }, t('admin.home.noTrees')),
+    specials.length || ordinary.length
+      ? h('ul', { class: 'list admin-home-list' }, specials.map(specialRow), ordinary.map(treeRow))
+      : h('p', { class: 'small muted' }, t('admin.home.noTrees')),
     h('h3', { class: 'admin-sub' }, t('admin.home.bridges')),
-    bridges.length ? h('ul', { class: 'list admin-home-list' }, bridges.map(lineRow)) : h('p', { class: 'small muted' }, t('admin.home.noBridges')),
-    bridges.length > 3 ? h('p', { class: 'small muted' }, t('admin.home.limit')) : null));
+    shownLines.length ? h('ul', { class: 'list admin-home-list' }, shownLines.map(lineRow)) : h('p', { class: 'small muted' }, t('admin.home.noBridges')),
+    shownLines.length > 3 ? h('p', { class: 'small muted' }, t('admin.home.limit')) : null));
 }
 
 // ---------------------------------------------------------------------------------------------------------------

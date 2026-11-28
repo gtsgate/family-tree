@@ -4,9 +4,10 @@
 // leaf with their FIRST name written inside it. The skeleton is the male line; mothers, wives, daughters and
 // "others" can be added as leaves in their own colour (and outline/pattern, for colour-blind readers).
 //
-//   abstractTree(graph, { lang, home, owner }) → <section> element (call .dispose() when the view goes away)
-//     home  = config.json "home" ({hiddenTrees: [head ids], hiddenBridges: ["<husbandId>|<wifeId>"],
+//   abstractTree(graph, { lang, home, owner, config }) → <section> element (call .dispose() when the view goes away)
+//     home  = config.json "home" ({hiddenTrees: [head ids | special tree ids], hiddenBridges: ["<husbandId>|<wifeId>"],
 //             shownBridges: ["<husbandId>|<wifeId>"]}): hidden trees and «يلتقي» captions are shown to nobody (SPEC §7.2).
+//     config = config.json, for its "specialTrees" (below).
 //     owner = {save(patch)} in owner mode only: small hide buttons on each tree, family name and caption, and a row
 //             listing what is hidden with «إظهار» / "Show" (patch = {hideTrees|showTrees|hideBridges|showBridges|
 //             keepBridges|unkeepBridges: [...]}, see bridgeToggle).
@@ -17,6 +18,12 @@
 // compact line under the trees, «عائلات أخرى: …» / "Other families: …", each name a link to its detailed tree. The
 // test is independent of the leaf options, so toggling "daughters" never moves a family between the two. The phone
 // family switch lists the drawn families only.
+//
+// Special trees (config.json "specialTrees", js/core/special-trees.js; layoutSpecial below): «شجرة السادة آل البيت» comes
+// first — the Prophet ﷺ on the trunk, the Imams numbered on gold name tags, the family's line leaving علي الهادي with a link
+// down to زلفى. Its root heads an ordinary family branch too (عائلة محمد ﷺ, through a daughter): homeView leaves that family out
+// of the drawn trees, the «عائلات أخرى» line and the «يلتقي» captions. It has a row of its own on wide screens; it is first in the
+// phone switch; the keeper hides it like the others (home.hiddenTrees: its id or its root's id).
 //
 // «يلتقي» captions (marriages joining two families), at most three on the page, preferred in this order: between two
 // drawn families, then a drawn and a listed one, then two listed ones. A caption is shown when
@@ -38,7 +45,8 @@ import { h, icon, bdi } from '../dom.js';
 import { t, register, lang as currentLang, bi } from '../i18n.js';
 import { store } from '../store.js';
 import { nameOf, lineageOf, yearsOf, avatar, nameLabel, badges } from '../ui.js';
-import { personName, familyName } from '../core/names.js';
+import { personName, familyName, fullName } from '../core/names.js';
+import { specialTrees as resolveSpecialTrees, specialHideKeys } from '../core/special-trees.js';
 
 register({
   en: {
@@ -87,6 +95,23 @@ register({
     'ht.own.hideFamily': 'Hide {family} from the home page',
     'ht.others': 'Other families:',
     'ht.othersOnly': 'Families:',
+    'ht.lineTo': 'Down to {name} — {gens}',
+    'ht.lineToLead': 'Down to {name}',
+    'ht.imamN': 'Imam no. {n}',
+    'ht.imam.1': 'The first Imam',
+    'ht.imam.2': 'The second Imam',
+    'ht.imam.3': 'The third Imam',
+    'ht.imam.4': 'The fourth Imam',
+    'ht.imam.5': 'The fifth Imam',
+    'ht.imam.6': 'The sixth Imam',
+    'ht.imam.7': 'The seventh Imam',
+    'ht.imam.8': 'The eighth Imam',
+    'ht.imam.9': 'The ninth Imam',
+    'ht.imam.10': 'The tenth Imam',
+    'ht.imam.11': 'The eleventh Imam',
+    'ht.imam.12': 'The twelfth Imam',
+    'ht.special.summary': '{tree}: from {root}, with {imams} in their order.',
+    'ht.special.summaryLine': 'From {from}, the line runs down to {end} over {gens}.',
   },
   ar: {
     'ht.sectionTitle': 'أشجار العائلة',
@@ -134,6 +159,23 @@ register({
     'ht.own.hideFamily': 'إخفاء {family} من الصفحة الرئيسية',
     'ht.others': 'عائلات أخرى:',
     'ht.othersOnly': 'العائلات:',
+    'ht.lineTo': 'إلى {name} — {gens}',
+    'ht.lineToLead': 'إلى {name}',
+    'ht.imamN': 'الإمام رقم {n}',
+    'ht.imam.1': 'الإمام الأول',
+    'ht.imam.2': 'الإمام الثاني',
+    'ht.imam.3': 'الإمام الثالث',
+    'ht.imam.4': 'الإمام الرابع',
+    'ht.imam.5': 'الإمام الخامس',
+    'ht.imam.6': 'الإمام السادس',
+    'ht.imam.7': 'الإمام السابع',
+    'ht.imam.8': 'الإمام الثامن',
+    'ht.imam.9': 'الإمام التاسع',
+    'ht.imam.10': 'الإمام العاشر',
+    'ht.imam.11': 'الإمام الحادي عشر',
+    'ht.imam.12': 'الإمام الثاني عشر',
+    'ht.special.summary': '{tree}: تبدأ من {root}، وتضمّ {imams} بترتيبهم.',
+    'ht.special.summaryLine': 'ومن {from} يمتدّ النسب إلى {end} عبر {gens}.',
   },
 });
 
@@ -153,6 +195,8 @@ registerPlural('ht.women', ['{n} woman', '{n} women'],
   { zero: 'لا نساء', one: 'امرأة واحدة', two: 'امرأتان', few: '{n} نساء', many: '{n} امرأة', other: '{n} امرأة' });
 registerPlural('ht.gens', ['{n} generation', '{n} generations'],
   { zero: 'لا أجيال', one: 'جيل واحد', two: 'جيلان', few: '{n} أجيال', many: '{n} جيلاً', other: '{n} جيل' });
+registerPlural('ht.imams', ['{n} Imam', '{n} Imams'],
+  { zero: 'لا أئمة', one: 'إمام واحد', two: 'إمامان', few: '{n} أئمة', many: '{n} إماماً', other: '{n} إمام' });
 const pluralRules = {};
 function plural(base, n) {
   const l = currentLang();
@@ -393,26 +437,35 @@ export function treeHiddenBy(fam, hidden) {
 }
 
 /**
- * Families and captions as the home page shows them (`fams` = every family, the indexes of `bridges`):
+ * Families and captions as the home page shows them (`fams` = every family, the indexes of `bridges`; `specials` = the special
+ * trees, whose roots' families are left out of everything below except `special` / `hiddenSpecial`):
  * → { trees:        the families the keeper did not hide (drawn or listed)
  *     illustrated:  …of those, the ones with a crown: drawn as trees (and listed in the phone family switch)
  *     others:       …the ones without: named in the «عائلات أخرى» line
  *     hiddenTrees:  the families the keeper hid
  *     bridges:      the captions shown, preferred first (between two drawn families, then one, then none) — unsliced
  *     hiddenBridges: the captions not shown: hidden explicitly, or naming a hidden family (and not shown explicitly)
- *     withFamily:   Set of the hiddenBridges hidden only because one of their families is hidden }
+ *     withFamily:   Set of the hiddenBridges hidden only because one of their families is hidden
+ *     special:      the special trees shown (first on the page), hiddenSpecial: those the keeper hid }
  * See the header comment for the rule.
  */
-export function homeView(fams, bridges, home) {
+export function homeView(fams, bridges, home, specials = []) {
   const hidden = homeHidden(home);
+  // A special tree's root heads an ordinary family branch too (عائلة محمد ﷺ): that family is the special tree,
+  // never also an ordinary tree, a name of the «عائلات أخرى» line or a family of a «يلتقي» caption.
+  const roots = new Set(specials.map((s) => s.root.id));
+  const isSpecial = (f) => [f.head, ...(f.chain || [])].some((p) => p && roots.has(p.id));
+  const special = new Set(fams.filter(isSpecial).map((f) => f.index));
+  const ordinary = fams.filter((f) => !special.has(f.index));
   const isHidden = (f) => treeHiddenBy(f, hidden).length > 0;
-  const famHidden = new Set(fams.filter(isHidden).map((f) => f.index));
-  const trees = fams.filter((f) => !famHidden.has(f.index));
+  const famHidden = new Set(ordinary.filter(isHidden).map((f) => f.index));
+  const trees = ordinary.filter((f) => !famHidden.has(f.index));
   const drawn = new Set(trees.filter(hasCrown).map((f) => f.index));
   const withFamily = new Set();
   const shown = [];
   const hiddenBridges = [];
   for (const b of bridges) {
+    if (special.has(b.from) || special.has(b.to)) continue;
     const byFamily = famHidden.has(b.from) || famHidden.has(b.to);
     if (bridgeHiddenBy(b, hidden).length) hiddenBridges.push(b);
     else if (byFamily && !bridgeShownBy(b, hidden).length) { hiddenBridges.push(b); withFamily.add(b); } else shown.push(b);
@@ -426,11 +479,23 @@ export function homeView(fams, bridges, home) {
     trees,
     illustrated: trees.filter(hasCrown),
     others: trees.filter((f) => !hasCrown(f)),
-    hiddenTrees: fams.filter((f) => famHidden.has(f.index)),
+    hiddenTrees: ordinary.filter((f) => famHidden.has(f.index)),
     bridges: shown,
     hiddenBridges,
     withFamily,
+    special: specials.filter((sp) => !specialHiddenBy(sp, hidden).length),
+    hiddenSpecial: specials.filter((sp) => specialHiddenBy(sp, hidden).length > 0),
   };
+}
+
+/** The entries of config.home.hiddenTrees that hide a special tree: its id ("ahl-al-bayt") or its root's id. */
+export function specialHiddenBy(sp, hidden) {
+  return specialHideKeys(sp).filter((k) => hidden.trees.has(k));
+}
+
+/** The special trees of config.json ("specialTrees") found in the data — js/core/special-trees.js. */
+export function homeSpecials(graph, config) {
+  try { return resolveSpecialTrees(graph, config); } catch { return []; }
 }
 
 /**
@@ -845,6 +910,281 @@ export function layoutFamily(fam, { rtl, lang: l }) {
   return { fam, items: [...all, ...sideLeaves], wood, twigs, trunk, roots, bark, names, trunkW, trunkH, crownR, bbox };
 }
 
+// ---------------------------------------------------------------------------------------------------------
+// Special trees (config.json "specialTrees", js/core/special-trees.js) — «شجرة السادة آل البيت»: the trunk carries
+// the root (the Prophet ﷺ) with his honorific; at the top of the trunk the first Imam joined with his wife (the
+// root's daughter) in one name tag; from there the Imams rise along a winding leader in their order, each a gold
+// name tag with his number; an Imam who is not on the main line (الحسن المجتبى) is a side limb of his father; the
+// family's own line leaves the Imam it descends from (علي الهادي) on a side branch carrying its first man (جعفر
+// الزكي) and a small link down to the person it reaches (زلفى الريس — n generations), without drawing them.
+
+const GOLD_FS = 12.5;
+const GOLD_H = 24;
+const SUB_FS = 9.5;
+const LINK_FS = 10.5;
+const SPINE_STEP = 37; // spacing of the Imams on the leader
+const SPINE_AMP = 24; // the leader winds this far left and right of the centre
+const FORK_Y = -18; // the joined name tag, on the top of the trunk
+
+/** An Imam's number badge: Arabic-Indic digits in Arabic (١–١٢), Western digits in English. */
+export function imamNumber(n, l = currentLang()) {
+  const s = String(n);
+  return l === 'ar' ? s.replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]) : s;
+}
+
+/**
+ * `text` in as few lines as fit `room` (a single word may exceed it), balanced: of the ways to break it into that
+ * many lines, the one whose widest line is narrowest («صلى الله عليه / وآله وسلم»).
+ */
+function wrapTo(text, size, room, weight = 700) {
+  const words = String(text).split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  const width = (ws) => textWidth(ws.join(' '), size, weight);
+  let best = null;
+  const split = (from, k, acc) => { // every way to cut words[from…] into k lines
+    if (k === 1) {
+      const lines = [...acc, words.slice(from)];
+      const w = Math.max(...lines.map(width));
+      if (!best || w < best.w) best = { w, lines };
+      return;
+    }
+    for (let i = from + 1; i <= words.length - k + 1; i++) split(i, k - 1, [...acc, words.slice(from, i)]);
+  };
+  for (let k = 1; k <= Math.min(words.length, 5); k++) {
+    best = null;
+    split(0, k, []);
+    if (best.w <= room || k === Math.min(words.length, 5)) return best.lines.map((ws) => ws.join(' '));
+  }
+  return [words.join(' ')];
+}
+
+/** The text of the link at the end of the family's line: «إلى زلفى الريس — ٢٨ جيلاً». */
+function lineLinkText(end, gens, l) {
+  const name = (() => { try { return fullName(end, l, store.working) || leafName(end, l); } catch { return leafName(end, l); } })();
+  return { name, gens: plural('ht.gens', gens), full: t('ht.lineTo', { name, gens: plural('ht.gens', gens) }), lead: t('ht.lineToLead', { name }) };
+}
+
+/**
+ * Lay out a special tree (`fam.special` from specialTrees()). Same coordinates and output as layoutFamily (trunk top
+ * at (0,0), y down), with item kinds 'tag' (gold: an Imam, `n` = his number), 'couple' (two `parts`), 'deco'
+ * (an ornamental leaf, no person) and 'link' (to the detailed tree).
+ */
+export function layoutSpecial(fam, { rtl, lang: l }) {
+  const s = fam.special;
+  const first = rtl ? 1 : -1; // the side of the first-born: the right in Arabic, the left in English
+  const grid = new Grid(48);
+  const items = [];
+  const wood = [];
+  const twigs = [];
+  const boxOf = (it, x, y, pad = 0) => obb(x, y, it.w + 6 + pad * 2, it.h + 6 + pad * 2);
+  const free = (it, x, y, pad = 0) => !grid.hits(boxOf(it, x, y, pad));
+  const put = (it, x, y) => { it.x = x; it.y = y; grid.add(boxOf(it, x, y)); items.push(it); return it; };
+
+  // Trunk: the root's name, and under it his honorific (his nickname) in small text.
+  const root = s.root;
+  const rootName = leafName(root, l);
+  const honor = (root.nameStatus || 'known') === 'known' && !root.hideKunya ? bi(root.nickname, l) : '';
+  const nameW = textWidth(rootName, TRUNK_FS);
+  const trunkW = Math.round(clamp((nameW + 6) / 0.8, 96, 150));
+  const room = trunkW * 0.8 - 6;
+  const fs = nameW > room ? Math.max(10, TRUNK_FS * room / nameW) : TRUNK_FS;
+  const sub = honor ? wrapTo(honor, SUB_FS, room, 600) : [];
+  const subWide = Math.max(0, ...sub.map((x) => textWidth(x, SUB_FS, 600)));
+  const subFs = subWide > room ? Math.max(7.5, SUB_FS * room / subWide) : SUB_FS;
+  const names = [{ p: root, lines: [rootName], fs, y: 40, sub, subFs }];
+  const subY = (j) => 40 + fs * 0.5 + 6 + subFs * 0.5 + j * (subFs + 4);
+  names[0].subY = sub.map((_, j) => subY(j));
+  const trunkH = Math.round(clamp((sub.length ? subY(sub.length - 1) + subFs * 0.5 : 40 + fs * 0.5) + 44, 120, 210));
+  grid.add(obb(0, trunkH / 2 + 4, trunkW + 8, trunkH - 4));
+
+  // Gold name tags: [number badge][name] in reading order (`tx` / `bx` = text / badge centre inside the tag).
+  const at = (w) => (v) => (rtl ? w / 2 - v : v - w / 2); // reading position → x inside a tag of width w
+  const goldTag = (node) => {
+    const text = leafName(node.p, l);
+    const tw = textWidth(text, GOLD_FS);
+    const w = tw + 35;
+    const u = at(w);
+    return { kind: 'tag', gold: true, node, p: node.p, n: node.n, cat: 'man', text, w, h: GOLD_H, tx: u(24 + tw / 2), bx: u(11) };
+  };
+  const plainTag = (p) => {
+    const text = leafName(p, l);
+    return { kind: 'tag', p, cat: p.gender === 'f' ? 'daughter' : 'man', text, w: textWidth(text, TAG_FS) + 22, h: 22, tx: 0 };
+  };
+
+  // The first Imam with his wife, the root's daughter: «علي بن أبي طالب · فاطمة الزهراء» (one tag, two names).
+  const f0 = s.first;
+  let base = null;
+  if (f0?.spouse) {
+    const a = { p: f0.p, n: f0.n, cat: 'man', text: leafName(f0.p, l) };
+    const b = { p: f0.spouse, n: 0, cat: f0.spouse.gender === 'm' ? 'man' : 'daughter', text: leafName(f0.spouse, l) };
+    a.tw = textWidth(a.text, GOLD_FS);
+    b.tw = textWidth(b.text, GOLD_FS);
+    const w = 24 + a.tw + 18 + b.tw + 11;
+    const u = at(w);
+    const sep = 24 + a.tw + 9;
+    Object.assign(a, { tx: u(24 + a.tw / 2), bx: u(11), x0: Math.min(u(0), u(sep)), x1: Math.max(u(0), u(sep)) });
+    Object.assign(b, { tx: u(sep + 9 + b.tw / 2), x0: Math.min(u(sep), u(w)), x1: Math.max(u(sep), u(w)) });
+    base = { kind: 'couple', gold: true, node: f0, parts: [a, b], p: f0.p, n: f0.n, cat: 'man', w, h: GOLD_H, sx: u(sep), text: `${a.text} · ${b.text}` };
+  } else if (f0) base = goldTag(f0);
+  const itemOfNode = new Map();
+  if (base) itemOfNode.set(f0, put(base, 0, FORK_Y));
+
+  // The main line: the Imams one above the other, alternately left and right of a winding leader.
+  const spine = base ? [base] : [];
+  let y = FORK_Y - 58;
+  s.spine.slice(1).forEach((node, i) => {
+    const j = i + 1;
+    const it = goldTag(node);
+    const x = (j % 2 ? -first : first) * (j === 1 ? SPINE_AMP * 1.6 : SPINE_AMP);
+    let yy = y;
+    for (let g = 0; g < 30 && !free(it, x, yy); g++) yy -= 4;
+    itemOfNode.set(node, put(it, x, yy));
+    spine.push(it);
+    y = yy - SPINE_STEP;
+  });
+
+  // Imams off the main line (الحسن المجتبى): a side limb of their father, on the other side of the leader.
+  const sideOf = (it) => Math.sign(it.x) || first;
+  const limbs = [];
+  const placeOff = (node, parent) => {
+    const idx = spine.indexOf(parent);
+    const next = idx >= 0 ? spine[idx + 1] : null;
+    const side = next ? -sideOf(next) || first : sideOf(parent);
+    const it = goldTag(node);
+    const y0 = next ? next.y + 8 : parent.y - SPINE_STEP;
+    let spot = null;
+    for (let dy = 0; dy <= 120 && !spot; dy += 6) {
+      for (let dx = 0; dx <= 260; dx += 4) {
+        const x = parent.x * (next ? 0 : 1) + side * (it.w / 2 + 12 + dx);
+        if (free(it, x, y0 - dy, 6)) { spot = [x, y0 - dy]; break; }
+      }
+    }
+    if (!spot) return;
+    itemOfNode.set(node, put(it, spot[0], spot[1]));
+    limbs.push([parent, it]);
+    for (const k of node.kids) if (!s.spine.includes(k)) placeOff(k, it);
+  };
+  for (const node of s.spine) for (const k of node.kids) if (!s.spine.includes(k)) placeOff(k, itemOfNode.get(node));
+
+  // The family's own line: a side branch of the Imam it descends from, carrying its first man, then the link.
+  let line = null;
+  let link = null;
+  const lineAt = s.line ? itemOfNode.get(s.line.at) : null;
+  if (lineAt) {
+    const side = sideOf(lineAt);
+    const it = plainTag(s.line.from);
+    let spot = null;
+    for (let dy = 0; dy <= 80 && !spot; dy += 4) {
+      for (let dx = 0; dx <= 200; dx += 4) {
+        const x = lineAt.x + side * (lineAt.w / 2 + it.w / 2 + 14 + dx);
+        if (free(it, x, lineAt.y + 4 - dy, 5)) { spot = [x, lineAt.y + 4 - dy]; break; }
+      }
+    }
+    if (spot) {
+      line = put(it, spot[0], spot[1]);
+      line.lineFrom = true;
+      if (s.line.end && s.line.gens > 0) {
+        const txt = lineLinkText(s.line.end, s.line.gens, l);
+        const w1 = textWidth(txt.lead, LINK_FS, 700);
+        const w2 = textWidth(txt.gens, LINK_FS - 1, 600);
+        const lk = {
+          kind: 'link', p: s.line.end, gens: s.line.gens, text: txt.full, lines: [txt.lead, txt.gens],
+          w: Math.max(w1, w2) + 40, h: 38, href: `#/tree/${encodeURIComponent(root.id)}?focus=${encodeURIComponent(s.line.end.id)}`,
+        };
+        // Up and outwards from that man: the line goes on growing, out of the picture.
+        let lspot = null;
+        for (let dy = 34; dy <= 140 && !lspot; dy += 4) {
+          for (let dx = 0; dx <= 120; dx += 4) {
+            const x = line.x + side * (lk.w / 2 - line.w / 2 + 12 + dx);
+            if (free(lk, x, line.y - dy, 4)) { lspot = [x, line.y - dy]; break; }
+          }
+        }
+        if (lspot) link = put(lk, lspot[0], lspot[1]);
+      }
+    }
+  }
+
+  // Ornamental leaves (no names): small sprigs at the outer end of the name tags and a bud at the top of the leader.
+  const deco = (from, bx, by, deg, L = 22, H = 11) => {
+    const a = deg * DEG;
+    const axis = [Math.cos(a), -Math.sin(a)];
+    const c = [bx + axis[0] * L / 2, by + axis[1] * L / 2];
+    const box = obb(c[0], c[1], L * 0.94 + 3, H * 0.86 + 3, Math.atan2(axis[1], axis[0]));
+    if (grid.hits(box)) return null;
+    grid.add(box);
+    const it = { kind: 'deco', L, H, axis, base: [bx, by], x: c[0], y: c[1], ang: Math.atan2(axis[1], axis[0]), depth: 1 };
+    items.push(it);
+    if (from) {
+      const dist = Math.hypot(bx - from[0], by - from[1]);
+      twigs.push({ d: taper(from, [from[0] + (bx - from[0]) * 0.4, from[1] + (by - from[1]) * 0.4], [bx - axis[0] * dist * 0.25, by - axis[1] * dist * 0.25], [bx, by], 2.4, 1.1), depth: 1 });
+    }
+    return it;
+  };
+  const sprig = (it, sgn) => {
+    const ex = it.x + sgn * (it.w / 2 + 9); // clear of the tag, tilted leaves included
+    const from = [it.x + sgn * (it.w / 2 - 8), it.y];
+    const out = sgn > 0 ? 0 : 180; // outwards; then tilted up (a little) and down (less)
+    deco(from, ex, it.y - 3, out + sgn * 30, 24, 12);
+    deco(from, ex + sgn * 10, it.y + 7, out - sgn * 20, 19, 10);
+  };
+  for (const it of [...spine.slice(1), ...limbs.map((x) => x[1])]) sprig(it, sideOf(it));
+  if (base) { sprig(base, 1); sprig(base, -1); }
+  if (line) sprig(line, sideOf(line));
+
+  // The leader: a tapered curve through the Imams of the main line (hidden under their tags), up to a bud.
+  const top = spine[spine.length - 1];
+  const tip = top ? [top.x * 0.1, top.y - 30] : [0, FORK_Y - 30];
+  const pts = [[0, 6], ...spine.map((it, i) => [i ? it.x * 0.38 : 0, it.y]), tip];
+  const wBase = trunkW * 0.3;
+  const widthAt = (i) => { const f = i / (pts.length - 1); return wBase * (1 - f) ** 1.15 + 2 * f; };
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[Math.min(pts.length - 1, i + 2)];
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    wood.push({ d: taper(p1, c1, c2, p2, widthAt(i), widthAt(i + 1)), depth: 0 });
+  }
+  if (top) {
+    deco(tip, tip[0], tip[1] - 2, 90, 21, 10.5);
+    for (const sgn of [1, -1]) deco(tip, tip[0] + sgn * 4, tip[1] + 12, 90 - sgn * 48, 18, 9.5);
+  }
+  // Side limbs (curving up and out of the leader) and the family's line.
+  const limb = (S, E, w0, w1, depth = 1) => {
+    const dist = Math.hypot(E[0] - S[0], E[1] - S[1]) || 1;
+    const d = [(E[0] - S[0]) / dist, (E[1] - S[1]) / dist];
+    wood.push({ d: taper(S, [S[0] + d[0] * dist * 0.2, S[1] - dist * 0.35], [E[0] - d[0] * dist * 0.35, E[1] - d[1] * dist * 0.1], E, w0, w1), depth });
+  };
+  for (const [parent, it] of limbs) {
+    const S = parent === base ? [sideOf(it) * Math.min(base.w / 4, 40), FORK_Y + 2] : [parent.x, parent.y];
+    limb(S, [it.x, it.y], parent === base ? trunkW * 0.2 : 6, parent === base ? trunkW * 0.1 : 3.5);
+  }
+  if (line) limb([lineAt.x, lineAt.y], [line.x, line.y], 6, 3.4, 2);
+  if (line && link) {
+    const S = [line.x, line.y];
+    const E = [link.x, link.y];
+    const dist = Math.hypot(E[0] - S[0], E[1] - S[1]) || 1;
+    twigs.push({ d: taper(S, [S[0] + (E[0] - S[0]) * 0.1, S[1] - dist * 0.45], [E[0] - (E[0] - S[0]) * 0.4, E[1] + dist * 0.2], E, 3, 1.6), depth: 2 });
+  }
+
+  // Reading / keyboard order: the Imams by their numbers, then the family's line and its link.
+  const rank = (it) => (it.kind === 'deco' ? 0 : it.n ? it.n : it.kind === 'link' ? 1001 : 1000);
+  items.sort((a, b) => rank(a) - rank(b));
+
+  const { trunk, roots, bark } = trunkParts(trunkW, trunkH);
+  const tw2 = trunkW / 2;
+  let minX = -tw2 * 3.2; let maxX = tw2 * 3.2; let minY = 0; const maxY = trunkH + 34;
+  for (const it of items) {
+    const ex = it.kind === 'deco' ? it.L / 2 + 4 : it.w / 2 + 6;
+    const ey = it.kind === 'deco' ? it.L / 2 + 4 : it.h / 2 + 6;
+    minX = Math.min(minX, it.x - ex); maxX = Math.max(maxX, it.x + ex); minY = Math.min(minY, it.y - ey);
+  }
+  const pad = 14;
+  const bbox = { x: minX - pad, y: minY - pad, w: maxX - minX + pad * 2, h: maxY - minY + pad };
+  return { fam, special: s, rtl, items, wood, twigs, trunk, roots, bark, names, trunkW, trunkH, crownR: 0, bbox, link };
+}
+
 /** Trunk outline (narrower at the fork, rounded and hidden under the limbs, widening to a flared base), roots, bark. */
 function trunkParts(trunkW, H) {
   const tw2 = trunkW / 2;
@@ -934,6 +1274,10 @@ function treeSvg(lay, { focusAll = false, animate = false, label = '' } = {}) {
     sv('filter', { id: `${id}-soft`, x: '-20%', y: '-20%', width: '140%', height: '140%' }, sv('feGaussianBlur', { stdDeviation: 9 })),
     sv('pattern', { id: `${id}-dots`, width: 4.5, height: 4.5, patternUnits: 'userSpaceOnUse' }, sv('circle', { cx: 2.25, cy: 2.25, r: 0.85, class: 'ht-pat' })),
     sv('pattern', { id: `${id}-hatch`, width: 5, height: 5, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, sv('rect', { x: 0, y: 0, width: 1.3, height: 5, class: 'ht-pat' })),
+    lay.special ? sv('linearGradient', { id: `${id}-gold`, x1: 0, y1: 0, x2: 0, y2: 1 },
+      sv('stop', { offset: '0%', class: 'ht-gold-a' }), sv('stop', { offset: '55%', class: 'ht-gold-b' }), sv('stop', { offset: '100%', class: 'ht-gold-c' })) : null,
+    lay.special ? sv('linearGradient', { id: `${id}-g-deco`, x1: 0, y1: 0, x2: 0, y2: 1 },
+      sv('stop', { offset: '0%', class: 'ht-deco-a' }), sv('stop', { offset: '100%', class: 'ht-deco-b' })) : null,
     ...grads);
   svg.appendChild(defs);
 
@@ -949,7 +1293,11 @@ function treeSvg(lay, { focusAll = false, animate = false, label = '' } = {}) {
     const canopy = sv('g', { class: 'ht-canopy', 'aria-hidden': 'true', filter: `url(#${id}-soft)` });
     for (const it of lay.items) {
       if (it.side) continue;
-      const rr = it.kind === 'tag' ? 34 : 26 + it.L * 0.34;
+      if (it.kind === 'couple' || it.kind === 'link') {
+        for (const f of [-0.3, 0.3]) canopy.appendChild(sv('circle', { cx: r1(it.x + it.w * f), cy: r1(it.y), r: r1(Math.max(26, it.w * 0.24)) }));
+        continue;
+      }
+      const rr = it.kind === 'tag' ? 34 : it.kind === 'deco' ? 16 + it.L * 0.3 : 26 + it.L * 0.34;
       canopy.appendChild(sv('circle', { cx: r1(it.x), cy: r1(it.y), r: r1(rr) }));
     }
     svg.appendChild(canopy);
@@ -964,9 +1312,55 @@ function treeSvg(lay, { focusAll = false, animate = false, label = '' } = {}) {
 
   const leaves = sv('g', { class: 'ht-leaves' });
   const tags = sv('g', { class: 'ht-tags' });
+  const pill = (w, hh, fill) => [
+    sv('rect', { class: 'ht-tag-shadow', x: r1(-w / 2), y: r1(-hh / 2 + 1.6), width: r1(w), height: r1(hh), rx: r1(hh / 2) }),
+    sv('rect', { class: 'ht-tag-bg', x: r1(-w / 2), y: r1(-hh / 2), width: r1(w), height: r1(hh), rx: r1(hh / 2), style: fill ? `fill:${fill}` : null }),
+  ];
+  const badge = (it) => (it.n ? sv('g', { class: 'ht-badge', 'aria-hidden': 'true' },
+    sv('circle', { cx: r1(it.bx), cy: 0, r: 8 }),
+    sv('text', { x: r1(it.bx), y: 0, dy: '0.36em', 'text-anchor': 'middle', 'font-size': 10.5 }, imamNumber(it.n))) : null);
+  const goldFill = `url(#${id}-gold)`;
+  const statusOf = (p) => [store.isCreated(p.id) ? `is-${store.pendingKind(p.id) || 'draft'}` : '', store.me === p.id ? 'is-me' : ''];
   lay.items.forEach((it, k) => {
-    const kind = store.isCreated(it.p.id) ? (store.pendingKind(it.p.id) || 'draft') : null;
-    const cls = ['ht-item', it.kind === 'tag' ? 'ht-tag' : 'ht-leaf', CAT_CLASS[it.cat], kind ? `is-${kind}` : '', store.me === it.p.id ? 'is-me' : ''].filter(Boolean).join(' ');
+    if (it.kind === 'deco') {
+      // An ornamental leaf of a special tree: no person, not interactive.
+      const deg = Math.atan2(it.axis[1], it.axis[0]) / DEG;
+      leaves.appendChild(sv('g', { class: 'ht-deco', 'aria-hidden': 'true', transform: `translate(${r1(it.base[0])} ${r1(it.base[1])}) rotate(${r1(deg)})` },
+        sv('g', { class: 'ht-leaf-in', style: `--d:${it.depth || 1}` },
+          sv('path', { class: 'ht-deco-shape', d: leafPath(it.L, it.H), fill: `url(#${id}-g-deco)` }),
+          sv('path', { class: 'ht-deco-rib', d: `M2 0H${r1(it.L - 4)}` }))));
+      return;
+    }
+    if (it.kind === 'link') {
+      // The family's line goes on: a link to the detailed tree, focused on the person it leads to.
+      const chev = lay.rtl ? -1 : 1; // points the way of reading, at the end of the text
+      const cx = chev * (it.w / 2 - 12);
+      tags.appendChild(sv('a', { class: 'ht-link', href: it.href, 'aria-label': it.text, transform: `translate(${r1(it.x)} ${r1(it.y)})` },
+        sv('title', null, it.text),
+        sv('rect', { class: 'ht-link-shadow', x: r1(-it.w / 2), y: r1(-it.h / 2 + 1.6), width: r1(it.w), height: r1(it.h), rx: 12 }),
+        sv('rect', { class: 'ht-link-bg', x: r1(-it.w / 2), y: r1(-it.h / 2), width: r1(it.w), height: r1(it.h), rx: 12 }),
+        sv('text', { class: 'ht-link-text', x: r1(-chev * 6), y: -7, dy: '0.34em', 'text-anchor': 'middle', 'font-size': LINK_FS, direction: lay.rtl ? 'rtl' : 'ltr' }, it.lines[0]),
+        sv('text', { class: 'ht-link-sub', x: r1(-chev * 6), y: 8, dy: '0.34em', 'text-anchor': 'middle', 'font-size': LINK_FS - 1, direction: lay.rtl ? 'rtl' : 'ltr' }, it.lines[1]),
+        sv('path', { class: 'ht-link-chev', d: `M${r1(cx - chev * 3)} -5L${r1(cx + chev * 2)} 0L${r1(cx - chev * 3)} 5`, 'aria-hidden': 'true' })));
+      return;
+    }
+    if (it.kind === 'couple') {
+      // One gold tag, two names, each its own button (the first Imam and his wife, the root's daughter).
+      const g = sv('g', { class: ['ht-tag', 'ht-couple', 'ht-gold'].join(' '), transform: `translate(${r1(it.x)} ${r1(it.y)})` },
+        ...pill(it.w, it.h, goldFill),
+        sv('circle', { class: 'ht-couple-sep', cx: r1(it.sx), cy: 0, r: 1.5, 'aria-hidden': 'true' }),
+        it.parts.map((part, j) => sv('g', {
+          class: ['ht-item', 'ht-half', CAT_CLASS[part.cat], ...statusOf(part.p)].filter(Boolean).join(' '),
+          'data-k': `${k}.${j}`, tabindex: 0, role: 'button', 'aria-haspopup': 'dialog', 'aria-label': ariaOf({ ...part, p: part.p }),
+        },
+        sv('title', null, nameOf(part.p)),
+        sv('rect', { class: 'ht-half-hit', x: r1(part.x0 + (j ? 1 : 0)), y: r1(-it.h / 2 + 1.5), width: r1(part.x1 - part.x0 - 1), height: r1(it.h - 3), rx: r1(it.h / 2 - 1.5) }),
+        badge(part),
+        sv('text', { class: 'ht-tag-text', x: r1(part.tx), y: 0, dy: '0.34em', 'text-anchor': 'middle', 'font-size': GOLD_FS }, part.text))));
+      tags.appendChild(g);
+      return;
+    }
+    const cls = ['ht-item', it.kind === 'tag' ? 'ht-tag' : 'ht-leaf', CAT_CLASS[it.cat], it.gold ? 'ht-gold' : '', it.lineFrom ? 'ht-line-from' : '', ...statusOf(it.p)].filter(Boolean).join(' ');
     const focusable = it.kind === 'tag' || focusAll;
     const common = {
       class: cls,
@@ -980,9 +1374,9 @@ function treeSvg(lay, { focusAll = false, animate = false, label = '' } = {}) {
     if (it.kind === 'tag') {
       const g = sv('g', { ...common, transform: `translate(${r1(it.x)} ${r1(it.y)})` },
         sv('title', null, nameOf(it.p)),
-        sv('rect', { class: 'ht-tag-shadow', x: r1(-it.w / 2), y: r1(-it.h / 2 + 1.6), width: r1(it.w), height: r1(it.h), rx: r1(it.h / 2) }),
-        sv('rect', { class: 'ht-tag-bg', x: r1(-it.w / 2), y: r1(-it.h / 2), width: r1(it.w), height: r1(it.h), rx: r1(it.h / 2) }),
-        sv('text', { class: 'ht-tag-text', x: 0, y: 0, dy: '0.34em', 'text-anchor': 'middle', 'font-size': TAG_FS }, it.text));
+        ...pill(it.w, it.h, it.gold ? goldFill : null),
+        it.gold ? badge(it) : null,
+        sv('text', { class: 'ht-tag-text', x: r1(it.tx || 0), y: 0, dy: '0.34em', 'text-anchor': 'middle', 'font-size': it.gold ? GOLD_FS : TAG_FS }, it.text));
       tags.appendChild(g);
       return;
     }
@@ -1014,19 +1408,27 @@ function treeSvg(lay, { focusAll = false, animate = false, label = '' } = {}) {
     names.appendChild(sv('g', {
       class: ['ht-item', 'ht-trunk-name', i === 0 ? 'is-top' : ''].join(' ').trim(),
       'data-k': `t${i}`, tabindex: 0, role: 'button', 'aria-haspopup': 'dialog',
-      'aria-label': i === lay.names.length - 1 ? `${nameOf(n.p)} — ${t('ht.role.founder')}` : nameOf(n.p),
+      'aria-label': i === lay.names.length - 1 && !lay.special ? `${nameOf(n.p)} — ${t('ht.role.founder')}` : nameOf(n.p),
     },
     sv('title', null, nameOf(n.p)),
-    sv('rect', { class: 'ht-hit', x: r1(-lay.trunkW * 0.4), y: r1(n.y - n.fs * 0.85), width: r1(lay.trunkW * 0.8), height: r1(n.lines.length * (n.fs + 6)) }),
-    n.lines.map((line, j) => sv('text', { x: 0, y: r1(n.y + j * (n.fs + 6)), dy: '0.3em', 'text-anchor': 'middle', 'font-size': r1(n.fs) }, line))));
+    sv('rect', { class: 'ht-hit', x: r1(-lay.trunkW * 0.4), y: r1(n.y - n.fs * 0.85), width: r1(lay.trunkW * 0.8), height: r1(n.lines.length * (n.fs + 6) + (n.sub || []).length * ((n.subFs || 0) + 4)) }),
+    n.lines.map((line, j) => sv('text', { x: 0, y: r1(n.y + j * (n.fs + 6)), dy: '0.3em', 'text-anchor': 'middle', 'font-size': r1(n.fs) }, line)),
+    // a special tree's root: his honorific in small text under the name
+    (n.sub || []).map((line, j) => sv('text', { class: 'ht-honor', x: 0, y: r1(n.subY[j]), dy: '0.3em', 'text-anchor': 'middle', 'font-size': r1(n.subFs) }, line))));
   });
   svg.appendChild(names);
   return svg;
 }
 
 function ariaOf(it) {
+  const sep = currentLang() === 'ar' ? '، ' : ', ';
   const y = yearsOf(it.p);
-  return y ? `${nameOf(it.p)}${currentLang() === 'ar' ? '، ' : ', '}${y}` : nameOf(it.p);
+  return [nameOf(it.p), it.n ? imamRole(it.n) : '', y].filter(Boolean).join(sep);
+}
+
+/** «الإمام الرابع» / "The fourth Imam" (the role line of an Imam's popover). */
+export function imamRole(n) {
+  return n >= 1 && n <= 12 ? t(`ht.imam.${n}`) : t('ht.imamN', { n });
 }
 
 /** Small leaf swatch for the legend chips. */
@@ -1064,6 +1466,7 @@ function openPop(host, anchor, item, fam, { focus = false } = {}) {
   const y = yearsOf(p);
   let role = '';
   if (item.founder) role = t('ht.role.founder');
+  else if (item.n) role = imamRole(item.n);
   else if ((item.cat === 'mother' || item.cat === 'wife') && personName(p, currentLang())) role = t('ht.role.wife', { name: lineageOf(item.rel, { depth: 2 }) });
   else if (item.husband) role = t('ht.role.husband', { name: lineageOf(item.rel, { depth: 2 }) });
   const bs = badges(p);
@@ -1111,7 +1514,12 @@ function itemOf(lay, el) {
   if (k.startsWith('t')) {
     const i = Number(k.slice(1));
     const n = lay.names[i];
-    return n ? { p: n.p, cat: 'man', founder: i === lay.names.length - 1 } : null;
+    return n ? { p: n.p, cat: 'man', founder: !lay.special && i === lay.names.length - 1 } : null;
+  }
+  if (k.includes('.')) { // one of the two names of a joined tag
+    const [a, b] = k.split('.').map(Number);
+    const part = lay.items[a]?.parts?.[b];
+    return part ? { p: part.p, cat: part.cat, n: part.n } : null;
   }
   return lay.items[Number(k)] || null;
 }
@@ -1196,7 +1604,10 @@ function openViewer(lay, title, { at = null, opener = null } = {}) {
     pts.delete(e.pointerId);
     if (pts.size < 2) pinch = null;
     if (pts.size === 0 && moved <= 6 && e.type === 'pointerup') {
-      const el = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('[data-k]');
+      const hit = document.elementFromPoint(e.clientX, e.clientY);
+      const go = hit?.closest?.('a.ht-link');
+      if (go) { close(); location.hash = go.getAttribute('href'); return; } // (the pointer capture keeps the link's own click away)
+      const el = hit?.closest?.('[data-k]');
       const item = el && itemOf(lay, el);
       if (item) openPop(surface, el, item, lay.fam);
       else closePop();
@@ -1242,9 +1653,11 @@ function openViewer(lay, title, { at = null, opener = null } = {}) {
     dlg.remove();
     document.body.classList.remove('modal-open');
     removeEventListener('resize', onResize);
+    removeEventListener('hashchange', close);
     if (opener && opener.isConnected) opener.focus({ preventScroll: true });
   };
   const onResize = () => { fit(); apply(); };
+  addEventListener('hashchange', close); // a link followed from the viewer (popover, the family's line) closes it
   dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
   document.body.appendChild(dlg);
   document.body.classList.add('modal-open');
@@ -1277,7 +1690,8 @@ const narrow = () => { try { return matchMedia('(max-width: 700px)').matches; } 
  */
 function ownerHiddenRow(view, all, home, save) {
   const lines = view.hiddenBridges.filter((b) => !view.withFamily.has(b));
-  if (!view.hiddenTrees.length && !lines.length) return null;
+  const specials = view.hiddenSpecial || [];
+  if (!view.hiddenTrees.length && !lines.length && !specials.length) return null;
   const hidden = homeHidden(home);
   const item = (label, patch, data, back) => h('li', { class: 'ht-own-item' },
     h('span', { class: 'ht-own-label' }, label),
@@ -1291,6 +1705,8 @@ function ownerHiddenRow(view, all, home, save) {
     h('p', { class: 'ht-own-head small', title: t('ht.own.hiddenNote') },
       icon('key', { size: 14 }), h('span', null, t('ht.own.hidden'))),
     h('ul', { class: 'ht-own-list' },
+      specials.map((sp) => item(bi(sp.title), { showTrees: specialHiddenBy(sp, hidden) },
+        { head: sp.root.id }, `.ht-own-hide[data-head="${sp.root.id}"]`)),
       view.hiddenTrees.map((f) => item(hasCrown(f) ? t('ht.treeOf', { family: bi(f.family) }) : bi(f.family), { showTrees: treeHiddenBy(f, hidden) },
         { head: f.head.id }, `.ht-own-hide[data-head="${f.head.id}"]`)),
       lines.map((b) => item(t('ht.own.marriage', { husband: shortName(b.husband), wife: shortName(b.wife) }), bridgeToggle(b, all, home, true),
@@ -1351,7 +1767,7 @@ function ownerSaver(owner) {
 /**
  * The family-trees section of the home page (one illustrated tree per family branch).
  */
-export function abstractTree(graph, { lang: l = currentLang(), home = store.config?.home, owner = null } = {}) {
+export function abstractTree(graph, { lang: l = currentLang(), home = store.config?.home, owner = null, config = store.config } = {}) {
   const rtl = l === 'ar';
   const section = h('section', { class: 'home-trees', attrs: { 'aria-labelledby': 'ht-title' } });
   const disposers = [];
@@ -1359,22 +1775,25 @@ export function abstractTree(graph, { lang: l = currentLang(), home = store.conf
 
   const show = readShow();
   let all = familyTrees(graph, show);
-  if (!all.length) {
+  const specials = homeSpecials(graph, config);
+  if (!all.length && !specials.length) {
     section.append(
       h('div', { class: 'section-title' }, h('h2', { id: 'ht-title' }, t('ht.sectionTitle'))),
       h('p', { class: 'muted' }, t('ht.empty')));
     return section;
   }
-  const famTitle = (f) => t('ht.treeOf', { family: bi(f.family) });
+  const famTitle = (f) => (f.special ? bi(f.special.title) : t('ht.treeOf', { family: bi(f.family) }));
   // Trees and «يلتقي» captions the keeper hid from the home page (config.home) are shown to nobody. Only families
-  // with a crown are drawn; the others are named in one line under the trees (see the header comment).
-  const view = homeView(all, familyBridges(graph, all), home);
+  // with a crown are drawn; the others are named in one line under the trees (see the header comment). Special
+  // trees (config.json "specialTrees") come first, drawn in their own way; their root's family is not drawn again.
+  const view = homeView(all, familyBridges(graph, all), home, specials);
   const drawnIds = new Set(view.illustrated.map((f) => f.head.id));
   const visible = (list) => list.filter((f) => drawnIds.has(f.head.id));
-  let fams = view.illustrated;
+  const specialFams = view.special.map((sp) => ({ index: `s-${sp.id}`, head: sp.root, family: sp.short, special: sp, stats: { imams: sp.imams.length } }));
+  let fams = [...specialFams, ...view.illustrated];
   const save = owner ? ownerSaver(owner) : null;
   const hiddenRow = owner ? ownerHiddenRow(view, all, home, save) : null;
-  if (!view.trees.length) {
+  if (!view.trees.length && !specialFams.length) {
     // Every family is hidden: nothing of this section — except, for the keeper, the way to show them again.
     section.classList.add('is-all-hidden');
     if (hiddenRow) section.append(hiddenRow);
@@ -1408,7 +1827,9 @@ export function abstractTree(graph, { lang: l = currentLang(), home = store.conf
   let selected = readPref('family');
   if (!fams.some((f) => f.head.id === selected)) selected = fams[0].head.id;
 
-  const grid = h('div', { class: ['ht-grid', `ht-n${Math.min(fams.length, 3)}`] });
+  // A special tree has a row of its own (the whole width) above the family trees.
+  const nOrdinary = () => fams.filter((f) => !f.special).length;
+  const grid = h('div', { class: ['ht-grid', `ht-n${Math.max(1, Math.min(nOrdinary(), 3))}`] });
   const switcher = fams.length > 1
     ? h('div', { class: 'segmented segmented-block ht-switch', attrs: { role: 'group', 'aria-label': t('ht.families') } },
       fams.map((f) => h('button', {
@@ -1433,7 +1854,7 @@ export function abstractTree(graph, { lang: l = currentLang(), home = store.conf
           writePref(c, show[c] ? '1' : '0');
           e.currentTarget.setAttribute('aria-pressed', String(show[c]));
           all = familyTrees(graph, show);
-          fams = visible(all);
+          fams = [...specialFams, ...visible(all)];
           draw({ leavesOnly: true });
         },
       },
@@ -1455,9 +1876,10 @@ export function abstractTree(graph, { lang: l = currentLang(), home = store.conf
   function arrange() {
     let vw = 1280;
     try { vw = grid.isConnected ? grid.clientWidth : Math.min(document.documentElement.clientWidth, 1120) - 64; } catch { /* keep */ }
-    const cols = fams.length > 1 && vw >= 940 ? Math.min(fams.length, 3) : 1;
+    const n = nOrdinary();
+    const cols = n > 1 && vw >= 940 ? Math.min(n, 3) : 1;
     const col = (vw - (cols - 1) * 16) / cols;
-    const cramped = cols > 1 && lays.some((x) => col / x.bbox.w < 0.62);
+    const cramped = cols > 1 && lays.some((x) => !x.special && col / x.bbox.w < 0.62);
     grid.classList.toggle('ht-stack', cramped);
   }
 
@@ -1467,7 +1889,7 @@ export function abstractTree(graph, { lang: l = currentLang(), home = store.conf
     grownOnce = true;
     grid.replaceChildren();
     const lines = [];
-    lays = fams.map((fam) => layoutFamily(fam, { rtl, lang: l }));
+    lays = fams.map((fam) => (fam.special ? layoutSpecial(fam, { rtl, lang: l }) : layoutFamily(fam, { rtl, lang: l })));
     arrange();
     for (const [fi, fam] of fams.entries()) {
       const lay = lays[fi];
@@ -1481,14 +1903,16 @@ export function abstractTree(graph, { lang: l = currentLang(), home = store.conf
         on: { click: (e) => openViewer(lay, title, { opener: e.currentTarget }) },
       }, icon('zoomIn', { size: 16 }), h('span', null, t('ht.enlarge')));
       const frame = h('article', {
-        class: ['ht-tree', fam.head.id === selected ? 'is-selected' : ''],
-        dataset: { head: fam.head.id },
+        class: ['ht-tree', fam.special ? 'ht-special' : '', fam.head.id === selected ? 'is-selected' : ''],
+        dataset: fam.special ? { head: fam.head.id, special: fam.special.id } : { head: fam.head.id },
         attrs: { 'aria-labelledby': `ht-t-${fam.index}` },
       },
       h('div', { class: 'ht-frame ht-sky' },
         h('header', { class: 'ht-banner' },
           h('h3', { id: `ht-t-${fam.index}`, class: 'ht-name' }, title),
-          h('p', { class: 'ht-count' }, t('ht.counts', { men: plural('ht.men', fam.stats.men), women: plural('ht.women', fam.stats.women) }))),
+          h('p', { class: 'ht-count' }, fam.special
+            ? plural('ht.imams', fam.stats.imams)
+            : t('ht.counts', { men: plural('ht.men', fam.stats.men), women: plural('ht.women', fam.stats.women) }))),
         stage),
       h('div', { class: 'ht-tree-foot' },
         enlarge,
@@ -1502,6 +1926,7 @@ export function abstractTree(graph, { lang: l = currentLang(), home = store.conf
         }, icon('eyeOff', { size: 16 }), h('span', null, t('ht.own.hide'))) : null));
       // Interaction: phones open the viewer at the tapped spot; wider screens open the popover.
       svg.addEventListener('click', (e) => {
+        if (e.target.closest?.('a')) { closePop(); return; } // the family's line: a link (followed as usual)
         if (narrow()) {
           let at = null;
           try {
@@ -1522,6 +1947,12 @@ export function abstractTree(graph, { lang: l = currentLang(), home = store.conf
         openPop(stage, el, itemOf(lay, el), fam, { focus: true });
       });
       grid.appendChild(frame);
+      if (fam.special) {
+        const sp = fam.special;
+        lines.push(t('ht.special.summary', { tree: title, root: nameOf(sp.root), imams: plural('ht.imams', sp.imams.length) }));
+        if (lay.link) lines.push(t('ht.special.summaryLine', { from: nameOf(sp.line.from), end: nameOf(sp.line.end), gens: plural('ht.gens', sp.line.gens) }));
+        continue;
+      }
       lines.push(t('ht.summary', {
         tree: title,
         generations: plural('ht.gens', fam.stats.gens),

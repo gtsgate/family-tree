@@ -120,8 +120,13 @@ describe('familyTrees — real data', () => {
     assert.equal(byId(a, 'p10p5jzy')[0]?.cat, 'mother');
     assert.equal(byId(a, 'po3n142y')[0]?.cat, 'wife');
     assert.ok(a.some((it) => it.cat === 'daughter'));
-    // علاء: a child whose gender is not recorded → "others"
-    assert.equal(byId(itemsOf(mahmoud), 'po3uyog1')[0]?.cat, 'other');
+    // a child whose gender is not recorded → "others": علاء as he was imported (since recorded as a son → a man)
+    assert.equal(byId(itemsOf(mahmoud), 'po3uyog1')[0]?.cat, G.person('po3uyog1').gender === 'm' ? 'man' : 'other');
+    const people = { ...raw.people, po3uyog1: { ...raw.people.po3uyog1 } };
+    delete people.po3uyog1.gender;
+    const gUnknown = buildGraph(normalizeData({ ...raw, people }));
+    assert.equal(byId(itemsOf(familyTrees(gUnknown, ALL)[1]), 'po3uyog1')[0]?.cat, 'other');
+    assert.equal(byId(itemsOf(familyTrees(gUnknown, {})[1]), 'po3uyog1').length, 0, 'without "others" no leaf');
     // daughters' husbands come with "others" (never a man who is already on a male line), in every family
     assert.ok(a.some((it) => it.cat === 'other' && it.husband));
     const lines = new Set(fams.flatMap((f) => [...f.chain, ...itemsOf(f).map((it) => it.p)]).map((p) => p.id));

@@ -52,6 +52,32 @@
   --ht-tag-ink: #3f2a16;
   --ht-tag-shadow: rgba(48, 32, 12, .22);
   --ht-me: #e0ad2e;
+
+  /* Special trees («شجرة السادة آل البيت»): deep green and gold */
+  --hs-sky-1: #dfe9dc;
+  --hs-sky-2: #eef1e2;
+  --hs-sky-3: #f6eed8;
+  --hs-hill-1: #a9c896;
+  --hs-hill-2: #6f9a62;
+  --hs-canopy: #86b48d;
+  --hs-frame: #c39a3f;
+  --hs-title: #0f4a33;
+  --hs-title-2: #5a5236;
+  --hs-gold-1: #fbe7a6;
+  --hs-gold-2: #e8c25c;
+  --hs-gold-3: #c99a30;
+  --hs-gold-line: #8d6614;
+  --hs-gold-ink: #1d3a26;
+  --hs-badge: #125238;
+  --hs-badge-ink: #fbe7a6;
+  --hs-deco-1: #3d8a5c;
+  --hs-deco-2: #1b5a3b;
+  --hs-deco-rib: rgba(234, 246, 228, .45);
+  --hs-link: #12543a;
+  --hs-link-line: #d1a845;
+  --hs-link-ink: #fdf6e1;
+  --hs-link-sub: #f3d68b;
+  --hs-honor: #f8e6b0;
 }
 :root[data-theme="dark"] {
   --ht-sky-1: #0b1520;
@@ -98,6 +124,31 @@
   --ht-tag-ink: #f5ecd4;
   --ht-tag-shadow: rgba(0, 0, 0, .45);
   --ht-me: #f0c75a;
+
+  --hs-sky-1: #08140f;
+  --hs-sky-2: #0d1f17;
+  --hs-sky-3: #15281d;
+  --hs-hill-1: #1d3d29;
+  --hs-hill-2: #0f2417;
+  --hs-canopy: #1b4a30;
+  --hs-frame: rgba(217, 178, 95, .55);
+  --hs-title: #ecd28f;
+  --hs-title-2: #c2b894;
+  --hs-gold-1: #ecd082;
+  --hs-gold-2: #d2a744;
+  --hs-gold-3: #a9801f;
+  --hs-gold-line: #f3d98f;
+  --hs-gold-ink: #16251a;
+  --hs-badge: #0d3d29;
+  --hs-badge-ink: #f6dd93;
+  --hs-deco-1: #2f7d50;
+  --hs-deco-2: #154a30;
+  --hs-deco-rib: rgba(214, 240, 210, .35);
+  --hs-link: #0f4330;
+  --hs-link-line: #d9b25f;
+  --hs-link-ink: #fbf2d8;
+  --hs-link-sub: #ecd082;
+  --hs-honor: #f3dc9a;
 }
 
 /* ---- Section ------------------------------------------------------------- */
@@ -143,6 +194,7 @@
   .ht-grid.ht-n3:not(.ht-stack) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 .ht-tree { display: flex; flex-direction: column; gap: var(--s2); min-inline-size: 0; }
+.ht-grid > .ht-special { grid-column: 1 / -1; } /* a special tree has a row of its own, above the family trees */
 .ht-frame {
   position: relative;
   display: flex;
@@ -221,6 +273,65 @@
 .btn.btn-icon.btn-sm.ht-other-hide { inline-size: 28px; min-block-size: 28px; block-size: 28px; margin-inline-start: 2px; border-radius: 8px; }
 @media (pointer: coarse) { .btn.btn-icon.btn-sm.ht-other-hide { inline-size: var(--tap); min-block-size: var(--tap); block-size: var(--tap); } }
 .home-trees.is-names-only .ht-others { justify-content: flex-start; margin-block-start: 0; text-align: start; }
+
+/* ---- Special trees (config.json "specialTrees"): «شجرة السادة آل البيت» — deep green and gold ---- */
+.ht-special {
+  --ht-sky-1: var(--hs-sky-1);
+  --ht-sky-2: var(--hs-sky-2);
+  --ht-sky-3: var(--hs-sky-3);
+  --ht-hill-1: var(--hs-hill-1);
+  --ht-hill-2: var(--hs-hill-2);
+  --ht-canopy: var(--hs-canopy);
+  --ht-title: var(--hs-title);
+  --ht-title-2: var(--hs-title-2);
+}
+.ht-special .ht-frame {
+  border: 1.5px solid var(--hs-frame);
+  box-shadow: var(--shadow-sm), inset 0 0 0 4px color-mix(in srgb, var(--surface) 30%, transparent), inset 0 0 0 5px color-mix(in srgb, var(--hs-frame) 35%, transparent);
+}
+:root[data-theme="dark"] .ht-special .ht-sky {
+  background:
+    radial-gradient(1.3px 1.3px at 14% 12%, rgba(255, 244, 210, .85), transparent 2px),
+    radial-gradient(1.1px 1.1px at 31% 26%, rgba(255, 244, 210, .6), transparent 2px),
+    radial-gradient(1.5px 1.5px at 47% 8%, rgba(255, 244, 210, .8), transparent 2px),
+    radial-gradient(1.1px 1.1px at 66% 20%, rgba(255, 244, 210, .55), transparent 2px),
+    radial-gradient(1.4px 1.4px at 82% 10%, rgba(255, 244, 210, .75), transparent 2px),
+    radial-gradient(1.2px 1.2px at 92% 34%, rgba(255, 244, 210, .55), transparent 2px),
+    radial-gradient(40% 18% at 50% 0%, rgba(217, 178, 95, .12), transparent 70%),
+    linear-gradient(180deg, var(--ht-sky-1) 0%, var(--ht-sky-2) 55%, var(--ht-sky-3) 100%);
+}
+.ht-special .ht-count { color: var(--hs-title-2); }
+.ht-gold-a { stop-color: var(--hs-gold-1); }
+.ht-gold-b { stop-color: var(--hs-gold-2); }
+.ht-gold-c { stop-color: var(--hs-gold-3); }
+.ht-gold .ht-tag-bg { stroke: var(--hs-gold-line); stroke-width: 1.1; }
+.ht-gold .ht-tag-text { fill: var(--hs-gold-ink); }
+.ht-badge circle { fill: var(--hs-badge); stroke: color-mix(in srgb, var(--hs-gold-1) 70%, transparent); stroke-width: .9; }
+.ht-badge text { fill: var(--hs-badge-ink); font-weight: 700; pointer-events: none; }
+.ht-couple-sep { fill: var(--hs-gold-ink); opacity: .7; }
+.ht-half { cursor: pointer; }
+.ht-half-hit { fill: transparent; stroke: none; }
+.ht-half:focus { outline: none; }
+.ht-half:focus-visible .ht-half-hit { stroke: var(--accent); stroke-width: 2.6; }
+@media (hover: hover) {
+  .ht-half:hover .ht-half-hit { fill: rgba(255, 255, 255, .22); }
+  .ht-couple:hover .ht-tag-bg { stroke-width: 1.1; }
+}
+.ht-deco { pointer-events: none; }
+.ht-deco-a { stop-color: var(--hs-deco-1); }
+.ht-deco-b { stop-color: var(--hs-deco-2); }
+.ht-deco-shape { stroke: var(--hs-deco-2); stroke-width: .6; }
+.ht-deco-rib { fill: none; stroke: var(--hs-deco-rib); stroke-width: .8; stroke-linecap: round; }
+.ht-link { cursor: pointer; }
+.ht-link-bg { fill: var(--hs-link); stroke: var(--hs-link-line); stroke-width: 1.2; }
+.ht-link-shadow { fill: var(--ht-tag-shadow); }
+.ht-link-text { fill: var(--hs-link-ink); font-weight: 700; pointer-events: none; }
+.ht-link-sub { fill: var(--hs-link-sub); font-weight: 600 !important; pointer-events: none; }
+.ht-link-chev { fill: none; stroke: var(--hs-link-sub); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.ht-link:focus { outline: none; }
+.ht-link:focus-visible .ht-link-bg { stroke: var(--accent); stroke-width: 3; }
+@media (hover: hover) { .ht-link:hover .ht-link-bg { filter: brightness(1.18); } }
+.ht-trunk-name text.ht-honor { fill: var(--hs-honor); font-weight: 600; stroke-width: 2.2; }
 
 /* ---- Owner mode: hide / show (config.json "home"; only the keeper sees these) ---- */
 .ht-own-hide { --btn-ink: var(--ink-2); font-weight: 500; }
