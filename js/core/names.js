@@ -298,7 +298,21 @@ export function familyName(graph, id, lang = 'ar') {
 }
 
 /** Family title for a branch head: «آل عالم» / "The Alam family" (null when no family name is known). */
+// Titles fixed by the keeper (config.familyTitles: {personId: {ar, en}}) win over the derived «آل …» / "The … family".
+let titleOverrides = {};
+export function setFamilyTitleOverrides(map) {
+  titleOverrides = map && typeof map === 'object' && !Array.isArray(map) ? map : {};
+}
+/** The keeper's fixed title for the family headed by `id`, or null. */
+export function familyTitleOverride(id) {
+  const o = id && Object.prototype.hasOwnProperty.call(titleOverrides, id) ? titleOverrides[id] : null;
+  if (!o || typeof o !== 'object' || (!o.ar && !o.en)) return null;
+  return { ar: o.ar || o.en, en: o.en || o.ar };
+}
+
 export function familyTitle(graph, id) {
+  const fixed = familyTitleOverride(id);
+  if (fixed) return fixed;
   const ar = familyName(graph, id, 'ar');
   const en = familyName(graph, id, 'en');
   if (!ar && !en) return null;

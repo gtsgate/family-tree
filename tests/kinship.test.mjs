@@ -423,7 +423,7 @@ const R = {
   ilham: 'p4uhuquy', // إلهام حسن كابلي، wife of ابراهيم (son of خديجة فتة)
   saleh: 'pd1pphkw', // صالح أبوغلية، husband of فاطمة (daughter of خديجة فتة)
   salem: 'pg8caja6', // سالم عالم (root)
-  alaa: 'po3uyog1', // علاء (gender not recorded), son of محمدعلي
+  alaa: 'po3uyog1', // علاء, son of محمدعلي
   asim: 'pu0pvl94', // عاصم، brother of محمدعلي
 };
 
@@ -489,10 +489,10 @@ describe('kinship: real family data', () => {
     assert.equal(relationLabel(findRelationship(real, R.huda, R.hassan), real, 'ar'), 'ابن عمّ والدك');
   });
 
-  test('gender-unknown people in the real data', () => {
-    assert.deepEqual(labels(real, R.mam, R.alaa).slice(0, 3), ['أحد أحفادك', 'أحد أحفاد محمد علي', 'your grandchild']);
+  test('علاء in the real data is a son (his gender was recorded after the import)', () => {
+    assert.deepEqual(labels(real, R.mam, R.alaa).slice(0, 3), ['حفيدك', 'حفيد محمد علي', 'your grandson']);
     assert.equal(relationLabel(findRelationship(real, R.alaa, R.asim), real, 'ar'), 'عمّك');
-    assert.deepEqual(labels(real, R.asim, R.alaa).slice(0, 3), ['أحد أبناء أخيك', 'أحد أبناء شقيق عاصم', "your brother's child"]);
+    assert.deepEqual(labels(real, R.asim, R.alaa).slice(0, 3), ['ابن أخيك', 'ابن شقيق عاصم', 'your nephew']);
   });
 
   test('every pair from a sample of the real data gets a clean label', () => {

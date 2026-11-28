@@ -15,6 +15,7 @@ import { h, icon, bdi, toast, modal } from '../dom.js';
 import { personPicker } from '../forms/picker.js';
 import { t, register, lang, dir as textDir, fmtNumber, bi } from '../i18n.js';
 import { store } from '../store.js';
+import { familyTitleOverride } from '../core/names.js';
 import { nameOf, nameLabel, avatar, badges, yearsOf, lineageOf, emptyState } from '../ui.js';
 
 register({
@@ -25,6 +26,7 @@ register({
     'tree.whoAreYou': 'Who are you in the tree?',
     'tree.whoHint': 'Search for your name. This device will remember it.',
     'tree.familyOf': 'The family of {name}',
+    'tree.treeOf': '{family} tree',
     'tree.ancestorsOf': 'The ancestors of {name}',
     'tree.branch': 'Branch',
     'tree.branchCurrent': 'Shown now: {name}',
@@ -46,9 +48,9 @@ register({
     'tree.chartLabel': 'Family tree chart. Drag to move around; use the zoom buttons, the mouse wheel or the + and − keys to zoom; arrow keys move the view.',
     'tree.chartHint': 'Drag or scroll to move around · pinch or Ctrl + wheel to zoom · tap a person for options',
     'tree.listLabel': 'Family tree outline',
-    'tree.expandNode': 'Show the family of {name}',
+    'tree.expandNode': 'Show the children of {name}',
     'tree.expandNodeUp': 'Show the parents of {name}',
-    'tree.collapseNode': 'Fold the family of {name}',
+    'tree.collapseNode': 'Fold the children of {name}',
     'tree.collapseNodeUp': 'Fold the parents of {name}',
     'tree.hidden': ({ n }) => (n === 1 ? '1 more person' : `${fmtNumber(n)} more people`),
     'tree.alsoMarried': 'Also married to',
@@ -84,6 +86,7 @@ register({
     'tree.whoAreYou': 'من أنت في الشجرة؟',
     'tree.whoHint': 'البحث عن اسمك، وسيتذكّره هذا الجهاز.',
     'tree.familyOf': 'عائلة {name}',
+    'tree.treeOf': 'شجرة {family}',
     'tree.ancestorsOf': 'آباء وأجداد {name}',
     'tree.branch': 'الفرع',
     'tree.branchCurrent': 'المعروض الآن: {name}',
@@ -105,9 +108,9 @@ register({
     'tree.chartLabel': 'مخطط شجرة العائلة. السحب للتنقّل، وللتكبير والتصغير أزرار التكبير أو عجلة الفأرة أو مفتاحا + و −، ومفاتيح الأسهم لتحريك العرض.',
     'tree.chartHint': 'السحب أو التمرير للتنقّل · إصبعان أو Ctrl مع العجلة للتكبير · لمسة على الاسم لعرض الخيارات',
     'tree.listLabel': 'قائمة شجرة العائلة',
-    'tree.expandNode': 'إظهار عائلة {name}',
+    'tree.expandNode': 'إظهار أبناء {name}',
     'tree.expandNodeUp': 'إظهار والدَي {name}',
-    'tree.collapseNode': 'طيّ عائلة {name}',
+    'tree.collapseNode': 'طيّ أبناء {name}',
     'tree.collapseNodeUp': 'طيّ والدَي {name}',
     'tree.hidden': 'أفراد آخرون: {n}',
     'tree.alsoMarried': 'زواج آخر:',
@@ -1334,9 +1337,12 @@ function build(root, params, query) {
   const head = h('div', { class: 'tree-head' },
     h('div', { class: 'tree-heading' },
       h('p', { class: 'tree-eyebrow' }, icon('tree', { size: 16 }), t('tree.title')),
-      h('h1', null, dir === 'down' && branches.find((b) => b.person.id === rootId)?.family
-        ? bi(branches.find((b) => b.person.id === rootId).family)
-        : t(dir === 'up' ? 'tree.ancestorsOf' : 'tree.familyOf', { name: nameOf(rootP) }))),
+      h('h1', null, (() => {
+        if (dir === 'up') return t('tree.ancestorsOf', { name: nameOf(rootP) });
+        // «شجرة آل عالم» / «شجرة السادة آل البيت»: the keeper's fixed title first, then the branch's family title.
+        const fam = familyTitleOverride(rootId) || branches.find((b) => b.person.id === rootId)?.family;
+        return fam ? t('tree.treeOf', { family: bi(fam) }) : t('tree.familyOf', { name: nameOf(rootP) });
+      })())),
     branchSelect);
 
   const notices = [];

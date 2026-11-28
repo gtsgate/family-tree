@@ -1,8 +1,8 @@
 // Home page family trees (docs/SPEC.md §7.2): one illustrated tree per family branch, in the spirit of a
 // traditional family-tree poster — a tapered trunk that carries the founder and the single line of ancestors,
 // curved branches, sons who have families of their own as name tags on their branch, and everyone else as a
-// leaf with their FIRST name written inside it. The skeleton is the male line; mothers, wives, daughters and
-// "others" can be added as leaves in their own colour (and outline/pattern, for colour-blind readers).
+// leaf with their FIRST name written inside it. The skeleton is the male line; mothers, wives and daughters
+// can be added as leaves in their own colour (and outline/pattern, for colour-blind readers).
 //
 //   abstractTree(graph, { lang, home, owner }) → <section> element (call .dispose() when the view goes away)
 //     home  = config.json "home" ({hiddenTrees: [head ids], hiddenBridges: ["<husbandId>|<wifeId>"],
@@ -38,12 +38,12 @@ import { h, icon, bdi } from '../dom.js';
 import { t, register, lang as currentLang, bi } from '../i18n.js';
 import { store } from '../store.js';
 import { nameOf, lineageOf, yearsOf, avatar, nameLabel, badges } from '../ui.js';
-import { personName, familyName } from '../core/names.js';
+import { personName, familyName, familyTitleOverride } from '../core/names.js';
 
 register({
   en: {
     'ht.sectionTitle': 'The family trees',
-    'ht.lead': 'Each family grows from its founding grandfather: his sons and grandsons are the branches and leaves. Mothers, wives, daughters and others can be added as coloured leaves.',
+    'ht.lead': 'Each family grows from its founding grandfather: his sons and grandsons are the branches and leaves. Mothers, wives and daughters can be added as coloured leaves.',
     'ht.hintTap': 'Tap a tree to enlarge it.',
     'ht.hintClick': 'Select a name for details.',
     'ht.treeOf': '{family} tree',
@@ -52,12 +52,10 @@ register({
     'ht.cat.mothers': 'Mothers',
     'ht.cat.wives': 'Wives',
     'ht.cat.daughters': 'Daughters',
-    'ht.cat.others': 'Others',
     'ht.tip.men': 'Sons and grandsons — the branches and leaves of the tree (always shown)',
     'ht.tip.mothers': 'Wives who are mothers of children in the family line',
     'ht.tip.wives': 'Wives with no children recorded in the tree (mothers have their own option)',
     'ht.tip.daughters': 'Daughters, on their father’s branch',
-    'ht.tip.others': 'Children whose gender is not recorded, and the husbands of daughters (when daughters are shown)',
     'ht.families': 'Family',
     'ht.enlarge': 'Enlarge',
     'ht.enlargeTree': 'Enlarge {tree}',
@@ -90,7 +88,7 @@ register({
   },
   ar: {
     'ht.sectionTitle': 'أشجار العائلة',
-    'ht.lead': 'تنمو كل عائلة من جدّها المؤسّس، فأبناؤه وأحفاده هم أغصانها وأوراقها. ويمكن إضافة الأمهات والزوجات والبنات وغيرهم أوراقاً ملوّنة.',
+    'ht.lead': 'تنمو كل عائلة من جدّها المؤسّس، فأبناؤه وأحفاده هم أغصانها وأوراقها. ويمكن إضافة الأمهات والزوجات والبنات أوراقاً ملوّنة.',
     'ht.hintTap': 'النقر على الشجرة يكبّرها.',
     'ht.hintClick': 'النقر على أي اسم يعرض التفاصيل.',
     'ht.treeOf': 'شجرة {family}',
@@ -99,12 +97,10 @@ register({
     'ht.cat.mothers': 'الأمهات',
     'ht.cat.wives': 'الزوجات',
     'ht.cat.daughters': 'البنات',
-    'ht.cat.others': 'وآخرون',
     'ht.tip.men': 'الأبناء والأحفاد: أغصان الشجرة وأوراقها (يظهرون دائماً)',
     'ht.tip.mothers': 'الزوجات اللواتي لهنّ أبناء في الشجرة',
     'ht.tip.wives': 'الزوجات اللواتي لم يُسجَّل لهنّ أبناء في الشجرة (وللأمهات خيار مستقل)',
     'ht.tip.daughters': 'البنات على غصن الأب',
-    'ht.tip.others': 'الأبناء الذين لم يُحدَّد جنسهم، وأزواج البنات (عند إظهار البنات)',
     'ht.families': 'العائلة',
     'ht.enlarge': 'تكبير',
     'ht.enlargeTree': 'تكبير {tree}',
@@ -165,7 +161,7 @@ function plural(base, n) {
 // Preferences (per device)
 
 const PREF = 'gft.hometree.';
-export const LEAF_CATS = ['mothers', 'wives', 'daughters', 'others'];
+export const LEAF_CATS = ['mothers', 'wives', 'daughters'];
 function readPref(k) { try { return localStorage.getItem(PREF + k); } catch { return null; } }
 function writePref(k, v) { try { localStorage.setItem(PREF + k, v); } catch { /* storage unavailable */ } }
 function readShow() {
@@ -189,6 +185,8 @@ function leafName(p, l) {
 }
 
 function fallbackFamily(graph, head, label) {
+  const fixed = familyTitleOverride(head.id);
+  if (fixed) return fixed;
   const ar = familyName(graph, head.id, 'ar');
   const en = familyName(graph, head.id, 'en');
   if (ar || en) return { ar: `آل ${ar || en}`, en: `The ${en || ar} family` };
@@ -199,12 +197,12 @@ const sonsOf = (graph, id) => (graph.children(id) || []).filter((c) => c && c.ge
 
 /**
  * Families with their trees for the current options.
- *   show: {mothers, wives, daughters, others}
+ *   show: {mothers, wives, daughters}
  * → [{ index, head, family:{ar,en}, chain:[persons bottom→top], top, items:[crown roots], side:[{person, items}],
  *      crown, stats:{men, women, gens} }]
  *   crown = the male line goes on above the trunk (the top of the trunk has sons): false for a family that is a single
  *   line of men, whatever the options (then `items` holds only the options' leaves) — see hasCrown.
- * Crown item: { kind:'tag'|'leaf', p, cat:'man'|'mother'|'wife'|'daughter'|'other', rel (related person), children }
+ * Crown item: { kind:'tag'|'leaf', p, cat:'man'|'mother'|'wife'|'daughter', rel (related person), children }
  */
 export function familyTrees(graph, show = {}) {
   let branches = [];
@@ -266,15 +264,9 @@ function buildFamily(graph, fam, show, maleLine) {
       }
       if (c.gender === 'f') {
         if (!show.daughters) return [];
-        const items = [{ kind: 'leaf', p: c, cat: 'daughter', rel: J }];
-        if (show.others) {
-          for (const s of graph.spouses(c.id) || []) {
-            if (s.person && !maleLine.has(s.person.id)) items.push({ kind: 'leaf', p: s.person, cat: 'other', rel: c, husband: true });
-          }
-        }
-        return items;
+        return [{ kind: 'leaf', p: c, cat: 'daughter', rel: J }];
       }
-      return show.others ? [{ kind: 'leaf', p: c, cat: 'other', rel: J }] : [];
+      return []; // a child with no gender recorded yet (a nameless placeholder) is not drawn
     };
     const isMan = J.gender !== 'f';
     for (const u of graph.unionsOf(J.id) || []) {
@@ -905,7 +897,7 @@ function sv(tag, attrs, ...kids) {
 }
 
 let svgSeq = 0;
-const CAT_CLASS = { man: 'ht-c-man', mother: 'ht-c-mother', wife: 'ht-c-wife', daughter: 'ht-c-daughter', other: 'ht-c-other' };
+const CAT_CLASS = { man: 'ht-c-man', mother: 'ht-c-mother', wife: 'ht-c-wife', daughter: 'ht-c-daughter' };
 
 /** Build the SVG of a laid-out family. focusAll: every leaf is a tab stop (viewer); else tags + trunk names only. */
 function treeSvg(lay, { focusAll = false, animate = false, label = '' } = {}) {
@@ -918,7 +910,7 @@ function treeSvg(lay, { focusAll = false, animate = false, label = '' } = {}) {
     preserveAspectRatio: 'xMidYMax meet',
     role: 'group', 'aria-label': label || null, focusable: 'false',
   });
-  const grads = ['man', 'mother', 'wife', 'daughter', 'other'].map((c) => sv('linearGradient', { id: `${id}-g-${c}`, x1: 0, y1: 0, x2: 0, y2: 1 },
+  const grads = ['man', 'mother', 'wife', 'daughter'].map((c) => sv('linearGradient', { id: `${id}-g-${c}`, x1: 0, y1: 0, x2: 0, y2: 1 },
     sv('stop', { offset: '0%', class: `ht-s1 ${CAT_CLASS[c]}` }), sv('stop', { offset: '100%', class: `ht-s2 ${CAT_CLASS[c]}` })));
   const defs = sv('defs', null,
     sv('linearGradient', { id: `${id}-trunk`, x1: 0, y1: 0, x2: 1, y2: 0 },
@@ -927,7 +919,6 @@ function treeSvg(lay, { focusAll = false, animate = false, label = '' } = {}) {
       sv('stop', { offset: '0%', class: 'ht-hill-a' }), sv('stop', { offset: '100%', class: 'ht-hill-b' })),
     sv('filter', { id: `${id}-soft`, x: '-20%', y: '-20%', width: '140%', height: '140%' }, sv('feGaussianBlur', { stdDeviation: 9 })),
     sv('pattern', { id: `${id}-dots`, width: 4.5, height: 4.5, patternUnits: 'userSpaceOnUse' }, sv('circle', { cx: 2.25, cy: 2.25, r: 0.85, class: 'ht-pat' })),
-    sv('pattern', { id: `${id}-hatch`, width: 5, height: 5, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, sv('rect', { x: 0, y: 0, width: 1.3, height: 5, class: 'ht-pat' })),
     ...grads);
   svg.appendChild(defs);
 
@@ -990,7 +981,6 @@ function treeSvg(lay, { focusAll = false, animate = false, label = '' } = {}) {
       sv('title', null, nameOf(it.p)),
       sv('path', { class: 'ht-leaf-shape', d: shape, fill: `url(#${id}-g-${it.cat})` }),
       it.cat === 'wife' ? sv('path', { class: 'ht-leaf-pat', d: shape, fill: `url(#${id}-dots)` }) : null,
-      it.cat === 'other' ? sv('path', { class: 'ht-leaf-pat', d: shape, fill: `url(#${id}-hatch)` }) : null,
       it.cat === 'daughter' ? sv('path', { class: 'ht-leaf-inline', d: shape, transform: `translate(${r1(L * 0.09)} 0) scale(0.84 0.74)` }) : null,
       sv('path', { class: 'ht-leaf-rib', d: `M2 0H${r1(Math.max(3, tx - tw / 2 - 2))}M${r1(Math.min(L - 5, tx + tw / 2 + 2))} 0H${r1(L - 4)}` }),
       sv('text', {
@@ -1029,8 +1019,7 @@ function swatch(cat) {
   return sv('svg', { class: `ht-swatch ${CAT_CLASS[cat]}`, viewBox: '-1 -7 24 14', width: 24, height: 14, 'aria-hidden': 'true', focusable: 'false' },
     sv('path', { class: 'ht-sw-shape', d }),
     cat === 'daughter' ? sv('path', { class: 'ht-sw-inline', d, transform: 'translate(2 0) scale(0.84 0.7)' }) : null,
-    cat === 'wife' ? sv('g', { class: 'ht-sw-pat' }, sv('circle', { cx: 7, cy: -1.5, r: 1 }), sv('circle', { cx: 11, cy: 1.5, r: 1 }), sv('circle', { cx: 15, cy: -1.5, r: 1 })) : null,
-    cat === 'other' ? sv('path', { class: 'ht-sw-hatch', d: 'M6 3L10 -3M10 3L14 -3M14 3L18 -3' }) : null);
+    cat === 'wife' ? sv('g', { class: 'ht-sw-pat' }, sv('circle', { cx: 7, cy: -1.5, r: 1 }), sv('circle', { cx: 11, cy: 1.5, r: 1 }), sv('circle', { cx: 15, cy: -1.5, r: 1 })) : null);
 }
 
 // ---------------------------------------------------------------------------------------------------------
@@ -1431,7 +1420,7 @@ export function abstractTree(graph, { lang: l = currentLang(), home = store.conf
           draw({ leavesOnly: true });
         },
       },
-    }, swatch(c === 'mothers' ? 'mother' : c === 'wives' ? 'wife' : c === 'daughters' ? 'daughter' : 'other'), h('span', null, t(`ht.cat.${c}`)))));
+    }, swatch(c === 'mothers' ? 'mother' : c === 'wives' ? 'wife' : 'daughter'), h('span', null, t(`ht.cat.${c}`)))));
 
   const hint = h('p', { class: 'ht-hint muted small' });
   const summary = h('div', { class: 'sr-only' });

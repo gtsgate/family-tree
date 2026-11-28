@@ -13,12 +13,12 @@ import { fileURLToPath } from 'node:url';
 import { normalizeData } from '../js/core/schema.js';
 import { buildGraph } from '../js/core/graph.js';
 import { personName } from '../js/core/names.js';
-import { familyTrees, familyBridges, layoutFamily, homeView, homeHidden, bridgeKey, bridgeHiddenBy, bridgeShownBy, bridgeToggle, treeHiddenBy, canHideTree, canHideBridge, hasCrown } from '../js/views/home-tree.js';
+import { familyTrees, familyBridges, layoutFamily, homeView, homeHidden, bridgeKey, bridgeHiddenBy, bridgeShownBy, bridgeToggle, treeHiddenBy, canHideTree, canHideBridge, hasCrown, LEAF_CATS } from '../js/views/home-tree.js';
 import { patchHome } from '../js/owner.js';
 
 const raw = JSON.parse(readFileSync(fileURLToPath(new URL('../data/family.json', import.meta.url)), 'utf8'));
 const G = buildGraph(normalizeData(raw));
-const ALL = { mothers: true, wives: true, daughters: true, others: true };
+const ALL = { mothers: true, wives: true, daughters: true };
 
 /** Every item of a tree (crown, depth-first) + the trunk's side shoots. */
 function itemsOf(fam) {
@@ -112,7 +112,7 @@ describe('familyTrees — real data', () => {
     }
     assert.ok(fams.slice(0, 2).every(hasCrown));
   });
-  test('options add mothers, wives (no children recorded), daughters and others', () => {
+  test('options add mothers, wives (no children recorded) and daughters — and nothing else', () => {
     const [alam, mahmoud] = famsAll;
     const a = itemsOf(alam);
     const byId = (items, id) => items.filter((it) => it.p.id === id);
@@ -120,12 +120,15 @@ describe('familyTrees — real data', () => {
     assert.equal(byId(a, 'p10p5jzy')[0]?.cat, 'mother');
     assert.equal(byId(a, 'po3n142y')[0]?.cat, 'wife');
     assert.ok(a.some((it) => it.cat === 'daughter'));
-    // علاء: a child whose gender is not recorded → "others"
-    assert.equal(byId(itemsOf(mahmoud), 'po3uyog1')[0]?.cat, 'other');
-    // daughters' husbands come with "others" (never a man who is already on a male line), in every family
-    assert.ok(a.some((it) => it.cat === 'other' && it.husband));
-    const lines = new Set(fams.flatMap((f) => [...f.chain, ...itemsOf(f).map((it) => it.p)]).map((p) => p.id));
-    assert.ok(famsAll.flatMap(itemsOf).filter((it) => it.husband).every((it) => !lines.has(it.p.id)));
+    // علاء is a son of the line
+    assert.equal(byId(itemsOf(mahmoud), 'po3uyog1')[0]?.cat, 'man');
+    // there is no "others" category: every leaf is a man, a mother, a wife or a daughter; a child whose gender is
+    // not recorded yet is not drawn, and daughters' husbands are not added
+    const cats = new Set(famsAll.flatMap(itemsOf).map((it) => it.cat));
+    assert.ok([...cats].every((c) => ['man', 'mother', 'wife', 'daughter'].includes(c)), [...cats].join());
+    assert.ok(famsAll.flatMap(itemsOf).every((it) => it.p.gender === 'm' || it.p.gender === 'f'));
+    assert.ok(!famsAll.flatMap(itemsOf).some((it) => it.husband));
+    assert.ok(!LEAF_CATS.includes('others'));
     // with every option, the men are the same as with none (the options only add leaves); a man is a name tag
     // iff something hangs from him
     famsAll.forEach((f, i) => {

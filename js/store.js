@@ -7,7 +7,7 @@ import { buildGraph } from './core/graph.js';
 import { applyProposal, newProposal, opRefs } from './core/ops.js';
 import { normalizeData, newProposalId } from './core/schema.js';
 import { setDigits, setMonthNames } from './core/dates.js';
-import { setLineageStyle } from './core/names.js';
+import { setLineageStyle, setFamilyTitleOverrides } from './core/names.js';
 import { setDefaultLang, setArabicDigits } from './i18n.js';
 
 const DRAFT_KEY = 'gft.draft.v1';
@@ -143,6 +143,7 @@ export const store = {
     this.setDigitsPref(digits === 'arab' || digits === 'latn' ? digits : (config.arabicDigits ? 'arab' : 'latn'), { silent: true });
     try { setMonthNames(config.arabicMonthNames || 'standard'); } catch { /* optional */ }
     try { setLineageStyle(config.lineageStyle || 'plain'); } catch { /* optional */ }
+    setFamilyTitleOverrides(config.familyTitles);
     this.setData(data, { silent: true });
 
     const savedDraft = loadJSON(DRAFT_KEY);
