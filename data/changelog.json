@@ -2,6 +2,45 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "3zn25dfvfy",
+      "hash": "",
+      "commit": "",
+      "rev": 62,
+      "at": "2026-11-28T21:45:27.208Z",
+      "title": "Add “Faizah” as daughter of Emad Al-Din Ali Alam and Amani Mahmoud Hussein Khalid",
+      "summary": {
+        "en": [
+          "Add “Faizah” as daughter of Emad Al-Din Ali Alam and Amani Mahmoud Hussein Khalid"
+        ],
+        "ar": [
+          "إضافة «فايزة» ابنةً لـ عماد الدين علي عالم وأماني محمود حسين خالد"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pn11q9zm"
+      ],
+      "touched": {
+        "people": [
+          "pn11q9zm"
+        ],
+        "unions": [
+          "uocolb5a"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new66": "pn11q9zm",
+        "newu67": "uocolb5a"
+      }
+    },
+    {
+      "issue": null,
       "proposalId": "2dic5ktn93",
       "hash": "",
       "commit": "",
