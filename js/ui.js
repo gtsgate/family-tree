@@ -101,7 +101,7 @@ export function photoAllowed(person) {
 /** Circular avatar: photo when allowed, else initials with a subtle gender tint. size: 'sm' | 'md' | 'lg' */
 export function avatar(person, { size = 'md' } = {}) {
   const genderClass = person?.gender === 'm' ? 'avatar-m' : person?.gender === 'f' ? 'avatar-f' : 'avatar-u';
-  const cls = ['avatar', size !== 'md' ? `avatar-${size}` : '', genderClass];
+  const cls = ['avatar', size !== 'md' ? `avatar-${size}` : '', genderClass, person?.deceased ? 'avatar-deceased' : ''];
   if (photoAllowed(person)) {
     return h('span', { class: cls },
       h('img', { src: photoUrl(person.photo), alt: t('ui.photoOf', { name: nameOf(person) }), loading: 'lazy', referrerPolicy: 'no-referrer' }));

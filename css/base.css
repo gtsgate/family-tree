@@ -968,6 +968,9 @@ a.card { display: block; color: inherit; text-decoration: none; transition: bord
 .avatar-m { background: var(--male); color: var(--male-ink); }
 .avatar-f { background: var(--female); color: var(--female-ink); }
 .avatar-u { background: var(--unknown); color: var(--unknown-ink); }
+/* في ذمة الله: a neutral grey badge instead of the gender tint; photos in black and white. */
+.avatar.avatar-deceased { background: var(--deceased); color: var(--ink-3); box-shadow: inset 0 0 0 1px var(--line); }
+.avatar.avatar-deceased img { filter: grayscale(1); opacity: .85; }
 
 /* ==========================================================================
    Forms: fields, inputs, choices, picker
