@@ -2,6 +2,45 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "ttudy31l2s",
+      "hash": "",
+      "commit": "",
+      "rev": 54,
+      "at": "2026-11-28T20:44:02.468Z",
+      "title": "Add “Muhammad” as brother of Lujain Hassan Alam (same father and mother)",
+      "summary": {
+        "en": [
+          "Add “Muhammad” as brother of Lujain Hassan Alam (same father and mother)"
+        ],
+        "ar": [
+          "إضافة «محمد» شقيقاً لـ لجين حسن عالم"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "ppytccse"
+      ],
+      "touched": {
+        "people": [
+          "ppytccse"
+        ],
+        "unions": [
+          "uws8bmtv"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new23": "ppytccse",
+        "newu24": "uws8bmtv"
+      }
+    },
+    {
+      "issue": null,
       "proposalId": "uxe1bwww43",
       "hash": "",
       "commit": "",
