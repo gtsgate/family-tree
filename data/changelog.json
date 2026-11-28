@@ -2,6 +2,45 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "uxe1bwww43",
+      "hash": "",
+      "commit": "",
+      "rev": 53,
+      "at": "2026-11-28T20:43:45.410Z",
+      "title": "Add “Lina” as sister of Lujain Hassan Alam (same father and mother)",
+      "summary": {
+        "en": [
+          "Add “Lina” as sister of Lujain Hassan Alam (same father and mother)"
+        ],
+        "ar": [
+          "إضافة «لينا» شقيقةً لـ لجين حسن عالم"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "p0dr5ghw"
+      ],
+      "touched": {
+        "people": [
+          "p0dr5ghw"
+        ],
+        "unions": [
+          "uws8bmtv"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new21": "p0dr5ghw",
+        "newu22": "uws8bmtv"
+      }
+    },
+    {
+      "issue": null,
       "proposalId": "b60677947e",
       "hash": "",
       "commit": "",

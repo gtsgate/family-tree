@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 52,
-    "updatedAt": "2026-11-28T20:43:27.423Z"
+    "revision": 53,
+    "updatedAt": "2026-11-28T20:43:45.410Z"
   },
   "people": {
     "pg8caja6": {
@@ -4402,6 +4402,22 @@
           "action": "add-person"
         }
       ]
+    },
+    "p0dr5ghw": {
+      "id": "p0dr5ghw",
+      "name": {
+        "ar": "لينا"
+      },
+      "gender": "f",
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 53,
+          "at": "2026-11-28T20:43:45.410Z",
+          "action": "add-person"
+        }
+      ]
     }
   },
   "unions": {
@@ -4609,7 +4625,8 @@
       ],
       "children": [
         "pmdxehsr",
-        "pljmnoca"
+        "pljmnoca",
+        "p0dr5ghw"
       ],
       "status": "married"
     },
