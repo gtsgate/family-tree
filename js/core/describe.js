@@ -523,9 +523,11 @@ const OPS = {
       if (L === 'en') return `Record ${a} as foster ${REL.child.en[g || 'n']} of ${b} (kafala)`;
       return `تسجيل ${a} في كفالة ${b}`;
     }
-    if (L === 'en') return `Record ${a} as milk ${REL.child.en[g || 'n']} of ${b}`;
-    if (!g) return `تسجيل ${a} من أبناء ${b} بالرضاع`;
-    return `تسجيل ${a} ${REL.child.acc[g]} لـ ${b} من الرضاع`;
+    // The family's note on the nursing («أرضعته في سنته الأولى»), when written in the line's language.
+    const note = shorten(isObj(op.note) ? str(op.note[L]) : '', 80);
+    if (L === 'en') return withNotes(`Record ${a} as milk ${REL.child.en[g || 'n']} of ${b}`, [note], L);
+    if (!g) return withNotes(`تسجيل ${a} من أبناء ${b} بالرضاع`, [note], L);
+    return withNotes(`تسجيل ${a} ${REL.child.acc[g]} لـ ${b} من الرضاع`, [note], L);
   },
 
   'restore-person': (op, h) => (h.L === 'en' ? `Restore ${h.N(op.id)}` : `استعادة ${h.N(op.id)}`),
@@ -687,6 +689,35 @@ function clip(s, max = TITLE_MAX) {
 }
 
 /**
+ * The title of a proposal made only of add-tie (or only of remove-tie) ops of one type for ONE child — the milk
+ * mother and milk father of a child, recorded or removed in one save — or '' for any other proposal.
+ */
+function oneChildTies(ops, ctx, L) {
+  const first = ops[0];
+  if (!isObj(first) || (first.op !== 'add-tie' && first.op !== 'remove-tie')) return '';
+  if (!ops.every((op) => isObj(op) && op.op === first.op && op.type === first.type && op.id === first.id && typeof op.person === 'string')) return '';
+  const h = makeCtx(ctx, L);
+  const tie = (TIE_WORDS[first.type] || TIE_WORDS['milk-child-of'])[L];
+  const g = h.G(first.id);
+  const persons = [...new Set(ops.map((op) => op.person))];
+  const text = (name) => {
+    const child = name(first.id);
+    const others = listText(persons.map(name), L);
+    if (first.op === 'remove-tie') {
+      return L === 'en' ? `Remove the ${tie} tie of ${child} with ${others}` : `إزالة رابطة ${tie} بين ${child} و${others}`;
+    }
+    if (first.type === 'foster-child-of') {
+      return L === 'en' ? `Record ${child} as foster ${REL.child.en[g || 'n']} of ${others} (kafala)` : `تسجيل ${child} في كفالة ${others}`;
+    }
+    if (L === 'en') return `Record ${child} as milk ${REL.child.en[g || 'n']} of ${others}`;
+    return g ? `تسجيل ${child} ${REL.child.acc[g]} لـ ${others} من الرضاع` : `تسجيل ${child} من أبناء ${others} بالرضاع`;
+  };
+  // Full names when they fit, else the shorter ones (never words cut off).
+  const full = text(h.N);
+  return full.length <= TITLE_MAX ? full : text(h.short);
+}
+
+/**
  * Summary of a proposal: {title, lines, destructive, counts:{add, edit, mark, arrange, remove}}.
  *   lines: describeOp of every op (same order as proposal.ops; numbering is up to the renderer)
  *   destructive: a destructive op is present (static check; a REPARENT is only known after applying)
@@ -713,7 +744,12 @@ export function describeProposal(p, graph = null, lang = 'ar') {
     const focus = focusPerson(ops, graph);
     const focusName = focus ? personLabel(focus, L, ctx) : '';
     const names = adds.map((op) => newPersonName(op.person, L)).filter(Boolean);
-    if (adds.length === ops.length && adds.length <= 3 && names.length === adds.length) {
+    const tieTitle = oneChildTies(ops, ctx, L);
+    if (tieTitle) {
+      // One child's milk (or kafala) bond with a woman and her husband, recorded or removed together:
+      // «إزالة رابطة الرضاع بين سلمى وريما وعلي» rather than «عمليتا حذف — …» (nobody is deleted).
+      title = tieTitle;
+    } else if (adds.length === ops.length && adds.length <= 3 && names.length === adds.length) {
       // "Add “Ahmad” and “Sara” to the family of X"
       const list = listText(names, L);
       if (L === 'en') title = `Add ${list}${focusName ? ` to the family of ${focusName}` : ''}`;

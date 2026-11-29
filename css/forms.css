@@ -448,5 +448,65 @@ dialog.dlg .btn .icon-chevronStart { transform: none; }
 .form-lineage-match .dlg-dupe { padding-inline: var(--s2); }
 .form-lineage-match-no { align-self: flex-start; }
 .form-lineage-chosen-card { background: var(--accent-soft); }
+.form-lineage-chosen { display: flex; flex-direction: column; gap: var(--s3); }
+.form-lineage-chosen[hidden], .form-lineage-mother[hidden] { display: none; }
+.form-lineage-mother-choices > legend { font-size: .95rem; }
+.form-lineage-mother-choices > .dlg-choice { padding-block: 8px; }
+/* «سيُصبح الاسم: …» — the trimmed family name of the person a father is added for */
+.dlg-name-note { margin: 0; }
+.dlg-name-note[hidden] { display: none; }
 /* quieter: the automatic-spelling note is said once, by the given name of the full form */
 .form-lineage .form-auto-note, .person-form.is-brief .form-auto-note { display: none; }
+
+/* --- «الرضاع» (openMilkTies) and its entry points --------------------------------------------------- */
+.dlg-tile-milk { min-block-size: 50px; justify-content: center; font-weight: 600; white-space: normal; }
+.dlg-tile-milk > .icon, .dlg-kind-milk > .icon { color: var(--female-ink); }
+.dlg-kind-milk { margin-block-start: var(--s2); min-block-size: 48px; justify-content: center; white-space: normal; }
+.dlg-kind-milk-hint { margin-block: var(--s2) 0; }
+.dlg-link-milk { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.dlg-link-milk > .btn { min-block-size: 44px; white-space: normal; }
+.dlg-link-milk > .btn > .icon { color: var(--female-ink); }
+.dlg-milk-disclaimer { display: flex; align-items: flex-start; gap: 6px; line-height: 1.6; }
+.dlg-milk-disclaimer > .icon { flex: none; margin-block-start: .3em; }
+.dlg-milk-recorded { display: flex; flex-direction: column; gap: var(--s2); padding: var(--s3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); }
+.dlg-milk-rec-list { display: flex; flex-direction: column; gap: var(--s2); margin: 0; padding: 0; list-style: none; }
+.dlg-milk-rec { display: flex; align-items: center; gap: var(--s3); min-inline-size: 0; }
+.dlg-milk-rec > .dlg-target-text { flex: 1; }
+.dlg-milk-rec-remove { flex: none; color: var(--danger); }
+.dlg-milk-rec-pending { flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 8px; }
+.dlg-milk-pending-note { margin: 0; line-height: 1.6; }
+.dlg-milk-draft-link { font-weight: 600; white-space: nowrap; }
+.dlg-milk-part { display: flex; flex-direction: column; gap: var(--s4); }
+.dlg-milk-list { display: flex; flex-direction: column; gap: var(--s3); margin: 0; padding: 0; list-style: none; }
+.dlg-milk-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  min-inline-size: 0;
+  padding: var(--s3);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+}
+.dlg-milk-row.is-new { background: var(--surface); border-color: var(--line); }
+.dlg-milk-row > .dlg-issues { margin: 0; }
+.dlg-milk-row-head { display: flex; align-items: flex-start; gap: var(--s2); min-inline-size: 0; }
+.dlg-milk-row-person { display: flex; align-items: center; gap: var(--s3); flex: 1; min-inline-size: 0; }
+.dlg-milk-row-form { flex: 1; min-inline-size: 0; }
+.dlg-milk-row-remove { flex: none; }
+.dlg-milk-row .dlg-milk-father { margin: 0; }
+.dlg-milk-row .dlg-milk-father .select { inline-size: 100%; }
+.dlg-milk-add { display: flex; flex-direction: column; gap: var(--s2); }
+.dlg-milk-add > .field-hint { margin: 0; }
+.dlg-milk-new { margin-block-start: var(--s1); }
+.dlg-milk-another { margin-block-start: 0; }
+.dlg-milk-father-hint { margin: 0; }
+.dlg-milk-mother { display: flex; flex-direction: column; gap: var(--s2); }
+.dlg-milk-mother > .field-hint { margin: 0; }
+.dlg-milk-back { align-self: flex-start; }
+.dlg-milk-father-wrap { display: flex; flex-direction: column; gap: var(--s2); }
+.dlg-milk-father-wrap:empty { display: none; }
+.dlg-milk-preview { align-items: flex-start; }
+.dlg-milk-preview-lead { margin: 0 0 .2em; font-weight: 700; }
+.dlg-milk-preview-list { margin: 0; padding-inline-start: 1.1em; line-height: 1.7; }
+.dlg-milk-preview-list:has(> li:only-child) { padding-inline-start: 0; list-style: none; }

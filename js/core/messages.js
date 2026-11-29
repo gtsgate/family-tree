@@ -474,6 +474,19 @@ const T = {
     en: (h) => `${h.lead()}the date of birth is stored in more detail than its privacy setting allows.`,
     ar: (h) => `${h.lead()}تاريخ الميلاد محفوظ بتفصيل أكثر مما يسمح به إعداد الخصوصية.`,
   },
+  // Milk ties (rada'a): the woman who nursed, and her husband as milk father (§2.3 invariant 12).
+  MILK_PARENT_GENDER: {
+    en: (h) => `${h.P('person') || 'The milk parent'} needs a gender: the one who nursed is a woman, and the milk father is her husband.`,
+    ar: (h) => `يلزم تسجيل جنس ${h.P('person') || 'الأمّ أو الأب من الرضاع'}: المرضعة أنثى، والأب من الرضاع زوجها.`,
+  },
+  MILK_PARENT_IS_PARENT: {
+    en: (h) => `${h.P('person') || 'She'} is ${h.P('id') ? `${h.P('id')}’s` : 'the child’s'} own mother; a mother nursing her own child is not a milk tie.`,
+    ar: (h) => `${h.P('person') || 'المرضعة'} أمّ ${h.P('id') || 'الرضيع'} نسباً، فلا تُسجَّل بينهما صلة رضاع.`,
+  },
+  MILK_CYCLE: {
+    en: (h) => `Not possible: ${h.P('person') || 'this person'} descends from ${h.P('id') || 'the child'}.`,
+    ar: (h) => `لا يمكن: ${h.P('person') || 'هذا الشخص'} من فروع ${h.P('id') || 'الرضيع'}.`,
+  },
 
   // ---------------------------------------------------------------- data file: warnings (schema.js)
   UNKNOWN_FIELD: {
@@ -543,6 +556,18 @@ const T = {
   SMALL_UNION: {
     en: (h) => `${h.U() ? `The family record of ${h.U()}` : 'A family record'} has fewer than two people.`,
     ar: (h) => `${h.U() ? `السجل العائلي لـ ${h.U()}` : 'أحد السجلات العائلية'} يضم أقل من شخصين.`,
+  },
+  MILK_FATHER_UNPAIRED: {
+    en: (h) => `${h.P('person') || 'A man'} is recorded as ${h.P('id') ? `the milk father of ${h.P('id')}` : 'a milk father'} but is not the husband of a woman who nursed ${h.P('id') ? 'them' : 'the child'}.`,
+    ar: (h) => `${h.P('person') || 'أحد الرجال'} مسجّل أباً من الرضاع لـ${h.P('id') || 'هذا الشخص'} وليس زوجاً ${h.his('id', 'لأمّه', 'لأمّها')} من الرضاع.`,
+  },
+  MILK_MOTHER_YOUNG: {
+    en: (h) => `${h.P('id') || 'The child'} is recorded as born before ${h.P('person') || 'the woman who nursed them'} was 12 years old — please check the dates.`,
+    ar: (h) => `تاريخ ميلاد ${h.P('id') || 'الرضيع'} يسبق بلوغ ${h.P('person') || 'المرضعة'} سن الثانية عشرة — يُرجى التحقق من التواريخ.`,
+  },
+  MILK_AFTER_MOTHER_DEATH: {
+    en: (h) => `${h.P('id') || 'The child'} is recorded as born after the death of ${h.P('person') || 'the woman who nursed them'} — please check the dates.`,
+    ar: (h) => `تاريخ ميلاد ${h.P('id') || 'الرضيع'} بعد وفاة ${h.P('person') ? `${h.P('person')} التي ${h.his('id', 'أرضعته', 'أرضعتها')}` : 'المرضعة'} — يُرجى التحقق من التواريخ.`,
   },
 
   // ---------------------------------------------------------------- proposals: references (§3.2)

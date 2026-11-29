@@ -7,7 +7,7 @@ import { t, register, lang } from '../i18n.js';
 import { store } from '../store.js';
 import { nameOf, lineageOf, avatar, nameLabel, personChip, yearsOf, badges, whatsappUrl } from '../ui.js';
 import { personPicker } from '../forms/picker.js';
-import { findRelationship, relationLabel, pathSteps } from '../core/kinship.js';
+import { findRelationship, relationLabel, relationLabelWithMilk, pathSteps } from '../core/kinship.js';
 
 /** Element.append without the "null" text nodes it would create for skipped (null/false) children. */
 const add = (el, ...kids) => el.append(...kids.flat().filter((k) => k !== null && k !== undefined && k !== false));
@@ -47,6 +47,10 @@ register({
     'rel.notFound': 'This person is no longer in the tree.',
     'rel.pickBoth': 'Choose a second person to compare.',
     'rel.meHint': 'Tip: once your own name is chosen on the home page, it is filled in here automatically.',
+    'rel.milkNote': 'A nursing (rada’a) bond — lineage is unchanged.',
+    'rel.alsoMilk.m': 'He is also {rel}',
+    'rel.alsoMilk.f': 'She is also {rel}',
+    'rel.alsoMilk.u': 'Also {rel}',
   },
   ar: {
     'rel.title': 'ما صلة القرابة؟',
@@ -82,6 +86,10 @@ register({
     'rel.notFound': 'هذا الشخص لم يعد موجوداً في الشجرة.',
     'rel.pickBoth': 'اختيار شخص ثانٍ للمقارنة.',
     'rel.meHint': 'بعد اختيار اسمك في الصفحة الرئيسية، يظهر هنا تلقائياً.',
+    'rel.milkNote': 'صلة من الرضاع، لا تُغيّر النسب.',
+    'rel.alsoMilk.m': 'وهو أيضاً {rel}',
+    'rel.alsoMilk.f': 'وهي أيضاً {rel}',
+    'rel.alsoMilk.u': 'وأيضاً {rel}',
   },
 });
 
@@ -103,7 +111,8 @@ function isSentence(bPerson, label) {
 /**
  * Describe what b is to a in one sentence.
  *   you: true → "Ahmad is your paternal uncle"; false → "Ahmad is Khalid's paternal uncle".
- * Returns {rel, label, text, type}.
+ * Returns {rel, label, milk, text, plain, type}: `milk` = the milk relation the two also have (rel.alsoMilk) or '';
+ * `text` says both («هو ابن عمّتك، وأخوك من الرضاع»), `plain` the main relation only.
  */
 export function relationSentence(graph, aId, bId, { you = aId === store.me } = {}) {
   const a = graph.person(aId);
@@ -117,8 +126,11 @@ export function relationSentence(graph, aId, bId, { you = aId === store.me } = {
   if (rel.type === 'none') {
     return { rel, label: '', type: 'none', text: you ? t('rel.noneYou', { name: nameOf(b) }) : t('rel.none', { a: nameOf(a), b: nameOf(b) }) };
   }
-  const label = relationLabel(rel, graph, lang(), { you, name: nameOf(a), showDivorce: !!store.config?.showDivorce });
-  return { rel, label, type: rel.type, text: isSentence(b, label) };
+  const opts = { you, name: nameOf(a), showDivorce: !!store.config?.showDivorce };
+  const label = relationLabel(rel, graph, lang(), opts);
+  const milk = rel.alsoMilk ? relationLabel(rel.alsoMilk, graph, lang(), opts) : '';
+  const both = milk ? relationLabelWithMilk(rel, graph, lang(), opts) : label;
+  return { rel, label, milk, type: rel.type, text: isSentence(b, both), plain: isSentence(b, label) };
 }
 
 // ---------------------------------------------------------------------------------------------------------
@@ -216,8 +228,11 @@ function result(graph, aP, bP) {
 
   const headline = h('div', { class: ['card', 'rel-result', `rel-result-${main.type}`], attrs: { 'aria-live': 'polite' } },
     h('div', { class: 'rel-result-avatars', attrs: { 'aria-hidden': 'true' } }, avatar(bP, { size: 'lg' }), avatar(aP, { size: 'lg' })),
-    h('p', { class: 'rel-headline' }, bdi(main.text)),
+    h('p', { class: 'rel-headline' }, bdi(main.milk ? main.plain : main.text)),
+    // a cousin who is also a milk brother: «وهو أيضاً أخوك من الرضاع»
+    main.milk ? h('p', { class: 'rel-also-milk' }, icon('heart', { size: 16 }), bdi(t(`rel.alsoMilk.${bP.gender === 'm' || bP.gender === 'f' ? bP.gender : 'u'}`, { rel: main.milk }))) : null,
     reverse ? h('p', { class: 'rel-reverse muted' }, bdi(reverse)) : null,
+    main.type === 'milk' || main.milk ? h('p', { class: 'muted small rel-milk-note' }, t('rel.milkNote')) : null,
     main.type === 'none' ? h('p', { class: 'muted small rel-none-hint' }, t('rel.noneHint')) : null,
     lca ? h('div', { class: 'rel-lca' }, h('span', { class: 'muted small' }, t(lca.gender === 'm' ? 'rel.commonAncestorM' : lca.gender === 'f' ? 'rel.commonAncestorF' : 'rel.commonAncestor')), personChip(lca, { years: false })) : null,
     h('div', { class: 'rel-actions row' },

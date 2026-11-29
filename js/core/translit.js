@@ -6,6 +6,8 @@
 //
 // Strategy: (1) a dictionary of common names / family names with the preferred spelling, (2) compound rules
 // (عبد ال…، أبو …، … الدين، آل …، ال…، بن/بنت), (3) a rule-based letter-by-letter fallback for anything else.
+// A family name typed for a new person first takes the English the tree already uses for the same Arabic surname
+// (surnameSpellings / surnameEnglish: «الريس» → "Al-Rayess"); the forms store that spelling with the person.
 // Pure module: no DOM, works in browsers and Node.
 
 const TASHKEEL = /[ً-ٰٟۖ-ۭ]/g;
@@ -302,4 +304,45 @@ export function englishOf(field, kind = 'given') {
 /** Is the English of this field automatic (not stored)? */
 export function isAutoEnglish(field) {
   return !!(field && field.ar && !(field.en && String(field.en).trim()));
+}
+
+// ---------------------------------------------------------------------------------------------------------
+// Family names already spelled in the tree: a new «الريس» takes the English the family already uses
+// ("Al-Rayess"), not a fresh transliteration ("Al-Rayyis").
+
+/**
+ * English spellings of family names stored in the tree: normalized Arabic surname → the stored English most
+ * people with that surname have (a tie: the first one seen). `people`: any iterable of person objects.
+ */
+export function surnameSpellings(people) {
+  const counts = new Map(); // key → Map(en → count)
+  for (const p of people || []) {
+    const ar = String(p?.surname?.ar || '').trim();
+    const en = String(p?.surname?.en || '').trim();
+    if (!ar || !en || !/[؀-ۿ]/.test(ar)) continue;
+    const key = normalizeForTranslit(ar);
+    if (!counts.has(key)) counts.set(key, new Map());
+    const m = counts.get(key);
+    m.set(en, (m.get(en) || 0) + 1);
+  }
+  const out = new Map();
+  for (const [key, m] of counts) {
+    let best = '';
+    let n = 0;
+    for (const [en, c] of m) if (c > n) { best = en; n = c; }
+    out.set(key, best);
+  }
+  return out;
+}
+
+/** The tree's own English spelling of an Arabic family name (from surnameSpellings), or ''. */
+export function knownSurnameEnglish(arabic, spellings) {
+  const ar = String(arabic || '').trim();
+  if (!ar || !spellings || typeof spellings.get !== 'function') return '';
+  return spellings.get(normalizeForTranslit(ar)) || '';
+}
+
+/** Automatic English of a family name: the spelling already used in the tree, else the transliteration. */
+export function surnameEnglish(arabic, spellings) {
+  return knownSurnameEnglish(arabic, spellings) || transliterate(arabic, { kind: 'surname' });
 }

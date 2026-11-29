@@ -55,8 +55,23 @@
 - **حفظ في الشجرة** مرة واحدة: يُحفظ الجميع معاً في إيداع واحد. وإن كان في أحدهم خطأ يظهر تحته وحده، ولا يُحفظ شيء حتى يُصحَّح. وسؤال «هل هو أحد هؤلاء؟» يأتي لكل شخص على حدة.
 - **اسم الأب والجد والعائلة:** عند إضافة زوجة (أو زوج) أو والد أو والدة، تحت «الاسم الأول فقط» زر صغير **«+ إضافة اسم الأب والجد والعائلة»**. يُكتب فيه اسم الأب واسم الجد واسم العائلة، فيُضاف الأب والجد كلٌّ في صفحة مستقلة (من جهة الأب، رجالاً)، ويُسجَّل اسم العائلة للثلاثة. أما الجنس وتاريخ الميلاد والحال فللشخص نفسه وحده. وإن كُتب الاسم كاملاً في خانة الاسم الأول يظهر زر **«توزيع الاسم على الأب والجد والعائلة»**.
 - إن كان الأب موجوداً في الشجرة يظهر سؤال **«هل الأب أحد هؤلاء؟»** بعد كتابة اسم الجد أو العائلة؛ و**«نعم، هو»** يجعل الشخص الجديد من أبنائه دون إنشاء سجل ثانٍ. لا يُربط أحد دون هذا الاختيار.
+- وتحت الأب المختار تظهر **الأم**: إن كانت له زوجة واحدة فهي المختارة، ويمكن تغييرها إلى **«أمّ أخرى أو غير مذكورة»**؛ وإن كان له أكثر من زوجة يُسأل **«من هي الأم؟»** (زوجاته، أو «غير مذكورة»).
+- **اسم العائلة الذي فيه بقية الاسم:** إن كان في خانة اسم العائلة بقية الاسم الكامل (إلهام: «حسن كابلي») ثم أُضيف أبوها «حسن» (جديداً، أو بـ«نعم، ربطهما» لحسن موجود في الشجرة)، يُحذف «حسن» من خانتها في الحفظ نفسه، فيظهر اسمها «إلهام حسن كابلي» لا «إلهام حسن حسن كابلي». تظهر قبل الحفظ جملة **«يُحذف «حسن» من اسم العائلة فيصير «كابلي»، ويبقى الاسم: إلهام حسن كابلي»**. ولا يُحذف شيء إلا إذا بدأت الخانة باسم الأب (ثم الجد).
+- اسم العائلة المكتوب بالعربية يأخذ كتابته الإنجليزية المستعملة في الشجرة (مثل «الريس» = Al-Rayess).
 - لا يظهر هذا الزر عند إضافة ابن أو أخ، فأبوهما معروف من الشجرة.
-- **في معالج «إضافة عائلتي»** الزر نفسه في صفوف الزوجات وصفّي الأب والأم، وخطوة **«الوالدان والإخوة»** في كل المسارات، وفيها **«+ أخ أو أخت آخر»**. كل خطوة تُحفظ بإيداع واحد عند **«التالي»**.
+- **في معالج «إضافة عائلتي»** الزر نفسه في صفوف الزوجات وصفّي الأب والأم، وخطوة **«الوالدان والإخوة»** في كل المسارات، وفيها **«+ إضافة أخ أو أخت آخر»**. كل خطوة تُحفظ بإيداع واحد عند **«التالي»**.
+
+**الرضاع (الأبناء من الرضاع)**
+
+- **من صفحة المرضعة:** **خيارات أخرى** ← **الرضاع** (أو **إضافة قريب** ← **«أمّ أو ابن من الرضاع»**) ← **«أرضعت {الاسم} طفلاً»**. يُبحث عن الطفل في الشجرة (قد يكون من الأقارب أو الجيران أو أحفادها)، أو **«شخص غير مسجّل في الشجرة»**: الاسم الأول واسم العائلة، وبزر **«+ إضافة اسم الأب والجد والعائلة»** يُضاف أبوه وجدّه، فيبقى له نسبه من عائلته. ويُضاف أكثر من طفل بزر **«طفل آخر رضع منها»**. وقبل الحفظ يأتي سؤال **«هل هو أحد هؤلاء؟»** إن كان في الشجرة من يحمل الاسم نفسه.
+- **الأب من الرضاع** (زوجها صاحب اللبن): يُختار لكل طفل من أزواجها. إن كان لها زوج واحد فهو المختار، وإن تزوّجت أكثر من مرة يُختار الزوج الذي كانت في عصمته وقت الرضاع، أو **«غير مذكور»**. وأبناؤه من زوجاته الأخريات إخوة من الرضاع أيضاً.
+- **من صفحة الرجل:** **«أرضعت إحدى زوجاته طفلاً»** ← تُختار الزوجة، ويكون هو الأب من الرضاع. **ومن صفحة الطفل:** **«رضع … من امرأة»** ← تُختار المرضعة من الشجرة أو تُضاف (بكنيتها مثل «أم خالد»، أو دون نشر الاسم).
+- **حفظ في الشجرة** مرة واحدة: إيداع واحد مهما كان عدد الأطفال. الملاحظة اختيارية، وتظهر لكل من يزور الموقع. وقبل الحفظ جملة **«بعد الحفظ: …»** تذكر الإخوة من الرضاع.
+- لا يتغيّر النسب: لا يظهر الابن من الرضاع تحت أمه من الرضاع في الشجرة (عليها قلب صغير، وفي نافذتها سطر «من الرضاع:»). وفي صفحته قسم **«الرضاع»**: الأم والأب من الرضاع، والإخوة والأخوات من الرضاع «عن طريق …». وتسمّي «ما صلة القرابة؟» القرابة كما في النسب: «خالتك من الرضاع»، «ابن أخيك من الرضاع»؛ ولا تمتد إلى والدي الرضيع ولا إخوته.
+- **الإزالة:** **الرضاع** ← في «المسجّل» زر **«إزالة»** بجانب الصلة ← السبب ← **«إزالة»**. تُزال الأم وزوجها معاً، ولا يُحذف أحد من الشجرة. صلة واحدة في كل مرة.
+- **ربط شخص موجود في الشجرة** ← زرّا «ابن أو ابنة من الرضاع» و«أمّ من الرضاع» تحت الخيارات يفتحان النافذة نفسها، ولا ينقلان أحداً من أسرته. وفي **إضافة ابن أو ابنة** ← «طفل بالكفالة أو الرضاع؟» ← «ابن أو ابنة من الرضاع» ينتقل ما كُتب إلى نافذة الرضاع.
+- ما لم يُنشر بعد (مقترح من زائر) يظهر بجانبه «لم تُنشر بعد»، وللتراجع عنه يُحذف ذلك التعديل من صفحة المقترح.
+- السجلّ عائلي وليس فتوى؛ شروط الرضاع المحرِّم يُسأل عنها أهل العلم.
 
 **مفتاح واحد للأمرين:** هذا المفتاح يصلح أيضاً لوسيط البريد (القسم التالي): يكفي وضعه في خاصية `GITHUB_TOKEN` في إعدادات السكربت (الخطوة (ب) 4 هناك)، فيُجدَّد مفتاح واحد فقط كل سنة.
 
@@ -123,6 +138,18 @@ In owner mode there are no proposals and no approval step: every addition or cor
 - If the father is already in the tree, **“Is the father one of these?”** appears once a grandfather or family name is typed; **“Yes, it is him”** places the new person among his children instead of a second record. Nobody is linked without that choice.
 - The button is not offered for a son or a brother: their father is already known from the tree.
 - **In the “Add my family” wizard** the same button is on the wife rows and the father and mother rows, and the **“Parents & siblings”** step comes in every path, with **“+ Another brother or sister”**. Each step is saved as one commit on **“Next”**.
+
+**Nursing (rada’a): milk mothers and milk children**
+
+- **From the page of the woman who nursed:** **More options** → **Nursing (rada’a)** (or **Add a relative** → **“A milk mother or milk child”**) → **“{name} nursed a child”**. Search the tree for the child (often a relative, a neighbour’s child or a grandchild), or **“Someone not in the tree yet”**: the first name and family name, and **“+ Add father, grandfather and family name”** adds his father and grandfather, so he keeps his own lineage. **“Another child she nursed”** adds more. Before saving, **“Is he one of these?”** comes when someone in the tree has the same name.
+- **The milk father** (her husband whose milk it was) is chosen per child among her husbands: her only husband by default; if she married more than once, her husband when she nursed, or **“Not named”**. His children by other wives are milk brothers and sisters too.
+- **From a man’s page:** **“One of his wives nursed a child”** → choose the wife; he is the milk father. **From the child’s page:** **“{name} was nursed by a woman”** → choose her in the tree or add her (by kunya such as “Umm Khalid”, or with her name not published).
+- **Save to the tree** once: one commit however many children. The note is optional and visible to every visitor. **“After saving: …”** names the milk brothers and sisters first.
+- Lineage does not change: a milk child is never drawn under his milk mother in the tree (her card has a small heart, her popover a “By nursing:” line). His page has a **Nursing (rada’a)** section: milk mother and father, milk brothers and sisters “through …”. “How are we related?” names the milk family like the blood one (“your milk aunt”, “your milk nephew”), never spreading to the nursling’s own parents or brothers and sisters.
+- **Removing:** **Nursing (rada’a)** → under “Recorded”, **Remove** next to the bond → a reason → **Remove**. The woman and her husband are removed together; nobody leaves the tree. One bond at a time.
+- **Link a person already in the tree** → the two buttons “A milk son or daughter” / “A milk mother” under the choices open the same dialog; nobody is moved from his family. In **Add a son or daughter** → “Fostered or nursed child?” → “A milk son or daughter”, what was typed goes along.
+- A bond that is not published yet (a visitor’s proposal) shows “Not published yet”; to undo it, remove that change on the proposal page.
+- A family record, not a religious ruling; ask a scholar about the conditions.
 
 **One key for both:** the same key also serves the e-mail relay (next section): put it in the relay’s `GITHUB_TOKEN` script property (step (b) 4 there), so only one key needs renewing each year.
 

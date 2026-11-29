@@ -14,6 +14,9 @@
 //   openMerge(id)                 merge a duplicate record
 //   openRequestRemoval(id)        soft removal with reason code + typed-name confirmation
 //   openMoreOptions(id)           sheet listing the secondary actions of the person page
+//   openMilkTies(id, {mode})      «الرضاع»: who nursed whom (mode 'mother' | 'father' | 'child' | null = ask),
+//                                 a person already in the tree or a new one, several children in one save, her
+//                                 husband as milk father; the recorded bonds with «إزالة» (core/milk.js builds the ops)
 //
 // Each dialog builds ops, trial-applies them on top of the draft (errors stay inline and the dialog stays open;
 // warnings such as POSSIBLE_DUPLICATE / NAME_LOOKS_FULL / MINOR_DETAIL / STALE_EDIT / REPARENT are shown for
@@ -26,14 +29,17 @@ import { t, register, lang, fmtNumber } from '../i18n.js';
 import { store } from '../store.js';
 import { nameOf, lineageOf, avatar, nameLabel, yearsOf, whatsappUrl, ownerName, notifyAdded, ownerMode } from '../ui.js';
 import { personPicker, neighbourhood } from './picker.js';
-import { personForm, dateInput, field, bilingualInputs } from './person-form.js';
+import { personForm, dateInput, field, bilingualInputs, lineageContradicts } from './person-form.js';
 import { formatIssue } from '../core/messages.js';
 import { refNames } from '../core/describe.js';
 import { opRefs } from '../core/ops.js';
 import { REASON_CODES, LIMITS, isPersonId, isUnionId, isTempUnionRef } from '../core/schema.js';
-import { normalizeArabic, skeletonKey, personName } from '../core/names.js';
+import { normalizeArabic, skeletonKey, personName, displayName } from '../core/names.js';
 import { englishOf } from '../core/translit.js';
-import { lineageOps, lineageIsEmpty } from '../core/lineage.js';
+import { lineageOps, lineageIsEmpty, fatherChain, surnameTrimOp, trimSummary, trimmedSurname } from '../core/lineage.js';
+import {
+  husbandsOf, wivesOf, canBeMilkChild, canBeMilkMother, milkTieOps, milkRows, milkRemovalOps, milkSiblingsAfter,
+} from '../core/milk.js';
 
 register({
   en: {
@@ -73,16 +79,22 @@ register({
     'dlg.anotherHint.m': 'He will also be added as the husband of {name}.',
     'dlg.anotherHint.u': 'Will also be added as the spouse of {name}.',
     'dlg.parentUnknown': 'Not known',
-    'dlg.parentUnknownHint': 'It can be added later.',
+    'dlg.parentUnknown.f': 'Not known',
+    'dlg.parentUnknown.m': 'Not known',
+    'dlg.parentUnknown.u': 'Not known',
+    'dlg.parentUnknownHint.f': 'She can be added later.',
+    'dlg.parentUnknownHint.m': 'He can be added later.',
+    'dlg.parentUnknownHint.u': 'It can be added later.',
     'dlg.otherName': 'Her or his first name',
-    'dlg.otherNameRequired': 'Please write the name, or choose “Not known”.',
+    'dlg.otherNameRequired.f': 'Please write the name, or choose “Not known”.',
+    'dlg.otherNameRequired.m': 'Please write the name, or choose “Not known”.',
+    'dlg.otherNameRequired.u': 'Please write the name, or choose “Not known”.',
     'dlg.chooseOne': 'Please choose one of the options.',
     'dlg.kind': 'This child is…',
     'dlg.kindToggle': 'A child by kafala or nursing?',
     'dlg.kind.bio': 'Their own child',
     'dlg.kind.foster': 'Raised under kafala (foster child)',
-    'dlg.kind.milk': 'A milk child (nursed — rada’a)',
-    'dlg.kind.tieHint': 'This records a kafala or nursing bond, not parentage.',
+    'dlg.kind.tieHint': 'This records a kafala bond, not parentage.',
     'dlg.spouseSearch': 'Is the husband or wife already in the tree?',
     'dlg.spouseSearchHint': 'Spouses from another branch may already be listed — linking keeps one record per person.',
     'dlg.spouseNew': 'Not in the tree — add a new person',
@@ -127,8 +139,11 @@ register({
     'dlg.scope.both': 'Are they also the parents of {siblings}?',
     'dlg.dupFor': '{name} — {n} of {total}',
     'dlg.willLink': 'Will be linked to this person already in the tree',
+    'dlg.nameTrim': 'The family name loses “{removed}” and becomes “{rest}”; the name stays:',
+    'dlg.nameTrim.changes': 'The family name loses “{removed}” and becomes “{rest}”; the name becomes:',
     // duplicates
-    'dlg.dupTitle': 'Is it one of these?',
+    'dlg.dupTitle.m': 'Is he one of these?',
+    'dlg.dupTitle.f': 'Is she one of these?',
     'dlg.dupLead': 'These people in the tree have a similar name. If one of them is the same person, linking avoids a duplicate.',
     'dlg.dupYes': 'Yes, link them',
     'dlg.dupNo': 'No, add a new person',
@@ -294,6 +309,75 @@ register({
     'dlg.removeLead.owner': 'Removal hides {name} from the tree. It can be restored later from Owner tools.',
     'dlg.cons.approval.owner': 'It is saved straight into the tree (owner mode).',
     'dlg.removeSubmit.owner': 'Remove from the tree',
+    // nursing (rada'a) — openMilkTies
+    'dlg.tile.milk': 'A milk mother or milk child',
+    'dlg.opt.milk': 'Nursing (rada’a)',
+    'dlg.opt.milkHint': 'Add or remove a milk mother or child',
+    'dlg.linkAs.milkChild': 'A milk son or daughter',
+    'dlg.linkAs.milkMother': 'A milk mother (she nursed them)',
+    'dlg.kind.milkOpen': 'A milk son or daughter (nursed)',
+    'dlg.kind.milkNeedsWife': 'A milk child is recorded with the wife who nursed: please add her first.',
+    'milk.title': 'Nursing (rada’a)',
+    'milk.lead': 'Records a nursing bond as the family knows it. It does not change lineage and never shows in the tree as parentage.',
+    'milk.disclaimer': 'A family record, not a religious ruling; ask a scholar about the conditions.',
+    'milk.mode': 'What should be recorded?',
+    'milk.mode.mother': '{name} nursed a child',
+    'milk.mode.father': 'One of his wives nursed a child',
+    'milk.mode.child.m': '{name} was nursed by a woman',
+    'milk.mode.child.f': '{name} was nursed by a woman',
+    'milk.mode.child.u': '{name} was nursed by a woman',
+    'milk.whichWife': 'Which of his wives nursed?',
+    'milk.whoNursedBy': 'Who was nursed by {name}?',
+    'milk.whoNursedByAny': 'Who was nursed?',
+    'milk.searchTree': 'Search the tree',
+    'milk.searchHint': 'Often a relative, a neighbour’s child or a grandchild.',
+    'milk.newChild': 'Someone not in the tree yet',
+    'milk.anotherChild': 'Another child she nursed',
+    'milk.removeRow': 'Remove {name} from this list',
+    'milk.childRequired': 'Please choose who was nursed.',
+    'milk.whoNursed': 'Who nursed {name}?',
+    'milk.womanHint': 'Often a relative or a neighbour.',
+    'milk.newWoman': 'A woman not in the tree yet',
+    'milk.newWomanHint': 'You can record her by kunya (e.g. Umm Khalid) or choose not to publish her name.',
+    'milk.backToSearch': 'Search the tree instead',
+    'milk.motherRequired': 'Please choose the woman who nursed.',
+    'milk.alreadyRecorded': 'This bond is already recorded: {names}.',
+    'milk.father': 'Her husband at the time (the milk father)',
+    'milk.fatherShort': 'Milk father',
+    'milk.fatherUnknown': 'Not named',
+    'milk.fatherChoose': 'Choose…',
+    'milk.fatherRequired': 'Please choose her husband, or “Not named”.',
+    'milk.former': 'earlier marriage',
+    'milk.fatherHint': 'If she married more than once: her husband when she nursed. His children by other wives are milk siblings too.',
+    'milk.note': 'Note (optional)',
+    'milk.notePh': 'e.g. nursed in the first year',
+    'milk.noteHint': 'Every visitor sees the note, so leave out private details.',
+    'milk.after': 'After saving:',
+    'milk.preview.m': '{child} is the milk son of {mother}',
+    'milk.preview.f': '{child} is the milk daughter of {mother}',
+    'milk.preview.u': '{child} is a milk child of {mother}',
+    'milk.previewSibs.m': '; his milk brothers and sisters: {names}',
+    'milk.previewSibs.f': '; her milk brothers and sisters: {names}',
+    'milk.previewSibs.u': '; milk brothers and sisters: {names}',
+    'milk.recorded': 'Recorded',
+    'milk.rowMother': 'Milk mother: {name}',
+    'milk.rowFather': 'Milk father: {name}',
+    'milk.remove': 'Remove',
+    'milk.removeOf': 'Remove the nursing bond of {name}',
+    'milk.tiePending': 'What is not published yet is waiting for approval; to undo it, remove that change on the proposal page.',
+    'milk.pendingShort': 'Not published yet',
+    'milk.removeTitle': 'Remove the nursing bond',
+    'milk.removeText': 'The nursing bond between {child} and {mother} will be removed. Nobody is removed from the tree.',
+    'milk.removeTextPair': 'The nursing bond between {child} and {mother} and her husband {father} will be removed. Nobody is removed from the tree.',
+    'milk.removeReason': 'Why should it be removed?',
+    'milk.reason.duplicate': 'The bond is recorded twice',
+    'milk.reason.entered-by-mistake': 'Recorded by mistake',
+    'milk.reason.person-requested': 'Someone concerned asked for it',
+    'milk.reason.other': 'Another reason',
+    'milk.removeSubmit': 'Request removal',
+    'milk.removeSubmit.owner': 'Remove',
+    'milk.removeApproval': 'The removal needs the owner’s separate approval.',
+    'milk.removeApproval.owner': 'It is saved straight into the tree (owner mode).',
   },
   ar: {
     'dlg.saveToDraft': 'حفظ في مقترحي',
@@ -331,16 +415,22 @@ register({
     'dlg.anotherHint.m': 'سيُضاف أيضاً زوجاً لـ{name}.',
     'dlg.anotherHint.u': 'يُضاف هذا الوالد أيضاً بوصفه زوجاً أو زوجةً لـ{name}.',
     'dlg.parentUnknown': 'غير معروف',
-    'dlg.parentUnknownHint': 'يمكن إضافته لاحقاً.',
+    'dlg.parentUnknown.f': 'غير معروفة',
+    'dlg.parentUnknown.m': 'غير معروف',
+    'dlg.parentUnknown.u': 'غير معروف',
+    'dlg.parentUnknownHint.f': 'يمكن إضافتها لاحقاً.',
+    'dlg.parentUnknownHint.m': 'يمكن إضافته لاحقاً.',
+    'dlg.parentUnknownHint.u': 'يمكن إضافته لاحقاً.',
     'dlg.otherName': 'الاسم الأول',
-    'dlg.otherNameRequired': 'يُرجى كتابة الاسم، أو اختيار «غير معروف».',
+    'dlg.otherNameRequired.f': 'يُرجى كتابة اسمها، أو اختيار «غير معروفة».',
+    'dlg.otherNameRequired.m': 'يُرجى كتابة اسمه، أو اختيار «غير معروف».',
+    'dlg.otherNameRequired.u': 'يُرجى كتابة الاسم، أو اختيار «غير معروف».',
     'dlg.chooseOne': 'يُرجى اختيار أحد الخيارات.',
     'dlg.kind': 'هذا الطفل…',
     'dlg.kindToggle': 'طفل بالكفالة أو الرضاع؟',
     'dlg.kind.bio': 'من الأبناء (نسباً)',
     'dlg.kind.foster': 'مكفول في رعايته (كفالة)',
-    'dlg.kind.milk': 'من الرضاع',
-    'dlg.kind.tieHint': 'يُسجَّل هذا رابطَ كفالة أو رضاع، لا نسباً.',
+    'dlg.kind.tieHint': 'يُسجَّل هذا رابطَ كفالة، لا نسباً.',
     'dlg.spouseSearch': 'هل الزوج أو الزوجة موجود في الشجرة من قبل؟',
     'dlg.spouseSearchHint': 'قد يكون مسجّلاً في فرع آخر من العائلة، والربط يُبقي سجلاً واحداً لكل شخص.',
     'dlg.spouseNew': 'غير موجود — إضافة شخص جديد',
@@ -384,7 +474,10 @@ register({
     'dlg.scope.both': 'هل هما كذلك والدا {siblings}؟',
     'dlg.dupFor': '{name} — {n} من {total}',
     'dlg.willLink': 'سيُربط بهذا الشخص الموجود في الشجرة',
-    'dlg.dupTitle': 'هل هو أحد هؤلاء؟',
+    'dlg.nameTrim': 'يُحذف «{removed}» من اسم العائلة فيصير «{rest}»، ويبقى الاسم:',
+    'dlg.nameTrim.changes': 'يُحذف «{removed}» من اسم العائلة فيصير «{rest}»، ويصير الاسم:',
+    'dlg.dupTitle.m': 'هل هو أحد هؤلاء؟',
+    'dlg.dupTitle.f': 'هل هي إحداهن؟',
     'dlg.dupLead': 'في الشجرة أشخاص بأسماء مشابهة. إن كان أحدهم هو الشخص نفسه، فربطه يمنع التكرار.',
     'dlg.dupYes': 'نعم، ربطهما',
     'dlg.dupNo': 'لا، إضافة شخص جديد',
@@ -541,6 +634,74 @@ register({
     'dlg.removeLead.owner': 'الحذف يُخفي {name} من الشجرة، ويمكن استعادته لاحقاً من أدوات المشرف.',
     'dlg.cons.approval.owner': 'يُحفظ في الشجرة مباشرة (وضع المشرف).',
     'dlg.removeSubmit.owner': 'الحذف من الشجرة',
+    'dlg.tile.milk': 'أمّ أو ابن من الرضاع',
+    'dlg.opt.milk': 'الرضاع',
+    'dlg.opt.milkHint': 'إضافة أو إزالة أمّ أو ابن من الرضاع',
+    'dlg.linkAs.milkChild': 'ابن أو ابنة من الرضاع',
+    'dlg.linkAs.milkMother': 'أمّ من الرضاع',
+    'dlg.kind.milkOpen': 'ابن أو ابنة من الرضاع',
+    'dlg.kind.milkNeedsWife': 'يُسجَّل الابن من الرضاع مع الزوجة التي أرضعته، فيُرجى إضافتها أولاً.',
+    'milk.title': 'الرضاع',
+    'milk.lead': 'تُسجَّل هنا صلة الرضاع كما تعرفها العائلة. لا تُغيّر النسب، ولا تظهر في الشجرة كأبناء.',
+    'milk.disclaimer': 'سجلّ عائلي وليس فتوى؛ شروط الرضاع المحرِّم يُسأل عنها أهل العلم.',
+    'milk.mode': 'ما الذي يُسجَّل؟',
+    'milk.mode.mother': 'أرضعت {name} طفلاً',
+    'milk.mode.father': 'أرضعت إحدى زوجاته طفلاً',
+    'milk.mode.child.m': 'رضع {name} من امرأة',
+    'milk.mode.child.f': 'رضعت {name} من امرأة',
+    'milk.mode.child.u': 'رضع {name} من امرأة',
+    'milk.whichWife': 'أيّ زوجاته أرضعت؟',
+    'milk.whoNursedBy': 'من الذي رضع من {name}؟',
+    'milk.whoNursedByAny': 'من الذي رضع؟',
+    'milk.searchTree': 'البحث عن الشخص في الشجرة',
+    'milk.searchHint': 'قد يكون من الأقارب أو الجيران أو أحفادها.',
+    'milk.newChild': 'شخص غير مسجّل في الشجرة',
+    'milk.anotherChild': 'طفل آخر رضع منها',
+    'milk.removeRow': 'حذف {name} من القائمة',
+    'milk.childRequired': 'يُرجى اختيار من رضع منها.',
+    'milk.whoNursed': 'من التي أرضعت {name}؟',
+    'milk.womanHint': 'قد تكون من القريبات أو الجارات.',
+    'milk.newWoman': 'امرأة غير مسجّلة في الشجرة',
+    'milk.newWomanHint': 'يمكن تسجيلها بكنيتها (مثل: أم خالد) أو اختيار عدم نشر الاسم.',
+    'milk.backToSearch': 'البحث في الشجرة بدلاً من ذلك',
+    'milk.motherRequired': 'يُرجى اختيار المرضعة.',
+    'milk.alreadyRecorded': 'الصلة مسجّلة من قبل: {names}.',
+    'milk.father': 'زوجها صاحب اللبن (الأب من الرضاع)',
+    'milk.fatherShort': 'الأب من الرضاع',
+    'milk.fatherUnknown': 'غير مذكور',
+    'milk.fatherChoose': 'اختيار…',
+    'milk.fatherRequired': 'يُرجى اختيار الزوج، أو «غير مذكور».',
+    'milk.former': 'زواج سابق',
+    'milk.fatherHint': 'إن تزوّجت أكثر من مرة: الزوج الذي كانت في عصمته وقت الرضاع. وأبناؤه من زوجاته الأخريات إخوة من الرضاع أيضاً.',
+    'milk.note': 'ملاحظة (اختيارية)',
+    'milk.notePh': 'مثال: أرضعته في سنته الأولى',
+    'milk.noteHint': 'تظهر الملاحظة لكل من يزور الموقع، فلا تُكتب فيها تفاصيل خاصة.',
+    'milk.after': 'بعد الحفظ:',
+    'milk.preview.m': '{child} ابنٌ لـ{mother} من الرضاع',
+    'milk.preview.f': '{child} ابنةٌ لـ{mother} من الرضاع',
+    'milk.preview.u': '{child} من أبناء {mother} من الرضاع',
+    'milk.previewSibs.m': '، وإخوته من الرضاع: {names}',
+    'milk.previewSibs.f': '، وإخوتها من الرضاع: {names}',
+    'milk.previewSibs.u': '، وإخوته من الرضاع: {names}',
+    'milk.recorded': 'المسجّل',
+    'milk.rowMother': 'الأم من الرضاع: {name}',
+    'milk.rowFather': 'الأب من الرضاع: {name}',
+    'milk.remove': 'إزالة',
+    'milk.removeOf': 'إزالة صلة الرضاع لـ{name}',
+    'milk.tiePending': 'ما لم يُنشر بعد ينتظر الموافقة، وللتراجع عنه يُحذف ذلك التعديل من صفحة المقترح.',
+    'milk.pendingShort': 'لم تُنشر بعد',
+    'milk.removeTitle': 'إزالة رابطة الرضاع',
+    'milk.removeText': 'ستُزال رابطة الرضاع بين {child} و{mother}. لا يُحذف أحد من الشجرة.',
+    'milk.removeTextPair': 'ستُزال رابطة الرضاع بين {child} و{mother} وزوجها {father}. لا يُحذف أحد من الشجرة.',
+    'milk.removeReason': 'ما سبب الإزالة؟',
+    'milk.reason.duplicate': 'الصلة مسجّلة مرتين',
+    'milk.reason.entered-by-mistake': 'سُجّلت عن طريق الخطأ',
+    'milk.reason.person-requested': 'طلب صاحب الشأن إزالتها',
+    'milk.reason.other': 'سبب آخر',
+    'milk.removeSubmit': 'طلب الإزالة',
+    'milk.removeSubmit.owner': 'إزالة',
+    'milk.removeApproval': 'تحتاج الإزالة إلى موافقة منفصلة من المشرف.',
+    'milk.removeApproval.owner': 'تُحفظ الإزالة في الشجرة مباشرة (وضع المشرف).',
   },
 });
 
@@ -557,7 +718,7 @@ const SILENT = new Set(['MERGED_REDIRECT', 'ORDER_IGNORED', 'UNKNOWN_FIELD', 'GE
 
 /** Keys with an owner-mode wording (`<key>.owner`): approval steps do not exist when the keeper edits directly. */
 const OWNER_WORDING = new Set(['dlg.saveToDraft', 'dlg.addToDraft', 'dlg.reparentWarn', 'dlg.linkReparent', 'dlg.mergeApproval',
-  'dlg.removeLead', 'dlg.cons.approval', 'dlg.removeSubmit']);
+  'dlg.removeLead', 'dlg.cons.approval', 'dlg.removeSubmit', 'milk.removeSubmit', 'milk.removeApproval']);
 const tw = (key, vars) => t(ownerMode() && OWNER_WORDING.has(key) ? `${key}.owner` : key, vars);
 
 function safeRefNames(proposal) {
@@ -835,9 +996,10 @@ function nameKeys(person) {
 /**
  * People already in the tree who may be the person being added: same given name (skeleton key: محمد = Mohamed =
  * Muhammad), compatible gender, not excluded. People near `near` come first; with `nearOnly`, far people are kept
- * only when they have no parents recorded (floating records).
+ * only when they have no parents recorded (floating records). With the father / grandfather / family name typed in
+ * the «+» (`lineage`), people the tree gives another father or family name are left out (lineageContradicts).
  */
-function findMatches(input, { near = null, exclude = new Set(), nearOnly = false, limit = 5 } = {}) {
+function findMatches(input, { near = null, exclude = new Set(), nearOnly = false, limit = 5, lineage = null } = {}) {
   const graph = g();
   const typed = nameKeys({ ...input, name: { ar: input.name?.ar || '', en: input.name?.en || '' } });
   if (!typed.size) return [];
@@ -854,6 +1016,7 @@ function findMatches(input, { near = null, exclude = new Set(), nearOnly = false
     if (input.gender && p.gender && p.gender !== input.gender) continue;
     const keys = nameKeys(p);
     if (![...typed].some((k) => keys.has(k))) continue;
+    if (lineage && lineageContradicts(graph, p, lineage)) continue;
     const isNear = hood.has(p.id);
     if (nearOnly && !isNear && graph.parents(p.id).length) continue;
     out.push({ p, rank: (isNear ? 1e6 : 0) + (r.score || 0) });
@@ -885,6 +1048,19 @@ function duplicatesPanel(matches, { onLink, onNew }) {
 // Linking an existing person (shared by add dialogs' "Yes, link them" and openLinkExisting)
 
 /**
+ * An existing man linked as P's father whose given name (then his father's) starts P's family-name field («حسن
+ * كابلي»): those words leave it in the same save, as for a new father (core/lineage.js surnameTrim) — the edit-person
+ * op, or null.
+ */
+/** A name object ({ar, en}) with at least one side written. */
+const hasName = (x) => !!(x && typeof x === 'object' && (String(x.ar || '').trim() || String(x.en || '').trim()));
+
+function linkedFatherTrimOp(graph, P, Q) {
+  if (!P || !Q || (Q.nameStatus && Q.nameStatus !== 'known')) return null;
+  return surnameTrimOp(P, fatherChain(Q.name, { fatherId: graph.father(Q.id)?.id || '' }, graph));
+}
+
+/**
  * Ops that make existing person `qId` the `as` of person `pId`.
  * opts: spouse {former}; child {withId|null, kind:'bio'|'foster'|'milk'}; parent {scope}; sibling {share}.
  * Returns {ops} or {error: message}.
@@ -897,8 +1073,15 @@ function linkOps(pId, as, qId, opts = {}, { graph = g(), newUnionRef = () => sto
     return { ops: [{ op: 'link-spouse', a: pId, b: qId, status: opts.former ? 'divorced' : 'married', unionRef: newUnionRef() }] };
   }
   if (as === 'child') {
-    if (opts.kind === 'foster' || opts.kind === 'milk') {
-      const type = opts.kind === 'milk' ? 'milk-child-of' : 'foster-child-of';
+    if (opts.kind === 'milk') {
+      // never move-person: the woman who nursed (P, or P's wife) first, then her husband as milk father
+      const S = opts.withId ? graph.person(opts.withId) : null;
+      const [mother, father] = P.gender === 'm' ? [S, P] : [P, S];
+      if (!mother || mother.gender === 'm') return { error: t('dlg.kind.milkNeedsWife') };
+      return { ops: milkTieOps({ mother: { id: mother.id }, children: [{ id: qId, father: father?.id || null }], graph, newRef: () => 'new0' }).ops };
+    }
+    if (opts.kind === 'foster') {
+      const type = 'foster-child-of';
       const ops = [{ op: 'add-tie', id: qId, type, person: pId }];
       if (opts.withId) ops.push({ op: 'add-tie', id: qId, type, person: opts.withId });
       return { ops };
@@ -918,6 +1101,8 @@ function linkOps(pId, as, qId, opts = {}, { graph = g(), newUnionRef = () => sto
     const ops = kids.map((cid, i) => (i === 0
       ? { op: 'move-person', id: cid, to: { of: qId, with: X ? X.id : null }, unionRef: u }
       : { op: 'move-person', id: cid, to: { union: u } }));
+    const trimOp = Q.gender === 'm' ? linkedFatherTrimOp(graph, P, Q) : null;
+    if (trimOp) ops.push(trimOp);
     return { ops };
   }
   if (as === 'sibling') {
@@ -967,11 +1152,13 @@ function parentPairLinkOps(pId, xId, yId, scope, { graph, newUnionRef }) {
   const kids = B && scope !== 'only' ? graph.childrenOfUnion(B.id).map((c) => c.id) : [pId];
   if (!kids.includes(pId)) kids.unshift(pId);
   const u = newUnionRef();
-  return {
-    ops: kids.map((cid, i) => (i === 0
-      ? { op: 'move-person', id: cid, to: { of: xId, with: yId }, unionRef: u }
-      : { op: 'move-person', id: cid, to: { union: u } })),
-  };
+  const ops = kids.map((cid, i) => (i === 0
+    ? { op: 'move-person', id: cid, to: { of: xId, with: yId }, unionRef: u }
+    : { op: 'move-person', id: cid, to: { union: u } }));
+  const father = [X, Y].find((x) => x.gender === 'm');
+  const trimOp = father ? linkedFatherTrimOp(graph, P, father) : null;
+  if (trimOp) ops.push(trimOp);
+  return { ops };
 }
 
 /**
@@ -985,7 +1172,9 @@ function parentPairLinkOps(pId, xId, yId, scope, { graph, newUnionRef }) {
  * → { ops, owner: [index of the entry each op belongs to; -1 = shared], errors: [{ entry, message }] }
  * Each new person's own add-person op comes first, then their lineage (core/lineage.js: the father and the
  * father's father as records of their own, the family name on all three; birth / gender / life status stay on
- * the person). Several parents: the first takes `scope`, the second joins the same birth union. Siblings who
+ * the person). Several parents: the first takes `scope`, the second joins the same birth union. A new father whose
+ * given name (then his father's) starts the family-name field of `of` («إلهام» + «حسن كابلي», father «حسن»): those
+ * words leave her surname in the same save (an edit-person op owned by his entry; core/lineage.js surnameTrim). Siblings who
  * share both parents when P has no family record: P first joins a linked person's brothers and sisters whose parents
  * are not recorded either (else the new ones open a record); a linked person without a family of his own joins it;
  * anyone with parents or other brothers and sisters is an error on his entry (add a parent first) — never moved.
@@ -998,9 +1187,12 @@ export function relativeBatchOps({ as, of, entries, opts = {}, graph, newRef, ne
   const push = (i, ...list) => { for (const o of list) { ops.push(o); owner.push(i); } };
   const linkInto = (i, r) => { if (r.error) errors.push({ entry: i, message: r.error }); else push(i, ...r.ops); };
   /** The person's own add-person op, then their lineage. */
-  const addNew = (i, op) => {
-    const lin = entries[i].lineage && !lineageIsEmpty(entries[i].lineage)
-      ? lineageOps({ ref: op.ref, lineage: entries[i].lineage, newRef, newUnionRef })
+  const addNew = (i, op, { family = null } = {}) => {
+    // family: a family name for this new person (and the grandfather typed with him) when none was typed for him
+    let lineage = entries[i].lineage;
+    if (family && !hasName(op.person?.surname) && !hasName(lineage?.family)) lineage = { ...(lineage || {}), family };
+    const lin = lineage && !lineageIsEmpty(lineage)
+      ? lineageOps({ ref: op.ref, lineage, newRef, newUnionRef })
       : null;
     if (lin && !lin.ok) { errors.push({ entry: i, message: t('pf.lineageGap') }); return; }
     const person = { ...op.person };
@@ -1015,9 +1207,23 @@ export function relativeBatchOps({ as, of, entries, opts = {}, graph, newRef, ne
     const kind = opts.kind === 'foster' || opts.kind === 'milk' ? opts.kind : 'bio';
     const other = String(opts.other || 'unknown');
     const spouseId = other.startsWith('s:') ? other.slice(2) : null;
-    if (kind !== 'bio') {
-      // a kafala / nursing bond: ties, no parentage (and no new "other parent")
-      const type = kind === 'milk' ? 'milk-child-of' : 'foster-child-of';
+    if (kind === 'milk') {
+      // a nursing bond (core/milk.js): the woman who nursed first, her husband as milk father — on a man's page his
+      // wife who nursed (none chosen: an error, a milk father alone is not a nursing)
+      const P = graph.person(of);
+      const S = spouseId ? graph.person(spouseId) : null;
+      const [mother, father] = P?.gender === 'm' ? [S, P] : [P, S];
+      if (!mother || mother.gender === 'm') {
+        for (const i of idx) errors.push({ entry: i, message: t('dlg.kind.milkNeedsWife') });
+      } else {
+        for (const i of idx) {
+          const c = entries[i].link ? { id: entries[i].link } : { input: entries[i].input, lineage: entries[i].lineage || null };
+          push(i, ...milkTieOps({ mother: { id: mother.id }, children: [{ ...c, father: father?.id || null }], graph, newRef, newUnionRef }).ops);
+        }
+      }
+    } else if (kind === 'foster') {
+      // a kafala bond: ties, no parentage (and no new "other parent")
+      const type = 'foster-child-of';
       for (const i of idx) {
         if (entries[i].link) { linkInto(i, linkOps(of, 'child', entries[i].link, { withId: spouseId, kind }, env)); continue; }
         const ref = newRef();
@@ -1054,8 +1260,17 @@ export function relativeBatchOps({ as, of, entries, opts = {}, graph, newRef, ne
       scope = 'union';
     }
     for (const i of fresh) {
-      addNew(i, { op: 'add-person', ref: newRef(), person: entries[i].input, link: { as: 'parent', of, scope }, unionRef: newUnionRef() });
+      const before = ops.length;
+      // A new father whose name starts P's family-name field («عارف مرزوقي»): the field is trimmed in the same save, and
+      // what is left («مرزوقي») is his family name too when none was typed for him.
+      const names = entries[i].input?.gender === 'm' ? fatherChain(knownName(entries[i].input), entries[i].lineage, graph) : [];
+      const family = names.length ? trimmedSurname(graph.person(of), names) : null;
+      addNew(i, { op: 'add-person', ref: newRef(), person: entries[i].input, link: { as: 'parent', of, scope }, unionRef: newUnionRef() }, { family });
       scope = 'union'; // the second parent joins the birth union the first one completed
+      if (ops.length > before && names.length) {
+        const trim = surnameTrimOp(graph.person(of), names);
+        if (trim) push(i, trim);
+      }
     }
   } else if (as === 'sibling') {
     const share = ['both', 'father', 'mother'].includes(opts.share) ? opts.share : 'both';
@@ -1100,6 +1315,12 @@ export function relativeBatchOps({ as, of, entries, opts = {}, graph, newRef, ne
   return { ops, owner, errors };
 }
 
+/** The given name of a PersonInput when it is known (not "unknown" / "withheld"), else null. */
+function knownName(input) {
+  if (!input || (input.nameStatus && input.nameStatus !== 'known')) return null;
+  return input.name || null;
+}
+
 /** The typed name of a new person in the page language (for "Is it one of these?" with several people). */
 function typedName(input) {
   const n = input?.name || {};
@@ -1132,7 +1353,7 @@ export function openAddRelative(personId, as = 'child') {
       hint: lineageOf(s.person) !== nameOf(s.person) ? lineageOf(s.person) : '',
     }));
     options.push({ value: 'new', label: t(opk === 'f' ? 'dlg.anotherMother' : opk === 'm' ? 'dlg.anotherFather' : 'dlg.anotherParent'), hint: t(`dlg.anotherHint.${opk}`, { name: nameOf(P) }) });
-    options.push({ value: 'unknown', label: t('dlg.parentUnknown'), hint: t('dlg.parentUnknownHint') });
+    options.push({ value: 'unknown', label: t(`dlg.parentUnknown.${opk}`), hint: t(`dlg.parentUnknownHint.${opk}`) });
     const initial = spouses.length === 1 ? `s:${spouses[0].person.id}` : spouses.length ? '' : 'unknown';
     const newName = bilingualInputs({ id: `dlg-other-${++dlgSeq}`, kind: 'given', placeholderAr: opk === 'm' ? 'محمد' : 'فاطمة', placeholderEn: opk === 'm' ? 'Muhammad' : 'Fatimah' });
     const newNameField = field({ label: t('dlg.otherName'), control: newName.el, id: newName.ar.id });
@@ -1150,7 +1371,6 @@ export function openAddRelative(personId, as = 'child') {
       options: [
         { value: 'bio', label: t('dlg.kind.bio') },
         { value: 'foster', label: t('dlg.kind.foster'), hint: t('dlg.kind.tieHint') },
-        { value: 'milk', label: t('dlg.kind.milk'), hint: t('dlg.kind.tieHint') },
       ],
       onChange: (v) => {
         // a nursing / kafala bond: no "another parent" new record
@@ -1159,7 +1379,26 @@ export function openAddRelative(personId, as = 'child') {
         if (newInput) { newInput.disabled = tie; newInput.closest('label').classList.toggle('is-disabled', tie); if (tie && newInput.checked) { q.other.value = 'unknown'; newNameField.el.hidden = true; } }
       },
     });
-    q.kindWrap = h('details', { class: 'dlg-kind-wrap' }, h('summary', null, t('dlg.kindToggle')), q.kind.el);
+    // A milk child: the nursing dialog (the wife who nursed, her husband as milk father, a child already in the tree).
+    // What was typed here goes with it (as its new children; on a man's page the mother chosen here as the wife).
+    const milkMode = P.gender === 'f' ? 'mother' : P.gender === 'm' && spouses.some((s) => s.person.gender === 'f') ? 'father' : null;
+    const toMilk = () => {
+      const typed = entries.filter((e) => !e.decision?.link && !e.form.isBlank()).map((e) => {
+        const v = e.form.validate({ focus: false });
+        if (v.ok) return v.value;
+        const pk = e.form.peek();
+        return { name: Object.fromEntries(Object.entries({ ar: pk.ar, en: pk.en }).filter(([, x]) => trim(x))), gender: pk.gender || '' };
+      });
+      const other = q.other.value || '';
+      const wife = other.startsWith('s:') ? other.slice(2) : null;
+      shell.close(false);
+      openMilkTies(personId, { mode: milkMode, newChildren: typed, wife });
+    };
+    const milkBtn = milkMode
+      ? h('button', { type: 'button', class: 'btn btn-block dlg-kind-milk', on: { click: toMilk } },
+        icon('heart', { size: 18 }), h('span', { class: 'btn-label' }, t('dlg.kind.milkOpen')))
+      : h('p', { class: 'field-hint dlg-kind-milk-hint' }, t('dlg.kind.milkNeedsWife'));
+    q.kindWrap = h('details', { class: 'dlg-kind-wrap' }, h('summary', null, t('dlg.kindToggle')), q.kind.el, milkBtn);
   }
 
   if (as === 'parent') {
@@ -1218,7 +1457,7 @@ export function openAddRelative(personId, as = 'child') {
         value: '',
         options: [
           ...others.map((s) => ({ value: s.person.id, label: nameOf(s.person), lead: avatar(s.person, { size: 'sm' }) })),
-          { value: '', label: t('dlg.parentUnknown') },
+          { value: '', label: t(share === 'father' ? 'dlg.parentUnknown.f' : 'dlg.parentUnknown.m') },
         ],
       });
       q.siblingOtherWrap.appendChild(q.siblingOther.el);
@@ -1241,6 +1480,29 @@ export function openAddRelative(personId, as = 'child') {
   const listEl = h('ol', { class: 'dlg-entries' });
   const anotherLabel = h('span', { class: 'btn-label' });
   const anotherBtn = h('button', { type: 'button', class: 'btn btn-block dlg-another', on: { click: () => addEntry({ focus: true }) } }, icon('plus'), anotherLabel);
+  // A new father for someone whose family-name field starts with his name («حسن كابلي»): «يُحذف «حسن» من اسم العائلة …».
+  const nameNote = as === 'parent' && (trim(P.surname?.ar) || trim(P.surname?.en))
+    ? h('p', { class: 'notice notice-info dlg-name-note', hidden: true, attrs: { role: 'status' } })
+    : null;
+  let noteTimer = null;
+  function updateNameNote() {
+    if (!nameNote) return;
+    let sum = null;
+    const e = entries.find((x) => !x.decision?.link && x.form.peek().gender === 'm' && x.form.peek().nameStatus === 'known');
+    if (e) {
+      const pk = e.form.peek();
+      const lin = e.form.lineage?.isOpen ? e.form.lineage.value() : null;
+      const chain = fatherChain({ ar: pk.ar, en: pk.en }, lin, g());
+      if (chain.length) sum = trimSummary(P, chain, lang());
+    }
+    // what changes, and the name she keeps: «يُحذف «حسن» من اسم العائلة فيصير «كابلي»، ويبقى الاسم: إلهام حسن كابلي»
+    nameNote.replaceChildren(...(sum ? [icon('info'), h('span', null, t(sum.same ? 'dlg.nameTrim' : 'dlg.nameTrim.changes', { removed: sum.removed, rest: sum.rest }), ' ', bdi(sum.name, { class: 'dlg-name-note-name' }))] : []));
+    nameNote.hidden = !sum;
+  }
+  if (nameNote) {
+    const soon = () => { clearTimeout(noteTimer); noteTimer = setTimeout(updateNameNote, 200); };
+    for (const ev of ['input', 'change', 'click']) listEl.addEventListener(ev, soon);
+  }
 
   const genderOf = (e) => (e.decision?.link ? g().person(e.decision.link)?.gender || '' : e.form.peek().gender || '');
   function anotherText() {
@@ -1294,6 +1556,7 @@ export function openAddRelative(personId, as = 'child') {
     });
     anotherBtn.hidden = entries.length >= maxEntries;
     anotherLabel.textContent = anotherText();
+    if (nameNote) updateNameNote();
     if (q.scope && q.scopeLegend) {
       const legend = q.scope.el.querySelector('legend');
       if (legend) legend.textContent = multi ? q.scopeLegend.two : q.scopeLegend.one;
@@ -1357,6 +1620,7 @@ export function openAddRelative(personId, as = 'child') {
 
   // --- steps ----------------------------------------------------------------------------------------------
   const formStep = h('div', { class: 'dlg-step' },
+    nameNote, // right under the person's card (her name as it is now): what the save trims, and the name she keeps
     q.other ? q.other.el : null,
     q.scope ? q.scope.el : null,
     q.share ? q.share.el : null,
@@ -1439,7 +1703,7 @@ export function openAddRelative(personId, as = 'child') {
   function showDupes(e, matches, input) {
     const multi = entries.length > 1;
     shownDupes = [...new Set([...shownDupes, ...matches.map((m) => m.id)])];
-    shell.setTitle(t('dlg.dupTitle'));
+    shell.setTitle(t(`dlg.dupTitle.${input?.gender === 'f' ? 'f' : 'm'}`));
     const about = multi
       ? h('p', { class: 'dlg-dupes-for' }, bdi(t('dlg.dupFor', { name: typedName(input), n: fmtNumber(entries.indexOf(e) + 1), total: fmtNumber(entries.length) })))
       : null;
@@ -1479,7 +1743,7 @@ export function openAddRelative(personId, as = 'child') {
     if (q.other && !q.other.value) { q.other.setError(t('dlg.chooseOne')); return false; }
     if (q.other && q.other.value === 'new') {
       const nm = q.newName.value();
-      if (!nm.ar && !nm.en) { q.newNameField.setError(t('dlg.otherNameRequired')); q.newName.ar.focus(); return false; }
+      if (!nm.ar && !nm.en) { q.newNameField.setError(t(`dlg.otherNameRequired.${otherParentKey(P)}`)); q.newName.ar.focus(); return false; }
       q.newNameField.setError('');
     }
     // every person: errors inline on each, the first one focused
@@ -1495,7 +1759,7 @@ export function openAddRelative(personId, as = 'child') {
     for (let i = 0; i < entries.length; i++) {
       const e = entries[i];
       if (e.decision) continue;
-      const matches = findMatches(vals[i].value, { near: personId, exclude: dupExclude(e), nearOnly: as !== 'spouse' });
+      const matches = findMatches(vals[i].value, { near: personId, exclude: dupExclude(e), nearOnly: as !== 'spouse', lineage: vals[i].lineage || null });
       if (matches.length) { showDupes(e, matches, vals[i].value); return false; }
     }
 
@@ -1561,10 +1825,13 @@ export function openAddRelativeSheet(personId) {
       tile('spouse', 'heart'),
       tile('parent', 'arrowUp', parentsFull ? t('dlg.tile.parentsFull') : ''),
       tile('sibling', 'users')),
+    // nursing (rada'a): never parentage, so not a fifth tile
+    h('button', { type: 'button', class: 'btn btn-block dlg-tile-milk', on: { click: () => { next = 'milk'; shell.close('pick'); } } },
+      icon('heart', { size: 18 }), h('span', { class: 'btn-label' }, t('dlg.tile.milk'))),
     h('p', { class: 'dlg-wizard-link small muted' }, t('dlg.wizardHint'), ' ',
       h('a', { href: `#/add-family?near=${encodeURIComponent(personId)}`, on: { click: () => shell.close(false) } }, t('dlg.wizardLink'))));
   setTimeout(() => shell.body.querySelector('.sheet-tile')?.focus(), 30);
-  return shell.promise.then((v) => (v === 'pick' && next ? openAddRelative(personId, next) : false));
+  return shell.promise.then((v) => (v === 'pick' && next ? (next === 'milk' ? openMilkTies(personId) : openAddRelative(personId, next)) : false));
 }
 
 // =========================================================================================================
@@ -2125,11 +2392,24 @@ export function openLinkExisting(personId) {
     parent: (p) => p.id !== personId && !desc.has(p.id) && !graph.parents(personId).some((x) => x.id === p.id),
     sibling: (p) => p.id !== personId && !anc.has(p.id) && !desc.has(p.id),
   };
+  // A milk child / milk mother is never a move-person (that would take a cousin away from his parents): the
+  // nursing dialog records it as a tie.
+  // They are buttons below the choices, not choices: moving through the radios with the arrow keys must not leave
+  // this dialog.
+  const milkChildMode = P.gender === 'f' ? 'mother' : P.gender === 'm' && wivesOf(graph, personId).length ? 'father' : null;
+  let next = null;
   const relation = radioCards({
     legend: t('dlg.linkAs', { name: nameOf(P) }), value: '', className: 'dlg-link-as',
     options: ['spouse', 'child', 'parent', 'sibling'].map((v) => ({ value: v, label: t(`dlg.linkAs.${v}`) })),
-    onChange: () => { chosen = null; renderPick(); },
+    onChange: () => {
+      chosen = null;
+      renderPick();
+    },
   });
+  const toMilk = (mode) => { next = mode; shell.close('milk'); };
+  const milkLinks = h('div', { class: 'dlg-link-milk' },
+    milkChildMode ? h('button', { type: 'button', class: 'btn btn-sm dlg-link-milk-child', on: { click: () => toMilk(milkChildMode) } }, icon('heart', { size: 16 }), h('span', null, t('dlg.linkAs.milkChild'))) : null,
+    h('button', { type: 'button', class: 'btn btn-sm dlg-link-milk-mother', on: { click: () => toMilk('child') } }, icon('heart', { size: 16 }), h('span', null, t('dlg.linkAs.milkMother'))));
 
   function renderExtra() {
     extraHost.replaceChildren();
@@ -2145,7 +2425,7 @@ export function openLinkExisting(personId) {
       if (spouses.length) {
         extra.other = radioCards({
           legend: t(`dlg.otherParent.${opk}`), value: spouses.length === 1 ? spouses[0].person.id : '',
-          options: [...spouses.map((s) => ({ value: s.person.id, label: nameOf(s.person), lead: avatar(s.person, { size: 'sm' }) })), { value: 'unknown', label: t('dlg.parentUnknown') }],
+          options: [...spouses.map((s) => ({ value: s.person.id, label: nameOf(s.person), lead: avatar(s.person, { size: 'sm' }) })), { value: 'unknown', label: t(`dlg.parentUnknown.${opk}`) }],
         });
         extraHost.append(extra.other.el);
       }
@@ -2189,7 +2469,7 @@ export function openLinkExisting(personId) {
     renderExtra();
   }
 
-  shell.setBody(targetCard(P, ''), h('p', { class: 'muted small dlg-lead' }, t('dlg.linkLead', { name: nameOf(P) })), issues.el, relation.el, pickHost, extraHost);
+  shell.setBody(targetCard(P, ''), h('p', { class: 'muted small dlg-lead' }, t('dlg.linkLead', { name: nameOf(P) })), issues.el, relation.el, pickHost, extraHost, milkLinks);
   shell.setActions([
     { label: t('dlg.cancel'), variant: 'ghost', onClick: () => shell.close(false) },
     {
@@ -2214,7 +2494,7 @@ export function openLinkExisting(personId) {
     },
   ]);
   setTimeout(() => relation.inputs[0]?.focus(), 30);
-  return shell.promise;
+  return shell.promise.then((v) => (v === 'milk' && next ? openMilkTies(personId, { mode: next }) : v));
 }
 
 // =========================================================================================================
@@ -2477,6 +2757,7 @@ export function openMoreOptions(personId) {
       hasMarriage ? item('heart', t('dlg.opt.marriage'), pick(openMarriageDetails), { hint: t('dlg.opt.marriageHint') }) : null,
       item('users', t('dlg.opt.changeParents'), pick(openChangeParents)),
       item('link', t('dlg.opt.link'), pick(openLinkExisting)),
+      item('heart', t('dlg.opt.milk'), pick(openMilkTies), { hint: t('dlg.opt.milkHint') }),
       item('merge', t('dlg.opt.merge'), pick(openMerge))),
     h('h3', { class: 'dlg-group-title' }, t('dlg.group.share')),
     h('div', { class: 'sheet-list' },
@@ -2489,4 +2770,520 @@ export function openMoreOptions(personId) {
       item('trash', t('dlg.opt.remove'), pick(openRequestRemoval), { danger: true })));
   setTimeout(() => shell.body.querySelector('.sheet-item')?.focus(), 30);
   return shell.promise.then((v) => (v === 'pick' && next ? next(personId) : false));
+}
+
+// =========================================================================================================
+// openMilkTies — «الرضاع»: who nursed whom (core/milk.js builds the ops; one save = one store.addOps call)
+
+/** A person's name without the kunya, for sentences («أرضعت ريما طفلاً», not «أرضعت ريما (أم دان) طفلاً»). */
+function plainName(p) {
+  return (p && displayName(p, lang(), g(), { nick: false })) || nameOf(p);
+}
+
+/** A select of her husbands as milk father: one husband → him; several → a choice to make; «غير مذكور». */
+function milkFatherSelect(husbands, { id = `dlg-mf-${++dlgSeq}`, value } = {}) {
+  const sel = h('select', { id, class: 'select dlg-milk-father-select' },
+    husbands.length > 1 ? h('option', { value: '' }, t('milk.fatherChoose')) : null,
+    husbands.map((x) => h('option', { value: x.person.id }, x.former ? `${plainName(x.person)} (${t('milk.former')})` : plainName(x.person))),
+    h('option', { value: 'none' }, t('milk.fatherUnknown')));
+  sel.value = value ?? (husbands.length === 1 ? husbands[0].person.id : '');
+  const f = field({ label: t('milk.fatherShort'), control: sel, id });
+  f.el.classList.add('dlg-milk-father');
+  return { el: f.el, sel, setError: f.setError, get value() { return sel.value; } };
+}
+
+/** Is this milk tie only in a change that is not approved yet (not in the published tree)? */
+function milkTiePending(childId, parentId) {
+  if (isNewRecord(childId) || isNewRecord(parentId)) return true;
+  const base = store.base?.person?.(childId);
+  return !(base?.ties || []).some((x) => x?.type === 'milk-child-of' && x.person === parentId);
+}
+
+/**
+ * People in the tree who may be the new person typed in the milk dialog ("Is it one of these?"): the same given name,
+ * near `near` or with no family recorded (findMatches), plus — whatever the distance — the ones already recorded in
+ * this very bond (`recorded`). `ok(p)` = may be recorded here at all.
+ */
+function milkDupes(v, { near, exclude, recorded = [], ok }) {
+  const typed = nameKeys({ ...v.value, name: { ar: v.value.name?.ar || '', en: v.value.name?.en || '' } });
+  const out = recorded.filter((p) => !exclude.has(p.id) && (!v.value.gender || !p.gender || p.gender === v.value.gender) && [...nameKeys(p)].some((k) => typed.has(k)));
+  for (const p of findMatches(v.value, { near, exclude, nearOnly: true, lineage: v.lineage || null })) {
+    if (!out.some((x) => x.id === p.id) && ok(p)) out.push(p);
+  }
+  return out.slice(0, 5);
+}
+
+export function openMilkTies(personId, { mode = null, newChildren = [], wife: wifeId = null } = {}) {
+  const graph = g();
+  const P = graph.person(personId);
+  if (!P) return notFoundShell(personId);
+  const shell = openShell({ title: t('milk.title'), size: 'md', className: 'dlg-milk' });
+  const issues = issuesBox();
+  const wives = P.gender === 'm' ? wivesOf(graph, personId) : [];
+  const modes = [...(P.gender === 'f' ? ['mother'] : []), ...(wives.length ? ['father'] : []), 'child'];
+  const fixed = modes.includes(mode);
+  let current = fixed ? mode : modes.length === 1 ? modes[0] : '';
+  let shownDupes = [];
+  const noteId = `dlg-milk-note-${++dlgSeq}`;
+  const noteInput = h('input', { id: noteId, class: 'input', type: 'text', maxLength: LIMITS.text, dir: 'auto', placeholder: t('milk.notePh') });
+  const noteField = field({ label: t('milk.note'), control: noteInput, id: noteId, hint: t('milk.noteHint') });
+  noteField.el.classList.add('dlg-milk-note');
+  const preview = h('div', { class: 'dlg-milk-preview notice notice-info', hidden: true, attrs: { role: 'status' } });
+  const partHost = h('div', { class: 'dlg-milk-part' });
+  const parts = {}; // mode → {el, collect()} built once, kept while switching
+  const choice = !fixed && modes.length > 1 ? radioCards({
+    legend: t('milk.mode'), value: current, className: 'dlg-milk-mode',
+    options: modes.map((m) => ({
+      value: m,
+      label: m === 'child' ? t(`milk.mode.child.${genderKey(P)}`, { name: plainName(P) }) : t(`milk.mode.${m}`, { name: plainName(P) }),
+    })),
+    onChange: (v) => { current = v; renderPart(); },
+  }) : null;
+  const rowKey = (row) => [row.child.id, row.mother?.id || '', row.father?.id || ''].join('|');
+
+  // --- the bonds recorded for this person, each with «إزالة» --------------------------------------------------
+  function recordedList() {
+    const rows = milkRows(g(), personId);
+    if (!rows.length) return null;
+    let anyPending = false;
+    const list = h('ul', { class: 'list dlg-milk-rec-list' }, rows.map((row) => {
+      const pending = [row.mother, row.father].filter(Boolean).some((x) => milkTiePending(row.child.id, x.id));
+      if (pending) anyPending = true;
+      const who = row.child.id === personId ? (row.mother || row.father) : row.child;
+      const meta = [];
+      if (row.mother && row.mother.id !== personId) meta.push(t('milk.rowMother', { name: plainName(row.mother) }));
+      if (row.father && row.father.id !== personId) meta.push(t('milk.rowFather', { name: plainName(row.father) }));
+      return h('li', { class: 'dlg-milk-rec' },
+        avatar(who, { size: 'sm' }),
+        h('div', { class: 'dlg-target-text' },
+          row.child.id !== personId ? nameLabel(row.child, { other: false }) : null,
+          meta.length ? h('span', { class: 'small muted' }, bdi(meta.join(' · '))) : null),
+        pending
+          ? h('span', { class: 'small dlg-milk-rec-pending' }, icon('info', { size: 14 }), h('span', null, t('milk.pendingShort')))
+          : h('button', {
+            type: 'button', class: 'btn btn-sm btn-ghost dlg-milk-rec-remove', dataset: { key: rowKey(row) },
+            attrs: { 'aria-label': t('milk.removeOf', { name: plainName(who) }) },
+            on: { click: () => showRemove(row) },
+          }, icon('trash', { size: 16 }), h('span', null, t('milk.remove'))));
+    }));
+    // how to undo a bond that is not published yet: in sight (a title tooltip never shows on a phone)
+    const pendingNote = anyPending
+      ? h('p', { class: 'small muted dlg-milk-pending-note' }, t('milk.tiePending'), ' ', h('a', { href: '#/draft', class: 'dlg-milk-draft-link' }, t('dlg.openDraft')))
+      : null;
+    return h('section', { class: 'dlg-milk-recorded', attrs: { 'aria-labelledby': `${noteId}-rec` } },
+      h('h3', { class: 'dlg-subtitle', id: `${noteId}-rec` }, t('milk.recorded')), list, pendingNote);
+  }
+
+  /**
+   * A new person of this dialog: the given name, gender, life and birth year, the family name, and the «+» for the
+   * father, grandfather and family name — a nursling (or a woman) from another family keeps her own lineage.
+   */
+  function newPersonForm(context, exclude, prefill = null) {
+    return personForm({
+      mode: 'add',
+      person: prefill ? { ...prefill, id: '' } : null,
+      context: { ...context, compact: true, lineage: true, lineageExclude: exclude },
+    });
+  }
+
+  // --- mother / father modes: one or several children ---------------------------------------------------------
+  function childrenPart(asFather) {
+    const rows = []; // {id?, form?, el, father?, dupChecked?}
+    let motherId = asFather ? null : personId;
+    const linExclude = new Set(); // the woman who nursed is never the new child's father («+»)
+    const setMother = (id) => { motherId = id || null; linExclude.clear(); if (motherId) linExclude.add(motherId); };
+    const husbands = () => (asFather || !motherId ? [] : husbandsOf(g(), motherId));
+    const wifeStart = wives.some((w) => w.person.id === wifeId) ? wifeId : wives.length === 1 ? wives[0].person.id : '';
+    const wife = asFather ? radioCards({
+      legend: t('milk.whichWife'), value: wifeStart, className: 'dlg-milk-wife',
+      options: wives.map((w) => ({ value: w.person.id, label: plainName(w.person), lead: avatar(w.person, { size: 'sm' }), hint: w.former ? t('milk.former') : '' })),
+      onChange: (v) => { setMother(v); legend.textContent = legendText(); refresh(); },
+    }) : null;
+    setMother(wife ? wife.value : motherId);
+    const legendText = () => (motherId ? t('milk.whoNursedBy', { name: plainName(g().person(motherId)) }) : t('milk.whoNursedByAny'));
+    const legend = h('legend', null, legendText());
+    const list = h('ol', { class: 'dlg-milk-list' });
+    const pickHost = h('div', { class: 'dlg-milk-add' });
+    const anotherBtn = h('button', { type: 'button', class: 'btn btn-block dlg-another dlg-milk-another', hidden: true, on: { click: () => { showPicker(true, { focus: true }); } } }, icon('plus'), h('span', { class: 'btn-label' }, t('milk.anotherChild')));
+    const fatherHint = !asFather && husbands().length > 1 ? h('p', { class: 'field-hint dlg-milk-father-hint' }, t('milk.fatherHint')) : null;
+    const filter = (p) => p.id !== personId && !rows.some((r) => r.id === p.id) && (motherId ? canBeMilkChild(g(), motherId, p) : !g().isAncestor(p.id, personId));
+
+    function removeRow(r) {
+      const i = rows.indexOf(r);
+      rows.splice(i, 1);
+      r.el.remove();
+      refresh();
+      // focus stays in the list: the next row's ×, else «طفل آخر رضع منها», else the search
+      const next = rows[i] || rows[i - 1];
+      if (next) next.el.querySelector('.dlg-milk-row-remove')?.focus();
+      else showPicker(true, { focus: true });
+    }
+    function rowShell(r, body, { at = null, father = null } = {}) {
+      const remove = h('button', {
+        type: 'button', class: 'btn btn-icon btn-sm btn-ghost dlg-entry-remove dlg-milk-row-remove',
+        attrs: { 'aria-label': t('milk.removeRow', { name: r.id ? plainName(g().person(r.id)) : t('milk.newChild') }) },
+        on: { click: () => removeRow(r) },
+      }, icon('close', { size: 18 }));
+      r.issues = issuesBox();
+      r.el = h('li', { class: ['dlg-milk-row', r.form ? 'is-new' : ''] }, h('div', { class: 'dlg-milk-row-head' }, body, remove), r.issues.el);
+      const hs = husbands();
+      if (hs.length) {
+        r.father = milkFatherSelect(hs, father ? { value: father } : {});
+        r.father.sel.addEventListener('change', () => { r.father.setError(''); updatePreview(); });
+        r.el.append(r.father.el);
+      }
+      if (at !== null && at >= 0 && at < rows.length) { list.insertBefore(r.el, rows[at].el); rows.splice(at, 0, r); } else { list.append(r.el); rows.push(r); }
+      return r;
+    }
+    function addExisting(p, opts = {}) {
+      const r = rowShell({ id: p.id }, h('div', { class: 'dlg-milk-row-person' }, avatar(p, { size: 'sm' }),
+        h('div', { class: 'dlg-target-text' }, nameLabel(p, { other: false }), h('span', { class: 'small muted' }, [bdi(lineageOf(p)), yearsOf(p) ? ` · ${yearsOf(p)}` : '']))), opts);
+      showPicker(false);
+      refresh();
+      // focus stays on the new row (the picker that had it is gone): its milk father, else its ×
+      setTimeout(() => (r.father ? r.father.sel : r.el.querySelector('.dlg-milk-row-remove'))?.focus(), 20);
+      return r;
+    }
+    function addNew(prefill = null, { focus = true } = {}) {
+      const form = newPersonForm({ relation: 'child' }, linExclude, prefill);
+      const r = rowShell({ form }, h('div', { class: 'dlg-milk-row-form' }, form.el));
+      showPicker(false);
+      refresh();
+      if (focus) setTimeout(() => form.focus(), 30);
+      return r;
+    }
+    function showPicker(on, { focus = false } = {}) {
+      pickHost.replaceChildren();
+      anotherBtn.hidden = on || !rows.length;
+      if (!on) { if (focus) setTimeout(() => anotherBtn.focus(), 20); return; }
+      const pk = personPicker({ label: t('milk.searchTree'), near: motherId || personId, filter, onPick: (p) => { issues.clear(); addExisting(p); } });
+      pickHost.append(pk, h('p', { class: 'field-hint' }, t('milk.searchHint')),
+        h('button', { type: 'button', class: 'btn btn-block dlg-new-person dlg-milk-new', on: { click: () => addNew() } }, icon('plus'), t('milk.newChild')));
+      if (focus || rows.length) setTimeout(() => pk.focus(), 20);
+    }
+    function refresh() { shell.confirmedKey = null; updatePreview(); }
+    list.addEventListener('input', () => { clearTimeout(list._t); list._t = setTimeout(updatePreview, 250); });
+    if (newChildren.length) newChildren.forEach((c, i) => addNew(c, { focus: i === 0 }));
+    else showPicker(true);
+    if (rows.length) anotherBtn.hidden = false;
+
+    const el = h('div', { class: 'dlg-step' },
+      wife ? wife.el : null,
+      h('fieldset', { class: 'dlg-choices dlg-milk-children' }, legend, list, pickHost, anotherBtn),
+      fatherHint);
+
+    /** Recorded as her milk child already (by a raw tie: the "Is it one of these?" answer adds nothing then). */
+    const recordedHere = (p) => !!motherId && (g().person(p.id)?.ties || []).some((x) => x?.type === 'milk-child-of' && x.person === motherId);
+
+    return {
+      el,
+      /** → {ops} | {dupes} ("Is it one of these?" for a new child first) | null (problems shown) */
+      collect() {
+        if (wife && !motherId) { wife.setError(t('dlg.chooseOne')); return null; }
+        if (!rows.length) { issues.show('danger', t('milk.childRequired')); return null; }
+        const children = [];
+        let bad = null;
+        for (const r of rows) {
+          r.issues.clear();
+          let father = asFather ? personId : null;
+          if (r.father) {
+            if (!r.father.value) { r.father.setError(t('milk.fatherRequired')); bad ||= r.father.sel; continue; }
+            father = r.father.value === 'none' ? null : r.father.value;
+          }
+          if (r.form) {
+            const v = r.form.validate({ focus: !bad });
+            if (!v.ok) { bad ||= true; continue; }
+            children.push({ input: v.value, lineage: v.lineage || null, father, r, v });
+          } else children.push({ id: r.id, father });
+        }
+        if (bad) { if (bad !== true) bad.focus(); return null; }
+        // duplicate check, row by row (once each)
+        for (const c of children) {
+          if (!c.r || c.r.dupChecked) continue;
+          const exclude = new Set([personId, ...rows.filter((x) => x.id).map((x) => x.id)]);
+          const matches = milkDupes(c.v, {
+            near: motherId, exclude, recorded: g().milkChildren(motherId),
+            ok: (p) => canBeMilkChild(g(), motherId, p) || recordedHere(p),
+          });
+          if (!matches.length) { c.r.dupChecked = true; continue; }
+          const r = c.r;
+          return {
+            dupes: {
+              matches, input: c.v.value, label: rows.length > 1 ? { n: rows.indexOf(r) + 1, total: rows.length } : null,
+              fresh: () => { r.dupChecked = true; },
+              /** «نعم، ربطهما»: the row becomes that person (already recorded: the row goes) → false = stop saving */
+              link: (cand) => {
+                const at = rows.indexOf(r);
+                const father = r.father?.value || null;
+                rows.splice(at, 1);
+                r.el.remove();
+                if (recordedHere(cand)) {
+                  if (!rows.length) { showPicker(true); refresh(); issues.show('info', t('milk.alreadyRecorded', { names: plainName(cand) })); return false; }
+                  refresh();
+                  return true;
+                }
+                addExisting(cand, { at, father });
+                return true;
+              },
+            },
+          };
+        }
+        const res = milkTieOps({
+          mother: { id: motherId }, children: children.map(({ r, v, ...c }) => c), note: noteValue(), graph: g(),
+          newRef: () => store.newRef(), newUnionRef: () => store.newUnionRef(),
+        });
+        if (res.errors.length) { issues.show('danger', t('dlg.fixErrors'), [t('pf.lineageGap')]); return null; }
+        return res;
+      },
+      /** [{child (person or {name}), mother, father, siblings}] for the "after saving" line */
+      previewRows() {
+        if (!motherId) return [];
+        const M = g().person(motherId);
+        const names = rows.map((r) => (r.id ? g().person(r.id) : { typed: r.form.peek() }));
+        return rows.map((r, i) => {
+          const fatherId = asFather ? personId : r.father && r.father.value && r.father.value !== 'none' ? r.father.value : null;
+          const child = r.id || { lineage: r.form.lineage?.isOpen ? r.form.lineage.value() : null };
+          const sibs = milkSiblingsAfter(g(), { mother: motherId, father: fatherId, child });
+          const others = names.filter((_, k) => k !== i);
+          return { child: names[i], mother: M, siblings: [...others, ...sibs.filter((x) => !others.some((o) => o.id === x.id))] };
+        });
+      },
+      focusRow() { (rows.find((r) => r.form && !r.dupChecked)?.form || rows[0]?.form)?.focus(); },
+    };
+  }
+
+  // --- child mode: the woman who nursed this person -----------------------------------------------------------
+  function motherPart() {
+    let chosen = null;
+    let form = null;
+    let father = null;
+    const host = h('div', { class: 'dlg-milk-mother' });
+    const fatherHost = h('div', { class: 'dlg-milk-father-wrap' });
+    function renderFather() {
+      father = null;
+      fatherHost.replaceChildren();
+      if (!chosen) return;
+      const hs = husbandsOf(g(), chosen.id);
+      if (!hs.length) return;
+      father = radioCards({
+        legend: t('milk.father'), value: hs.length === 1 ? hs[0].person.id : '', className: 'dlg-milk-father-choice',
+        options: [
+          ...hs.map((x) => ({ value: x.person.id, label: plainName(x.person), lead: avatar(x.person, { size: 'sm' }), hint: x.former ? t('milk.former') : '' })),
+          { value: 'none', label: t('milk.fatherUnknown') },
+        ],
+        onChange: () => { shell.confirmedKey = null; updatePreview(); },
+      });
+      fatherHost.append(father.el);
+      if (hs.length > 1) fatherHost.append(h('p', { class: 'field-hint' }, t('milk.fatherHint')));
+    }
+    function choose(p) { chosen = p; form = null; issues.clear(); render(); }
+    function render({ focus = true } = {}) {
+      host.replaceChildren();
+      if (chosen) {
+        host.append(h('div', { class: 'field' }, chosenCard(chosen, () => { chosen = null; render(); })));
+      } else if (form) {
+        host.append(form.el, h('p', { class: 'field-hint' }, t('milk.newWomanHint')),
+          h('button', { type: 'button', class: 'btn btn-sm btn-ghost dlg-milk-back', on: { click: () => { form = null; render(); } } }, icon('search', { size: 16 }), t('milk.backToSearch')));
+        if (focus) setTimeout(() => form?.focus(), 30);
+      } else {
+        const pk = personPicker({
+          label: t('milk.searchTree'), near: personId, filter: (p) => canBeMilkMother(g(), personId, p),
+          onPick: (p) => choose(p),
+        });
+        host.append(pk, h('p', { class: 'field-hint' }, t('milk.womanHint')),
+          h('button', { type: 'button', class: 'btn btn-block dlg-new-person dlg-milk-new', on: { click: () => { form = newPersonForm({ relation: 'parent', gender: 'f' }, new Set([personId])); render(); } } }, icon('plus'), t('milk.newWoman')));
+        if (focus) setTimeout(() => pk.focus(), 20);
+      }
+      renderFather();
+      shell.confirmedKey = null;
+      updatePreview();
+      if (focus && chosen) setTimeout(() => (father ? father.inputs.find((i) => i.checked) || father.inputs[0] : host.querySelector('button'))?.focus(), 20);
+    }
+    render({ focus: false });
+    const el = h('div', { class: 'dlg-step' },
+      h('fieldset', { class: 'dlg-choices dlg-milk-who' }, h('legend', null, t('milk.whoNursed', { name: plainName(P) })), host),
+      fatherHost);
+    const recordedHere = (p) => (P.ties || []).some((x) => x?.type === 'milk-child-of' && x.person === p.id);
+    return {
+      el,
+      collect() {
+        if (!chosen && !form) { issues.show('danger', t('milk.motherRequired')); host.querySelector('input')?.focus(); return null; }
+        let mother;
+        if (form) {
+          const v = form.validate();
+          if (!v.ok) return null;
+          if (!form.dupChecked) {
+            const mp = g().milkParents(personId);
+            const matches = milkDupes(v, {
+              near: personId, exclude: new Set([personId]), recorded: [...mp.mothers, ...mp.others],
+              ok: (p) => canBeMilkMother(g(), personId, p) || recordedHere(p),
+            });
+            if (matches.length) {
+              const f0 = form;
+              return {
+                dupes: {
+                  matches, input: { ...v.value, gender: 'f' }, label: null,
+                  fresh: () => { f0.dupChecked = true; },
+                  link: (cand) => {
+                    if (recordedHere(cand)) { issues.show('info', t('milk.alreadyRecorded', { names: plainName(cand) })); return false; }
+                    choose(cand);
+                    return false; // her husband (the milk father) is asked about first
+                  },
+                },
+              };
+            }
+            form.dupChecked = true;
+          }
+          mother = { input: v.value, lineage: v.lineage || null };
+        } else mother = { id: chosen.id };
+        let f = null;
+        if (father) {
+          if (!father.value) { father.setError(t('milk.fatherRequired')); return null; }
+          f = father.value === 'none' ? null : father.value;
+        }
+        const res = milkTieOps({
+          mother, children: [{ id: personId, father: f }], note: noteValue(), graph: g(),
+          newRef: () => store.newRef(), newUnionRef: () => store.newUnionRef(),
+        });
+        if (res.errors.length) { issues.show('danger', t('dlg.fixErrors'), [t('pf.lineageGap')]); return null; }
+        return res;
+      },
+      previewRows() {
+        if (!chosen) return [];
+        const fatherId = father && father.value && father.value !== 'none' ? father.value : null;
+        return [{ child: P, mother: chosen, siblings: milkSiblingsAfter(g(), { mother: chosen.id, father: fatherId, child: personId }) }];
+      },
+      focusRow() { form?.focus(); },
+    };
+  }
+
+  function noteValue() {
+    const v = trim(noteInput.value);
+    return v ? { [lang()]: v } : null;
+  }
+
+  function updatePreview() {
+    const part = parts[current];
+    const list = part ? part.previewRows() : [];
+    preview.replaceChildren();
+    preview.hidden = !list.length;
+    if (!list.length) return;
+    const nm = (x) => (x?.typed ? (lang() === 'ar' ? x.typed.ar || x.typed.en : x.typed.en || x.typed.ar) || '…' : plainName(x));
+    const gk = (x) => (x?.typed ? (x.typed.gender || 'u') : genderKey(x));
+    const join = (names, max = 6) => {
+      const sep = lang() === 'ar' ? '، ' : ', ';
+      if (names.length <= max + 1) return names.join(sep); // never «و1 آخرين»
+      const more = names.length - max;
+      return names.slice(0, max).join(sep) + (lang() === 'ar' ? ` و${fmtNumber(more)} آخرين` : ` and ${fmtNumber(more)} more`);
+    };
+    const line = (r) => {
+      const k = gk(r.child);
+      let text = t(`milk.preview.${k}`, { child: nm(r.child), mother: plainName(r.mother) });
+      if (r.siblings.length) text += t(`milk.previewSibs.${k}`, { names: join(r.siblings.map(nm)) });
+      return `${text}.`;
+    };
+    preview.append(icon('info'), h('div', null,
+      h('p', { class: 'dlg-milk-preview-lead' }, t('milk.after')),
+      h('ul', { class: 'dlg-milk-preview-list' }, list.map((r) => h('li', null, bdi(line(r)))))));
+  }
+
+  function renderPart() {
+    issues.clear();
+    shell.confirmedKey = null;
+    if (!current) { partHost.replaceChildren(); updatePreview(); return; }
+    if (!parts[current]) parts[current] = current === 'child' ? motherPart() : childrenPart(current === 'father');
+    partHost.replaceChildren(parts[current].el, noteField.el, preview);
+    updatePreview();
+  }
+
+  function save() {
+    issues.clear();
+    if (!current) { choice?.setError(t('dlg.chooseOne')); return false; }
+    const r = parts[current].collect();
+    if (!r) return false;
+    if (r.dupes) { showDupes(r.dupes); return false; }
+    return commit(shell, issues, r.ops, { skipDuplicateIds: shownDupes });
+  }
+
+  /** "Is it one of these?" for a new person of this save: yes → that person instead; no → a new record. */
+  function showDupes(d) {
+    shownDupes = [...new Set([...shownDupes, ...d.matches.map((m) => m.id)])];
+    shell.setTitle(t(`dlg.dupTitle.${d.input?.gender === 'f' ? 'f' : 'm'}`));
+    const about = d.label ? h('p', { class: 'dlg-dupes-for' }, bdi(t('dlg.dupFor', { name: typedName(d.input), n: fmtNumber(d.label.n), total: fmtNumber(d.label.total) }))) : null;
+    shell.setBody(targetCard(P, ''), issues.el, about, duplicatesPanel(d.matches, {
+      onLink: (cand) => { const go = d.link(cand); showMain(); if (go) save(); },
+      onNew: () => { d.fresh(); showMain(); save(); },
+    }));
+    shell.setActions([{ label: t('dlg.back'), variant: 'ghost', icon: 'chevronStart', className: 'dlg-back', onClick: () => { showMain(); setTimeout(() => parts[current]?.focusRow(), 30); } }]);
+    setTimeout(() => shell.body.querySelector('.dlg-dupe-yes')?.focus(), 30);
+  }
+
+  function showMain() {
+    shell.setTitle(t('milk.title'));
+    shell.setBody(targetCard(P, ''),
+      h('p', { class: 'dlg-lead small' }, t('milk.lead')),
+      h('p', { class: 'dlg-milk-disclaimer small muted' }, icon('info', { size: 14 }), h('span', null, t('milk.disclaimer'))),
+      issues.el,
+      recordedList(),
+      choice ? choice.el : null,
+      partHost);
+    shell.confirmedKey = null;
+    shell.setActions([
+      { label: t('dlg.cancel'), variant: 'ghost', onClick: () => shell.close(false) },
+      { label: tw('dlg.saveToDraft'), variant: 'primary', icon: 'check', primary: true, onClick: save },
+    ]);
+  }
+
+  // --- removal of one recorded bond (destructive: a reason code; the pair together) --------------------------
+  function showRemove(row) {
+    issues.clear();
+    shell.setTitle(t('milk.removeTitle'));
+    const reasonId = `dlg-milk-reason-${++dlgSeq}`;
+    // the reasons say what happens to a bond, not to a person («الصلة مسجّلة مرتين», not «الشخص مسجّل مرتين»)
+    const reason = h('select', { id: reasonId, class: 'select' },
+      h('option', { value: '' }, t('dlg.reasonChoose')),
+      REASON_CODES.filter((c) => c !== 'wrong-parents').map((c) => h('option', { value: c }, t(`milk.reason.${c}`))));
+    const reasonField = field({ label: t('milk.removeReason'), control: reason, id: reasonId });
+    reason.addEventListener('change', () => reasonField.setError(''));
+    const ops0 = milkRemovalOps(g(), row, 'other');
+    const removesFather = row.father && ops0.some((o) => o.person === row.father.id);
+    const mother = row.mother || row.father;
+    const text = row.mother && removesFather
+      ? t('milk.removeTextPair', { child: plainName(row.child), mother: plainName(row.mother), father: plainName(row.father) })
+      : t('milk.removeText', { child: plainName(row.child), mother: plainName(mother) });
+    shell.setBody(targetCard(P, ''),
+      h('p', { class: 'dlg-lead' }, text),
+      issues.el,
+      reasonField.el,
+      h('p', { class: 'small muted' }, tw('milk.removeApproval')));
+    shell.setActions([
+      {
+        label: t('dlg.back'), variant: 'ghost', icon: 'chevronStart', className: 'dlg-back',
+        onClick: () => {
+          showMain();
+          // back where the keeper came from: that bond's «إزالة»
+          setTimeout(() => ([...shell.body.querySelectorAll('.dlg-milk-rec-remove')].find((b) => b.dataset.key === rowKey(row)) || shell.body.querySelector('button, input'))?.focus(), 30);
+        },
+      },
+      {
+        label: tw('milk.removeSubmit'), variant: 'danger', icon: 'trash', primary: true,
+        onClick: () => {
+          issues.clear();
+          if (!reason.value) { reasonField.setError(t('dlg.reasonRequired')); reason.focus(); return; }
+          commit(shell, issues, milkRemovalOps(g(), row, reason.value));
+        },
+      },
+    ]);
+    setTimeout(() => reason.focus(), 30);
+  }
+
+  renderPart();
+  showMain();
+  const firstFocus = () => {
+    if (choice) return choice.inputs.find((i) => i.checked) || choice.inputs[0];
+    if (newChildren.length) return null; // the first new row is focused
+    return shell.body.querySelector('.dlg-milk-part input:not([type=hidden])');
+  };
+  setTimeout(() => firstFocus()?.focus(), 30);
+  return shell.promise;
 }

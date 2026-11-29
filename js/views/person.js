@@ -12,12 +12,12 @@ import { nameOf, lineageOf, avatar, badges, personChip, yearsOf, spinner, ownerM
 import { navigate } from '../app.js';
 import { personPicker } from '../forms/picker.js';
 import {
-  openAddRelativeSheet, openAddRelative, openEditPerson, openMoreOptions, openMerge, openMarriageDetails,
+  openAddRelativeSheet, openAddRelative, openEditPerson, openMoreOptions, openMerge, openMarriageDetails, openMilkTies,
 } from '../forms/dialogs.js';
 import { formatDate } from '../core/dates.js';
 import { isAutoEnglish } from '../core/translit.js';
 import { personName, displayName, autoKunya } from '../core/names.js';
-import { findRelationship, relationLabel } from '../core/kinship.js';
+import { findRelationship, relationLabelWithMilk } from '../core/kinship.js';
 import { isPersonId, isUnionId } from '../core/schema.js';
 
 register({
@@ -76,16 +76,25 @@ register({
     'person.otherParentUnknown': 'Other parent not recorded',
     'person.nChildren': '{n} children',
     'person.oneChild': '1 child',
+    'person.oneChild.m': '1 son',
+    'person.oneChild.f': '1 daughter',
     'person.sib.full': 'Full brothers and sisters',
     'person.sib.father': 'Through the father',
     'person.sib.mother': 'Through the mother',
     'person.sib.unspecified': 'Brothers and sisters',
     'person.sib.unspecifiedMixed': 'Other brothers and sisters (shared parents not recorded)',
-    'person.tie.milkParentOf': 'Milk mother or father (rada’a)',
+    'person.tiesMilk': 'Nursing (rada’a)',
+    'person.tiesFoster': 'Foster family (kafala)',
+    'person.tie.milkMother': 'Milk mother',
+    'person.tie.milkMothers': 'Milk mothers',
+    'person.tie.milkFather': 'Milk father',
+    'person.tie.milkFathers': 'Milk fathers',
+    'person.tie.milkChildren': 'Milk sons and daughters',
     'person.tie.fosterParentOf': 'Raised them under kafala',
-    'person.tie.milkChild': 'Milk son or daughter',
     'person.tie.fosterChild': 'Foster child (kafala)',
     'person.tie.milkSiblings': 'Milk brothers and sisters',
+    'person.tie.through': 'through {name}',
+    'person.milkAdd': 'Add a nursing bond',
     'person.born': 'Born',
     'person.died': 'Passed away',
     'person.place': 'Place',
@@ -171,16 +180,25 @@ register({
     'person.otherParentUnknown': 'الوالد الآخر غير مسجّل',
     'person.nChildren': 'الأبناء: {n}',
     'person.oneChild': 'ابن واحد',
+    'person.oneChild.m': 'ابن واحد',
+    'person.oneChild.f': 'ابنة واحدة',
     'person.sib.full': 'الإخوة الأشقاء',
     'person.sib.father': 'إخوة لأب',
     'person.sib.mother': 'إخوة لأم',
     'person.sib.unspecified': 'الإخوة والأخوات',
     'person.sib.unspecifiedMixed': 'إخوة آخرون (لم يُسجَّل الوالدان المشتركان)',
-    'person.tie.milkParentOf': 'من الرضاع (أمّ أو أب)',
+    'person.tiesMilk': 'الرضاع',
+    'person.tiesFoster': 'الكفالة',
+    'person.tie.milkMother': 'الأم من الرضاع',
+    'person.tie.milkMothers': 'الأمهات من الرضاع',
+    'person.tie.milkFather': 'الأب من الرضاع',
+    'person.tie.milkFathers': 'الآباء من الرضاع',
+    'person.tie.milkChildren': 'الأبناء من الرضاع',
     'person.tie.fosterParentOf': 'الكافل',
-    'person.tie.milkChild': 'أبناء من الرضاع',
     'person.tie.fosterChild': 'المكفولون',
-    'person.tie.milkSiblings': 'إخوة من الرضاع',
+    'person.tie.milkSiblings': 'الإخوة والأخوات من الرضاع',
+    'person.tie.through': 'عن طريق {name}',
+    'person.milkAdd': 'إضافة صلة رضاع',
     'person.born': 'الميلاد',
     'person.died': 'الوفاة',
     'person.place': 'المكان',
@@ -256,10 +274,10 @@ function emptyLine(label, onAdd) {
 }
 
 /** A relative chip with a small role caption above it. */
-function relChip(person, role = '', meta = null) {
+function relChip(person, role = '', meta = null, { lineage = 0 } = {}) {
   return h('div', { class: 'person-rel' },
     role ? h('span', { class: 'person-rel-role small' }, role) : null,
-    personChip(person, { years: true }),
+    personChip(person, { years: true, lineage }),
     meta ? h('span', { class: 'person-rel-meta small muted' }, meta) : null);
 }
 
@@ -293,7 +311,8 @@ function relationLine(P) {
   try { rel = findRelationship(graph, me, P.id); } catch { rel = null; }
   if (!rel || rel.type === 'none' || rel.type === 'self') return null;
   let label = '';
-  try { label = relationLabel(rel, graph, lang(), { you: true, showDivorce: !!store.config?.showDivorce }); } catch { label = ''; }
+  // «ابن عمّتك، وأخوك من الرضاع»: a blood or in-law relative who is also a milk relative says both
+  try { label = relationLabelWithMilk(rel, graph, lang(), { you: true, showDivorce: !!store.config?.showDivorce }); } catch { label = ''; }
   if (!label) return null;
   const key = P.gender === 'm' ? 'person.relHe' : P.gender === 'f' ? 'person.relShe' : 'person.relThey';
   return h('p', { class: 'person-relation' },
@@ -422,7 +441,7 @@ function childrenSection(P) {
             other
               ? h('span', null, t('person.with', { name: '' }), h('a', { href: `#/p/${enc(other.id)}` }, bdi(nameOf(other))))
               : h('span', null, t('person.otherParentUnknown')),
-            h('span', { class: 'small muted' }, kids.length === 1 ? t('person.oneChild') : t('person.nChildren', { n: kids.length }), info ? ` · ${info}` : '')))
+            h('span', { class: 'small muted' }, kids.length === 1 ? t(kids[0].gender === 'm' || kids[0].gender === 'f' ? `person.oneChild.${kids[0].gender}` : 'person.oneChild') : t('person.nChildren', { n: kids.length }), info ? ` · ${info}` : '')))
         : null;
       return h('div', { class: 'person-group' }, head, h('div', { class: 'chips person-children' }, kids.map((c) => personChip(c, { years: true }))));
     })
@@ -456,22 +475,50 @@ function siblingsSection(P) {
 function tiesSection(P) {
   const graph = store.working;
   const ties = graph.ties(P.id);
-  let milkSibs = [];
-  try { milkSibs = graph.milkSiblings(P.id); } catch { milkSibs = []; }
-  if (!ties.length && !milkSibs.length) return null;
-  const groups = [
-    ['milkParentOf', ties.filter((x) => x.type === 'milk-child-of' && x.direction === 'to')],
-    ['fosterParentOf', ties.filter((x) => x.type === 'foster-child-of' && x.direction === 'to')],
-    ['milkChild', ties.filter((x) => x.type === 'milk-child-of' && x.direction === 'from')],
-    ['fosterChild', ties.filter((x) => x.type === 'foster-child-of' && x.direction === 'from')],
-  ].filter(([, list]) => list.length);
-  return sectionCard('ties', 'heart', t('person.ties'), 0,
-    groups.map(([key, list]) => h('div', { class: 'person-group' },
-      h('h3', { class: 'person-group-label' }, t(`person.tie.${key}`)),
-      h('div', { class: 'chips' }, list.map((x) => personChip(x.person, { years: true }))))),
-    milkSibs.length ? h('div', { class: 'person-group' },
-      h('h3', { class: 'person-group-label' }, t('person.tie.milkSiblings')),
-      h('div', { class: 'chips' }, milkSibs.map((x) => personChip(x, { years: true })))) : null);
+  let sibs = [];
+  try { sibs = graph.milkSiblings(P.id, { via: true }); } catch { sibs = []; }
+  const mp = graph.milkParents(P.id);
+  const mothers = [...mp.mothers, ...mp.others];
+  const milkKids = graph.milkChildren(P.id);
+  const foster = ties.filter((x) => x.type === 'foster-child-of');
+  const hasMilk = mothers.length + mp.fathers.length + milkKids.length + sibs.length > 0;
+  if (!hasMilk && !foster.length) return null;
+  // The family's note is on the tie of the woman who nursed («أرضعته في سنته الأولى»).
+  const noteOf = (child, parent) => {
+    const t0 = (graph.person(child)?.ties || []).find((x) => x?.type === 'milk-child-of' && x.person === parent);
+    return t0?.note?.[lang()] || t0?.note?.[otherLang()] || '';
+  };
+  // Milk and foster relatives with their father's and family name: they often come from another family, and the
+  // first name alone can be a blood relative's too (two «نزار» on the same page).
+  const chips = (list, note = null) => h('div', { class: 'chips' }, list.map((x) => {
+    const n = note ? note(x) : '';
+    return n ? relChip(x, '', n, { lineage: 2 }) : personChip(x, { years: true, lineage: 2 });
+  }));
+  const group = (label, ...content) => h('div', { class: 'person-group' }, h('h3', { class: 'person-group-label' }, label), ...content);
+  const out = [];
+  if (mothers.length) out.push(group(t(mothers.length > 1 ? 'person.tie.milkMothers' : 'person.tie.milkMother'), chips(mothers, (m) => noteOf(P.id, m.id))));
+  if (mp.fathers.length) out.push(group(t(mp.fathers.length > 1 ? 'person.tie.milkFathers' : 'person.tie.milkFather'), chips(mp.fathers)));
+  if (milkKids.length) out.push(group(t('person.tie.milkChildren'), chips(milkKids, (c) => noteOf(c.id, P.id))));
+  if (sibs.length) {
+    // one line per milk mother / father (or own parent) through whom they are milk brothers and sisters
+    const byVia = [];
+    for (const x of sibs) {
+      let row = byVia.find((r) => r.via.id === x.via.id);
+      if (!row) { row = { via: x.via, list: [] }; byVia.push(row); }
+      row.list.push(x.person);
+    }
+    out.push(group(t('person.tie.milkSiblings'), ...byVia.map((r) => h('div', { class: 'person-milk-via' },
+      h('p', { class: 'small muted person-milk-through' }, t('person.tie.through', { name: '' }),
+        h('a', { href: `#/p/${enc(r.via.id)}` }, bdi(displayName(r.via, lang(), graph, { nick: false }) || nameOf(r.via)))),
+      chips(r.list)))));
+  }
+  for (const [key, list] of [
+    ['fosterParentOf', foster.filter((x) => x.direction === 'to')],
+    ['fosterChild', foster.filter((x) => x.direction === 'from')],
+  ]) if (list.length) out.push(group(t(`person.tie.${key}`), chips(list.map((x) => x.person))));
+  const title = hasMilk && foster.length ? t('person.ties') : hasMilk ? t('person.tiesMilk') : t('person.tiesFoster');
+  return sectionCard('ties', 'heart', title, 0, ...out,
+    h('button', { type: 'button', class: 'btn btn-sm btn-ghost person-add-inline person-milk-add', on: { click: () => call(openMilkTies, P.id) } }, icon('plus', { size: 16 }), t('person.milkAdd')));
 }
 
 function detailsSection(P) {

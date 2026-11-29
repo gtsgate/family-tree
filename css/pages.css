@@ -926,3 +926,9 @@
 .me-prefs-label { font-weight: 600; }
 .me-prefs .segmented > button { min-inline-size: 72px; font-size: 1rem; }
 .me-prefs p { margin: 0; }
+
+/* Relationship view: milk kinship (rada'a) */
+.rel-also-milk { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; font-weight: 600; color: var(--female-ink); }
+.rel-also-milk > .icon { flex: none; }
+.rel-milk-note { margin: 0; }
+.rel-result-milk .rel-headline { color: var(--ink); }

@@ -228,14 +228,14 @@ describe('siblings', () => {
 
 describe('ties and milk siblings', () => {
   const b = polygamy();
-  b.P('pt1', 'رضيع', 'Nursling', 'm', { ties: [{ type: 'milk-child-of', person: 'pw1', note: { ar: 'رضاعة', en: '' } }] });
+  b.P('pt1', 'رضيع', 'Nursling', 'm', { ties: [{ type: 'milk-child-of', person: 'pw1', note: { ar: 'من الرضاع', en: '' } }] });
   b.P('pt2', 'رضيعة', 'Nursling2', 'f', { ties: [{ type: 'milk-child-of', person: 'pw1' }] });
   b.P('pk', 'مكفول', 'Ward', 'm', { ties: [{ type: 'foster-child-of', person: 'pf' }] });
   const g = buildGraph(b.data());
 
   test('ties in both directions', () => {
     assert.deepEqual(g.ties('pt1').map((t) => [t.type, t.person.id, t.direction]), [['milk-child-of', 'pw1', 'to']]);
-    assert.equal(g.ties('pt1')[0].note.ar, 'رضاعة');
+    assert.equal(g.ties('pt1')[0].note.ar, 'من الرضاع');
     assert.deepEqual(g.ties('pw1').map((t) => [t.type, t.person.id, t.direction]), [['milk-child-of', 'pt1', 'from'], ['milk-child-of', 'pt2', 'from']]);
     assert.deepEqual(g.ties('pf').map((t) => [t.type, t.person.id, t.direction]), [['foster-child-of', 'pk', 'from']]);
   });
@@ -249,6 +249,50 @@ describe('ties and milk siblings', () => {
     assert.equal(g.descendants('pw1').has('pt1'), false);
     assert.equal(g.isAncestor('pw1', 'pt1'), false);
     assert.equal(g.parents('pk').length, 0);
+  });
+});
+
+describe('milk parents, milk children, the milk father, milk siblings with "through whom"', () => {
+  const b = polygamy();
+  // سعيد (pt3) was nursed by ليلى (pw2), and her husband أحمد (pf) is recorded as milk father; his sister ريم (pt5) was not.
+  b.P('pq1', 'حمد', 'Hamad', 'm');
+  b.P('pq2', 'عزة', 'Azza', 'f');
+  b.P('pt3', 'سعيد', 'Saeed', 'm', { ties: [{ type: 'milk-child-of', person: 'pw2' }, { type: 'milk-child-of', person: 'pf' }] });
+  b.P('pt5', 'ريم', 'Reem', 'f');
+  b.P('pt1', 'رضيع', 'Nursling', 'm', { ties: [{ type: 'milk-child-of', person: 'pw1' }] });
+  b.U('ut', ['pq1', 'pq2'], ['pt3', 'pt5']);
+  const g = buildGraph(b.data());
+  const noFather = (() => { const c = polygamy(); c.P('pq1', 'حمد', 'Hamad', 'm'); c.P('pq2', 'عزة', 'Azza', 'f');
+    c.P('pt3', 'سعيد', 'Saeed', 'm', { ties: [{ type: 'milk-child-of', person: 'pw2' }] }); c.P('pt5', 'ريم', 'Reem', 'f');
+    c.U('ut', ['pq1', 'pq2'], ['pt3', 'pt5']); return buildGraph(c.data()); })();
+
+  test('milkParents by gender, milkChildren, milkFatherOf (paired through her marriage)', () => {
+    const mp = g.milkParents('pt3');
+    assert.deepEqual([ids(mp.mothers), ids(mp.fathers), ids(mp.others)], [['pw2'], ['pf'], []]);
+    assert.deepEqual(ids(g.milkChildren('pw2')), ['pt3']);
+    assert.deepEqual(ids(g.milkChildren('pf')), ['pt3']);
+    assert.deepEqual(ids(g.milkChildren('pw1')), ['pt1']);
+    assert.equal(g.milkFatherOf('pt3', 'pw2')?.id, 'pf');
+    assert.equal(g.milkFatherOf('pt1', 'pw1'), null);
+    assert.equal(g.milkFatherOf('pt3', 'pw1'), null); // أحمد is her husband too, but سعيد was not nursed by her
+    assert.deepEqual(g.milkParents('nobody'), { mothers: [], fathers: [], others: [] });
+  });
+
+  test('with the milk father: his children by any wife are milk siblings too (through him)', () => {
+    const sibs = g.milkSiblings('pt3', { via: true }).map((x) => [x.person.id, x.via.id]);
+    assert.deepEqual(sibs.filter(([, v]) => v === 'pw2').map(([id]) => id).sort(), ['pb1', 'pc1']);
+    assert.deepEqual(sibs.filter(([, v]) => v === 'pf').map(([id]) => id).sort(), ['pa1', 'pa2', 'pa3', 'pd1']);
+    assert.deepEqual(ids(g.milkSiblings('pt3')).sort(), ['pa1', 'pa2', 'pa3', 'pb1', 'pc1', 'pd1']);
+    assert.deepEqual(ids(noFather.milkSiblings('pt3')).sort(), ['pb1', 'pc1']);
+  });
+
+  test('the milk family sees the nursling, not his own brothers and sisters', () => {
+    assert.deepEqual(g.milkSiblings('pb1', { via: true }).map((x) => [x.person.id, x.via.id]), [['pt3', 'pw2']]);
+    assert.deepEqual(ids(g.milkSiblings('pa1')), ['pt1', 'pt3']);
+    assert.deepEqual(g.milkSiblings('pt5'), []);
+    assert.equal(g.ancestors('pt3').has('pw2'), false);
+    assert.equal(g.descendants('pf').has('pt3'), false);
+    assert.equal(g.children('pf').some((c) => c.id === 'pt3'), false);
   });
 });
 

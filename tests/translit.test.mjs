@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { transliterate, englishOf, isAutoEnglish, autoEnglish } from '../js/core/translit.js';
+import { transliterate, englishOf, isAutoEnglish, autoEnglish, surnameSpellings, knownSurnameEnglish, surnameEnglish } from '../js/core/translit.js';
 
 test('owner-chosen default spelling: محمد → Muhammad (with or without tashkeel)', () => {
   assert.equal(transliterate('محمد'), 'Muhammad');
@@ -63,4 +63,24 @@ test('every name in the real data gets a sensible English spelling', () => {
       assert.match(en, /^[A-Z][A-Za-z' -]+$/, `${p.id} ${field} ${f.ar} → ${en}`);
     }
   }
+});
+
+test('a family name already spelled in the tree keeps that spelling: «الريس» → Al-Rayess (not a new transliteration)', () => {
+  const data = JSON.parse(readFileSync(new URL('../data/family.json', import.meta.url), 'utf8'));
+  const map = surnameSpellings(Object.values(data.people));
+  assert.equal(transliterate('الريس', { kind: 'surname' }), 'Al-Rayyis');
+  assert.equal(knownSurnameEnglish('الريس', map), 'Al-Rayess');
+  assert.equal(surnameEnglish('الريس', map), 'Al-Rayess');
+  assert.equal(surnameEnglish('الرّيس', map), 'Al-Rayess', 'tashkeel ignored');
+  // not in the tree in English: the transliteration
+  assert.equal(knownSurnameEnglish('القحطاني', map), '');
+  assert.equal(surnameEnglish('القحطاني', map), 'Al-Qahtani');
+  assert.equal(surnameEnglish('القحطاني', null), 'Al-Qahtani');
+  // the spelling most people with that surname have
+  const m = surnameSpellings([
+    { surname: { ar: 'عالم', en: 'Aalam' } }, { surname: { ar: 'عالم', en: 'Alem' } }, { surname: { ar: 'عالم', en: 'Alem' } },
+    { surname: { ar: 'عالم' } }, { surname: { en: 'Only English' } }, null,
+  ]);
+  assert.equal(knownSurnameEnglish('عالم', m), 'Alem');
+  assert.equal(m.size, 1);
 });

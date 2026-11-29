@@ -432,3 +432,10 @@
   .tree-toolbar, .tree-zoom, .tree-hint, .tree-toggle, .tree-pop { display: none !important; }
   .tree-viewport { block-size: auto; min-block-size: 80vh; border: 0; background: none; }
 }
+
+/* Nursing bond: a small heart on the card and a line in the popover — never a connector */
+.tree-card-badges .badge-milk { min-inline-size: 20px; padding: 0 4px; background: var(--female); color: var(--female-ink); }
+.tree-card-badges .badge-milk .icon { inline-size: 12px; block-size: 12px; }
+.tree-pop-milk { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 6px; padding: 4px 8px 8px; border-block-end: 1px solid var(--line); }
+.tree-pop-milk > .icon { color: var(--female-ink); }
+.tree-pop-milk-chip { padding-block: 2px; font-family: var(--font-names); font-weight: 600; }

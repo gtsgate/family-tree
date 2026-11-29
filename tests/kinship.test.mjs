@@ -4,9 +4,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-import { normalizeData } from '../js/core/schema.js';
+import { normalizeData, validateData } from '../js/core/schema.js';
 import { buildGraph } from '../js/core/graph.js';
-import { findRelationship, relationLabel, relationship, pathSteps } from '../js/core/kinship.js';
+import { findRelationship, relationLabel, relationLabelWithMilk, relationship, pathSteps, MILK_MAX_STEPS } from '../js/core/kinship.js';
 
 // ---------------------------------------------------------------------------------------------------------
 // Fixture: a small synthetic family covering every relation kind.
@@ -269,9 +269,10 @@ describe('kinship: milk and foster ties', () => {
     assert.deepEqual(labels(g, 'pamina', 'pme').slice(0, 3), ['ابنك من الرضاع', 'ابن أمينة من الرضاع', 'your milk son']);
     assert.deepEqual(labels(g, 'pme', 'prana').slice(0, 3), ['أختك من الرضاع', 'أخت علي من الرضاع', 'your milk sister']);
     const rel = findRelationship(g, 'pme', 'prana');
-    assert.equal(rel.type, 'tie');
-    assert.deepEqual(rel.tie, { type: 'milk-child-of', direction: 'sibling' });
+    assert.equal(rel.type, 'milk');
+    assert.deepEqual(rel.milk, { nursling: 'pme', parent: 'pamina' });
     assert.deepEqual(rel.path, ['pme', 'pamina', 'prana']);
+    assert.deepEqual(rel.steps.map((s) => s.kind), ['tie', 'child']);
   });
 
   test('foster (kafala): كافل / مكفول', () => {
@@ -286,6 +287,282 @@ describe('kinship: milk and foster ties', () => {
     data.people.pme.ties.push({ type: 'milk-child-of', person: 'paunt', note: { ar: '', en: '' } });
     const gg = buildGraph(data);
     assert.equal(relationLabel(findRelationship(gg, 'pme', 'paunt'), gg, 'ar'), 'عمّتك');
+  });
+});
+
+// ---------------------------------------------------------------------------------------------------------
+// Milk family (rada'a): the milk view names the milk relatives like blood ones, «من الرضاع», within 3 steps.
+//
+//   يوسف (pmgf) + زينب (pmgm) → أمينة (pamina, milk mother), سلمى (pmsis), عمر (pmbro)
+//   إبراهيم (phfa) + حليمة (phmo) → منصور (pmans, milk father), حامد (phbro), هدى (phsis)
+//   أمينة + منصور → رنا (prana), ماهر (pmaher);  ماهر + لينا (pmwif) → يزن (pyazn)
+//   منصور + ليلى (plaila, second wife) → سعيد (psaid)         [milk brother through the milk father]
+//   طارق (ptarq) + أمينة, divorced → ريم (preem)                [milk sister through the milk mother]
+//   أحمد (pahmd) + فاطمة (pfatm) → علي (palii, the nursling), نور (pnoor);  علي + هالة (phala) → زياد (pziad)
+//   سامي (psami) + منى (pmona) → كريم (pkarm), another nursling of أمينة (and منصور)
+//   علي milk-child-of أمينة (+ منصور as milk father in the "with father" variant)
+
+function milkFamily({ father = true } = {}) {
+  const people = [
+    P('pmgf', 'يوسف', 'm'), P('pmgm', 'زينب', 'f'), P('pamina', 'أمينة', 'f'), P('pmsis', 'سلمى', 'f'), P('pmbro', 'عمر', 'm'),
+    P('phfa', 'إبراهيم', 'm'), P('phmo', 'حليمة', 'f'), P('pmans', 'منصور', 'm'), P('phbro', 'حامد', 'm'), P('phsis', 'هدى', 'f'),
+    P('prana', 'رنا', 'f'), P('pmaher', 'ماهر', 'm'), P('pmwif', 'لينا', 'f'), P('pyazn', 'يزن', 'm'),
+    P('plaila', 'ليلى', 'f'), P('psaid', 'سعيد', 'm'), P('ptarq', 'طارق', 'm'), P('preem', 'ريم', 'f'),
+    P('pahmd', 'أحمد', 'm'), P('pfatm', 'فاطمة', 'f'), P('palii', 'علي', 'm'), P('pnoor', 'نور', 'f'),
+    P('phala', 'هالة', 'f'), P('pziad', 'زياد', 'm'),
+    P('psami', 'سامي', 'm'), P('pmona', 'منى', 'f'), P('pkarm', 'كريم', 'm'),
+  ];
+  const tie = (person) => ({ type: 'milk-child-of', person });
+  for (const p of people) {
+    if (p.id === 'palii' || p.id === 'pkarm') p.ties = [tie('pamina'), ...(father ? [tie('pmans')] : [])];
+  }
+  const unions = [
+    U('umgp', ['pmgf', 'pmgm'], ['pamina', 'pmsis', 'pmbro']), U('uhgp', ['phfa', 'phmo'], ['pmans', 'phbro', 'phsis']),
+    U('uamin', ['pamina', 'pmans'], ['prana', 'pmaher']), U('umahr', ['pmaher', 'pmwif'], ['pyazn']),
+    U('usec', ['pmans', 'plaila'], ['psaid']), U('uold', ['ptarq', 'pamina'], ['preem'], { status: 'divorced' }),
+    U('ualip', ['pahmd', 'pfatm'], ['palii', 'pnoor']), U('ualiw', ['palii', 'phala'], ['pziad']),
+    U('ukarm', ['psami', 'pmona'], ['pkarm']),
+  ];
+  return normalizeData({
+    schema: 1,
+    meta: { rootPersonId: 'pahmd', revision: 1 },
+    people: Object.fromEntries(people.map((p) => [p.id, p])),
+    unions: Object.fromEntries(unions.map((u) => [u.id, u])),
+  });
+}
+
+describe('kinship: milk family (rada\'a)', () => {
+  const data = milkFamily();
+  const mg = buildGraph(data);
+  const noFather = buildGraph(milkFamily({ father: false }));
+  const ar = (graph, a, b) => relationLabel(findRelationship(graph, a, b), graph, 'ar');
+  const en = (graph, a, b) => relationLabel(findRelationship(graph, a, b), graph, 'en');
+
+  test('the fixture is valid data', () => {
+    const v = validateData(data);
+    assert.deepEqual(v.errors, []);
+    assert.deepEqual(v.warnings.filter((w) => w.code.startsWith('MILK_')), []);
+  });
+
+  // [a, b, Arabic, English (or null), father-side: "none" without the milk father tie]
+  const TABLE = [
+    ['palii', 'pamina', 'أمك من الرضاع', 'your milk mother', false],
+    ['palii', 'pmans', 'أبوك من الرضاع', 'your milk father', true],
+    ['palii', 'prana', 'أختك من الرضاع', 'your milk sister', false],
+    ['palii', 'psaid', 'أخوك من الرضاع', 'your milk brother', true], // منصور's son by another wife
+    ['palii', 'preem', 'أختك من الرضاع', 'your milk sister', false], // أمينة's daughter by an earlier husband
+    ['palii', 'pkarm', 'أخوك من الرضاع', 'your milk brother', false], // another nursling
+    ['palii', 'pmsis', 'خالتك من الرضاع', 'your milk aunt', false],
+    ['palii', 'pmbro', 'خالك من الرضاع', 'your milk uncle', false],
+    ['palii', 'phbro', 'عمّك من الرضاع', 'your milk uncle', true],
+    ['palii', 'phsis', 'عمّتك من الرضاع', 'your milk aunt', true],
+    ['palii', 'pmgm', 'جدّتك من الرضاع', 'your milk grandmother', false],
+    ['palii', 'phfa', 'جدّك من الرضاع', 'your milk grandfather', true],
+    ['palii', 'pyazn', 'ابن أخيك من الرضاع', 'your milk nephew', false],
+    ['pyazn', 'palii', 'عمّك من الرضاع', 'your milk uncle', false],
+    ['pziad', 'pamina', 'جدّتك من الرضاع', 'your milk grandmother', false], // the nursling's son
+    ['pziad', 'prana', 'عمّتك من الرضاع', 'your milk aunt', false],
+    ['pmans', 'palii', 'ابنك من الرضاع', 'your milk son', true],
+    ['pmsis', 'palii', 'ابن أختك من الرضاع', 'your milk nephew', false],
+  ];
+  for (const [a, b, wantAr, wantEn, fatherSide] of TABLE) {
+    test(`${mg.person(a).name.ar} → ${mg.person(b).name.ar}: «${wantAr}» / ${wantEn}`, () => {
+      const rel = findRelationship(mg, a, b);
+      assert.equal(rel.type, 'milk');
+      assert.equal(relationLabel(rel, mg, 'ar'), wantAr);
+      assert.equal(relationLabel(rel, mg, 'en'), wantEn);
+      assert.ok(rel.up + rel.down <= MILK_MAX_STEPS);
+      assert.equal(rel.half, null);
+      assert.equal(rel.side, null);
+      // without the milk father tie, his side of the family is nothing to the nursling
+      assert.equal(findRelationship(noFather, a, b).type, fatherSide ? 'none' : 'milk');
+    });
+  }
+
+  test('never to the nursling\'s own parents or brothers and sisters', () => {
+    for (const [a, b] of [['pnoor', 'pamina'], ['pfatm', 'pamina'], ['pahmd', 'prana'], ['pnoor', 'prana'], ['pamina', 'pnoor']]) {
+      assert.equal(findRelationship(mg, a, b).type, 'none', `${a} → ${b}`);
+      assert.equal(ar(mg, a, b), 'لا توجد صلة قرابة معروفة');
+    }
+  });
+
+  test('with a name: «أم علي من الرضاع», "Ali’s milk uncle"', () => {
+    assert.equal(relationLabel(findRelationship(mg, 'palii', 'pamina'), mg, 'ar', { you: false }), 'أم علي من الرضاع');
+    assert.equal(relationLabel(findRelationship(mg, 'palii', 'pmbro'), mg, 'en', { you: false }), "Ali's milk uncle");
+  });
+
+  test('cap: milk cousins (2 up, 2 down) and beyond are not named', () => {
+    // the milk mother's sister's son: a milk cousin
+    const d = milkFamily();
+    d.people.pcous = normalizeData({ people: { pcous: P('pcous', 'وائل', 'm') } }).people.pcous;
+    d.unions.ucous = normalizeData({ unions: { ucous: U('ucous', ['pmsis'], ['pcous']) } }).unions.ucous;
+    const gg = buildGraph(d);
+    assert.equal(findRelationship(gg, 'palii', 'pcous').type, 'none');
+    assert.equal(ar(gg, 'palii', 'pmsis'), 'خالتك من الرضاع');
+  });
+
+  test('path steps: milk roles on the milk links, blood roles elsewhere', () => {
+    const steps = (a, b) => pathSteps(findRelationship(mg, a, b), mg, 'ar').map((s) => [s.role, s.person.name.ar]);
+    assert.deepEqual(steps('palii', 'psaid'), [['', 'علي'], ['أب من الرضاع', 'منصور'], ['ابن', 'سعيد']]);
+    assert.deepEqual(steps('palii', 'pkarm'), [['', 'علي'], ['أم من الرضاع', 'أمينة'], ['ابن من الرضاع', 'كريم']]);
+    // milk brother and sister meet in the woman who nursed, not in her husband
+    assert.deepEqual(steps('prana', 'palii'), [['', 'رنا'], ['والدة', 'أمينة'], ['ابن من الرضاع', 'علي']]);
+    assert.deepEqual(pathSteps(findRelationship(mg, 'pziad', 'pamina'), mg, 'en').map((s) => s.role), ['', 'father', 'milk mother']);
+  });
+
+  test('a co-wife who nursed you is «أمك من الرضاع», not «زوجة أبيك»', () => {
+    const d = milkFamily();
+    d.people.pnoor.ties = [{ type: 'milk-child-of', person: 'plaila', note: { ar: '', en: '' } }];
+    d.unions.ualip.partners = ['pmans', 'pfatm'];
+    const gg = buildGraph(d);
+    assert.equal(ar(gg, 'pnoor', 'plaila'), 'أمك من الرضاع');
+    assert.equal(en(gg, 'pnoor', 'plaila'), 'your milk mother');
+  });
+
+  test('a cousin who is also a milk brother: rel.alsoMilk («ابن عمّتك، وأخوك من الرضاع»)', () => {
+    const d = milkFamily();
+    // حامد (منصور's brother) has a son وليد, who was nursed by أمينة too — منصور's son ماهر is his cousin and milk brother
+    d.people.pwald = normalizeData({ people: { pwald: P('pwald', 'وليد', 'm', { ties: [{ type: 'milk-child-of', person: 'pamina' }] }) } }).people.pwald;
+    d.unions.uhbro = normalizeData({ unions: { uhbro: U('uhbro', ['phbro'], ['pwald']) } }).unions.uhbro;
+    const gg = buildGraph(d);
+    const rel = findRelationship(gg, 'pmaher', 'pwald');
+    assert.equal(rel.type, 'blood');
+    assert.equal(relationLabel(rel, gg, 'ar'), 'ابن عمّك');
+    assert.equal(rel.alsoMilk?.type, 'milk');
+    assert.equal(relationLabel(rel.alsoMilk, gg, 'ar'), 'أخوك من الرضاع');
+    assert.equal(relationLabelWithMilk(rel, gg, 'ar'), 'ابن عمّك، وأخوك من الرضاع');
+    assert.equal(relationLabelWithMilk(rel, gg, 'en'), 'your first cousin, and your milk brother');
+    assert.equal(relationLabelWithMilk(rel, gg, 'ar', { you: false }), 'ابن عمّ ماهر، وأخو ماهر من الرضاع');
+    // a plain blood relation has no alsoMilk; the label is unchanged
+    const plain = findRelationship(gg, 'pmaher', 'phbro');
+    assert.equal(plain.alsoMilk, undefined);
+    assert.equal(relationLabelWithMilk(plain, gg, 'ar'), 'عمّك');
+  });
+
+  test('foster (kafala) never spreads: the kafil\'s brother is nothing', () => {
+    const d = milkFamily();
+    d.people.pnoor.ties = [{ type: 'foster-child-of', person: 'pmans', note: { ar: '', en: '' } }];
+    const gg = buildGraph(d);
+    assert.equal(ar(gg, 'pnoor', 'pmans'), 'كافلك');
+    assert.equal(findRelationship(gg, 'pnoor', 'phbro').type, 'none');
+    assert.equal(findRelationship(gg, 'pnoor', 'psaid').type, 'none');
+  });
+
+  test('a milk tie to one\'s own blood father adds nothing (a co-wife nursed him), whichever was recorded first', () => {
+    // منصور becomes علي's father (أمينة, his other wife, nursed him); علي's old tie to منصور is then inert
+    const d = milkFamily();
+    d.unions.ualip.partners = ['pmans', 'pfatm'];
+    const gg = buildGraph(d);
+    const d2 = milkFamily();
+    d2.unions.ualip.partners = ['pmans', 'pfatm'];
+    d2.people.palii.ties = d2.people.palii.ties.filter((t) => t.person !== 'pmans');
+    const g2 = buildGraph(d2);
+    for (const graph of [gg, g2]) {
+      for (const [b, want] of [['pmans', 'والدك'], ['phbro', 'عمّك'], ['phfa', 'جدّك لأبيك'], ['pnoor', 'شقيقتك']]) {
+        const rel = findRelationship(graph, 'palii', b);
+        assert.equal(relationLabel(rel, graph, 'ar'), want, b);
+        assert.equal(rel.alsoMilk, undefined, `${b}: no «من الرضاع» besides`);
+      }
+      assert.equal(ar(graph, 'palii', 'pamina'), 'أمك من الرضاع');
+      assert.deepEqual(graph.milkParents('palii').fathers, []);
+      assert.ok(!graph.milkSiblings('palii').some((p) => p.id === 'pnoor'), 'his full sister is no milk sister');
+      assert.ok(!graph.milkChildren('pmans').some((p) => p.id === 'palii'));
+    }
+  });
+
+  test('milk chains name the milk parent أب / أم, not والد / والدة; English puts "milk" on the link that is milk', () => {
+    const d = milkFamily();
+    const add = (p, u) => {
+      d.people[p.id] = normalizeData({ people: { [p.id]: p } }).people[p.id];
+      if (u) d.unions[u.id] = normalizeData({ unions: { [u.id]: u } }).unions[u.id];
+    };
+    add(P('pggf', 'صالح', 'm'), U('uggf', ['pggf'], ['pmgf'])); // أمينة's grandfather
+    add(P('phgg', 'ناصر', 'm'), U('uhgg', ['phgg'], ['phfa'])); // منصور's grandfather
+    add(P('pmsx', 'سرور', '')); d.unions.umgp.children.push('pmsx'); // أمينة's sibling, gender not recorded
+    add(P('pmkx', 'نجم', '')); d.unions.umahr.children.push('pmkx'); // ماهر's child, gender not recorded
+    add(P('pnux', 'نسيم', '', { ties: [{ type: 'milk-child-of', person: 'pamina' }, { type: 'milk-child-of', person: 'pmans' }] }));
+    const gg = buildGraph(d);
+    assert.equal(ar(gg, 'palii', 'pggf'), 'جدّ أمك من الرضاع');
+    assert.equal(ar(gg, 'palii', 'phgg'), 'جدّ أبيك من الرضاع');
+    assert.equal(en(gg, 'palii', 'pggf'), 'your milk great-grandfather');
+    // the link next to a is blood (his son زياد): his father's milk grandfather
+    assert.equal(ar(gg, 'pziad', 'pmgf'), 'جدّ والدك من الرضاع');
+    assert.equal(ar(gg, 'palii', 'pmsx'), 'أحد إخوة أمك من الرضاع');
+    assert.equal(en(gg, 'palii', 'pmsx'), "your milk mother's sibling");
+    assert.equal(en(gg, 'palii', 'pmkx'), "your milk brother's child");
+    // the milk link is the last one: a milk child of your brother
+    assert.equal(en(gg, 'phbro', 'pnux'), "your brother's milk child");
+    assert.equal(ar(gg, 'phbro', 'pnux'), 'أحد أبناء أخيك من الرضاع');
+  });
+
+  test('kafala still beats an in-law path of the same length: a kafil who is your sister\'s husband is «كافلك»', () => {
+    const d = milkFamily();
+    d.people.pkafl = normalizeData({ people: { pkafl: P('pkafl', 'نادر', 'm') } }).people.pkafl;
+    d.unions.ukafl = normalizeData({ unions: { ukafl: U('ukafl', ['pkafl', 'pnoor']) } }).unions.ukafl;
+    d.people.palii.ties = [...d.people.palii.ties, { type: 'foster-child-of', person: 'pkafl', note: { ar: '', en: '' } }];
+    const gg = buildGraph(d);
+    assert.equal(ar(gg, 'palii', 'pkafl'), 'كافلك');
+    assert.equal(en(gg, 'palii', 'pkafl'), 'your foster father');
+    assert.equal(ar(gg, 'pkafl', 'palii'), 'مكفولك');
+    // without the kafala he is the in-law again
+    d.people.palii.ties = d.people.palii.ties.filter((t) => t.type !== 'foster-child-of');
+    const g0 = buildGraph(d);
+    assert.equal(ar(g0, 'palii', 'pkafl'), 'زوج أختك');
+  });
+
+  test('the same woman nursed and raised him (kafala too): the chain says «أم من الرضاع», never «كافلة»', () => {
+    const d = milkFamily();
+    const foster = (person) => ({ type: 'foster-child-of', person, note: { ar: '', en: '' } });
+    d.people.pkarm.ties = [foster('pmans'), foster('pamina'), ...d.people.pkarm.ties];
+    const gg = buildGraph(d);
+    const steps = (a, b, l = 'ar') => pathSteps(findRelationship(gg, a, b), gg, l).map((x) => x.role);
+    assert.equal(ar(gg, 'pkarm', 'pamina'), 'أمك من الرضاع');
+    assert.deepEqual(steps('pkarm', 'pamina'), ['', 'أم من الرضاع']);
+    assert.deepEqual(steps('pkarm', 'prana'), ['', 'أم من الرضاع', 'ابنة']);
+    assert.deepEqual(steps('prana', 'pkarm', 'en'), ['', 'mother', 'milk son']);
+    assert.ok(findRelationship(gg, 'pkarm', 'pamina').steps.every((x) => x.kind !== 'tie' || x.tieType === 'milk-child-of'));
+    // a kafala-only path still says كافل
+    const d2 = milkFamily();
+    d2.people.pnoor.ties = [foster('pmans')];
+    const g2 = buildGraph(d2);
+    assert.deepEqual(pathSteps(findRelationship(g2, 'pnoor', 'pmans'), g2, 'ar').map((x) => x.role), ['', 'كافل']);
+  });
+
+  test('no milk tie at all: findRelationship is unchanged (no milk view)', () => {
+    const d = milkFamily();
+    for (const p of Object.values(d.people)) p.ties = [];
+    const gg = buildGraph(d);
+    assert.equal(findRelationship(gg, 'palii', 'pamina').type, 'none');
+    assert.equal(ar(gg, 'pmaher', 'psaid'), 'أخوك لأبيك');
+  });
+});
+
+describe('kinship: milk ties in the real data', () => {
+  test('خالد and the children of علي عصام عالم and ريما عدنان الفواز are milk brothers and sisters', () => {
+    const KHALID = 'pwz3ejta';
+    const ALI = 'pgrp61y2';
+    const RIMA = 'psy6unmh';
+    assert.equal(relationLabel(findRelationship(real, KHALID, RIMA), real, 'ar'), 'أمك من الرضاع');
+    assert.equal(relationLabel(findRelationship(real, KHALID, ALI), real, 'ar'), 'أبوك من الرضاع');
+    const kids = real.children(RIMA);
+    assert.ok(kids.length >= 4);
+    for (const c of kids) {
+      const rel = findRelationship(real, c.id, KHALID);
+      assert.equal(rel.type, 'milk');
+      assert.equal(relationLabel(rel, real, 'ar'), 'أخوك من الرضاع');
+      assert.deepEqual(rel.path, [c.id, RIMA, KHALID]);
+    }
+  });
+
+  test('a milk sister through the milk mother beats an in-law path («أختك من الرضاع», not «ابنة زوج والدتك»)', () => {
+    const d = normalizeData(realRaw);
+    d.people.pe3ubygq.ties.push({ type: 'milk-child-of', person: R.ihsan, note: { ar: '', en: '' } });
+    const gg = buildGraph(d);
+    const daughter = gg.children(R.ihsan).find((c) => c.gender === 'f' && gg.father(c.id)?.id === R.mam);
+    assert.ok(daughter);
+    const rel = findRelationship(gg, 'pe3ubygq', daughter.id);
+    assert.equal(rel.type, 'milk');
+    assert.equal(relationLabel(rel, gg, 'ar'), 'أختك من الرضاع');
   });
 });
 
@@ -585,8 +862,15 @@ describe('kinship: performance', () => {
       }
       gen = next;
     }
-    const big = buildGraph(normalizeData({ schema: 1, meta: { revision: 1 }, people, unions }));
+    // 200 milk ties: a woman of the clan nursed someone of another branch
     const ids = Object.keys(people);
+    const women = ids.filter((id) => people[id].gender === 'f');
+    for (let i = 0; i < 200; i++) {
+      const child = ids[(i * 389 + 7) % ids.length];
+      const woman = women[(i * 131) % women.length];
+      if (child !== woman) (people[child].ties ||= []).push({ type: 'milk-child-of', person: woman });
+    }
+    const big = buildGraph(normalizeData({ schema: 1, meta: { revision: 1 }, people, unions }));
     const t0 = performance.now();
     let found = 0;
     for (let i = 0; i < 200; i++) {

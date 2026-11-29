@@ -9,7 +9,9 @@
 // Visibility: soft-removed people and unions (`removed` set) are invisible — person(), union(), people(),
 // parents, children, … all skip them — unless the graph is built with {includeRemoved: true}.
 // removedPeople() / removedUnions() always list them; resolve(id) follows `removed.mergedInto`.
-// Parentage is blood only: ties (milk / foster) never count as parents, ancestors or descendants.
+// Parentage is blood only: ties (milk / foster) never count as parents, ancestors or descendants. Milk kinship
+// (rada'a) has its own helpers — milkParents / milkChildren / milkFatherOf / milkSiblings — and is named by
+// kinship.js through its milk view.
 
 import { lineageName, fullName, familyTitle, searchKey, skeletonKey, tokenSkeletonVariants } from './names.js';
 import { englishOf } from './translit.js';
@@ -286,26 +288,64 @@ export function buildGraph(data, { includeRemoved = false } = {}) {
     return out;
   }
 
+  /** Is `parentId` one of id's blood parents? (a milk tie to him adds nothing: see milkParents) */
+  const isBloodParent = (id, parentId) => parents(id).some((x) => x.id === parentId);
+
   /**
-   * Milk siblings (rada'a): the biological and milk children of id's milk parents, and the milk children of
-   * id's biological parents. Returns person objects.
+   * Milk parents of id (people id was nursed by / whose milk it was), by gender: {mothers, fathers, others}.
+   * A milk tie to one's own blood parent adds nothing and is left out (a father whose other wife nursed his child is
+   * his father, not also his milk father — whichever order the two were recorded in).
    */
-  function milkSiblings(id) {
+  function milkParents(id) {
+    const out = { mothers: [], fathers: [], others: [] };
+    const p = getPerson(id);
+    if (!p) return out;
+    for (const t of Array.isArray(p.ties) ? p.ties : []) {
+      if (t?.type !== 'milk-child-of') continue;
+      const x = getPerson(t.person);
+      if (!x || [...out.mothers, ...out.fathers, ...out.others].includes(x) || isBloodParent(id, x.id)) continue;
+      (x.gender === 'f' ? out.mothers : x.gender === 'm' ? out.fathers : out.others).push(x);
+    }
+    return out;
+  }
+
+  /** People recorded as milk children of id (nursed by her / by one of his wives) — never id's own children. */
+  function milkChildren(id) {
+    const out = [];
+    for (const t of incomingTieIndex().get(id) || []) {
+      if (t.type === 'milk-child-of' && !out.includes(t.person) && !isBloodParent(t.person.id, id)) out.push(t.person);
+    }
+    return out;
+  }
+
+  /** The milk father of childId paired with his milk mother motherId (a male milk parent who is her husband), or null. */
+  function milkFatherOf(childId, motherId) {
+    const { mothers, others, fathers } = milkParents(childId);
+    if (!fathers.length || ![...mothers, ...others].some((m) => m.id === motherId)) return null;
+    const husbands = new Set(unionsOfIds(motherId).flatMap((u) => partnerIds(u)).filter((x) => x !== motherId));
+    return fathers.find((f) => husbands.has(f.id)) || null;
+  }
+
+  /**
+   * Milk siblings (rada'a): the biological and milk children of id's milk parents (a milk father's children by any
+   * wife), and the milk children of id's biological parents. Returns person objects; with {via: true}
+   * [{person, via}] where `via` is the milk mother / father (or the parent of id) who links them — a milk mother
+   * before a milk father, a mother before a father.
+   */
+  function milkSiblings(id, { via = false } = {}) {
     const self = getPerson(id);
     if (!self) return [];
-    const milkChildrenOf = (pid) => (incomingTieIndex().get(pid) || []).filter((t) => t.type === 'milk-child-of').map((t) => t.person);
     const out = [];
     const seen = new Set([id]);
-    const add = (p) => { if (p && !seen.has(p.id)) { seen.add(p.id); out.push(p); } };
-    for (const t of Array.isArray(self.ties) ? self.ties : []) {
-      if (t?.type !== 'milk-child-of') continue;
-      const m = getPerson(t.person);
-      if (!m) continue;
-      children(m.id).forEach(add);
-      milkChildrenOf(m.id).forEach(add);
+    const add = (p, v) => { if (p && !seen.has(p.id)) { seen.add(p.id); out.push({ person: p, via: v }); } };
+    const mp = milkParents(id);
+    for (const m of [...mp.mothers, ...mp.others, ...mp.fathers]) {
+      children(m.id).forEach((c) => add(c, m));
+      milkChildren(m.id).forEach((c) => add(c, m));
     }
-    for (const parent of parents(id)) milkChildrenOf(parent.id).forEach(add);
-    return out;
+    const motherFirst = (x) => (x.gender === 'f' ? 0 : x.gender === 'm' ? 1 : 2);
+    for (const parent of parents(id).sort((a, c) => motherFirst(a) - motherFirst(c))) milkChildren(parent.id).forEach((c) => add(c, parent));
+    return via ? out : out.map((x) => x.person);
   }
 
   // --- ancestry -------------------------------------------------------------------------------------
@@ -905,6 +945,9 @@ export function buildGraph(data, { includeRemoved = false } = {}) {
     children,
     siblings,
     ties,
+    milkParents,
+    milkChildren,
+    milkFatherOf,
     milkSiblings,
     ancestors,
     descendants,

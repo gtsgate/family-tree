@@ -13,8 +13,12 @@
 // Lineage «+» (js/core/lineage.js) on the rows whose father the relation does not imply — spouses, parents and the
 // "I married into the family" self row: father, grandfather and family name typed under the first name become records
 // of their own (the male line), or the father is picked from the tree («هل الأب أحد هؤلاء؟»: forms/person-form.js
-// fatherMatches, without the row's person, his ancestors, descendants and spouses); their ops follow the row's
-// add-person op in the same store.addOps call. All rows of a step go in one store.addOps call on "Next".
+// fatherMatches, without the row's person, his ancestors, descendants and spouses) — then with the mother among his
+// wives (one wife: chosen by default; several: «من هي الأم؟»); their ops follow the row's add-person op in the same
+// store.addOps call. All rows of a step go in one store.addOps call on "Next". A family name typed there takes the
+// English the tree already uses for it. A new father for someone whose family-name field starts with his name
+// («حسن كابلي») trims it in the same save («يُحذف «حسن» من اسم العائلة …» under his row; core/lineage.js surnameTrim). "Is it one
+// of these?" leaves out people the tree gives another father or family name than the row's «+».
 // Every step: Skip, and "Tell {owner} on WhatsApp instead (voice notes welcome)".
 // Each committed row → store.addOps immediately (progress survives reloads). Wizard state lives in module variables
 // (re-renders on store events keep input); the step and who-you-are persist in sessionStorage.
@@ -26,11 +30,11 @@ import { t, register, lang } from '../i18n.js';
 import { store } from '../store.js';
 import { nameOf, lineageOf, yearsOf, avatar, badges, ownerName, whatsappUrl, notifyAdded, ownerMode } from '../ui.js';
 import { personPicker } from '../forms/picker.js';
-import { fatherMatches } from '../forms/person-form.js';
+import { fatherMatches, fatherWives, lineageContradicts, treeSurnameEnglish } from '../forms/person-form.js';
 import { transliterate } from '../core/translit.js';
 import { toAsciiDigits, isValidDate, isValidHijri, gregorianToHijri } from '../core/dates.js';
 import { skeletonKey, searchKey, looksLikeFullName, splitFullName, familyName } from '../core/names.js';
-import { lineageOps, lineageIsEmpty } from '../core/lineage.js';
+import { lineageOps, lineageIsEmpty, fatherChain, surnameTrimOp, trimSummary, trimmedSurname } from '../core/lineage.js';
 import { formatIssue } from '../core/messages.js';
 import { refNames } from '../core/describe.js';
 import { LIMITS, isUnionId, isTempUnionRef } from '../core/schema.js';
@@ -115,7 +119,11 @@ register({
     'wiz.lin.matchTitle': 'Is the father one of these?',
     'wiz.lin.useFather': 'Yes, he is the father',
     'wiz.lin.fatherInTree': 'Father — in the tree',
+    'wiz.row.nameTrim': 'The family name loses “{removed}” and becomes “{rest}”; the name stays: {name}',
+    'wiz.row.nameTrim.changes': 'The family name loses “{removed}” and becomes “{rest}”; the name becomes: {name}',
     'wiz.dup.title': 'Is it one of these?',
+    'wiz.dup.title.m': 'Is he one of these?',
+    'wiz.dup.title.f': 'Is she one of these?',
     'wiz.dup.link': 'Yes, the same person',
     'wiz.dup.already': 'Already listed — this row can be removed.',
     'wiz.dup.linked': 'Linked to the person already in the tree.',
@@ -143,7 +151,7 @@ register({
     'wiz.parents.mother': 'Mother',
     'wiz.parents.known': 'In the tree',
     'wiz.parents.siblings': 'Brothers and sisters',
-    'wiz.parents.another': 'Another brother or sister',
+    'wiz.parents.another': 'Add another brother or sister',
     'wiz.parents.scope.m': 'Is he also the father of {names}?',
     'wiz.parents.scope.f': 'Is she also the mother of {names}?',
     'wiz.parents.scope.union': 'Yes, of all of them',
@@ -248,7 +256,11 @@ register({
     'wiz.lin.matchTitle': 'هل الأب أحد هؤلاء؟',
     'wiz.lin.useFather': 'نعم، هو الأب',
     'wiz.lin.fatherInTree': 'الأب — في الشجرة',
+    'wiz.row.nameTrim': 'يُحذف «{removed}» من اسم العائلة فيصير «{rest}»، ويبقى الاسم: {name}',
+    'wiz.row.nameTrim.changes': 'يُحذف «{removed}» من اسم العائلة فيصير «{rest}»، ويصير الاسم: {name}',
     'wiz.dup.title': 'هل هو أحد هؤلاء؟',
+    'wiz.dup.title.m': 'هل هو أحد هؤلاء؟',
+    'wiz.dup.title.f': 'هل هي إحداهن؟',
     'wiz.dup.link': 'نعم، الشخص نفسه',
     'wiz.dup.already': 'موجود في القائمة — يمكن حذف هذا السطر.',
     'wiz.dup.linked': 'تم الربط بالشخص الموجود في الشجرة.',
@@ -276,7 +288,7 @@ register({
     'wiz.parents.mother': 'الأم',
     'wiz.parents.known': 'في الشجرة',
     'wiz.parents.siblings': 'الإخوة والأخوات',
-    'wiz.parents.another': 'أخ أو أخت آخر',
+    'wiz.parents.another': 'إضافة أخ أو أخت آخر',
     'wiz.parents.scope.m': 'هل هو كذلك والد {names}؟',
     'wiz.parents.scope.f': 'هل هي كذلك والدة {names}؟',
     'wiz.parents.scope.union': 'نعم، لهم جميعاً',
@@ -354,15 +366,16 @@ function setState(patch) {
 function defaultCal() {
   return store.config?.primaryCalendar === 'hijri' ? 'h' : 'g';
 }
-/** A row: one person being typed. `lin` = the lineage «+» ({father, grandfather, family: {ar, en, enTouched}, fatherId})
- *  while it is open, else null. */
+/** A row: one person being typed. `lin` = the lineage «+» ({father, grandfather, family: {ar, en, enTouched}, fatherId,
+ *  motherId: null (not chosen yet) | '' (another / not listed) | id, askMother: he has several wives}) while it is open,
+ *  else null. */
 function newRow(kind, extra = {}) {
   return { key: `r${++rowSeq}`, kind, ar: '', en: '', enTouched: false, gender: '', year: '', cal: defaultCal(), deceased: false, err: '', lin: null, ...extra };
 }
 const LIN_PARTS = ['father', 'grandfather', 'family'];
 function emptyLin() {
   const part = () => ({ ar: '', en: '', enTouched: false });
-  return { father: part(), grandfather: part(), family: part(), fatherId: '' };
+  return { father: part(), grandfather: part(), family: part(), fatherId: '', motherId: null, askMother: false };
 }
 function rowsOf(key) {
   if (!groups.has(key)) groups.set(key, []);
@@ -397,19 +410,30 @@ const thisYear = new Date().getFullYear();
 let thisHijriYear = 1460;
 try { thisHijriYear = Number(String(gregorianToHijri(new Date().toISOString().slice(0, 10))?.hijri || '').slice(0, 4)) || 1460; } catch { /* keep */ }
 
-function autoEn(ar, kind = 'given') {
+/** Transliteration of Arabic ('' for anything else). */
+function plainEn(ar, kind = 'given') {
   if (!ar || !ARABIC.test(ar)) return '';
   try { return transliterate(ar.trim(), { kind }); } catch { return ''; }
 }
+/** Automatic English: for a family name, the spelling the tree already uses for it («الريس» → Al-Rayess). */
+function autoEn(ar, kind = 'given') {
+  const known = kind === 'surname' && ar && ARABIC.test(ar) ? treeSurnameEnglish(ar.trim()) : '';
+  return known || plainEn(ar, kind);
+}
 
-/** {ar, en} as stored: English only when it is not the automatic spelling (shown anyway at display time). */
+/**
+ * {ar, en} as stored: English only when it is not the transliteration (shown anyway at display time) — typed by hand,
+ * or the tree's own spelling of a family name (which the display would not know).
+ */
 function biInput(v, kind = 'given') {
   let ar = String(v?.ar || '').trim();
   let en = String(v?.en || '').trim();
   if (ar && !ARABIC.test(ar) && !en) { en = ar; ar = ''; } // Latin typed into the Arabic box
   const out = {};
-  if (ar) out.ar = ar;
-  if (en && (!ar || (v.enTouched && en !== autoEn(ar, kind)))) out.en = en;
+  if (!ar) { if (en) out.en = en; return out; }
+  out.ar = ar;
+  const eff = v.enTouched ? en : autoEn(ar, kind);
+  if (eff && eff !== plainEn(ar, kind)) out.en = eff;
   return out;
 }
 
@@ -421,7 +445,7 @@ function lineageInput(row) {
     father: biInput(L.father),
     grandfather: biInput(L.grandfather),
     family: biInput(L.family, 'surname'),
-    ...(L.fatherId ? { fatherId: L.fatherId } : {}),
+    ...(L.fatherId ? { fatherId: L.fatherId, ...(L.motherId ? { motherId: L.motherId } : {}) } : {}),
   };
 }
 
@@ -463,6 +487,7 @@ function validateRow(row) {
     if (long) return t('wiz.row.errLong');
     const r = lineageOps({ ref: 'new0', lineage: lineageInput(row), newRef: () => 'new0', newUnionRef: () => 'newu0' });
     if (r.errors.some((e) => e.code === 'LINEAGE_GAP')) return t('wiz.lin.errGap');
+    if (L.fatherId && L.askMother && (L.motherId === null || L.motherId === undefined)) return t('pf.lineageMotherRequired');
   }
   return '';
 }
@@ -471,9 +496,13 @@ function validateRow(row) {
  * The ops of one row: makeOp(row) (its add-person op), then the lineage typed with it (father, grandfather → records of
  * their own; the family name → the person's surname; an existing father → the person placed under him).
  */
-function rowOps(row, makeOp) {
+function rowOps(row, makeOp, familyOf = null) {
   const op = makeOp(row);
-  const lineage = lineageInput(row);
+  let lineage = lineageInput(row);
+  // familyOf(row): a family name for the new person (and the grandfather typed with him) when none was typed for him —
+  // a new father takes what is left of the child's trimmed family-name field («مرزوقي» of «عارف مرزوقي»).
+  const family = familyOf && op?.op === 'add-person' && !op.person?.surname ? familyOf(row) : null;
+  if (family && !(lineage?.family?.ar || lineage?.family?.en)) lineage = { ...(lineage || {}), family };
   if (!op || op.op !== 'add-person' || lineageIsEmpty(lineage)) return op ? [op] : [];
   const r = lineageOps({ ref: op.ref, lineage, newRef: () => store.newRef(), newUnionRef: () => store.newUnionRef() });
   if (r.surname) op.person.surname = r.surname;
@@ -499,9 +528,9 @@ function checkGroup(key) {
 }
 
 /**
- * Commit the non-blank rows of some groups ([{key, makeOp}]) in ONE store.addOps call (owner mode: one commit): per row
- * its add-person op from makeOp(row) followed by its lineage ops. Returns true when every row was committed (or there
- * was nothing to commit).
+ * Commit the non-blank rows of some groups ([{key, makeOp, afterOps?, familyOf?}]) in ONE store.addOps call (owner
+ * mode: one commit): per row its add-person op from makeOp(row), its lineage ops (familyOf(row): the family name when
+ * none was typed, see rowOps), then afterOps(row) (e.g. the trimmed family name of the person a father is added for). Returns true when every row was committed (or there was nothing to commit).
  */
 function commitGroups(list) {
   const items = checkGroups(list);
@@ -510,7 +539,8 @@ function commitGroups(list) {
   const owners = []; // the row each op came from (errors are shown on it)
   for (const it of items) {
     for (const r of it.todo) {
-      const rops = rowOps(r, it.makeOp);
+      const rops = rowOps(r, it.makeOp, it.familyOf);
+      if (rops.length && it.afterOps) rops.push(...it.afterOps(r));
       ops.push(...rops);
       owners.push(...rops.map(() => r));
     }
@@ -575,7 +605,11 @@ function sameGiven(p, typed, { strict = false } = {}) {
   return [n.ar, n.en].some((x) => x && key(x) === k);
 }
 
-/** [{person, action: 'link' | 'already' | 'me' | null}] for a row. ctx = {kind, F, S, anchor}. */
+/**
+ * [{person, action: 'link' | 'already' | 'me' | null}] for a row. ctx = {kind, F, S, anchor}. With the row's «+» filled
+ * in, people the tree gives another father, grandfather or family name are left out (a «ريم» of خالد القحطاني is not
+ * ريما عدنان الفواز).
+ */
 function candidatesFor(row, ctx) {
   const typed = row.ar.trim() || row.en.trim();
   if (typed.length < 2) return [];
@@ -624,7 +658,16 @@ function candidatesFor(row, ctx) {
   } else {
     for (const r of graph.search(typed, { limit: 20 }) || []) if (sameGiven(r.person, typed, { strict: true }) && genderOk(r.person)) push(r.person, null);
   }
-  return out.slice(0, 3);
+  const lin = lineageInput(row);
+  const agree = lin && !lineageIsEmpty(lin) ? out.filter((c) => !lineageContradicts(graph, c.person, lin)) : out;
+  return agree.slice(0, 3);
+}
+
+/** «هل هي إحداهن؟» / «هل هو أحد هؤلاء؟»: the row's gender, else the one all the candidates share. */
+function dupTitle(row, list) {
+  const gd = row.gender === 'm' || row.gender === 'f' ? row.gender
+    : ['m', 'f'].find((x) => list.length && list.every((c) => c.person.gender === x)) || '';
+  return t(gd ? `wiz.dup.title.${gd}` : 'wiz.dup.title');
 }
 
 function linkExisting(cand, ctx, row) {
@@ -651,7 +694,7 @@ function dupBox(row, ctx) {
     box.replaceChildren();
     if (!list.length) { box.hidden = true; return; }
     box.hidden = false;
-    box.append(h('p', { class: 'wiz-dup-title' }, icon('users', { size: 16 }), h('span', null, ctx.kind.startsWith('self') ? t('wiz.who.isThisYou') : t('wiz.dup.title'))));
+    box.append(h('p', { class: 'wiz-dup-title' }, icon('users', { size: 16 }), h('span', null, ctx.kind.startsWith('self') ? t('wiz.who.isThisYou') : dupTitle(row, list))));
     for (const { person, action } of list) {
       box.append(h('div', { class: 'wiz-dup-item' },
         h('a', { class: 'wiz-dup-person', href: `#/p/${encodeURIComponent(person.id)}`, target: '_blank', rel: 'noopener' },
@@ -685,7 +728,8 @@ function segmented(label, options, value, onPick, cls = '') {
 
 /**
  * One inline person row. opts = {kind: 'child'|'spouse'|'sibling'|'parent'|'self', index, ctx (dup context), onRemove,
- * fixedGender, lineage (show the «+» for father, grandfather and family name)}.
+ * fixedGender, lineage (show the «+» for father, grandfather and family name), note(row) → a one-line note under the
+ * row ('' for none), redrawn as the row is typed}.
  */
 function rowEl(row, opts) {
   const { index = 0, ctx = null, onRemove = null } = opts;
@@ -695,6 +739,16 @@ function rowEl(row, opts) {
   const clearErr = () => { if (row.err) { row.err = ''; err.textContent = ''; rowBox.classList.remove('has-error'); } };
   const dup = ctx ? dupBox(row, ctx) : null;
   const refreshDup = debounce(() => dup?.refresh(), 250);
+  const note = opts.note ? h('p', { class: 'notice notice-info wiz-row-note', attrs: { role: 'status' } }) : null;
+  const drawNote = () => {
+    if (!note) return;
+    let text = '';
+    try { text = opts.note(row) || ''; } catch { text = ''; }
+    note.replaceChildren(...(text ? [icon('info', { size: 16 }), h('span', null, text)] : []));
+    note.hidden = !text;
+  };
+  const refreshNote = debounce(drawNote, 200);
+  drawNote();
 
   // "Only the first name here" — on a row with the lineage «+», with a button that splits a typed full name into it.
   const fullHint = h('p', { class: 'field-hint wiz-full-hint' });
@@ -726,6 +780,7 @@ function rowEl(row, opts) {
         clearErr();
         drawFullHint();
         refreshDup();
+        refreshNote();
       },
     },
   });
@@ -738,16 +793,19 @@ function rowEl(row, opts) {
     type: 'button', class: 'btn btn-ghost btn-sm wiz-lin-add', attrs: { 'aria-expanded': 'false', 'aria-controls': `${idBase}-lin` },
     on: { click: () => { row.lin = row.lin || emptyLin(); drawLin(`${idBase}-lin-father-ar`); } },
   }, icon('plus', { size: 16 }), t('wiz.lin.add')) : null;
+  let linDrawn = false;
   const drawLin = (focusId = '') => {
     if (!linOn) return;
     plus.hidden = !!row.lin;
     plus.setAttribute('aria-expanded', String(!!row.lin));
     linHost.replaceChildren(...(row.lin ? [lineagePanel(row, {
       idBase, ctx,
-      onInput: clearErr,
+      onInput: () => { clearErr(); refreshDup(); refreshNote(); },
       onRedraw: drawLin,
       onClose: () => { row.lin = null; clearErr(); drawLin(); plus.focus(); },
     })] : []));
+    if (linDrawn) { dup?.refresh(); drawNote(); } // the «+» opened, closed or changed: the lineage they read changed
+    linDrawn = true;
     if (focusId) {
       lastFocusId = focusId;
       requestAnimationFrame(() => document.getElementById(focusId)?.focus());
@@ -798,12 +856,14 @@ function rowEl(row, opts) {
       h('div', { class: 'wiz-yearbox' }, year, cal),
       life),
     err,
+    note,
     dup);
   rowBox.focusName = () => ar.focus();
   if (focusRowKey === row.key) {
     // Focus is (re)applied at the end of every render (a store event may re-render right after this one). A grandfather
     // without a father: the father's box.
-    const target = (row.err && row.err === t('wiz.lin.errGap') && linHost?.querySelector('.wiz-lin-father .wiz-ar')) || ar;
+    const target = (row.err && row.err === t('wiz.lin.errGap') && linHost?.querySelector('.wiz-lin-father .wiz-ar'))
+      || (row.err && row.err === t('pf.lineageMotherRequired') && linHost?.querySelector('.wiz-lin-mother .chip')) || ar;
     lastFocusId = target.id;
     requestAnimationFrame(() => {
       if (!target.isConnected || focusRowKey !== row.key) return;
@@ -866,13 +926,15 @@ function fatherCandidates(row, ctx) {
 
 /**
  * The open «+» of a row: father, grandfather and family name (each Arabic + automatic English), the existing-father
- * suggestions ("Is the father one of these?" → lineage.fatherId) and the hint that gender, birth year and life status
- * are the person's own. opts = {idBase, ctx (the row's dup context: whose line is left out), onInput, onRedraw(focusId),
- * onClose}.
+ * suggestions ("Is the father one of these?" → lineage.fatherId) — then the mother among his wives (lineage.motherId:
+ * one wife chosen by default, «أمّ أخرى أو غير مذكورة» to change; several: «من هي الأم؟» + «غير مذكورة», an answer
+ * needed) — and the hint that gender, birth year and life status are the person's own. opts = {idBase, ctx (the row's
+ * dup context: whose line is left out), onInput, onRedraw(focusId), onClose}.
  */
 function lineagePanel(row, { idBase, ctx, onInput, onRedraw, onClose }) {
   const L = row.lin;
-  if (L.fatherId && !g().person(L.fatherId)) L.fatherId = '';
+  if (L.fatherId && !g().person(L.fatherId)) { L.fatherId = ''; L.motherId = null; L.askMother = false; }
+  if (L.motherId && !g().person(L.motherId)) L.motherId = L.askMother ? null : '';
   const chosen = L.fatherId ? g().person(L.fatherId) : null;
   const match = h('div', { class: 'wiz-dup wiz-lin-match', hidden: true, attrs: { 'aria-live': 'polite' } });
   const fillMatch = () => {
@@ -888,7 +950,16 @@ function lineagePanel(row, { idBase, ctx, onInput, onRedraw, onClose }) {
           h('span', { class: 'wiz-dup-text' }, bdi(lineageOf(p), { class: 'wiz-dup-name' }), yearsOf(p) ? h('small', { class: 'muted' }, yearsOf(p)) : null)),
         h('button', {
           type: 'button', class: 'btn btn-sm wiz-lin-use',
-          on: { click: () => { L.fatherId = p.id; onInput(); onRedraw(`${idBase}-lin-change`); } },
+          on: {
+            click: () => {
+              const wives = fatherWives(g(), p.id, lineageExclude(ctx));
+              L.fatherId = p.id;
+              L.askMother = wives.length > 1;
+              L.motherId = wives.length === 1 ? wives[0].id : wives.length ? null : '';
+              onInput();
+              onRedraw(`${idBase}-lin-change`);
+            },
+          },
         }, icon('link', { size: 16 }), t('wiz.lin.useFather'))));
     }
   };
@@ -930,8 +1001,24 @@ function lineagePanel(row, { idBase, ctx, onInput, onRedraw, onClose }) {
         avatar(chosen, { size: 'sm' }), bdi(lineageOf(chosen), { class: 'wiz-lin-chosen-name' })),
       h('button', {
         type: 'button', id: `${idBase}-lin-change`, class: 'btn btn-ghost btn-sm',
-        on: { click: () => { L.fatherId = ''; onRedraw(`${idBase}-lin-father-ar`); } },
+        on: { click: () => { L.fatherId = ''; L.motherId = null; L.askMother = false; onInput(); onRedraw(`${idBase}-lin-father-ar`); } },
       }, t('wiz.who.change')))) : null;
+
+  // The mother, among the chosen father's wives
+  const wives = chosen ? fatherWives(g(), chosen.id, lineageExclude(ctx)) : [];
+  const several = wives.length > 1;
+  const motherLabel = t(several ? 'pf.lineageMotherAsk' : 'pf.lineageMother');
+  const motherBox = wives.length ? h('div', { class: 'wiz-lin-mother wiz-other-parent' },
+    h('span', { class: 'wiz-lin-label', id: `${idBase}-lin-mother` }, motherLabel),
+    h('div', { class: 'chips', attrs: { role: 'radiogroup', 'aria-labelledby': `${idBase}-lin-mother` } },
+      [...wives.map((w) => [w.id, lineageOf(w)]), ['', t(several ? 'pf.lineageMotherNone' : 'pf.lineageMotherOther')]].map(([id, label]) => {
+        const on = id ? L.motherId === id : L.motherId === '';
+        const bid = `${idBase}-lin-mother-${id || 'none'}`;
+        return h('button', {
+          type: 'button', class: 'chip', id: bid, attrs: { role: 'radio', 'aria-checked': String(on), 'aria-pressed': String(on) },
+          on: { click: () => { L.motherId = id; onInput(); onRedraw(bid); } },
+        }, bdi(label));
+      }))) : null;
 
   const box = h('div', { class: 'wiz-lin', id: `${idBase}-lin`, attrs: { role: 'group', 'aria-label': t('wiz.lin.title') } },
     h('div', { class: 'wiz-lin-head' },
@@ -943,6 +1030,7 @@ function lineagePanel(row, { idBase, ctx, onInput, onRedraw, onClose }) {
     h('div', { class: ['wiz-lin-fields', chosen ? 'has-chosen' : ''] },
       chosen ? fatherChosen : [part('father'), part('grandfather')],
       part('family')),
+    motherBox,
     match,
     h('p', { class: 'field-hint wiz-lin-hint' }, t(chosen ? 'wiz.lin.hintChosen' : 'wiz.lin.hint')));
   fillMatch();
@@ -953,14 +1041,15 @@ function looksFull(s) {
   try { return !!s && looksLikeFullName(s.trim()); } catch { return false; }
 }
 
-/** Group of rows with an "+ another" button. lineage: rows get the «+» for father, grandfather and family name. */
-function rowGroup({ key, kind, ctx, fixedGender = '', addLabel, autoOne = true, onAnother = null, offset = 0, lineage = false }) {
+/** Group of rows with an "+ another" button. lineage: rows get the «+» for father, grandfather and family name; note:
+ *  see rowEl. */
+function rowGroup({ key, kind, ctx, fixedGender = '', addLabel, autoOne = true, onAnother = null, offset = 0, lineage = false, note = null }) {
   const rows = rowsOf(key);
   if (autoOne && !rows.length) rows.push(newRow(kind, fixedGender ? { gender: fixedGender, fixedGender: true } : {}));
   const box = h('div', { class: 'wiz-rows', dataset: { group: key } });
   const draw = () => {
     box.replaceChildren(...rows.map((r, i) => rowEl(r, {
-      kind, index: offset + i, fixedGender, lineage, ctx: ctx ? { ...ctx, group: key } : null,
+      kind, index: offset + i, fixedGender, lineage, note, ctx: ctx ? { ...ctx, group: key } : null,
       onRemove: () => {
         const j = rows.indexOf(r);
         if (j >= 0) rows.splice(j, 1);
@@ -1316,6 +1405,15 @@ function parentsStep() {
     op: 'add-person', ref: store.newRef(), person: personInput(r), link: { as: 'parent', of: F, ...(scope ? { scope } : {}) }, unionRef: store.newUnionRef(),
   });
   const sibOp = (r) => ({ op: 'add-person', ref: store.newRef(), person: personInput(r), link: { as: 'sibling', of: F, share: 'both' }, unionRef: store.newUnionRef() });
+  // A new father whose name (then his father's) starts F's family-name field («حسن كابلي»): trimmed in the same save.
+  const fatherNames = (r) => fatherChain(biInput(r), lineageInput(r), g());
+  const trimOps = (r) => { const op = surnameTrimOp(g().person(F), fatherNames(r)); return op ? [op] : []; };
+  const trimFamily = (r) => { const names = fatherNames(r); return names.length ? trimmedSurname(g().person(F), names) : null; };
+  const nameNote = (r) => {
+    const chain = fatherNames(r);
+    const sum = chain.length ? trimSummary(g().person(F), chain, lang()) : null;
+    return sum ? t(sum.same ? 'wiz.row.nameTrim' : 'wiz.row.nameTrim.changes', sum) : '';
+  };
   /**
    * Parents first (the siblings then join their union), all in one go (owner mode: one commit for the step). A parent
    * "of all of them" goes before one "only of F": ops.js reads scope "union" as F's birth union at that moment, so
@@ -1328,6 +1426,7 @@ function parentsStep() {
     return order.map((gd, i) => ({
       key: `par:${gd}:${F}`,
       makeOp: parentOp(i > 0 && scopeOf(order[0]) === 'only' ? 'union' : scopeOf(gd)),
+      ...(gd === 'm' ? { afterOps: trimOps, familyOf: trimFamily } : {}),
     }));
   };
   const commitAll = () => commitGroups([...parentGroups(), { key: `sib:${F}`, makeOp: sibOp }]);
@@ -1345,7 +1444,7 @@ function parentsStep() {
     h('h3', { class: 'wiz-sub' }, t(labelKey)),
     person
       ? h('ul', { class: 'wiz-people' }, personLine(person))
-      : [rowGroup({ key: `par:${gender}:${F}`, kind: 'parent', fixedGender: gender, ctx: { kind: 'other', F }, autoOne: true, lineage: true }), scopeChoice(gender)]);
+      : [rowGroup({ key: `par:${gender}:${F}`, kind: 'parent', fixedGender: gender, ctx: { kind: 'other', F }, autoOne: true, lineage: true, note: gender === 'm' ? nameNote : null }), scopeChoice(gender)]);
   return h('div', { class: 'wiz-step wiz-step-parents' },
     focusHeader(F),
     h('h2', { class: 'wiz-step-title' }, tNodes('wiz.parents.title', { name: bdi(nameOf(fp)) })),
@@ -1443,7 +1542,12 @@ function followSaved() {
     groups.delete(key);
     if (!groups.has(moved) || !groups.get(moved).length) groups.set(moved, rows);
   }
-  for (const rows of groups.values()) for (const r of rows) if (r.lin?.fatherId) r.lin.fatherId = f(r.lin.fatherId);
+  for (const rows of groups.values()) {
+    for (const r of rows) {
+      if (r.lin?.fatherId) r.lin.fatherId = f(r.lin.fatherId);
+      if (r.lin?.motherId) r.lin.motherId = f(r.lin.motherId);
+    }
+  }
   for (const [key, v] of [...parentScope]) {
     const moved = key.split(':').map((part) => store.realId(part)).join(':');
     if (moved !== key) { parentScope.delete(key); parentScope.set(moved, v); }
