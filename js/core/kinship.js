@@ -5,15 +5,17 @@
 //   findRelationship(graph, aId, bId) → Relationship (plain data, see below)
 //   relationLabel(rel, graph, lang, {you = true, name, showDivorce = false}) → "عمّك" / "your paternal uncle"
 //   relationship(graph, aId, bId, lang, opts)  convenience: both in one call
+//   relationLabelWithMilk(rel, graph, lang, opts)  the label plus «، وأخوك من الرضاع» when rel.alsoMilk is set
 //   pathSteps(rel, graph, lang)                the path person by person, for the "how are we related?" view
 //
 // Relationship = {
-//   type:  "self" | "blood" | "spouse" | "affinal" | "tie" | "none",
+//   type:  "self" | "blood" | "spouse" | "affinal" | "milk" | "tie" | "none",
 //   a, b:  the two person ids ("what is b to a"),
 //   up, down: generations from a up to the common ancestor and from it down to b (blood; for affinal: of the first
 //          blood segment; 0/0 for self/spouse/tie; null for none),
 //   path:  person ids from a to b (inclusive),
-//   steps: [{from, to, kind: "parent"|"child"|"spouse"|"tie"}] one per edge of `path`,
+//   steps: [{from, to, kind: "parent"|"child"|"spouse"|"tie", tieType?}] one per edge of `path` (tieType on tie
+//          steps: "milk-child-of" | "foster-child-of"),
 //   lca:   the common ancestor (blood) — for full siblings the father (or the first parent),
 //   half:  true = the two lines meet in ONE shared parent (half-siblings at the top), false = full, null = unknown
 //          (single-parent / parentless family records) or not applicable,
@@ -23,17 +25,31 @@
 //   union?:     the union of a spouse relationship (type spouse) or of the first marriage link (affinal),
 //   spouseVia?: affinal only — "a": b is a blood relative of a's spouse ("your wife's brother");
 //               "b": b is the spouse of a's blood relative ("your brother's wife"); "both": anything longer,
-//   tie?:       type tie only — {type: "milk-child-of"|"foster-child-of", direction: "to"|"from"|"sibling"}
+//   tie?:       type tie only (kafala) — {type: "foster-child-of", direction: "to"|"from"}
+//   milk?:      type milk only — {nursling, parent}: the first milk link of the path (nursling milk-child-of parent)
+//   alsoMilk?:  blood / affinal only — the milk Relationship between the same two people when there is one within
+//               MILK_MAX_STEPS ("your cousin, and your milk brother": the reason families record rada'a)
 // }
-// Segment = {kind:"blood", from, to, up, down, lca, half, via, side, path}
+// Segment = {kind:"blood", from, to, up, down, lca, half, via, side, path, milk?}   (milk: a path through a milk link)
 //         | {kind:"spouse", from, to, union, status}
 //         | {kind:"tie", from, to, type, direction, path}
 //
 // Choosing between several connections ("shortest path"): every edge counts one step; a blood relationship is
 // preferred unless an in-law path is more than two steps shorter (so a first cousin who married your brother is
-// still "your first cousin", but a fifth cousin who married your brother is "your brother's wife"); milk/foster ties
-// count two extra steps. Among blood paths of equal length (cousin marriages, double cousins) the one with the
-// nearest common ancestor wins, then the one through a's father, then a male common ancestor.
+// still "your first cousin", but a fifth cousin who married your brother is "your brother's wife"). Among blood paths
+// of equal length (cousin marriages, double cousins) the one with the nearest common ancestor wins, then the one
+// through a's father, then a male common ancestor.
+//
+// Milk kinship (rada'a, يحرم من الرضاع ما يحرم من النسب): the "milk view" of the graph adds every milk parent (the woman
+// who nursed, and her husband when he is recorded as milk father — a second milk-child-of tie) as a parent, so
+// the blood search names the milk family exactly like the blood one: «جدّتك / خالك / عمّتك / ابن أخيك من الرضاع». It spreads
+// to the milk family and to the nursling's descendants only — never to the nursling's own parents or siblings
+// (they are not below the milk link). A milk path must contain at least one milk link and stay within
+// MILK_MAX_STEPS (up + down ≤ 3: no milk cousins or in-laws); it costs up + down + 1 and ranks right after blood
+// at equal cost (a co-wife who nursed you is «أمك من الرضاع», not «زوجة أبيك»). Milk labels carry no لأب / لأم or
+// paternal / maternal qualifier; the milk parent is أب / أم, never the birth words والد / والدة («جدّ أمك من الرضاع»).
+// Foster ties (kafala) never spread: direct only, two extra steps, and at equal cost they still beat an in-law path
+// (a kafil who is your sister's husband is «كافلك»). Order at equal cost: blood, milk, foster, in-law.
 
 import { displayName } from './names.js';
 
@@ -176,6 +192,95 @@ function bloodDistances(graph, id) {
 }
 
 // =========================================================================================================
+// Milk kinship (rada'a)
+
+/** How far milk labels reach around the milk link (up + down). */
+export const MILK_MAX_STEPS = 3;
+
+const milkViewCache = new WeakMap();
+
+/**
+ * Ids of the visible people `id` is recorded as milk child of (milk mother, milk father). A tie to one's own blood
+ * parent adds nothing and is left out (his other wife nursed his child: he stays the father, never also a milk
+ * father), so the result does not depend on whether the parentage or the nursing was recorded first.
+ */
+function milkParentIds(graph, id) {
+  const p = personOf(graph, id);
+  const blood = new Set((graph.parents?.(id) || []).map((x) => x.id));
+  const out = [];
+  for (const t of Array.isArray(p?.ties) ? p.ties : []) {
+    if (t?.type !== 'milk-child-of') continue;
+    const x = personOf(graph, t.person)?.id;
+    if (x && !blood.has(x) && !out.includes(x)) out.push(x);
+  }
+  return out;
+}
+
+/**
+ * The graph with milk parents added to the blood parents (blood first, then the milk father, then the milk
+ * mother — the same paternal preference as graph.parents). Cached per graph; null when no milk tie exists.
+ * The graph is frozen, so this is a shallow copy with its own parents() (Object.create cannot shadow it).
+ */
+function milkView(graph) {
+  if (!graph || typeof graph !== 'object') return null;
+  if (milkViewCache.has(graph)) return milkViewCache.get(graph);
+  const any = (graph.people?.() || []).some((p) => (Array.isArray(p.ties) ? p.ties : []).some((t) => t?.type === 'milk-child-of'));
+  let view = null;
+  if (any) {
+    view = { ...graph };
+    view.parents = (id) => {
+      const blood = graph.parents?.(id) || [];
+      const milk = milkParentIds(graph, id).map((x) => personOf(graph, x)).filter((x) => x && !blood.some((b) => b.id === x.id));
+      milk.sort((x, y) => (x.gender === 'm' ? 0 : 1) - (y.gender === 'm' ? 0 : 1));
+      return [...blood, ...milk];
+    };
+    view.isMilkEdge = (child, parent) => milkParentIds(graph, child).includes(parent);
+  }
+  try { milkViewCache.set(graph, view); } catch { /* not cacheable */ }
+  return view;
+}
+
+/** Is the edge path[i] – path[i+1] of a segment a milk link? (child → parent going up, parent → child going down) */
+function milkEdgeAt(view, seg, i) {
+  const [child, parent] = i < seg.up ? [seg.path[i], seg.path[i + 1]] : [seg.path[i + 1], seg.path[i]];
+  return view.isMilkEdge(child, parent);
+}
+
+/**
+ * Milk relationship "what is b to a" as a blood-shaped segment with milk:true, or null: the shortest path of the
+ * milk view, when it goes through at least one milk link and up + down ≤ MILK_MAX_STEPS. No half / side qualifier.
+ * Milk brothers and sisters meet in the woman who nursed when she is a common parent too (not in her husband).
+ */
+function milkSegment(graph, a, b) {
+  const view = milkView(graph);
+  if (!view || a === b) return null;
+  const seg = bloodSegment(view, a, b);
+  if (!seg || seg.up + seg.down > MILK_MAX_STEPS) return null;
+  let milk = false;
+  for (let i = 0; i < seg.path.length - 1; i++) if (milkEdgeAt(view, seg, i)) { milk = true; break; }
+  if (!milk) return null;
+  const out = { ...seg, path: seg.path.slice(), milk: true, half: null, via: null, side: null };
+  if (out.up >= 1 && out.down >= 1 && genderOf(personOf(graph, out.lca)) === 'm') {
+    const x = out.path[out.up - 1];
+    const y = out.path[out.up + 1];
+    const common = view.parents(x).filter((p) => p.gender === 'f' && view.parents(y).some((q) => q.id === p.id));
+    const her = common.find((p) => view.isMilkEdge(x, p.id) || view.isMilkEdge(y, p.id)) || null;
+    if (her) { out.path[out.up] = her.id; out.lca = her.id; }
+  }
+  return out;
+}
+
+/** The first milk link of a milk segment: {nursling, parent}. */
+function milkLinkOf(graph, seg) {
+  const view = milkView(graph);
+  for (let i = 0; view && i < seg.path.length - 1; i++) {
+    if (!milkEdgeAt(view, seg, i)) continue;
+    return i < seg.up ? { nursling: seg.path[i], parent: seg.path[i + 1] } : { nursling: seg.path[i + 1], parent: seg.path[i] };
+  }
+  return null;
+}
+
+// =========================================================================================================
 // Spouse, in-law and tie connections
 
 function spouseSegment(from, to, union) {
@@ -241,30 +346,13 @@ function affinalPath(graph, a, b) {
   return { cost: best.cost, segments };
 }
 
-/** Milk / foster tie between a and b, as a segment, or null. Direct ties first, then milk siblings. */
+/** Foster (kafala) tie between a and b, as a segment, or null: direct only (kafala creates no kinship and never spreads). */
 function tieSegment(graph, a, b) {
   for (const t of graph.ties?.(a) || []) {
-    if (t.person?.id === b) return { kind: 'tie', from: a, to: b, type: t.type, direction: t.direction, path: [a, b] };
+    if (t.type === 'milk-child-of' || t.person?.id !== b) continue;
+    return { kind: 'tie', from: a, to: b, type: t.type, direction: t.direction, path: [a, b] };
   }
-  const milk = graph.milkSiblings?.(a) || [];
-  if (!milk.some((p) => p.id === b)) return null;
-  // Find the person who links them: a's milk mother (b is her child or milk child), or a's parent (b is their milk child).
-  let link = null;
-  const self = personOf(graph, a);
-  for (const t of Array.isArray(self?.ties) ? self.ties : []) {
-    if (t?.type !== 'milk-child-of') continue;
-    const m = t.person;
-    const isChild = childIdsOf(graph, m).includes(b);
-    const isMilkChild = (personOf(graph, b)?.ties || []).some((x) => x?.type === 'milk-child-of' && x.person === m);
-    if (isChild || isMilkChild) { link = m; break; }
-  }
-  if (!link) {
-    const bt = personOf(graph, b)?.ties || [];
-    for (const p of graph.parents?.(a) || []) {
-      if (bt.some((x) => x?.type === 'milk-child-of' && x.person === p.id)) { link = p.id; break; }
-    }
-  }
-  return { kind: 'tie', from: a, to: b, type: 'milk-child-of', direction: 'sibling', path: link ? [a, link, b] : [a, b] };
+  return null;
 }
 
 // =========================================================================================================
@@ -281,12 +369,16 @@ function segmentSteps(graph, seg) {
   if (seg.kind === 'spouse') return [{ from: seg.from, to: seg.to, kind: 'spouse' }];
   if (seg.kind === 'tie') {
     const out = [];
-    for (let i = 1; i < seg.path.length; i++) out.push({ from: seg.path[i - 1], to: seg.path[i], kind: 'tie' });
+    for (let i = 1; i < seg.path.length; i++) out.push({ from: seg.path[i - 1], to: seg.path[i], kind: 'tie', tieType: seg.type });
     return out;
   }
   const out = [];
+  const view = seg.milk ? milkView(graph) : null;
   for (let i = 1; i < seg.path.length; i++) {
-    out.push({ from: seg.path[i - 1], to: seg.path[i], kind: i <= seg.up ? 'parent' : 'child' });
+    const step = { from: seg.path[i - 1], to: seg.path[i], kind: i <= seg.up ? 'parent' : 'child' };
+    // a milk link: kind tie, typed (the same woman may also be the kafil's wife who raised him: never «كافلة» here)
+    if (view && milkEdgeAt(view, seg, i - 1)) Object.assign(step, { kind: 'tie', tieType: 'milk-child-of' });
+    out.push(step);
   }
   return out;
 }
@@ -335,19 +427,22 @@ export function findRelationship(graph, aId, bId) {
   // Close blood relatives cannot be beaten (an in-law path has ≥ 2 edges, a tie costs ≥ 3): skip the searches.
   const affinal = bloodCost > 2 ? affinalPath(graph, a, b) : null;
   const tie = bloodCost > 3 ? tieSegment(graph, a, b) : null;
+  // Computed even for close blood relatives: a cousin who is also a milk brother says so (alsoMilk).
+  const milk = milkSegment(graph, a, b);
+  const milkRel = () => fromSegments(graph, 'milk', a, b, [milk], { milk: milkLinkOf(graph, milk) });
 
   const candidates = [];
   if (blood) candidates.push({ cost: bloodCost, rank: 0, make: () => fromSegments(graph, 'blood', a, b, [blood]) });
+  if (milk) candidates.push({ cost: milk.up + milk.down + 1, rank: 1, milk: true, make: milkRel });
   if (tie) {
-    const cost = (tie.direction === 'sibling' ? 2 : 1) + 2;
     candidates.push({
-      cost, rank: 1,
+      cost: 3, rank: 2,
       make: () => fromSegments(graph, 'tie', a, b, [tie], { tie: { type: tie.type, direction: tie.direction } }),
     });
   }
   if (affinal) {
     candidates.push({
-      cost: affinal.cost, rank: 2,
+      cost: affinal.cost, rank: 3,
       make: () => {
         const segs = affinal.segments;
         const spouses = segs.filter((s) => s.kind === 'spouse');
@@ -360,7 +455,9 @@ export function findRelationship(graph, aId, bId) {
   }
   if (!candidates.length) return emptyRel('none', a, b);
   candidates.sort((x, y) => x.cost - y.cost || x.rank - y.rank);
-  return candidates[0].make();
+  const rel = candidates[0].make();
+  if (milk && !candidates[0].milk && (rel.type === 'blood' || rel.type === 'affinal')) rel.alsoMilk = milkRel();
+  return rel;
 }
 
 // =========================================================================================================
@@ -448,12 +545,15 @@ function renderArabic(tokens, owner, { modifier = null, qualifier = null, ownerG
   return text;
 }
 
-/** Tokens describing path[k] (an ancestor) relative to path[0]: والد / جدّ / جدّ والد / جدّ جدّ … */
-function ancestorTokens(graph, path, k) {
+/**
+ * Tokens describing path[k] (an ancestor) relative to path[0]: والد / جدّ / جدّ والد / جدّ جدّ … — the parent next to
+ * path[0] is أب / أم when that edge is a milk link (milkAt(0): «جدّ أمك من الرضاع», not «جدّ والدتك»).
+ */
+function ancestorTokens(graph, path, k, milkAt = () => false) {
   const out = [];
   while (k > 0) {
     if (k === 1) {
-      out.push(tok('parent', personOf(graph, path[1])));
+      out.push(tok(milkAt(0) ? 'milkParent' : 'parent', personOf(graph, path[1])));
       k = 0;
     } else {
       out.push(tok('grandparent', personOf(graph, path[k])));
@@ -488,8 +588,10 @@ const sideOf = (person) => (genderOf(person) === 'm' ? 'paternal' : genderOf(per
 function bloodTokens(graph, seg, isHead) {
   const { up, down, path } = seg;
   const P = (i) => personOf(graph, path[i]);
+  const view = seg.milk ? milkView(graph) : null;
+  const milkAt = (i) => !!view && i >= 0 && milkEdgeAt(view, seg, i);
   if (down === 0) {
-    const tokens = ancestorTokens(graph, path, up);
+    const tokens = ancestorTokens(graph, path, up, milkAt);
     const qualifier = up % 2 === 0 ? sideOf(P(1)) : null; // "جدّك لأبيك"
     return { tokens, qualifier };
   }
@@ -506,20 +608,17 @@ function bloodTokens(graph, seg, isHead) {
     const t = P(up - 1); // child of the common ancestor on a's side
     const tg = genderOf(t);
     if (tg && genderOf(s)) tokens.push(tok(tg === 'm' ? 'uncleP' : 'uncleM', s));
-    else tokens.push(tok('sibling', s), tok('parent', t));
-    tokens.push(...ancestorTokens(graph, path, up - 2));
+    else tokens.push(tok('sibling', s), tok(milkAt(up - 2) ? 'milkParent' : 'parent', t));
+    tokens.push(...ancestorTokens(graph, path, up - 2, milkAt));
     if (up > 2 && (up - 2) % 2 === 0) qualifier = sideOf(P(1)); // "عمّ جدّك لأبيك"
   }
   return { tokens, qualifier };
 }
 
-/** Arabic tokens of a tie segment (b relative to a) and the modifier. */
+/** Arabic tokens of a (foster) tie segment, b relative to a: كافل / مكفول. Milk is named through the milk view. */
 function tieTokens(graph, seg) {
   const b = personOf(graph, seg.to);
-  if (seg.direction === 'sibling') return { tokens: [tok('sibling', b)], modifier: 'milk' };
-  const milk = seg.type === 'milk-child-of';
-  if (seg.direction === 'to') return milk ? { tokens: [tok('milkParent', b)], modifier: 'milk' } : { tokens: [tok('fosterParent', b)] };
-  return milk ? { tokens: [tok('child', b)], modifier: 'milk' } : { tokens: [tok('fosterChild', b)] };
+  return { tokens: [tok(seg.direction === 'to' ? 'fosterParent' : 'fosterChild', b)] };
 }
 
 /** How a spouse link is qualified: late (b deceased), former (divorced, when shown), widow (a deceased). */
@@ -552,9 +651,11 @@ function arabicLabel(rel, graph, owner, ownerGender, showDivorce) {
         i--; // the spouse link is part of the word
         continue;
       }
-      const r = bloodTokens(graph, seg, segs.length === 1);
+      // A milk path: «أمك / أبوك من الرضاع» (not والدتك; bloodTokens), no لأبيك / لأمك, no شقيق.
+      const r = bloodTokens(graph, seg, segs.length === 1 && !seg.milk);
       tokens.push(...r.tokens);
-      if (i === 0) qualifier = r.qualifier;
+      if (i === 0 && !seg.milk) qualifier = r.qualifier;
+      if (seg.milk) modifier = 'milk';
     } else if (seg.kind === 'spouse') {
       const state = isHead ? spouseState(graph, seg, showDivorce) : null;
       if (state === 'widow') tokens.push(tok('widow', personOf(graph, seg.to)));
@@ -571,7 +672,7 @@ function arabicLabel(rel, graph, owner, ownerGender, showDivorce) {
   // Very long chains read badly: fall back to "قريبك (الجدّ المشترك: …)" / "قريبك بالمصاهرة".
   if (tokens.length > 7) {
     const b = personOf(graph, rel.b);
-    const text = renderArabic([tok('relative', b)], owner, { modifier: rel.type === 'affinal' ? 'inLaw' : null });
+    const text = renderArabic([tok('relative', b)], owner, { modifier: rel.type === 'affinal' ? 'inLaw' : rel.type === 'milk' ? 'milk' : null });
     const lca = rel.type === 'blood' ? personOf(graph, rel.lca) : null;
     const lcaName = lca ? displayName(lca, 'ar', graph, { kunya: false }) : '';
     if (!lcaName) return text;
@@ -601,7 +702,6 @@ const EN_WORDS = {
   stepChild: { m: 'stepson', f: 'stepdaughter', n: 'stepchild' },
   milkParent: { m: 'milk father', f: 'milk mother', n: 'milk parent' },
   milkChild: { m: 'milk son', f: 'milk daughter', n: 'milk child' },
-  milkSibling: { m: 'milk brother', f: 'milk sister', n: 'milk sibling' },
   fosterParent: { m: 'foster father', f: 'foster mother', n: 'foster parent' },
   fosterChild: { m: 'foster son', f: 'foster daughter', n: 'foster child' },
 };
@@ -673,6 +773,24 @@ function bloodUnitsEn(graph, seg) {
   return [`${ord} cousin${rem}`];
 }
 
+/**
+ * English units of a milk segment: "milk" on the unit that holds the milk link, with no paternal / maternal —
+ * "your milk uncle", "your milk mother's sibling" (the nursling → her sibling of unknown gender), "your brother's
+ * milk child" (a milk child of your brother) but "your milk brother's child".
+ */
+function milkUnitsEn(graph, seg) {
+  const view = milkView(graph);
+  const u = bloodUnitsEn(graph, seg);
+  const milk = (x) => `milk ${x.replace(/^(paternal|maternal) /, '')}`;
+  if (u.length === 1) return [milk(u[0])];
+  // Two units (b's gender unknown): the first one covers the edges before `cut` — "your mother's | sibling"
+  // (edges up to her), "your brother's | child" (edges up to him).
+  const cut = seg.up === 1 ? 2 : seg.up - 1;
+  const edges = [];
+  for (let i = 0; view && i < seg.path.length - 1; i++) if (milkEdgeAt(view, seg, i)) edges.push(i);
+  return u.map((x, k) => (edges.some((i) => (k === 0 ? i < cut : i >= cut)) ? milk(x) : x));
+}
+
 /** English units of a spouse segment (b relative to a). */
 function spouseUnitEn(graph, seg, state) {
   const to = personOf(graph, seg.to);
@@ -681,12 +799,9 @@ function spouseUnitEn(graph, seg, state) {
   return state === 'late' ? `late ${w}` : state === 'former' ? `former ${w}` : w;
 }
 
+/** English unit of a (foster) tie segment: foster father / foster son. */
 function tieUnitEn(graph, seg) {
-  const b = personOf(graph, seg.to);
-  if (seg.direction === 'sibling') return enWord('milkSibling', b);
-  const milk = seg.type === 'milk-child-of';
-  if (seg.direction === 'to') return enWord(milk ? 'milkParent' : 'fosterParent', b);
-  return enWord(milk ? 'milkChild' : 'fosterChild', b);
+  return enWord(seg.direction === 'to' ? 'fosterParent' : 'fosterChild', personOf(graph, seg.to));
 }
 
 /** English label of a relationship. possessor = "your" | "Ahmad's". */
@@ -719,7 +834,10 @@ function englishLabel(rel, graph, possessor, showDivorce) {
         continue;
       }
     }
-    if (seg.kind === 'blood') {
+    if (seg.kind === 'blood' && seg.milk) {
+      units.push(...milkUnitsEn(graph, seg));
+      lastIsSpouse = false;
+    } else if (seg.kind === 'blood') {
       units.push(...bloodUnitsEn(graph, seg));
       lastIsSpouse = false;
     } else if (seg.kind === 'spouse') {
@@ -734,7 +852,7 @@ function englishLabel(rel, graph, possessor, showDivorce) {
       lastIsSpouse = false;
     }
   }
-  if (units.length > 4) return `${possessor} ${rel.type === 'affinal' ? 'relative by marriage' : 'relative'}`;
+  if (units.length > 4) return `${possessor} ${rel.type === 'affinal' ? 'relative by marriage' : rel.type === 'milk' ? 'milk relative' : 'relative'}`;
   const chain = (list) => `${possessor} ${list.join("'s ")}`;
   if (units.length >= 2 && lastIsSpouse && !units[units.length - 1].startsWith('other ')) {
     // "wife of your paternal uncle"
@@ -769,6 +887,18 @@ export function relationLabel(rel, graph, lang = 'ar', { you = true, name, showD
   return englishLabel(rel, graph, you ? 'your' : `${ownerName}'s`, showDivorce);
 }
 
+/**
+ * The label plus the milk relation the same two people also have (rel.alsoMilk): «ابن عمّتك، وأخوك من الرضاع» /
+ * "your first cousin, and your milk brother". Same options as relationLabel.
+ */
+export function relationLabelWithMilk(rel, graph, lang = 'ar', opts = {}) {
+  const label = relationLabel(rel, graph, lang, opts);
+  if (!rel?.alsoMilk || !label) return label;
+  const milk = relationLabel(rel.alsoMilk, graph, lang, opts);
+  if (!milk) return label;
+  return langOf(lang) === 'ar' ? `${label}، و${milk}` : `${label}, and ${milk}`;
+}
+
 /** Convenience: findRelationship + relationLabel. */
 export function relationship(graph, aId, bId, lang = 'ar', opts = {}) {
   const rel = findRelationship(graph, aId, bId);
@@ -797,7 +927,7 @@ function stepKey(graph, step) {
   if (step.kind !== 'tie') return step.kind;
   const from = personOf(graph, step.from);
   const to = personOf(graph, step.to);
-  const tieTo = (x, y) => (Array.isArray(x?.ties) ? x.ties : []).find((t) => t?.person === y?.id);
+  const tieTo = (x, y) => (Array.isArray(x?.ties) ? x.ties : []).find((t) => t?.person === y?.id && (!step.tieType || t.type === step.tieType));
   const up = tieTo(from, to); // `to` nursed / raised `from`
   if (up) return up.type === 'foster-child-of' ? 'fosterParent' : 'milkParent';
   const down = tieTo(to, from); // `from` nursed / raised `to`

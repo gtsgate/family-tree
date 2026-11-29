@@ -120,13 +120,13 @@ const LABELS = {
   ar: {
     son: 'ابن', daughter: 'ابنة', daughterWithheld: 'كريمة', child: 'أحد أبناء',
     wife: 'زوجة', wifeWithheld: 'حرم', husband: 'زوج', spouse: 'زوج',
-    father: 'والد', mother: 'والدة', parent: 'أحد والدَي',
+    father: 'والد', mother: 'والدة', parent: 'أحد والدَي', milkMother: 'مرضعة',
     unknown: 'غير معروف',
   },
   en: {
     son: 'Son of', daughter: 'Daughter of', daughterWithheld: 'Daughter of', child: 'Child of',
     wife: 'Wife of', wifeWithheld: 'Wife of', husband: 'Husband of', spouse: 'Spouse of',
-    father: 'Father of', mother: 'Mother of', parent: 'Parent of',
+    father: 'Father of', mother: 'Mother of', parent: 'Parent of', milkMother: 'Milk mother of',
     unknown: 'Unknown',
   },
 };
@@ -147,7 +147,8 @@ function referenceName(q, lang, graph) {
  *   1. child of (father first, then mother) — "ابن/ابنة/كريمة/أحد أبناء X"
  *   2. spouse of (display order of unions) — "زوجة/حرم/زوج X"
  *   3. parent of (first child) — "والد/والدة X"
- *   4. "غير معروف" / "Unknown".
+ *   4. the woman who nursed X (a milk mother from outside the family) — "مرضعة X" / "Milk mother of X"
+ *   5. "غير معروف" / "Unknown".
  */
 function relationalLabel(p, lang, graph, status) {
   const L = LABELS[lang];
@@ -172,6 +173,12 @@ function relationalLabel(p, lang, graph, status) {
       if (!x) continue;
       const word = g === 'm' ? L.father : g === 'f' ? L.mother : L.parent;
       return `${word} ${x}`;
+    }
+    if (g === 'f') {
+      for (const c of graph.milkChildren?.(id) || []) {
+        const x = referenceName(c, lang, graph);
+        if (x) return `${L.milkMother} ${x}`;
+      }
     }
   }
   return L.unknown;

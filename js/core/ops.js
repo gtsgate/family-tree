@@ -1369,6 +1369,9 @@ class Session {
   isParent(id) {
     return this.unionsOf(id).some((u) => u.children.length > 0);
   }
+  isMilkParent(id) {
+    return Object.values(this.d.people).some((p) => !p.removed && p.ties.some((t) => t.type === 'milk-child-of' && t.person === id));
+  }
 
   // --- end of proposal ------------------------------------------------------------------------------------
   /**
@@ -1504,7 +1507,8 @@ const HANDLERS = {
     const next = applyPersonSet(cur, set);
     this.nameStatusIssues(next);
     this.bail();
-    if (hasOwn(set, 'gender') && cur.gender && next.gender !== cur.gender && this.isParent(id)) {
+    // a parent, or the woman who nursed / the milk father of someone (her role follows the gender)
+    if (hasOwn(set, 'gender') && cur.gender && next.gender !== cur.gender && (this.isParent(id) || this.isMilkParent(id))) {
       this.warn('GENDER_FLIPS_PARENT', { id, from: cur.gender, to: next.gender }, 'set.gender');
     }
     this.putPerson(id, next);

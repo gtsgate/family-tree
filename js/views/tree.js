@@ -71,6 +71,8 @@ register({
     'tree.addSpouse': 'Add a spouse',
     'tree.addParent': 'Add a parent',
     'tree.howRelated': 'How are we related?',
+    'tree.milkBadge': 'Nursing bond (rada’a)',
+    'tree.milkLine': 'By nursing:',
     'tree.unavailable': 'This option is not available yet. The profile page has more options.',
     'tree.noChildren': 'No children of {name} are recorded yet.',
     'tree.noParents': 'The parents of {name} are not recorded yet.',
@@ -131,6 +133,8 @@ register({
     'tree.addSpouse': 'إضافة زوج أو زوجة',
     'tree.addParent': 'إضافة أب أو أم',
     'tree.howRelated': 'ما صلة القرابة بيننا؟',
+    'tree.milkBadge': 'صلة رضاع',
+    'tree.milkLine': 'من الرضاع:',
     'tree.unavailable': 'هذا الخيار غير متاح بعد، وفي الصفحة الشخصية خيارات أخرى.',
     'tree.noChildren': 'لم يُسجَّل أبناء لـ{name} بعد.',
     'tree.noParents': 'لم يُسجَّل والدا {name} بعد.',
@@ -455,6 +459,15 @@ function pendingText(id) {
   return kind ? t(`tree.pending.${kind}`) : '';
 }
 
+/** The people tied to p by nursing (milk mothers / fathers, milk children): never drawn as parentage, only named. */
+function milkPeople(p) {
+  const graph = store.working;
+  try {
+    const mp = graph.milkParents(p.id);
+    return [...mp.mothers, ...mp.others, ...mp.fathers, ...graph.milkChildren(p.id)];
+  } catch { return []; }
+}
+
 function personAria(p) {
   const parts = [nameOf(p)];
   const y = yearsOf(p);
@@ -464,6 +477,7 @@ function personAria(p) {
   if ((p.tags || []).includes('needs-info')) parts.push(t('ui.needsInfo'));
   if ((p.tags || []).includes('verified')) parts.push(t('ui.verified'));
   if (store.me === p.id) parts.push(t('ui.me'));
+  if (milkPeople(p).length) parts.push(t('tree.milkBadge'));
   return parts.join(lang() === 'ar' ? '، ' : ', ');
 }
 
@@ -513,6 +527,13 @@ function openPopover(anchor, person, host, ctx) {
       ? h('a', { class: 'sheet-item', href: `#/relationship/${encodeURIComponent(store.me)}/${encodeURIComponent(id)}` }, icon('link'), h('span', null, t('tree.howRelated')))
       : null,
   ];
+  // «من الرضاع: …» — a line, never a branch of the chart
+  const milk = milkPeople(person);
+  const milkLine = milk.length
+    ? h('p', { class: 'tree-pop-milk small' }, icon('heart', { size: 14 }), h('span', { class: 'muted' }, t('tree.milkLine')),
+      ...milk.slice(0, 3).map((x) => h('a', { class: 'chip chip-link tree-pop-milk-chip', href: `#/p/${encodeURIComponent(x.id)}` }, bdi(nameOf(x)))),
+      milk.length > 3 ? h('span', { class: 'muted' }, `+${fmtNumber(milk.length - 3)}`) : null)
+    : null;
   const el = h('div', { class: 'tree-pop', attrs: { role: 'dialog', 'aria-label': nameOf(person) } },
     h('div', { class: 'tree-pop-head' },
       avatar(person),
@@ -521,6 +542,7 @@ function openPopover(anchor, person, host, ctx) {
         lin && lin !== nameOf(person) ? bdi(lin, { class: 'tree-pop-lineage muted small' }) : null,
         y ? h('span', { class: 'muted small' }, y) : null),
       h('button', { type: 'button', class: 'btn-icon tree-pop-close', attrs: { 'aria-label': t('common.close') }, on: { click: () => closePopover({ restoreFocus: true }) } }, icon('close'))),
+    milkLine,
     h('div', { class: 'sheet-list tree-pop-list' }, items));
   el.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-pop]');
@@ -577,6 +599,8 @@ function cardEl(p, x, y, { spouse = false, isRoot = false, pageDir }) {
   const kind = store.pendingKind(p.id);
   const y2 = yearsOf(p);
   const bs = badges(p, { compact: true });
+  // a nursing bond: a small heart (never a connector — milk children are not drawn under a union)
+  if (milkPeople(p).length) bs.push(h('span', { class: 'badge badge-milk', title: t('tree.milkBadge') }, icon('heart', { size: 12 })));
   // The positioned element lives in the canvas' LTR coordinate space; its content carries the page direction.
   return h('button', {
     type: 'button',

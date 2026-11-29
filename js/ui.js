@@ -127,18 +127,21 @@ export function badges(person, { compact = false } = {}) {
 }
 
 /** Name label: primary-language name with optional other-language name in small text. */
-export function nameLabel(person, { other = true, tag = 'span' } = {}) {
+export function nameLabel(person, { other = true, tag = 'span', lineage = 0 } = {}) {
   const o = other ? otherNameOf(person) : '';
   const k = kunyaOf(person);
+  // lineage = n: the name with n generations of the male line and the family name («نزار جميل محمود»), where the first
+  // name alone could be someone else (milk relatives, who often come from another family).
+  const lin = lineage ? lineageOf(person, { depth: lineage }) : '';
   // The kunya is low-key: regular weight, smaller and muted, never part of the bold name.
   return h(tag, { class: 'pname' },
-    bdi(k ? displayName(person, lang(), store.working, { nick: false }) : nameOf(person), { class: 'pname-main' }),
+    bdi(lin || (k ? displayName(person, lang(), store.working, { nick: false }) : nameOf(person)), { class: 'pname-main' }),
     k ? h('small', { class: 'pname-kunya' }, bdi(k)) : null,
     o ? h('small', { class: 'pname-other', lang: otherLang(), dir: otherLang() === 'ar' ? 'rtl' : 'ltr' }, o) : null);
 }
 
 /** Compact clickable chip: avatar + name (+ years). */
-export function personChip(person, { href = null, years = true, other = false, onClick = null } = {}) {
+export function personChip(person, { href = null, years = true, other = false, onClick = null, lineage = 0 } = {}) {
   if (!person) return null;
   const link = href === null ? `#/p/${encodeURIComponent(person.id)}` : href;
   const y = years ? yearsOf(person) : '';
@@ -150,7 +153,7 @@ export function personChip(person, { href = null, years = true, other = false, o
     on: onClick ? { click: onClick } : undefined,
   },
   avatar(person, { size: 'sm' }),
-  nameLabel(person, { other }),
+  nameLabel(person, { other, lineage }),
   y ? h('span', { class: 'chip-years muted small' }, y) : null);
 }
 

@@ -181,6 +181,16 @@ describe('displayName', () => {
     assert.equal(displayName(g.person('pumm'), 'ar', g), 'أم خالد الحربي');
     assert.equal(displayName(g.person('pumm'), 'en', g), 'Umm Khalid Al-Harbi');
   });
+  test('a woman from outside the family who nursed someone: «مرضعة …» / "Milk mother of …"', () => {
+    const c = builder();
+    c.P('psaad', 'سعد', 'Saad', 'm', { surname: { ar: 'عالم', en: 'Alam' }, ties: [{ type: 'milk-child-of', person: 'pnurse' }] });
+    c.P('pnurse', '', '', 'f', { nameStatus: 'withheld' });
+    c.P('pnur2', '', '', 'f', { nameStatus: 'unknown' });
+    const gg = buildGraph(c.data());
+    assert.equal(displayName(gg.person('pnurse'), 'ar', gg), 'مرضعة سعد عالم');
+    assert.equal(displayName(gg.person('pnurse'), 'en', gg), 'Milk mother of Saad Alam');
+    assert.equal(displayName(gg.person('pnur2'), 'ar', gg), 'غير معروف');
+  });
   test('without graph or relatives: غير معروف / Unknown (+ surname)', () => {
     const p = fullPerson({ id: 'px', nameStatus: 'unknown', gender: 'f' });
     assert.equal(displayName(p, 'ar'), 'غير معروف');

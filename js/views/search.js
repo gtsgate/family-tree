@@ -6,7 +6,7 @@ import { h, icon, bdi, debounce } from '../dom.js';
 import { t, register, lang } from '../i18n.js';
 import { store } from '../store.js';
 import { personRow, nameOf } from '../ui.js';
-import { findRelationship, relationLabel } from '../core/kinship.js';
+import { findRelationship, relationLabelWithMilk } from '../core/kinship.js';
 import { plural } from './home.js';
 
 /** Element.append without the "null" text nodes it would create for skipped (null/false) children. */
@@ -73,7 +73,7 @@ function relationMeta(graph, p) {
   try {
     const rel = findRelationship(graph, store.me, p.id);
     if (!rel || rel.type === 'none' || rel.type === 'self') return null;
-    return relationLabel(rel, graph, lang(), { you: true, showDivorce: !!store.config?.showDivorce });
+    return relationLabelWithMilk(rel, graph, lang(), { you: true, showDivorce: !!store.config?.showDivorce });
   } catch { return null; }
 }
 

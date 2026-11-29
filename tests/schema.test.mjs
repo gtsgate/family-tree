@@ -1,5 +1,5 @@
 // Tests for js/core/schema.js — data model, normalize ⇄ compact, serialization, invariants and warnings.
-import test from 'node:test';
+import test, { describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
@@ -806,6 +806,71 @@ test('5,000 people: normalize + validate + serialize stay fast', () => {
   assert.deepEqual(r.errors, []);
   assert.ok(text.length > 0);
   assert.ok(ms < 3000, `took ${ms.toFixed(0)} ms`);
+});
+
+// ---------------------------------------------------------------------------------------------------------
+// Milk ties (rada'a): invariant 12 and its warnings
+
+describe('validateData: milk ties', () => {
+  const milk = (person) => ({ type: 'milk-child-of', person });
+  const woman = (d, id, extra = {}) => addPerson(d, id, { name: { ar: 'أمينة', en: 'Amina' }, gender: 'f', ...extra });
+
+  test('MILK_PARENT_GENDER: the woman who nursed (or the milk father) needs a gender', () => {
+    const e = expectError(variant((d) => { woman(d, 'p0007', { gender: '' }); d.people.p0006.ties = [milk('p0007')]; }), 'MILK_PARENT_GENDER');
+    assert.deepEqual(e.params, { id: 'p0006', person: 'p0007' });
+    assert.equal(e.path, 'people.p0006.ties');
+    expectNo(variant((d) => { woman(d, 'p0007'); d.people.p0006.ties = [milk('p0007')]; }), 'MILK_PARENT_GENDER');
+  });
+
+  test('MILK_PARENT_IS_PARENT: never the child\'s own mother; the blood father is allowed (his other wife nursed)', () => {
+    const e = expectError(variant((d) => { d.people.p0006.ties = [milk('p0005')]; }), 'MILK_PARENT_IS_PARENT');
+    assert.deepEqual(e.params, { id: 'p0006', person: 'p0005' });
+    const ok = variant((d) => {
+      woman(d, 'p0007');
+      addUnion(d, 'u0003', ['p0003', 'p0007'], [], { status: 'married' });
+      d.people.p0006.ties = [milk('p0007'), milk('p0003')];
+    });
+    const r = validateData(ok);
+    assert.deepEqual(r.errors, []);
+    assert.deepEqual(r.warnings.filter((w) => w.code.startsWith('MILK_')), []);
+  });
+
+  test('MILK_CYCLE: not the milk child of one\'s own descendant, nor of one\'s own nursling', () => {
+    // زينب "nursed by" her own son
+    let e = expectError(variant((d) => { addPerson(d, 'p0007', { gender: 'f', name: { ar: 'هند' } }); addUnion(d, 'u0003', ['p0006'], ['p0007']); d.people.p0005.ties = [milk('p0007')]; }), 'MILK_CYCLE');
+    assert.deepEqual(e.params, { id: 'p0005', person: 'p0007' });
+    // two women, each the milk mother of the other
+    e = expectError(variant((d) => { woman(d, 'p0007'); d.people.p0007.ties = [milk('p0004')]; d.people.p0004.ties = [milk('p0007')]; }), 'MILK_CYCLE');
+    assert.ok(['p0004', 'p0007'].includes(e.params.id));
+    // a grandmother who nursed her grandson: fine (an ancestor, not a descendant)
+    const r = expectNo(variant((d) => { d.people.p0006.ties = [milk('p0002')]; }), 'MILK_CYCLE');
+    assert.deepEqual(r.errors, []);
+  });
+
+  test('MILK_FATHER_UNPAIRED: a milk father must be the husband of a woman who nursed the child', () => {
+    const w = expectWarning(variant((d) => { d.people.p0006.ties = [milk('p0001')]; }), 'MILK_FATHER_UNPAIRED');
+    assert.deepEqual(w.params, { id: 'p0006', person: 'p0001' });
+    expectWarning(variant((d) => { woman(d, 'p0007'); d.people.p0006.ties = [milk('p0007'), milk('p0001')]; }), 'MILK_FATHER_UNPAIRED');
+    // paired through any union (divorced too)
+    expectNo(variant((d) => { d.people.p0006.ties = [milk('p0002'), milk('p0001')]; }), 'MILK_FATHER_UNPAIRED');
+    expectNo(variant((d) => { d.unions.u0001.status = 'divorced'; d.people.p0006.ties = [milk('p0002'), milk('p0001')]; }), 'MILK_FATHER_UNPAIRED');
+  });
+
+  test('MILK_MOTHER_YOUNG / MILK_AFTER_MOTHER_DEATH: dates that cannot be right', () => {
+    let w = expectWarning(variant((d) => { woman(d, 'p0007', { birth: { date: '1955' } }); d.people.p0006.ties = [milk('p0007')]; }), 'MILK_MOTHER_YOUNG');
+    assert.deepEqual(w.params, { id: 'p0006', person: 'p0007' });
+    w = expectWarning(variant((d) => { woman(d, 'p0007', { birth: { date: '1920' }, deceased: true, death: { date: '1950' } }); d.people.p0006.ties = [milk('p0007')]; }), 'MILK_AFTER_MOTHER_DEATH');
+    assert.deepEqual(w.params, { id: 'p0006', person: 'p0007' });
+    const r = validateData(variant((d) => { woman(d, 'p0007', { birth: { date: '1930' }, deceased: true, death: { date: '1990' } }); d.people.p0006.ties = [milk('p0007')]; }));
+    assert.deepEqual([...r.errors, ...r.warnings].filter((x) => x.code.startsWith('MILK_')), []);
+  });
+
+  test('foster ties (kafala) and ties to removed people are not checked', () => {
+    const r = validateData(variant((d) => { d.people.p0006.ties = [{ type: 'foster-child-of', person: 'p0005' }, { type: 'foster-child-of', person: 'p0001' }]; }));
+    assert.deepEqual([...r.errors, ...r.warnings].filter((x) => x.code.startsWith('MILK_')), []);
+    const r2 = validateData(variant((d) => { addPerson(d, 'p0007', { gender: '', removed: removal() }); d.people.p0006.ties = [milk('p0007')]; }));
+    assert.deepEqual([...r2.errors, ...r2.warnings].filter((x) => x.code.startsWith('MILK_')), []);
+  });
 });
 
 // ---------------------------------------------------------------------------------------------------------

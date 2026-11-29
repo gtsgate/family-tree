@@ -44,7 +44,7 @@ family-tree/
   css/  base.css tree.css person.css forms.css pages.css home-tree.css flows.css owner.css
   js/
     core/                      # PURE logic (no DOM/fetch). Browser AND Node ES modules.
-      schema.js dates.js names.js graph.js ops.js codec.js describe.js kinship.js messages.js lineage.js
+      schema.js dates.js names.js graph.js ops.js codec.js describe.js kinship.js messages.js lineage.js milk.js
     i18n.js dom.js store.js app.js ui.js submit.js owner.js (owner mode: GitHub API, save queue) owner-ui.js
     views/   home.js home-tree.js home-customise.js tree.js person.js search.js wizard.js draft.js me.js relationship.js changes.js about.js admin.js preview.js
     forms/   person-form.js dialogs.js picker.js
@@ -131,7 +131,11 @@ All site paths are relative. GitHub automation & the issue form only work once m
 * `death.date` or `death.hijri` non-empty ⇒ `deceased:true`. Setting `deceased:false` clears `death.*`.
 * **ties** (never parentage — excluded from ancestors, cycles, lineage, branches, generations, invariant 6):
   `{"type": "milk-child-of" | "foster-child-of", "person": "<pid>", "note": {"ar":"","en":""}}` stored on the child;
-  milk-child-of = nursed by (rada'a); foster-child-of = raised under kafala by.
+  milk-child-of = nursed by (rada'a, «من الرضاع»); foster-child-of = raised under kafala by. The **milk father** (صاحب اللبن, her
+  husband whose marriage produced the milk) is a second `milk-child-of` tie on the same child, to a man who must be the husband (any
+  union, any status) of one of the child's milk mothers — chosen explicitly (a woman may have married more than once; marriage dates
+  are mostly unknown), never derived. The role follows the target's gender (f = the woman who nursed, m = milk father); the pairing
+  is read back from their marriage (`graph.milkFatherOf`). The family's note goes on the mother's tie. No schema change.
 
 ### 2.2 Union — a couple and/or a set of children sharing parents
 ```jsonc
@@ -164,10 +168,17 @@ Errors:
 9. At most one active union per 2-partner set, and at most one active single-partner union per person (`DUPLICATE_UNION`).
 10. In an active 2-partner union neither partner is an ancestor of the other (`ANCESTOR_LINK`).
 11. `privacy` truncation respected (`PRIVATE_DATE_STORED`).
+12. Milk ties (`milk-child-of`, rada'a; foster ties are not checked): the woman who nursed and the milk father (her husband) need a
+    gender (`MILK_PARENT_GENDER {id, person}`); never the child's own blood mother (`MILK_PARENT_IS_PARENT` — the blood father is
+    allowed: his other wife nursed the child, or the parentage was recorded after the nursing; such a tie adds nothing and graph /
+    kinship read past it, so the order of the saves never matters); never a blood or milk descendant of the child (`MILK_CYCLE`: the milk mother as milk
+    child of her own nursling, a man nursed "by" his own daughter). Run on every result, so merges and gender edits are caught too.
 Warnings: stale `spouseOrder`; root missing/removed; death before birth; child born before parent aged 12 / >1y after father's death /
 after mother's death (±1y tolerance for Hijri-year-only dates); siblings with the same normalized name; `SAME_GENDER_PARTNERS`;
 `PARENT_GENDER_UNKNOWN`; `MARRIAGE_BEFORE_12`; `MARRIAGE_AFTER_DEATH`; `WIDOWED_BUT_LIVING`; `CONCURRENT_HUSBANDS`;
-`DIVORCE_DATE_WITHOUT_STATUS`; union with < 2 members.
+`DIVORCE_DATE_WITHOUT_STATUS`; union with < 2 members; `MILK_FATHER_UNPAIRED` (a male milk parent who is not the husband — any
+union, any status — of a female milk parent of the same child); `MILK_MOTHER_YOUNG` (the child born before the woman who nursed was
+12); `MILK_AFTER_MOTHER_DEATH` (born after her death).
 
 `Issue` = `{code: "UPPER_SNAKE", params: {...}, op?: number, path?: string}`; `messages.js#formatIssue(issue, lang)` renders every code in `ar` and `en`.
 
@@ -218,7 +229,7 @@ Unknown keys → `UNKNOWN_FIELD`.
 | `edit-union` | `union`, `set`, `before`? | Paths: `status marriage.date marriage.hijri marriage.approx marriage.place.ar marriage.place.en divorce.date divorce.hijri divorce.approx note.ar note.en`. STALE_EDIT as edit-person. |
 | `reorder-children` | `union`, `order`, `beforeOrder`? | New order = listed current children in that order + the rest in current order. Unknown ids → warning `ORDER_IGNORED`. `beforeOrder` ≠ current → STALE_EDIT rule. |
 | `reorder-spouses` | `id`, `order` [UnionRef] | spouseOrder = listed unions containing id, then the remaining ones in current display order. |
-| `add-tie` | `id`, `type`, `person`, `note`? | Add a milk/foster tie (no duplicates `DUPLICATE_TIE`, not self). |
+| `add-tie` | `id`, `type`, `person`, `note`? | Add a milk/foster tie (no duplicates `DUPLICATE_TIE`, not self). A milk mother and her husband as milk father are two ops of one save; the milk rules (`MILK_*`, §2.3 invariant 12) are checked on the result. |
 | `restore-person` | `id` | `removed=null`; re-activates unions with `removed.with===id`. Errors `RESTORE_CONFLICT {reason}` (would break invariants 6/9/10 or create a cycle); merged person → `MERGED_USE_UNDO`. |
 | `restore-union` | `union` | Re-activate a removed union (same conflict checks). |
 | **`remove-person`** ⚠ | `id`, `reasonCode`, `redact`? | Soft delete. Errors `IS_ROOT`, `HAS_CHILDREN {children}` (active children in any of their unions), `ALREADY_REMOVED`. Also soft-removes their active childless unions (`removed.with=id`). `redact:true` additionally clears every personal field (nameStatus withheld) — for "remove me" requests. |
@@ -288,7 +299,8 @@ normalizeUnion normalizeData compactPerson compactUnion compactData validateData
 back to the English text) · `autoKunya(p, lang, graph)` (raw automatic kunya) · `nickOf(p, lang, graph)` (the kunya shown beside a known
 name; `""` when `hideKunya`) · `displayName(p, lang, graph?)`: known → name (+ " (nickname or automatic kunya)", none when `hideKunya`);
 unknown/withheld → nickname, else a polite relational label using graph: wife "زوجة X"/"Wife of X" (withheld wife: "حرم X"), daughter
-"ابنة X" (withheld: "كريمة X"), son "ابن X", unknown gender "أحد أبناء X"/"Child of X", else "غير معروف"/"Unknown"; plus surname
+"ابنة X" (withheld: "كريمة X"), son "ابن X", unknown gender "أحد أبناء X"/"Child of X", a woman who nursed X "مرضعة X"/"Milk mother
+of X", else "غير معروف"/"Unknown"; plus surname
 when present · `fullName(p, lang, graph?)` (displayName + surname verbatim, never adds آل/Al-) · `lineageName(graph, id, lang,
 {depth:3, style})`: style `"plain"` (default from `config.lineageStyle`) → "محمد حسن سالم عالم" / "Mohammed Hassan Salem Alam";
 `"bin"` → "محمد بن حسن بن سالم عالم" / "Mohammed bin Hassan bin Salem Alam" (بنت/bint for women; kunya-only ancestor in genitive
@@ -307,7 +319,11 @@ birthUnion(id) parents(id) father(id) mother(id)        // father/mother by gend
 unionsOf(id)   // active unions where id is partner: spouseOrder first, then marriage date, then insertion
 spouses(id) → [{person, union}]   childrenOfUnion(uid)   children(id) (by birth year when known, else union order then child order)
 siblings(id) → {full:[], half:[{person, via:"father"|"mother"}], unspecified:[]}   // full only via one 2-partner union
-ties(id) → [{type, person, direction:"to"|"from"}]   milkSiblings(id)
+ties(id) → [{type, person, direction:"to"|"from"}]
+milkParents(id) → {mothers, fathers, others}   milkChildren(id)   milkFatherOf(childId, motherId) → the male milk parent married to her
+                         (a milk tie to one's own blood parent is left out of all of them: he is the father, not also a milk father)
+milkSiblings(id, {via}) → the children (by any spouse) and other nurslings of id's milk parents + the nurslings of id's own parents;
+                         {via:true} → [{person, via}] (the milk mother / father or parent who links them; mother first)
 ancestors(id) → Map<id,depth>   descendants(id) → Map<id,depth> (blood only: unions where the focal person is partner)
 isAncestor(a,b)   branches() → [{person, partner|null, label, count}]   // §4 below   generationDepth(id)
 stats() → {people, living, deceased, unions, generations, branches}
@@ -333,24 +349,62 @@ AR `إضافة «أحمد» ابناً لـ محمد حسن`; ctx = `{graph, ref
 gender agreement (ابناً/ابنةً، زوجاً/زوجةً، والداً/والدةً); never echo removal reasons beyond the reason-code label.
 
 **lineage.js** — the father, grandfather and family name typed together with a new person (the lineage «+», §7.4/§7.7) ·
-`lineageOps({ref, lineage: {father, grandfather, family, fatherId?}, newRef, newUnionRef})` → `{ok, ops, surname, errors}`: ops to append
+`lineageOps({ref, lineage: {father, grandfather, family, fatherId?, motherId?}, newRef, newUnionRef})` → `{ok, ops, surname, errors}`: ops to append
 right after the person's own add-person op in the same `store.addOps` call — the father as a new man linked `parent` of the person, the
 grandfather as a new man `parent` of the father, each with the family name as `surname`; the person gets `surname` too. Gender, birth and
-life status are the person's only. `fatherId` (an existing man picked instead of typing) → one `move-person` placing the person under him,
-nothing created. `errors: [{code: 'LINEAGE_GAP'}]` for a grandfather without a father · `lineageIsEmpty(lineage)`.
+life status are the person's only. `fatherId` (an existing man picked instead of typing) → one `move-person` placing the person under him
+— in his marriage to `motherId` when the mother was chosen with him, else with the mother not recorded — nothing created.
+`errors: [{code: 'LINEAGE_GAP'}]` for a grandfather without a father · `lineageIsEmpty(lineage)` ·
+`surnameTrim(surname, [father, grandfather?])` → `{surname, set, before, count} | null`: a family-name field that STARTS with the new
+father's given name (then the grandfather's, right after it) loses those words — married-in people often keep the rest of their full name
+there (إلهام «حسن كابلي» + father حسن would show «إلهام حسن حسن كابلي»). Strict comparison after Arabic normalisation («عبد الله» =
+«عبدالله», أ = ا), never a loose match or a word elsewhere; one name never empties the surname (it may be the real family name), father +
+grandfather may; the Arabic decides and a stored English follows when its words line up · `fatherChain(name, lineage, graph)` → the
+`[father, grandfather?]` names (his father typed in his «+» or picked from the tree) · `surnameTrimOp(person, names)` → the edit-person op ·
+`namePreview(person, names, surname, lang)` → «إلهام حسن كابلي».
 describe.js reads the `move-person` of a person added by the same proposal (no birth union of their own yet) as «تسجيل «X» ابنةً لـ Y» /
 "Record “X” as daughter of Y", and a move into a record of brothers and sisters without parents as «تسجيل X أخاً لـ …» (refNames lists
 the children of a record a sibling op opens, so it is never named by its temp ref).
 
-**kinship.js** — `findRelationship(graph, aId, bId)` → `{type:"self"|"blood"|"spouse"|"affinal"|"tie"|"none", up, down, path, lca,
-half, via, side:"paternal"|"maternal"|null, spouseVia?, tie?}` ("what is b to a"; shortest path; cousin marriages → shortest) ·
+**milk.js** — the «الرضاع» dialog's ops and questions, pure: `husbandsOf(graph, woman)` / `wivesOf(graph, man)` → `[{person, union,
+former}]` · `canBeMilkChild(graph, motherId, person)` (not herself, her child or her ancestor; descendants — a grandchild — allowed;
+not already) · `canBeMilkMother(graph, childId, person)` (a woman, not his mother, not his descendant, not already) ·
+`milkTieOps({mother: {id}|{input, lineage?}, children: [{id}|{input, lineage?}, father?], note, graph, newRef, newUnionRef})` →
+`{ops, refs, errors}`: a new woman / child is an `add-person` (privacy `year`) followed by her «+» lineage (core/lineage.js
+`lineageOps`: the father and grandfather as records of their own, the family name on all three; a father picked from the tree places
+her under him) — a nursling from another family keeps his own lineage; then per child `add-tie` to her (with the note) and to the
+chosen husband (never to the child's own father — an existing child's recorded father or a new one's «+» father: his other wife
+nursed) — one `store.addOps` call; `errors` = `[{child, code: 'LINEAGE_GAP'}]` · `milkRows(graph, id)` → the recorded bonds `[{child,
+mother, father}]` · `milkRemovalOps(graph, row, reasonCode)` → `remove-tie` for her and her husband together (him only when no other
+woman who nursed the child is his wife too; a tie to her husband who is the child's own father goes with hers) ·
+`milkSiblingsAfter(graph, {mother, father, child})` (the dialog's "after saving" line, exactly what graph.milkSiblings lists once saved:
+a milk father who is the child's own father counts no one).
+
+**kinship.js** — `findRelationship(graph, aId, bId)` → `{type:"self"|"blood"|"spouse"|"affinal"|"milk"|"tie"|"none", up, down, path, lca,
+half, via, side:"paternal"|"maternal"|null, spouseVia?, tie?, milk?, alsoMilk?}` ("what is b to a"; shortest path; cousin marriages →
+shortest) · **Milk kinship** (rada'a): a *milk view* of the graph adds the milk parents (the woman who nursed, her husband when he is
+recorded as milk father) as parents, so the blood search names the milk family like the blood one — milk parents, grandparents, عمّ/
+عمّة (the milk father's side), خال/خالة (hers), milk brothers and sisters (her children by any husband, his by any wife, their other
+nurslings), nephews and nieces, the nursling's own children and grandchildren — «أمك / أبوك / جدّتك / عمّك / ابن أخيك من الرضاع»,
+"your milk mother / uncle / nephew" (no لأب/لأم, no paternal/maternal, never شقيق). It reaches the milk family and the nursling's
+descendants only, never the nursling's own parents, brothers and sisters. A milk path has at least one milk link and up + down ≤
+`MILK_MAX_STEPS` (3: no milk cousins or in-laws); it costs up + down + 1; at equal cost blood wins, then milk, then foster, then in-law
+(a co-wife who nursed you is «أمك من الرضاع», not «زوجة أبيك»; a kafil who is your sister's husband is «كافلك», not «زوج أختك»);
+milk brothers and sisters meet in the woman who nursed. A milk tie to one's own blood parent is not a milk link. In a chain the milk
+parent next to you is أب / أم, never the birth words والد / والدة («جدّ أمك من الرضاع», but «جدّ والدك من الرضاع» when the milk link is
+your father's); in English "milk" goes on the unit that holds the milk link ("your milk mother's sibling", "your brother's milk child").
+`rel.milk = {nursling, parent}`; `rel.alsoMilk` = the milk relation of a blood / in-law winner («ابن عمّك، وأخوك من الرضاع» via
+`relationLabelWithMilk`). Foster ties (kafala) never spread: direct only (كافل / مكفول), cost 3. Milk links are `kind:"tie"` steps
+with `tieType: "milk-child-of"` (kafala steps: `"foster-child-of"`), so a woman who both nursed and raised a child reads «أم من
+الرضاع» in pathSteps, never «كافلة» ·
 `relationLabel(rel, graph, lang, {you:true, name})`: EN "your paternal uncle" / "Ahmad's paternal uncle"; AR "عمّك" / "عمّ أحمد".
 Vocabulary — EN: father/mother, son/daughter, brother/sister (half-brother via father/mother), grandfather/grandmother (paternal/maternal),
 grandson/granddaughter, great-…, uncle/aunt (paternal/maternal), great-uncle, nephew/niece, first cousin, n-th cousin k times removed,
-husband/wife (late husband/wife; "former" only when showDivorce), *-in-law, "spouse of your …", "your spouse's …", milk mother/brother,
-foster parent/child. AR: أب/أم، ابن/ابنة، أخ/أخت شقيق/شقيقة، أخ لأب/لأم، أخ (unspecified)، جد/جدة لأب/لأم، حفيد/حفيدة، عم/عمة/خال/خالة،
+husband/wife (late husband/wife; "former" only when showDivorce), *-in-law, "spouse of your …", "your spouse's …", milk mother/
+father/brother/uncle/grandmother/nephew/son, foster parent/child. AR: أب/أم، ابن/ابنة، أخ/أخت شقيق/شقيقة، أخ لأب/لأم، أخ (unspecified)، جد/جدة لأب/لأم، حفيد/حفيدة، عم/عمة/خال/خالة،
 ابن/ابنة الأخ/الأخت، ابن/ابنة العم/العمة/الخال/الخالة، composed chains for distant relations ("ابن ابن عمّ والدك"، "عمّ جدّك")، زوج/زوجة،
-زوجها الراحل، حمو/حماة، زوجة الأخ، زوج الأخت، "زوج/زوجة <relation>"، "<relation> زوجتك/زوجك"، أم/أخ من الرضاع، كافل/مكفول.
+زوجها الراحل، حمو/حماة، زوجة الأخ، زوج الأخت، "زوج/زوجة <relation>"، "<relation> زوجتك/زوجك"، أم/أب/أخ/عمّ/خال/جدّة/ابن أخ من
+الرضاع، كافل/مكفول.
 Gender-unknown people use neutral forms ("قريب/Relative" fallback with a path description).
 
 **messages.js** — `formatIssue(issue, lang)`; `ISSUE_CODES`. Every code has ar+en text; unknown → generic text with code.
@@ -709,7 +763,7 @@ Any route with `?rev=N` where N > loaded `meta.revision` shows "Publishing your 
   photo → "send the photo to {owner} on WhatsApp" link for members (URL field only in admin). Returns PersonInput or an edit `set` diff with `before`.
 * `picker.js`: person search-as-you-type picker (uses graph.search incl. skeleton keys; shows lineage + years; keyboard accessible).
 * `dialogs.js`: edit person; add child (asks ابن/ابنة; other parent = one of the spouses, "another mother/father", or unknown; kind:
-  biological / raised under kafala / nursed (rada'a) → tie); add spouse (first searches existing people: "already in the tree → link";
+  biological / raised under kafala → tie; a milk child opens «الرضاع» below); add spouse (first searches existing people: "already in the tree → link";
   current/former); add parent (scope question when siblings exist); add sibling ("same father and mother / same father only / same mother
   only"); link existing; mark as…; reorder children (drag + up/down, keyboard); reorder spouses; change parents (move); merge duplicate;
   request removal (reason code select, consequences, HAS_CHILDREN/IS_ROOT blocks, type the name to confirm; "other" → WhatsApp explanation).
@@ -741,12 +795,62 @@ Any route with `?rev=N` where N > loaded `meta.revision` shows "Publishing your 
   keeps the plain hint). A typed father who matches a man in the tree — `fatherMatches(graph, lineage, {exclude})`: same given name plus a
   matching recorded father (the typed grandfather) or family name, never from a given name alone; the person's own ancestors and
   descendants excluded — is offered as «هل الأب أحد هؤلاء؟» → «نعم، هو» (→ `lineage.fatherId`, a chosen card with «تغيير») or «لا، ليس
-  منهم»; never linked silently. A grandfather without a father is an error on the father field. The ops come from core/lineage.js.
+  منهم»; never linked silently. Under the chosen card, the mother among his wives (`fatherWives`, → `lineage.motherId`): one wife is
+  chosen by default («الأم»: her, or «أمّ أخرى أو غير مذكورة»); several are asked about («من هي الأم؟»: his wives + «غير مذكورة», an
+  answer required). A grandfather without a father is an error on the father field. The ops come from core/lineage.js. A family name
+  typed for a new person fills in the English the tree already uses for that Arabic surname (translit.js `surnameSpellings`: «الريس» →
+  Al-Rayess), saved with the person; else the transliteration.
+* **A new father and the family-name field**: adding a father (with or without his own «+»), or linking a man already in the tree as
+  the father («هل هو أحد هؤلاء؟» → «نعم، ربطهما», «ربط شخص موجود في الشجرة» → «والد أو والدة»: `linkOps` / `parentPairLinkOps`, his
+  recorded father as the second name), for someone whose family-name field starts with his given name (then his father's) trims those
+  words in the same save (an edit-person op, core/lineage.js `surnameTrim`); the dialog shows it first, right under the person's card,
+  naming the change (core/lineage.js `trimSummary`): «يُحذف «حسن» من اسم العائلة فيصير «كابلي»، ويبقى الاسم: إلهام حسن كابلي» («ويصير
+  الاسم: …» when the name she shows changes, e.g. a grandfather typed who was not in the field). Never otherwise (a mother, a different
+  name).
+* The duplicate check ("Is it one of these?") reads the «+» too: people the tree gives another father, grandfather or family name are left
+  out (`lineageContradicts`; a family name also agrees by its ending). Its question agrees with the gender: «هل هو أحد هؤلاء؟» /
+  «هل هي إحداهن؟» ("Is he / she one of these?").
+* **`openMilkTies(id, {mode, newChildren, wife})` — «الرضاع»** (the milk ops come from core/milk.js; one save = one `store.addOps` call = one commit in
+  owner mode). Lead «تُسجَّل هنا صلة الرضاع كما تعرفها العائلة. لا تُغيّر النسب، ولا تظهر في الشجرة كأبناء.» and a small disclaimer
+  «سجلّ عائلي وليس فتوى؛ شروط الرضاع المحرِّم يُسأل عنها أهل العلم.». First the bonds already recorded for the person («المسجّل»: one
+  row per bond, the woman who nursed with her husband as milk father, each with «إزالة»). Then what to record (`mode`, asked when
+  several apply): «أرضعت {name} طفلاً» (`mother`, a woman), «أرضعت إحدى زوجاته طفلاً» (`father`, a married man: «أيّ زوجاته
+  أرضعت؟», preselected when he has one wife; he is the milk father), «رضع/رضعت {name} من امرأة» (`child`, anyone).
+  * mother / father: «من الذي رضع من {M}؟» — a person picker («البحث عن الشخص في الشجرة», hint «قد يكون من الأقارب أو الجيران أو
+    أحفادها.»; `canBeMilkChild`, her grandchildren allowed, no near-only) or «شخص غير مسجّل في الشجرة» (a compact `personForm`,
+    ابن/ابنة, with the family name and the lineage «+» — father, grandfather, family name; never «يأتيان من الشجرة»: nothing links
+    him to a father here; focus moves to the new row's milk father, then back to the list when a row is removed); several children in one save («طفل آخر رضع منها»), each row with its milk father «الأب من الرضاع»: a select of her
+    husbands («زواج سابق» for a divorce) + «غير مذكور» — her only husband by default, an answer required when she married more than
+    once (hint: her husband when she nursed; his children by other wives are milk siblings too).
+  * child: «من التي أرضعت {name}؟» — a woman from the tree (`canBeMilkMother`) or «امرأة غير مسجّلة في الشجرة» (gender f, the
+    female name-status default, the same compact form with the «+»; «يمكن تسجيلها بكنيتها (مثل: أم خالد) أو اختيار عدم نشر
+    الاسم.»); then «زوجها صاحب اللبن (الأب من الرضاع)»: her husbands + «غير مذكور», preselected when she has one.
+  * A new child or woman gets "Is it one of these?" before saving (`findMatches` near her / with no family, plus the people already
+    recorded in this bond whatever the distance): «نعم، ربطهما» puts that person in the row (already recorded → the row goes, «الصلة
+    مسجّلة من قبل: …»), «لا، إضافة شخص جديد» keeps the new record; POSSIBLE_DUPLICATE about the people shown is not asked again.
+  * «ملاحظة (اختيارية)» (on her tie; «تظهر الملاحظة لكل من يزور الموقع، فلا تُكتب فيها تفاصيل خاصة.») and a live «بعد الحفظ:» line per
+    child: «{child} ابنٌ لـ{M} من الرضاع، وإخوته من الرضاع: …» (`milkSiblingsAfter`: exactly what the saved bond gives). Errors and
+    warnings (`MILK_*`) through the usual trial + confirm.
+  * «إزالة» → «إزالة رابطة الرضاع»: «ستُزال رابطة الرضاع بين {child} و{M} وزوجها {H}. لا يُحذف أحد من الشجرة.», a reason worded
+    for a bond («الصلة مسجّلة مرتين»، «سُجّلت عن طريق الخطأ»، «طلب صاحب الشأن إزالتها»، «سبب آخر» — REASON_CODES without
+    wrong-parents), «طلب الإزالة» / «إزالة» (owner): `milkRemovalOps` (≤ 2 destructive ops, one bond per save); «رجوع» returns focus to
+    that bond's «إزالة». A bond that is only in an unapproved change shows «لم تُنشر بعد», and under the list, in sight: «ما لم يُنشر
+    بعد ينتظر الموافقة، وللتراجع عنه يُحذف ذلك التعديل من صفحة المقترح.» with «فتح مقترحي» (#/draft).
+  Entry points: under the four tiles of «إضافة قريب» a full-width «أمّ أو ابن من الرضاع»; «خيارات أخرى» → «الرضاع»
+  («إضافة أو إزالة أمّ أو ابن من الرضاع»); the person page's ties section («إضافة صلة رضاع»); «ربط شخص موجود في الشجرة» → two
+  buttons under the form, «ابن أو ابنة من الرضاع» / «أمّ من الرضاع», open this dialog (buttons, not choices: arrowing through the
+  relation radios never leaves the dialog; never `move-person`: linking a cousin as a milk child must not take him from his
+  parents); the add-child dialog's «طفل بالكفالة أو الرضاع؟» has «ابن أو ابنة من الرضاع» for it (kafala stays there), which carries
+  what was typed there into the new dialog as its new children (`openMilkTies(id, {mode, newChildren, wife})`; on a man's page the
+  mother chosen there is the wife who nursed).
+  `relativeBatchOps` kind `milk` builds the same ties (on a man's page the wife who nursed is the mother; none → an error).
 
 ### 7.5 Person page (family card)
 Order: avatar, display name (other language small), lineage name, nickname, badges, "رحمه الله/رحمها الله" if deceased, relation to me;
 then Parents (chips), Spouses (status per showDivorce; widow/er derived), Children grouped per spouse, Siblings (full / via father / via
-mother / unspecified), Ties; then details (dates in both calendars, places, occupation, bio, needs-info). Exactly three primary buttons:
+mother / unspecified), Ties — «الرضاع» («الرضاع والكفالة» with a kafala tie too): «الأم من الرضاع» (with the family's note), «الأب من
+الرضاع», «الأبناء من الرضاع», «الإخوة والأخوات من الرضاع» grouped «عن طريق {M}» (the woman — or man — through whom), then the kafala
+groups and «إضافة صلة رضاع»; the "relation to me" line adds a milk relation («ابن عمّتك، وأخوك من الرضاع»); then details (dates in both calendars, places, occupation, bio, needs-info). Exactly three primary buttons:
 "إضافة قريب / Add a relative" (sheet with 4 big tiles child/spouse/parent/sibling), "تصحيح المعلومات / Correct info", "هذا أنا / This is me".
 "خيارات أخرى / More options": mark as…, re-arrange, change parents, link existing person, merge duplicate, share on WhatsApp, invite a
 relative (`siteUrl#/add-family?near=<id>`), view in tree, how are we related; and last, set apart in red, "request removal".
@@ -760,7 +864,9 @@ relative (`siteUrl#/add-family?near=<id>`), view in tree, how are we related; an
 * Ancestors chart (`dir=up`). Outline list (`view=list`): nested, expandable, virtual-friendly (thousands of people), default on phones.
 * Toggle "paternal line only / الخط الأبوي فقط" (children of female descendants collapsed, expandable).
 * Card: avatar (photo per privacyDefaults.photos, never for minors; else initials with subtle gender tint), display name, years label,
-  badges (draft/sent pending, needs-info, verified). Tap → popover: open profile, focus tree here, add child/spouse.
+  badges (draft/sent pending, needs-info, verified; a small heart «صلة رضاع» for someone with a milk mother/father or milk children).
+  Tap → popover: «من الرضاع:» with up to 3 of those people (links), open profile, focus tree here, add child/spouse. Milk ties are
+  never drawn: a milk child never hangs under a union (children stay blood-only), and the home trees ignore ties.
 
 ### 7.7 Wizard `#/add-family` (the growth flow; state in module variables; each committed row → `store.addOps` immediately)
 Step 0 "من أنت؟ / Who are you?": (a) "I'm in the tree" → search (scoped near `?near=`) → set me; (b) "I'm not listed" → find father or
@@ -770,14 +876,17 @@ with "+ another child" on ONE screen (no modal per child). Step 3 (optional per 
 Step 4 «الوالدان والإخوة» (every path, optional, about the person of steps 1–2): a row for a missing father and for a missing mother only
 (both recorded → just listed), with «هل هو كذلك والد …؟ / هل هي كذلك والدة …؟» (all of them / only F) when F shares the birth union
 with others — a parent "of all of them" is committed before one "only of F", and two "only" answers put both in one new record for F —
-then brothers and sisters, several at once («+ أخ أو أخت آخر», share both parents); the duplicate check of a sibling row lists the
+then brothers and sisters, several at once («+ إضافة أخ أو أخت آخر», share both parents); the duplicate check of a sibling row lists the
 siblings already there and, elsewhere in the tree, only someone with F's family name and no parents or brothers and sisters of his own
 («نعم، الشخص نفسه» moves him into F's birth union); with the public-data notice. Step 5: review describe lines → send (§5).
 Lineage «+» (as §7.4, the wizard's own compact panel) on the spouse rows, the father and mother rows of step 4 and the "I married into
 the family" self row — not on child or sibling rows: «إضافة اسم الأب والجد والعائلة» opens father, grandfather and family name under
 the first name (Arabic + automatic English each), «إزالة» clears it; «هل الأب أحد هؤلاء؟» uses the same `fatherMatches` and leaves out
 the person of the row (the anchor for the self row) with his ancestors, descendants and spouses; a full name typed as the first name
-offers «توزيع الاسم». Each row's lineage ops follow its add-person op; all the rows of a step (children of every union, parents and
+offers «توزيع الاسم». A father picked there comes with the mother among his wives (as §7.4: one wife by default, «من هي الأم؟» for
+several). The father row of step 4 shows the same note («يُحذف «حسن» من اسم العائلة …») and trims the family-name field as §7.4. "Is it one of these?" leaves out
+people whose recorded father or family name contradicts the row's «+» and asks «هل هي إحداهن؟» / «هل هو أحد هؤلاء؟» by the row's gender.
+Each row's lineage ops follow its add-person op; all the rows of a step (children of every union, parents and
 siblings) go in ONE `store.addOps` call on "Next" (owner mode: one commit per step).
 Every step: Skip, and "Tell {owner} on WhatsApp instead (voice notes welcome)" → wa.me with "بخصوص: <lineageName> <siteUrl>#/p/<id>".
 Owner mode (§5.1): each committed row (rows committed together → one commit) is saved straight into the tree; the wizard's state
@@ -813,7 +922,8 @@ links) and "weekly family news" generator from the changelog · photo tool: pick
   reorder on a `newuK` union resolves), pruning vs soft-removal, merge (incl. union collapse, redirect), restore conflicts, sibling share,
   parent scope, privacy truncation, hijri derivation, STALE_EDIT final vs preview, dependsOn/refMap, codec round-trip with Arabic, CRC
   truncation detection, 1 MB inflate cap, describe both languages, kinship both languages (polygamy half-siblings, cousins, in-laws,
-  milk ties), names (lineage plain/bin, withheld labels, normalization, skeleton search: Mohamed→محمد, Muhammad, abdulrahman→عبد الرحمن,
+  milk kinship: the milk family table up to 3 steps, never the nursling's own family, alsoMilk, cap, co-wife, a milk tie to one's own father adding nothing in either save order, أب / أم in milk chains and "milk" on the right English unit, kafala before in-law at equal cost, a woman who nursed and raised him read as «أم من الرضاع» in the chain), the milk validation
+  codes, core/milk.js ops (`tests/milk.test.mjs`), names (lineage plain/bin, withheld labels, normalization, skeleton search: Mohamed→محمد, Muhammad, abdulrahman→عبد الرحمن,
   alharbi→الحربي, 3li→علي), dates (partial, hijri, digits), branches, the real data file validates.
 * i18n: every registered key exists in both languages; no Arabic string starts with a masculine imperative (§7.1).
 * Scripts: check & apply on fixture events with a fake GitHub client: label/comment/unauthorized/destructive/fp mismatch/edited body/

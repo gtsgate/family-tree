@@ -617,6 +617,9 @@ export const SCHEMA_ERROR_CODES = Object.freeze([
   'DUPLICATE_UNION', //       {union, other, partners}                  2 active unions, same partner set
   'ANCESTOR_LINK', //         {union, ancestor, descendant}             partner is an ancestor of the other
   'PRIVATE_DATE_STORED', //   {id, field, privacy, value}               birth detail stored beyond its privacy
+  'MILK_PARENT_GENDER', //    {id, person}                              milk-child-of a person of unknown gender
+  'MILK_PARENT_IS_PARENT', // {id, person}                              milk-child-of one's own (blood) mother
+  'MILK_CYCLE', //            {id, person}                              milk-child-of a blood or milk descendant
 ]);
 
 /** Warning codes validateData can emit. */
@@ -638,6 +641,9 @@ export const SCHEMA_WARNING_CODES = Object.freeze([
   'CONCURRENT_HUSBANDS', //         {id, unions}                        woman in ≥ 2 "married" unions with living husbands
   'DIVORCE_DATE_WITHOUT_STATUS', // {union, status}                     divorce date but status ≠ divorced
   'SMALL_UNION', //                 {union, members}                    active union with < 2 members
+  'MILK_FATHER_UNPAIRED', //        {id, person}                        milk father not married to a milk mother of id
+  'MILK_MOTHER_YOUNG', //           {id, person}                        milk mother less than 12 years older
+  'MILK_AFTER_MOTHER_DEATH', //     {id, person}                        born after the death of the milk mother
 ]);
 
 /** Every Issue code validateData can emit (errors + warnings). */
@@ -676,7 +682,7 @@ function tolerantSpan(d) {
 }
 
 /**
- * Check the invariants of §2.3 (errors 1–11) and the data-quality warnings.
+ * Check the invariants of §2.3 (errors 1–12) and the data-quality warnings.
  * allowTempIds (preview mode only) also accepts people "newN" and unions "newuN" / "tmpuN".
  */
 export function validateData(data, { allowTempIds = false } = {}) {
@@ -986,6 +992,61 @@ export function validateData(data, { allowTempIds = false } = {}) {
     const [x, y] = a.partners;
     if (ancestorsOf(y).has(x)) err('ANCESTOR_LINK', { union: a.id, ancestor: x, descendant: y }, `unions.${a.id}`);
     else if (ancestorsOf(x).has(y)) err('ANCESTOR_LINK', { union: a.id, ancestor: y, descendant: x }, `unions.${a.id}`);
+  }
+
+  // --- 12. milk ties (rada'a): the woman who nursed and her husband (the milk father), never a parent or a descendant
+  const milkOf = new Map(); // nursling → [milk parent] (active people, recorded ties only)
+  for (const [id, p] of Object.entries(people)) {
+    if (!isObj(p) || p.removed || !Array.isArray(p.ties)) continue;
+    const list = [];
+    for (const t of p.ties) {
+      if (!isObj(t) || t.type !== 'milk-child-of' || t.person === id || !isActivePerson(t.person) || list.includes(t.person)) continue;
+      list.push(t.person);
+    }
+    if (list.length) milkOf.set(id, list);
+  }
+  if (milkOf.size) {
+    // ancestors through blood and milk parents (for MILK_CYCLE)
+    const allMemo = new Map();
+    const allAncestorsOf = (id) => {
+      let set = allMemo.get(id);
+      if (set) return set;
+      set = new Set();
+      const queue = [...(parentsOf.get(id) || []), ...(milkOf.get(id) || [])];
+      while (queue.length) {
+        const x = queue.pop();
+        if (set.has(x)) continue;
+        set.add(x);
+        for (const y of [...(parentsOf.get(x) || []), ...(milkOf.get(x) || [])]) if (!set.has(y)) queue.push(y);
+      }
+      allMemo.set(id, set);
+      return set;
+    };
+    const partnersOf = new Map(); // person → Set of partners in active unions (any status)
+    for (const a of active) {
+      for (const x of a.partners) for (const y of a.partners) if (x !== y) (partnersOf.get(x) || partnersOf.set(x, new Set()).get(x)).add(y);
+    }
+    for (const [id, list] of milkOf) {
+      const base = `people.${id}.ties`;
+      const kid = people[id];
+      const blood = parentsOf.get(id) || [];
+      const mothers = list.filter((pid) => (people[pid].gender ?? '') === 'f');
+      for (const pid of list) {
+        const P = people[pid];
+        const g = P.gender ?? '';
+        if (!g) err('MILK_PARENT_GENDER', { id, person: pid }, base);
+        else if (g === 'f' && blood.includes(pid)) err('MILK_PARENT_IS_PARENT', { id, person: pid }, base);
+        if (allAncestorsOf(pid).has(id)) err('MILK_CYCLE', { id, person: pid }, base);
+        if (g === 'm' && !mothers.some((m) => partnersOf.get(pid)?.has(m))) warn('MILK_FATHER_UNPAIRED', { id, person: pid }, base);
+        if (g !== 'f') continue;
+        const cb = tolerantSpan(kid.birth);
+        if (!cb) continue;
+        const mb = tolerantSpan(P.birth);
+        if (mb && cb.end < addYearsToDay(mb.start, 12)) warn('MILK_MOTHER_YOUNG', { id, person: pid }, `people.${id}.birth`);
+        const md = isDeceasedRaw(P) ? tolerantSpan(P.death) : null;
+        if (md && cb.start > md.end) warn('MILK_AFTER_MOTHER_DEATH', { id, person: pid }, `people.${id}.birth`);
+      }
+    }
   }
 
   // --- warnings ----------------------------------------------------------------------------------------------

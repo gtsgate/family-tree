@@ -175,6 +175,31 @@ describe('familyTrees — real data', () => {
   });
 });
 
+describe('familyTrees / familyBridges never read milk or foster ties', () => {
+  test('the same trees and «يلتقي» lines with and without ties', () => {
+    const strip = (d) => ({ ...d, people: Object.fromEntries(Object.entries(d.people).map(([id, p]) => [id, { ...p, ties: [] }])) });
+    const withTies = normalizeData(raw);
+    // more ties than the real data has: a woman of one family nursed a child of another
+    const ids = Object.keys(withTies.people);
+    const women = ids.filter((id) => withTies.people[id].gender === 'f' && G.children(id).length);
+    for (let i = 0; i < 12; i++) {
+      const child = ids[(i * 37 + 3) % ids.length];
+      const w = women[(i * 7) % women.length];
+      if (child !== w && !G.parents(child).some((x) => x.id === w)) withTies.people[child].ties.push({ type: 'milk-child-of', person: w, note: { ar: '', en: '' } });
+    }
+    const gT = buildGraph(withTies);
+    const g0 = buildGraph(strip(withTies));
+    const sig = (fams) => fams.map((f) => [f.title?.ar || f.key || '', itemsOf(f).map((it) => it.p?.id || it.text || '').join(',')].join(':')).join('|');
+    for (const opts of [{}, ALL]) {
+      const a = familyTrees(gT, opts);
+      const b = familyTrees(g0, opts);
+      assert.equal(sig(a), sig(b));
+      assert.deepEqual(familyBridges(gT, a).map((x) => JSON.stringify(x, (k, v) => (v && typeof v === 'object' && v.id && v.name ? v.id : v))),
+        familyBridges(g0, b).map((x) => JSON.stringify(x, (k, v) => (v && typeof v === 'object' && v.id && v.name ? v.id : v))));
+    }
+  });
+});
+
 describe('home page settings (config.json "home": hidden trees and «يلتقي» lines)', () => {
   const fams = familyTrees(G, {});
   const bridges = familyBridges(G, fams);

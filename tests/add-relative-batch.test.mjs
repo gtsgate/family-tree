@@ -3,7 +3,10 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { relativeBatchOps } from '../js/forms/dialogs.js';
-import { fatherMatches } from '../js/forms/person-form.js';
+import { fatherMatches, fatherWives, lineageContradicts } from '../js/forms/person-form.js';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { lineageName } from '../js/core/names.js';
 import { normalizeData, validateData } from '../js/core/schema.js';
 import { applyProposal, newProposal } from '../js/core/ops.js';
 import { buildGraph } from '../js/core/graph.js';
@@ -238,5 +241,130 @@ describe('«هل الأب أحد هؤلاء؟» — the typed father matched wit
   test('excluded people are never offered; a name of one letter offers nobody', () => {
     assert.deepEqual(fatherMatches(G, { father: { ar: 'محمد' }, family: { ar: 'الريس' } }, { exclude: new Set(['pmuh']) }), []);
     assert.deepEqual(fatherMatches(G, { father: { ar: 'م' }, family: { ar: 'الريس' } }), []);
+  });
+});
+
+// The real tree: إلهام «حسن كابلي» (p4uhuquy) and زكية «إسماعيل قربان» (pciev8ne) married in, no parents recorded;
+// علي عصام عالم (pgrp61y2) ═ ريما عدنان الفواز (psy6unmh); عصام علي محمد عالم (pmos5c5h) has two wives.
+const REAL = normalizeData(JSON.parse(readFileSync(fileURLToPath(new URL('../data/family.json', import.meta.url)), 'utf8')));
+const RG = buildGraph(REAL);
+const realBatch = (as, of, entries, opts = {}) => relativeBatchOps({ as, of, entries, opts, graph: RG, ...factories() });
+const realApply = (ops) => {
+  const res = applyProposal(REAL, { ...newProposal(), ops }, { mode: 'preview', now: NOW });
+  assert.ok(res.ok, JSON.stringify(res.errors));
+  return { res, g: buildGraph(res.data) };
+};
+
+describe('a new father for someone whose family name holds the rest of the full name', () => {
+  test('parent dialog: father حسن for إلهام «حسن كابلي» → her surname «كابلي» in the same save', () => {
+    const r = realBatch('parent', 'p4uhuquy', [{ input: person('حسن', 'm') }], { scope: 'union' });
+    assert.deepEqual(r.errors, []);
+    assert.deepEqual(r.ops.map((o) => o.op), ['add-person', 'edit-person']);
+    assert.deepEqual(r.ops[1], { op: 'edit-person', id: 'p4uhuquy', set: { 'surname.ar': 'كابلي' }, before: { 'surname.ar': 'حسن كابلي' } });
+    assert.deepEqual(r.owner, [0, 0]);
+    const { g } = realApply(r.ops);
+    assert.equal(lineageName(g, 'p4uhuquy', 'ar'), 'إلهام حسن كابلي');
+  });
+
+  test('the new father takes what is left of the field as his own family name when none was typed for him', () => {
+    const r = realBatch('parent', 'p4uhuquy', [{ input: person('حسن', 'm') }], { scope: 'union' });
+    assert.deepEqual(r.ops[0].person.surname, { ar: 'كابلي' });
+    const { g } = realApply(r.ops);
+    assert.equal(lineageName(g, g.father('p4uhuquy').id, 'ar'), 'حسن كابلي');
+    // with a grandfather typed in his «+» (no family name): both carry it
+    const r2 = realBatch('parent', 'p4uhuquy', [{ input: person('حسن', 'm'), lineage: { father: { ar: 'محمد' } } }], { scope: 'union' });
+    const adds = r2.ops.filter((o) => o.op === 'add-person');
+    assert.deepEqual(adds.map((o) => o.person.surname), [{ ar: 'كابلي' }, { ar: 'كابلي' }]);
+    // a family name typed for him wins
+    const r3 = realBatch('parent', 'p4uhuquy', [{ input: person('حسن', 'm'), lineage: { family: { ar: 'الكابلي' } } }], { scope: 'union' });
+    assert.deepEqual(r3.ops[0].person.surname, { ar: 'الكابلي' });
+    // no trim → nothing given
+    const r4 = realBatch('parent', 'p4uhuquy', [{ input: person('حسين', 'm') }], { scope: 'union' });
+    assert.equal(r4.ops[0].person.surname, undefined);
+  });
+
+  test('with the grandfather typed in the father\'s «+», and with the mother added too', () => {
+    const r = realBatch('parent', 'pciev8ne', [
+      { input: person('إسماعيل', 'm'), lineage: { father: { ar: 'يوسف' }, family: { ar: 'قربان' } } },
+      { input: person('فاطمة', 'f') },
+    ], { scope: 'union' });
+    assert.deepEqual(r.errors, []);
+    const edits = r.ops.filter((o) => o.op === 'edit-person');
+    assert.deepEqual(edits.map((o) => o.set), [{ 'surname.ar': 'قربان' }]);
+    const { g } = realApply(r.ops);
+    assert.equal(lineageName(g, 'pciev8ne', 'ar'), 'زكية إسماعيل يوسف قربان');
+    assert.equal(g.mother('pciev8ne').name.ar, 'فاطمة');
+  });
+
+  test('never otherwise: another father\'s name, a mother, an unknown name', () => {
+    const only = (entries) => realBatch('parent', 'p4uhuquy', entries, { scope: 'union' }).ops.filter((o) => o.op === 'edit-person');
+    assert.deepEqual(only([{ input: person('حسين', 'm') }]), []);
+    assert.deepEqual(only([{ input: person('حسن', 'f') }]), []);
+    assert.deepEqual(only([{ input: { nameStatus: 'unknown', gender: 'm', privacy: 'year' } }]), []);
+    const someHusain = RG.people().find((p) => p.gender === 'm' && p.name?.ar === 'حسين' && !RG.isAncestor('p4uhuquy', p.id));
+    if (someHusain) assert.deepEqual(only([{ link: someHusain.id }]), []);
+    // not for a spouse or a child
+    assert.deepEqual(realBatch('spouse', 'p4uhuquy', [{ input: person('حسن', 'm') }]).ops.filter((o) => o.op === 'edit-person'), []);
+  });
+
+  test('a father linked from the tree («هل هو أحد هؤلاء؟» → yes) trims it too, in the same save (the note stays true)', () => {
+    const someHasan = RG.people().find((p) => p.gender === 'm' && p.name?.ar === 'حسن' && !RG.isAncestor('p4uhuquy', p.id) && p.id !== 'p4uhuquy');
+    assert.ok(someHasan, 'a حسن in the real data');
+    const r = realBatch('parent', 'p4uhuquy', [{ link: someHasan.id }], { scope: 'union' });
+    assert.deepEqual(r.errors, []);
+    assert.deepEqual(r.ops.map((o) => o.op), ['move-person', 'edit-person']);
+    assert.deepEqual(r.ops[1], { op: 'edit-person', id: 'p4uhuquy', set: { 'surname.ar': 'كابلي' }, before: { 'surname.ar': 'حسن كابلي' } });
+    const { g } = realApply(r.ops);
+    assert.equal(g.father('p4uhuquy').id, someHasan.id);
+    assert.ok(!lineageName(g, 'p4uhuquy', 'ar').includes('حسن حسن'), lineageName(g, 'p4uhuquy', 'ar'));
+    // a mother linked from the tree changes nothing
+    const someWoman = RG.people().find((p) => p.gender === 'f' && !RG.isAncestor('p4uhuquy', p.id) && p.id !== 'p4uhuquy' && !RG.spouses(p.id).length);
+    assert.deepEqual(realBatch('parent', 'p4uhuquy', [{ link: someWoman.id }], { scope: 'union' }).ops.filter((o) => o.op === 'edit-person'), []);
+  });
+});
+
+describe('«هل الأب أحد هؤلاء؟» → yes: the mother among his wives', () => {
+  test('his wives (one or several), never a man, never someone excluded', () => {
+    assert.deepEqual(fatherWives(RG, 'pgrp61y2').map((p) => p.id), ['psy6unmh']);
+    assert.equal(fatherWives(RG, 'pmos5c5h').length, 2);
+    assert.deepEqual(fatherWives(RG, 'pgrp61y2', new Set(['psy6unmh'])), []);
+    assert.deepEqual(fatherWives(RG, 'psy6unmh'), [], 'her husband is not a wife');
+    assert.deepEqual(fatherWives(RG, ''), []);
+  });
+
+  test('a wife with her father from the tree and his wife as the mother: she joins their children', () => {
+    const husband = RG.people().find((p) => p.gender === 'm' && !p.deceased && !RG.spouses(p.id).length && !RG.isAncestor('pgrp61y2', p.id) && !RG.isAncestor(p.id, 'pgrp61y2') && p.id !== 'pgrp61y2');
+    const r = realBatch('spouse', husband.id, [{ input: person('سارة', 'f'), lineage: { fatherId: 'pgrp61y2', motherId: 'psy6unmh' } }]);
+    assert.deepEqual(r.ops.map((o) => o.op), ['add-person', 'move-person']);
+    const { g, res } = realApply(r.ops);
+    const id = res.idMap[r.ops[0].ref];
+    assert.equal(g.mother(id).id, 'psy6unmh');
+    assert.ok(g.siblings(id).full.some((p) => p.id === RG.children('pgrp61y2')[0].id), 'not a full sister of his children');
+  });
+});
+
+describe('"Is it one of these?" with the lineage typed in the «+»', () => {
+  const rima = 'psy6unmh'; // ريما عدنان عبدالزراق الفواز
+  test('a «ريم» of خالد القحطاني is not ريما عدنان الفواز', () => {
+    assert.equal(lineageContradicts(RG, RG.person(rima), { father: { ar: 'خالد' }, family: { ar: 'القحطاني' } }), true);
+    assert.equal(lineageContradicts(RG, RG.person(rima), { father: { ar: 'خالد' } }), true);
+    assert.equal(lineageContradicts(RG, RG.person(rima), { family: { ar: 'القحطاني' } }), true);
+  });
+
+  test('the same lineage, or nothing known to compare, never rules her out', () => {
+    assert.equal(lineageContradicts(RG, RG.person(rima), { father: { ar: 'عدنان' }, family: { ar: 'الفواز' } }), false);
+    assert.equal(lineageContradicts(RG, RG.person(rima), { father: { en: 'Adnan' }, grandfather: { ar: 'عبدالزراق' } }), false);
+    assert.equal(lineageContradicts(RG, RG.person(rima), {}), false);
+    assert.equal(lineageContradicts(RG, RG.person(rima), null), false);
+    // no father recorded: only the family name can tell; «كابلي» agrees with «حسن كابلي» (its ending)
+    assert.equal(lineageContradicts(RG, RG.person('p4uhuquy'), { father: { ar: 'محمد' } }), false);
+    assert.equal(lineageContradicts(RG, RG.person('p4uhuquy'), { father: { ar: 'محمد' }, family: { ar: 'كابلي' } }), false);
+    assert.equal(lineageContradicts(RG, RG.person('p4uhuquy'), { family: { ar: 'الفواز' } }), true);
+  });
+
+  test('a father picked from the tree must be her recorded father', () => {
+    const adnan = RG.father(rima).id;
+    assert.equal(lineageContradicts(RG, RG.person(rima), { fatherId: adnan }), false);
+    assert.equal(lineageContradicts(RG, RG.person(rima), { fatherId: 'pgrp61y2' }), true);
   });
 });

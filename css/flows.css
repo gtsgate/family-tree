@@ -490,6 +490,11 @@ a.btn[aria-disabled="true"] { opacity: .55; }
 }
 .wiz-lin-chosen-name { font-family: var(--font-names); font-weight: 600; overflow-wrap: anywhere; }
 .wiz-lin-hint { margin: 0; }
+.wiz-lin-mother { display: flex; flex-direction: column; gap: 4px; }
+.wiz-lin-mother .chip { white-space: normal; text-align: start; }
+/* «سيُصبح الاسم: …» under a new father's row */
+.wiz-row-note { display: flex; align-items: flex-start; gap: 6px; margin: 0; padding: 8px 10px; font-size: var(--fs-sm); }
+.wiz-row-note[hidden] { display: none; }
 .wiz-full-hint:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .wiz-split { flex: none; }
 @media (max-width: 420px) {

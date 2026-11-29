@@ -235,3 +235,9 @@
 @media print {
   .person-actions, .person-add-inline, .person-auto { display: none !important; }
 }
+
+/* Nursing (rada'a): milk siblings grouped by the woman (or man) through whom they are milk brothers and sisters */
+.person-milk-via { display: flex; flex-direction: column; gap: 6px; }
+.person-milk-via + .person-milk-via { padding-block-start: var(--s2); }
+.person-milk-through { margin: 0; }
+.person-milk-through a { font-family: var(--font-names); font-weight: 600; color: var(--ink-2); }

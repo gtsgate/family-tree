@@ -19,6 +19,10 @@
 //   config.json only, the page follows at once without scrolling; the lines naming a hidden family go with it; a
 //   visitor loading that config sees the same; «إلغاء» discards; the #/admin "Home page" card opens the same panel)
 //   and «إخفاء الكنية» from the edit form.
+//   Batch add: several relatives in one commit, the lineage «+»; a father picked from the tree placed with his only wife
+//   (several wives: «من هي الأم؟» must be answered); a new father trimming the rest of the full name kept in the
+//   family-name field («يُحذف «حسن» من اسم العائلة فيصير …، ويبقى الاسم: …», dialog and wizard); the duplicate check reading the «+» and asking
+//   «هل هي إحداهن؟» / «هل هو أحد هؤلاء؟»; a family name taking the tree's English spelling; «ابنة واحدة».
 // Needs Playwright with Chromium (`require('playwright')` must resolve, e.g. via NODE_PATH or a global install).
 // --flow=<text> runs only the flows whose name contains <text> (with the i18n check and route sweep unless --flows-only).
 import { createRequire } from 'node:module';
@@ -32,8 +36,10 @@ import { encodeProposal, decodeProposal } from '../../js/core/codec.js';
 import { applyProposal, newProposal, proposalHash } from '../../js/core/ops.js';
 import { normalizeData, serializeData, validateData } from '../../js/core/schema.js';
 import { buildGraph } from '../../js/core/graph.js';
+import { findRelationship } from '../../js/core/kinship.js';
 import { describeProposal } from '../../js/core/describe.js';
-import { lineageName, displayName, autoKunya, personName, setFamilyTitleOverrides } from '../../js/core/names.js';
+import { lineageName, displayName, autoKunya, personName, setFamilyTitleOverrides, familyName } from '../../js/core/names.js';
+import { transliterate } from '../../js/core/translit.js';
 import { createFakeGitHub, FAKE_TOKEN } from '../fake-github-api.mjs';
 import { familyTrees, familyBridges, hasCrown } from '../../js/views/home-tree.js';
 
@@ -1573,6 +1579,528 @@ flow('wizard batch add: a wife with father, grandfather and family name; parents
   }
   problemsOf(W, problems);
   await context.close();
+});
+
+// Batch-add follow-ups: a father picked from the tree places the person with his wife; a new father trims the rest of
+// the full name kept in the family-name field; the duplicate check reads the lineage; gendered wording.
+
+const firstWord = (s) => String(s || '').trim().split(/\s+/)[0] || '';
+const PARTICLE = /^(آل|ال|أبو|ابو|بن|بنت|عبد)$/;
+/** Married in (no parents), «حسن كابلي» in the family-name field: a father named after its first word is added. */
+const REST_OF_NAME = [G.person('p4uhuquy'), ...people].find((p) => p && knownName(p) && !G.birthUnion(p.id)
+  && String(p.surname?.ar || '').trim().split(/\s+/).length >= 2 && !PARTICLE.test(firstWord(p.surname.ar)) && !p.surname?.en)?.id;
+/** A father with exactly one wife (and children), whose own father is recorded: offered by «هل الأب أحد هؤلاء؟». */
+const oneWifeFather = (p) => p && p.gender === 'm' && knownName(p) && G.spouses(p.id).length === 1 && G.children(p.id).length && knownName(G.father(p.id)) && !!familyName(G, p.id, 'ar');
+const ONE_WIFE = [G.person('pgrp61y2'), ...people].find(oneWifeFather)?.id;
+const MANY_WIVES = people.find((p) => p.gender === 'm' && knownName(p) && G.spouses(p.id).filter((s) => s.person.gender === 'f').length >= 2 && knownName(G.father(p.id)) && !!familyName(G, p.id, 'ar') && p.id !== ONE_WIFE)?.id;
+/** Unmarried living men outside both fathers' lines (each gets a new wife). */
+const outside = (p) => [ONE_WIFE, MANY_WIVES].every((x) => x !== p.id && !G.isAncestor(x, p.id) && !G.isAncestor(p.id, x));
+const GROOMS = people.filter((p) => p.gender === 'm' && knownName(p) && !p.deceased && !G.spouses(p.id).length && G.father(p.id) && outside(p)
+  && ![WIZ_SELF, BATCH_HUSBAND, BATCH_SIB].includes(p.id)).map((p) => p.id);
+/** A parent of one daughter only, in a group with a heading («ابنة واحدة»). */
+const ONE_DAUGHTER = people.find((p) => G.unionsOf(p.id).some((u) => {
+  const kids = G.childrenOfUnion(u.id);
+  return kids.length === 1 && kids[0].gender === 'f' && (u.partners || []).some((x) => x !== p.id && G.person(x));
+}))?.id;
+
+flow('batch-add follow-ups: father from the tree + his wife; the family-name trim note; «هل هي إحداهن؟»; tree spelling of a family name (owner, ar, 390px)', async (browser) => {
+  const W = 'batch-followups';
+  if (!check(REST_OF_NAME && ONE_WIFE && MANY_WIVES && GROOMS.length >= 2 && ONE_DAUGHTER, W, 'could not pick the test people')) return;
+  const owner = JSON.stringify({ v: 1, token: FAKE_TOKEN, login: 'gtsgate', at: new Date().toISOString() });
+  const context = await newContext(browser, { lang: 'ar', width: 390, height: 844, storage: { 'gft.owner.v1': owner } });
+  const gh = await fakeGitHubFor(context);
+  const page = await context.newPage();
+  const problems = watch(page);
+  const remote = () => normalizeData(JSON.parse(gh.file('data/family.json')));
+  const entry = (i) => page.locator('dialog.modal[open] .dlg-entry').nth(i);
+  const waitSaved = async (n) => {
+    for (let i = 0; i < 150 && gh.commitsOf().length - 1 < n; i++) await page.waitForTimeout(100);
+    await page.waitForFunction(() => globalThis.__gft.saving.length === 0, null, { timeout: 15000 }).catch(() => {});
+    await settle(page);
+  };
+  /** Save; «Is it one of these?» → its title must agree with the gender, then «No, add a new person». */
+  const save = async (gender) => {
+    await primaryAction(page).click();
+    for (let i = 0; i < 6; i++) {
+      await page.waitForFunction(() => !document.querySelector('dialog.modal[open]') || !!document.querySelector('dialog.modal[open] .dlg-dupes')
+        || !!document.querySelector('dialog.modal[open] .dlg-issues:not([hidden])'), null, { timeout: 5000 });
+      if (!(await page.locator('dialog.modal[open]').count())) return;
+      if (await page.locator('dialog.modal[open] .dlg-dupes').count()) {
+        const title = await page.locator('dialog.modal[open] .modal-title').innerText();
+        check(title === (gender === 'f' ? 'هل هي إحداهن؟' : 'هل هو أحد هؤلاء؟'), W, `«Is it one of these?» title for ${gender}: ${title}`);
+        await page.locator('dialog.modal[open] .dlg-dupes-no button').click();
+        await page.waitForTimeout(150);
+        continue;
+      }
+      const box = page.locator('dialog.modal[open] .dlg-issues:not([hidden])').first();
+      if (!check(await box.evaluate((el) => el.classList.contains('notice-warning')), W, `the dialog shows a problem: ${await box.innerText()}`)) return;
+      await primaryAction(page).click();
+      await page.waitForTimeout(150);
+    }
+  };
+  const openAdd = async (pid, tile) => {
+    await load(page, `#/p/${pid}`);
+    await page.click('.person-btn-add');
+    await modalOpen(page);
+    await page.click(`dialog.modal[open] .dlg-tile-${tile}`);
+    await page.waitForSelector(`dialog.dlg-add-${tile}[open]`);
+    if (tile === 'spouse') { await page.click('dialog.modal[open] .dlg-new-person'); await page.waitForTimeout(200); }
+  };
+  let commits = 0;
+
+  // (a) A father for a married-in woman whose family-name field holds «حسن كابلي» → one commit, her surname trimmed.
+  const R = G.person(REST_OF_NAME);
+  const fatherName = firstWord(R.surname.ar);
+  const rest = R.surname.ar.trim().split(/\s+/).slice(1).join(' ');
+  await openAdd(REST_OF_NAME, 'parent');
+  await entry(0).locator('input.form-input-ar[id$="-name"]').fill(fatherName);
+  await entry(0).locator('label:has(input[type="radio"][value="m"])').first().click();
+  await page.waitForTimeout(500);
+  const note = page.locator('dialog.modal[open] .dlg-name-note');
+  check(await note.isVisible(), W, 'no family-name trim note for a father named like the start of her family name');
+  check((await note.innerText()).includes(`يُحذف «${fatherName}» من اسم العائلة فيصير «${rest}»، ويبقى الاسم: ${personName(R, 'ar')} ${fatherName} ${rest}`), W, `note: ${await note.innerText()}`);
+  await shot(page, 'followup-1-name-note');
+  await save('m');
+  await waitSaved(++commits);
+  check(gh.commitsOf().length - 1 === commits, W, `${gh.commitsOf().length - 1} commits, expected ${commits}`);
+  let after = remote();
+  let ga = buildGraph(after);
+  check(after.people[REST_OF_NAME].surname?.ar === rest, W, `surname after a father was added: ${JSON.stringify(after.people[REST_OF_NAME].surname)}`);
+  check(ga.father(REST_OF_NAME)?.name?.ar === fatherName && lineageName(ga, REST_OF_NAME, 'ar') === `${personName(R, 'ar')} ${fatherName} ${rest}`, W, `lineage name ${lineageName(ga, REST_OF_NAME, 'ar')}`);
+
+  // (b) A wife whose father is picked from the tree; he has one wife → she is the mother by default.
+  const F1 = G.person(ONE_WIFE);
+  const wife1 = G.spouses(ONE_WIFE)[0].person;
+  await openAdd(GROOMS[0], 'spouse');
+  await entry(0).locator('input.form-input-ar[id$="-name"]').fill('سلمى');
+  await entry(0).locator('label:has(input[type="radio"][value="f"])').first().click();
+  await entry(0).locator('.form-lineage-add').click();
+  await entry(0).locator('.form-lineage input.form-input-ar[id$="-lfather"]').fill(F1.name.ar);
+  await entry(0).locator('.form-lineage input.form-input-ar[id$="-lgrand"]').fill(G.father(ONE_WIFE).name.ar);
+  await entry(0).locator('.form-lineage input.form-input-ar[id$="-surname"]').fill(familyName(G, ONE_WIFE, 'ar'));
+  await page.waitForTimeout(700);
+  const offer = entry(0).locator('.form-lineage-match .dlg-dupe', { has: page.locator(`a[href="#/p/${ONE_WIFE}"]`) });
+  if (check(await offer.count() === 1, W, 'the father is not offered by «هل الأب أحد هؤلاء؟»')) {
+    await offer.locator('.dlg-dupe-yes').click();
+    await page.waitForTimeout(200);
+    const mother = entry(0).locator('.form-lineage-mother');
+    check(await mother.isVisible(), W, 'no mother choice under the chosen father');
+    check(await mother.locator(`input[type="radio"][value="${wife1.id}"]`).isChecked(), W, 'his only wife is not chosen as the mother');
+    check((await mother.innerText()).includes('أمّ أخرى أو غير مذكورة'), W, 'no way to choose another / unknown mother');
+    await shot(page, 'followup-2-one-wife');
+    await save('f');
+    await waitSaved(++commits);
+    after = remote();
+    ga = buildGraph(after);
+    const salma = Object.values(after.people).find((x) => x.name?.ar === 'سلمى' && ga.spouses(x.id).some((s) => s.person.id === GROOMS[0]));
+    check(!!salma && ga.father(salma.id)?.id === ONE_WIFE && ga.mother(salma.id)?.id === wife1.id, W, `the new wife's parents: ${salma ? [ga.father(salma.id)?.id, ga.mother(salma.id)?.id] : 'not saved'}`);
+    check(!!salma && ga.birthUnion(salma.id)?.id === G.birthUnion(G.children(ONE_WIFE)[0].id)?.id, W, 'she is not with the couple\'s own children');
+  }
+
+  // (c) A father with several wives: «من هي الأم؟» must be answered.
+  const F2 = G.person(MANY_WIVES);
+  const wives2 = G.spouses(MANY_WIVES).map((s) => s.person).filter((p) => p.gender === 'f');
+  await openAdd(GROOMS[1], 'spouse');
+  await entry(0).locator('input.form-input-ar[id$="-name"]').fill('دعاء');
+  await entry(0).locator('label:has(input[type="radio"][value="f"])').first().click();
+  await entry(0).locator('.form-lineage-add').click();
+  await entry(0).locator('.form-lineage input.form-input-ar[id$="-lfather"]').fill(F2.name.ar);
+  await entry(0).locator('.form-lineage input.form-input-ar[id$="-lgrand"]').fill(G.father(MANY_WIVES).name.ar);
+  await page.waitForTimeout(700);
+  const offer2 = entry(0).locator('.form-lineage-match .dlg-dupe', { has: page.locator(`a[href="#/p/${MANY_WIVES}"]`) });
+  if (check(await offer2.count() === 1, W, 'the father with several wives is not offered')) {
+    await offer2.locator('.dlg-dupe-yes').click();
+    await page.waitForTimeout(200);
+    const mother = entry(0).locator('.form-lineage-mother');
+    check((await mother.locator('legend').innerText()) === 'من هي الأم؟', W, 'no «من هي الأم؟» for several wives');
+    check(await mother.locator('input[type="radio"]').count() === wives2.length + 1, W, 'his wives + «غير مذكورة» are not all offered');
+    check(await mother.locator('input[type="radio"]:checked').count() === 0, W, 'a mother is chosen before asking');
+    await primaryAction(page).click();
+    await page.waitForTimeout(300);
+    check(await page.locator('dialog.modal[open]').count() === 1 && (await mother.locator('.field-error').innerText()).includes('يُرجى اختيار الأم'), W, 'saved without choosing the mother');
+    await shot(page, 'followup-3-which-mother');
+    await mother.locator(`label:has(input[value="${wives2[1].id}"])`).click();
+    await save('f');
+    await waitSaved(++commits);
+    after = remote();
+    ga = buildGraph(after);
+    const duaa = Object.values(after.people).find((x) => x.name?.ar === 'دعاء' && ga.spouses(x.id).some((s) => s.person.id === GROOMS[1]));
+    check(!!duaa && ga.father(duaa.id)?.id === MANY_WIVES && ga.mother(duaa.id)?.id === wives2[1].id, W, 'the chosen mother was not used');
+  }
+  check(gh.commitsOf().length - 1 === commits, W, `${gh.commitsOf().length - 1} commits, expected ${commits} (one per save)`);
+
+  // (d) A family name typed for a new person takes the English spelling the tree already uses.
+  const spelled = people.find((p) => p.surname?.ar && p.surname?.en && p.surname.en !== transliterate(p.surname.ar, { kind: 'surname' }));
+  if (spelled) {
+    await openAdd(GROOMS[1], 'spouse');
+    await entry(0).locator('input.form-input-ar[id$="-name"]').fill('نوال');
+  await entry(0).locator('label:has(input[type="radio"][value="f"])').first().click();
+    await entry(0).locator('.form-lineage-add').click();
+    await entry(0).locator('.form-lineage input.form-input-ar[id$="-surname"]').fill(spelled.surname.ar);
+    check(await entry(0).locator('.form-lineage input.form-input-en[id$="-surname-en"]').inputValue() === spelled.surname.en, W, `«${spelled.surname.ar}» not spelled ${spelled.surname.en}`);
+    await page.keyboard.press('Escape');
+    await modalClosed(page);
+  }
+
+  // (e) «ابنة واحدة» for a group whose only child is a daughter
+  await load(page, `#/p/${ONE_DAUGHTER}`);
+  check((await page.locator('.person-group-head').allInnerTexts()).some((x) => x.includes('ابنة واحدة')), W, 'no «ابنة واحدة» for a group with one daughter');
+  problemsOf(W, problems);
+  await context.close();
+});
+
+flow('wizard follow-ups: «ريم» of خالد القحطاني is not offered ريما; the family-name trim note on the father row; «إضافة أخ أو أخت آخر» (ar, 390px)', async (browser) => {
+  const W = 'wizard-followups';
+  if (!check(REST_OF_NAME, W, 'could not pick the test people')) return;
+  const context = await newContext(browser, { lang: 'ar', width: 390, height: 844 });
+  const page = await context.newPage();
+  const problems = watch(page);
+  const pickSelf = async (id) => {
+    await load(page, '#/add-family');
+    await page.locator('.wiz-tiles .wiz-tile').nth(0).click(); // "I am in the tree"
+    await page.fill('.picker-input', lineageName(G, id, 'ar'));
+    await page.waitForSelector('.picker-option');
+    await page.locator('.picker-option').first().click();
+    await page.waitForSelector('.wiz-step-spouses');
+    check((await page.locator('.wiz-focus-name').innerText()).trim() === lineageName(G, id, 'ar'), W, `the wizard is not about ${lineageName(G, id, 'ar')}`);
+  };
+
+  // (a) The duplicate check reads the lineage: a «ريم» (any woman named like a wife already in the tree) of another
+  // father and family is not offered that wife.
+  const rimaLike = people.find((p) => p.gender === 'f' && knownName(p) && G.father(p.id) && knownName(G.father(p.id)) && G.father(p.id).name.ar !== 'خالد'
+    && familyName(G, p.id, 'ar') && familyName(G, p.id, 'ar') !== 'القحطاني');
+  await pickSelf(WIZ_SELF);
+  const row = page.locator('.wiz-step-spouses .wiz-row').last();
+  await row.locator('.wiz-ar').first().fill(rimaLike.name.ar);
+  await page.waitForTimeout(500);
+  const listed = () => row.locator(`.wiz-dup a[href="#/p/${rimaLike.id}"]`).count();
+  if (check(await listed() === 1, W, `${rimaLike.name.ar} is not offered for the typed first name alone`)) {
+    check((await row.locator('.wiz-dup-title').innerText()) === 'هل هي إحداهن؟', W, `wizard «Is it one of these?» for a wife: ${await row.locator('.wiz-dup-title').innerText()}`);
+    await row.locator('.wiz-dup').scrollIntoViewIfNeeded();
+    await shot(page, 'followup-4a-wizard-dup-title');
+  }
+  await row.locator('.wiz-lin-add').click();
+  await row.locator('.wiz-lin-father .wiz-ar').fill('خالد');
+  await row.locator('.wiz-lin-family .wiz-ar').fill('القحطاني');
+  await page.waitForTimeout(500);
+  check(await listed() === 0, W, `${lineageName(G, rimaLike.id, 'ar')} is still offered for a «${rimaLike.name.ar}» of خالد القحطاني`);
+  await row.locator('.wiz-lin-family').scrollIntoViewIfNeeded();
+  await shot(page, 'followup-4-wizard-dup');
+  // the tree's spelling of a family name
+  const spelled = people.find((p) => p.surname?.ar && p.surname?.en && p.surname.en !== transliterate(p.surname.ar, { kind: 'surname' }));
+  if (spelled) {
+    await row.locator('.wiz-lin-family .wiz-ar').fill(spelled.surname.ar);
+    check(await row.locator('.wiz-lin-family .wiz-en').inputValue() === spelled.surname.en, W, `wizard: «${spelled.surname.ar}» not spelled ${spelled.surname.en}`);
+  }
+
+  // (b) Parents step for a married-in woman: a father named like the start of her family name → the note, then the
+  // trimmed surname in the same addOps.
+  await page.click('.wiz-restart');
+  const R = G.person(REST_OF_NAME);
+  const fatherName = firstWord(R.surname.ar);
+  const rest = R.surname.ar.trim().split(/\s+/).slice(1).join(' ');
+  await pickSelf(REST_OF_NAME);
+  await page.locator('.wiz-step-spouses .wiz-footer .wiz-next').click();
+  await page.waitForSelector('.wiz-step-children');
+  await page.locator('.wiz-step-children .wiz-footer .wiz-next').click();
+  await page.waitForSelector('.wiz-step-parents');
+  check((await page.locator('.wiz-siblings .wiz-another').innerText()).trim() === 'إضافة أخ أو أخت آخر', W, `siblings button: ${await page.locator('.wiz-siblings .wiz-another').innerText()}`);
+  const fatherRow = page.locator('.wiz-parents .wiz-row-parent').first();
+  await fatherRow.locator('.wiz-ar').first().fill(fatherName);
+  await page.waitForTimeout(400);
+  const note = fatherRow.locator('.wiz-row-note');
+  check(await note.isVisible() && (await note.innerText()).includes(`يُحذف «${fatherName}» من اسم العائلة فيصير «${rest}»، ويبقى الاسم: ${personName(R, 'ar')} ${fatherName} ${rest}`), W, `wizard note: ${await note.innerText().catch(() => '')}`);
+  await note.scrollIntoViewIfNeeded();
+  await shot(page, 'followup-5-wizard-note');
+  await page.locator('.wiz-step-parents .wiz-footer .wiz-next').click();
+  await page.waitForSelector('.wiz-step-review');
+  const ops = await draftOps(page);
+  const edit = ops.find((o) => o.op === 'edit-person' && o.id === REST_OF_NAME);
+  check(!!edit && edit.set['surname.ar'] === rest, W, `no trimmed surname in the wizard's ops: ${JSON.stringify(ops).slice(0, 300)}`);
+  const r = applyProposal(DATA, { ...newProposal(), ops }, { mode: 'preview', now: new Date().toISOString() });
+  check(r.ok && lineageName(buildGraph(r.data), REST_OF_NAME, 'ar') === `${personName(R, 'ar')} ${fatherName} ${rest}`, W, 'the wizard\'s draft does not give the trimmed name');
+  problemsOf(W, problems);
+  await context.close();
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// Milk kinship (الرضاع): ريما عدنان الفواز nursed خالد العقيل; علي عصام عالم is his milk father (the real data).
+const RIMA = 'psy6unmh';
+const ALI_ALAM = 'pgrp61y2';
+const KHALID = people.find((p) => p.name?.ar === 'خالد' && (p.ties || []).some((t) => t.person === RIMA))?.id;
+const RAYYAN = G.children(RIMA).find((c) => c.name?.ar === 'الريان')?.id;
+const ALIYA = [...G.siblings(ALI_ALAM).full, ...G.siblings(ALI_ALAM).unspecified].find((x) => x.gender === 'f')?.id;
+/** A distant cousin of علي (6+ steps; not ريما's blood relative), findable by a unique lineage name: her new milk child. */
+const farFromAli = (p) => { const r = findRelationship(G, p.id, ALI_ALAM); return r.type !== 'blood' || r.up + r.down >= 6; };
+const MILK_KID = people.find((p) => knownName(p) && !p.deceased && p.gender === 'm' && G.father(p.id) && G.mother(p.id) && !(p.ties || []).length
+  && ![WIZ_FATHER, DLG_PERSON, BATCH_SIB, BATCH_HUSBAND, WIZ_SELF, ONE_WIFE, MANY_WIVES, KHALID, ...GROOMS].includes(p.id)
+  && findRelationship(G, p.id, RIMA).type !== 'blood' && farFromAli(p)
+  && people.filter((q) => lineageName(G, q.id, 'ar') === lineageName(G, p.id, 'ar')).length === 1)?.id;
+if (!KHALID || !RAYYAN || !MILK_KID || !ALIYA) throw new Error('could not pick the milk-kinship test people');
+
+flow('milk ties «الرضاع» (owner, ar, 390px + 1280px): from ريما\'s page an existing child + a new one with علي as milk father → ONE commit; labels; removal → one commit; child mode; link existing; visitor draft', async (browser) => {
+  const W = 'milk';
+  const owner = JSON.stringify({ v: 1, token: FAKE_TOKEN, login: 'gtsgate', at: new Date().toISOString() });
+  const context = await newContext(browser, { lang: 'ar', width: 390, height: 844, storage: { 'gft.owner.v1': owner } });
+  const gh = await fakeGitHubFor(context);
+  const page = await context.newPage();
+  const problems = watch(page);
+  const remote = () => normalizeData(JSON.parse(gh.file('data/family.json')));
+  const waitSaved = async (n) => {
+    for (let i = 0; i < 150 && gh.commitsOf().length - 1 < n; i++) await page.waitForTimeout(100);
+    await page.waitForFunction(() => globalThis.__gft.saving.length === 0, null, { timeout: 15000 }).catch(() => {});
+    await settle(page);
+  };
+  const wide = async (name, before = null) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.waitForTimeout(250);
+    if (before) { await before(); await page.waitForTimeout(150); }
+    await shot(page, `${name}-1280`);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(250);
+  };
+  const kidName = personName(G.person(MILK_KID), 'ar');
+  const milkTies = (d, id) => (d.people[id]?.ties || []).filter((x) => x.type === 'milk-child-of').map((x) => x.person);
+
+  // (a) ريما's page → More options → «الرضاع»: the bond already recorded (خالد) and the choice of what to record
+  await load(page, `#/p/${RIMA}`);
+  check(await page.locator('.owner-pill').count() === 1, W, 'not in owner mode');
+  check((await page.locator('.person-sec-ties').innerText().catch(() => '')).includes('الأبناء من الرضاع'), W, 'ريما\'s page has no «الأبناء من الرضاع» group');
+  // milk relatives are named with their father and family («خالد عبدالله العقيل»), not by the first name alone
+  const khalidFull = lineageName(G, KHALID, 'ar', { depth: 2 });
+  check((await page.locator('.person-sec-ties .chip-person').allInnerTexts()).some((x) => x.includes(khalidFull)), W, `the milk chip does not read «${khalidFull}»`);
+  await moreOption(page, 'الرضاع');
+  await page.waitForSelector('dialog.dlg-milk[open]');
+  const dlg = page.locator('dialog.dlg-milk[open]');
+  check((await dlg.locator('.dlg-milk-recorded').innerText()).includes(personName(G.person(KHALID), 'ar')), W, 'the recorded bond with خالد is not listed');
+  check((await dlg.innerText()).includes('سجلّ عائلي وليس فتوى'), W, 'no disclaimer');
+  await pickRadio(page, 'mother');
+  check((await dlg.locator('.dlg-milk-children legend').innerText()).includes('من الذي رضع من'), W, 'no «من الذي رضع من …؟» legend');
+  // an existing child from another family
+  await dlg.locator('.dlg-milk-add input.picker-input').fill(lineageName(G, MILK_KID, 'ar'));
+  await page.waitForSelector('dialog.dlg-milk[open] .picker-option');
+  await dlg.locator('.picker-option').first().click();
+  await page.waitForTimeout(200);
+  check((await dlg.locator('.dlg-milk-row').first().innerText()).includes(kidName), W, `the chosen child is not ${kidName}`);
+  check(await page.evaluate(() => !!document.activeElement?.matches?.('select.dlg-milk-father-select')), W, `focus after picking a child: ${await page.evaluate(() => document.activeElement?.tagName)}`);
+  check(await dlg.locator('.dlg-milk-row').first().locator('select.dlg-milk-father-select').inputValue() === ALI_ALAM, W, 'her only husband علي is not the milk father by default');
+  // + a child not in the tree yet
+  await dlg.locator('.dlg-milk-another').click();
+  await dlg.locator('.dlg-milk-new').click();
+  await page.waitForTimeout(200);
+  const fresh = dlg.locator('.dlg-milk-row.is-new');
+  await fresh.locator('input.form-input-ar[id$="-name"]').fill('سلمان');
+  await fresh.locator('label:has(input[type="radio"][value="m"])').first().click();
+  // a nursling from another family keeps his lineage: the «+» father and family name (no «يأتيان من الشجرة» hint)
+  check(!(await fresh.innerText()).includes('من الشجرة تلقائياً'), W, 'the new milk child\'s form says the father\'s name comes from the tree');
+  await fresh.locator('.form-lineage-add').click();
+  await fresh.locator('.form-lineage input.form-input-ar[id$="-lfather"]').fill('مشعل');
+  await fresh.locator('.form-lineage input.form-input-ar[id$="-surname"]').fill('العتيبي');
+  await dlg.locator('.dlg-milk-note input').fill('أرضعتهما في سنتهما الأولى');
+  await page.waitForTimeout(400);
+  const prev = await dlg.locator('.dlg-milk-preview').innerText();
+  check(prev.includes(`${kidName} ابنٌ لـ`) && prev.includes('من الرضاع') && prev.includes('دان'), W, `preview: ${prev}`);
+  const scrollTo = (sel, block = 'start') => dlg.locator(sel).first().evaluate((el, b) => el.scrollIntoView({ block: b }), block);
+  await dlg.locator('.modal-body').evaluate((el) => { el.scrollTop = 0; });
+  await page.waitForTimeout(150);
+  await shot(page, 'milk-1a-mother-top');
+  await scrollTo('.dlg-milk-children');
+  await page.waitForTimeout(150);
+  await shot(page, 'milk-1-mother-2-children');
+  await scrollTo('.dlg-milk-preview', 'end');
+  await page.waitForTimeout(150);
+  await shot(page, 'milk-1c-mother-preview');
+  await wide('milk-1-mother-2-children', () => scrollTo('.dlg-milk-mode'));
+  await saveBatch(page, W);
+  await waitSaved(1);
+  check(gh.commitsOf().length - 1 === 1, W, `${gh.commitsOf().length - 1} commits for one save of two milk children, expected 1`);
+  check(JSON.stringify([...gh.commitsOf()[0].files].sort()) === JSON.stringify(['data/changelog.json', 'data/family.json']), W, `the commit changed ${gh.commitsOf()[0].files}`);
+  let after = remote();
+  check(JSON.stringify(milkTies(after, MILK_KID)) === JSON.stringify([RIMA, ALI_ALAM]), W, `ties of ${MILK_KID}: ${JSON.stringify(after.people[MILK_KID].ties)}`);
+  check(after.people[MILK_KID].ties[0]?.note?.ar === 'أرضعتهما في سنتهما الأولى', W, 'the note is not on the mother\'s tie');
+  const salman = Object.values(after.people).find((x) => x.name?.ar === 'سلمان' && JSON.stringify(milkTies(after, x.id)) === JSON.stringify([RIMA, ALI_ALAM]));
+  check(!!salman, W, 'the new milk child سلمان is not committed with ties to ريما and علي');
+  let ga = buildGraph(after);
+  check(ga.father(salman?.id)?.name?.ar === 'مشعل' && after.people[salman?.id]?.surname?.ar === 'العتيبي' && ga.father(salman?.id)?.surname?.ar === 'العتيبي', W, `the new milk child's lineage: ${salman ? lineageName(ga, salman.id, 'ar') : 'not saved'}`);
+  check(ga.birthUnion(MILK_KID)?.id === G.birthUnion(MILK_KID)?.id, W, 'a milk child lost his own parents');
+  check(!ga.children(RIMA).some((c) => c.id === MILK_KID || c.id === salman?.id) && !ga.children(ALI_ALAM).some((c) => c.id === salman?.id), W, 'a milk child became ريما\'s (or علي\'s) child');
+
+  // (a2) «هل هو أحد هؤلاء؟» for a new child: a second «خالد» → yes, it is خالد (already her milk son) → nothing to save
+  await load(page, `#/p/${RIMA}`);
+  await moreOption(page, 'الرضاع');
+  await page.waitForSelector('dialog.dlg-milk[open]');
+  await pickRadio(page, 'mother');
+  await dlg.locator('.dlg-milk-new').click();
+  await page.waitForTimeout(200);
+  await dlg.locator('.dlg-milk-row.is-new input.form-input-ar[id$="-name"]').fill('خالد');
+  await dlg.locator('.dlg-milk-row.is-new label:has(input[type="radio"][value="m"])').first().click();
+  await primaryAction(page).click();
+  await page.waitForSelector('dialog.dlg-milk[open] .dlg-dupes', { timeout: 4000 }).catch(() => {});
+  const khalidDupe = dlg.locator('.dlg-dupe', { has: page.locator(`a[href="#/p/${KHALID}"]`) });
+  if (check(await khalidDupe.count() === 1, W, 'a second «خالد» is not checked against خالد, her recorded milk son')) {
+    await shot(page, 'milk-1d-dupes');
+    await khalidDupe.locator('.dlg-dupe-yes').click();
+    await page.waitForTimeout(250);
+    const info = await dlg.locator('.dlg-issues:not([hidden])').first().innerText().catch(() => '');
+    check(info.includes('الصلة مسجّلة من قبل'), W, `after «نعم، ربطهما» on a recorded bond: ${info}`);
+  }
+  await page.keyboard.press('Escape');
+  await modalClosed(page);
+  check(gh.commitsOf().length - 1 === 1, W, 'the duplicate milk child was committed');
+
+  // (a3) the add-child dialog's «ابن أو ابنة من الرضاع» takes what was typed there along
+  await page.click('.person-btn-add');
+  await modalOpen(page);
+  await page.click('dialog.modal[open] .dlg-tile-child');
+  await page.waitForSelector('dialog.dlg-add-child[open]');
+  await page.locator('dialog.modal[open] .dlg-entry input.form-input-ar[id$="-name"]').first().fill('سلمى');
+  await page.locator('dialog.modal[open] .dlg-entry label:has(input[type="radio"][value="f"])').first().click();
+  await page.locator('dialog.modal[open] details.dlg-kind-wrap summary').click();
+  await page.locator('dialog.modal[open] .dlg-kind-milk').click();
+  await page.waitForSelector('dialog.dlg-milk[open]');
+  const carried = dlg.locator('.dlg-milk-row.is-new');
+  check(await carried.count() === 1 && await carried.locator('input.form-input-ar[id$="-name"]').inputValue() === 'سلمى'
+    && await carried.locator('input[type="radio"][value="f"]').first().isChecked(), W, 'the child typed in the add-child dialog is not carried into «الرضاع»');
+  await page.keyboard.press('Escape');
+  await modalClosed(page);
+
+  // (b) the child's page: «الأم من الرضاع» / «الأب من الرضاع», milk siblings through ريما
+  await load(page, `#/p/${MILK_KID}`);
+  const ties = page.locator('.person-sec-ties');
+  const tiesText = await ties.innerText().catch(() => '');
+  check(tiesText.includes('الأم من الرضاع') && tiesText.includes('الأب من الرضاع'), W, `ties section: ${tiesText}`);
+  check(tiesText.includes('الإخوة والأخوات من الرضاع') && tiesText.includes('عن طريق') && tiesText.includes('الريان') && tiesText.includes('سلمان'), W, `milk siblings: ${tiesText}`);
+  await ties.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(150);
+  await shot(page, 'milk-2-person-ties');
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await ties.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(250);
+  await shot(page, 'milk-2-person-ties-1280');
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  // (c) the relationship view: علياء (علي's sister) is his milk aunt; الريان → خالد: milk brother
+  await go(page, `#/relationship/${MILK_KID}/${RIMA}`);
+  const head0 = await page.locator('.rel-headline').innerText().catch(() => '');
+  check(/أم .+ من الرضاع/.test(head0), W, `${MILK_KID} → ريما: ${head0}`);
+  check(await page.locator('.rel-result-milk .rel-milk-note').count() === 1, W, 'no «صلة من الرضاع، لا تُغيّر النسب.» note');
+  // علياء (علي's sister): his milk aunt — the label, or «وهي أيضاً …» under a distant blood relation
+  await go(page, `#/relationship/${MILK_KID}/${ALIYA}`);
+  const res = await page.locator('.rel-result').innerText().catch(() => '');
+  check(/عمّة .+ من الرضاع/.test(res), W, `${MILK_KID} → علياء: ${res}`);
+  await go(page, `#/relationship/${RAYYAN}/${KHALID}`);
+  const head2 = await page.locator('.rel-headline').innerText().catch(() => '');
+  check(head2.includes('أخو الريان من الرضاع'), W, `الريان → خالد: ${head2}`);
+  check((await page.locator('.rel-chain').innerText().catch(() => '')).includes('ابن من الرضاع'), W, 'the chain has no «ابن من الرضاع» step');
+  await page.locator('.rel-result').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  await page.waitForTimeout(150);
+  await shot(page, 'milk-3-relationship');
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await wide('milk-3-relationship');
+
+  // (d) the chart: never drawn as parentage; a small heart on ريما's card, a line in her popover
+  await go(page, `#/tree/${ALI_ALAM}?view=chart`);
+  await page.waitForSelector('.tree-card', { timeout: 8000 }).catch(() => {});
+  check(await page.locator(`.tree-card[data-pid="${MILK_KID}"]`).count() === 0 && await page.locator(`.tree-card[data-pid="${salman?.id}"]`).count() === 0, W, 'a milk child is drawn in the chart');
+  const rimaCard = page.locator(`.tree-card[data-pid="${RIMA}"]`).first();
+  if (await rimaCard.count()) {
+    check(await rimaCard.locator('.badge-milk').count() === 1, W, 'no milk badge on ريما\'s card');
+    await rimaCard.click();
+    await page.waitForSelector('.tree-pop', { timeout: 3000 }).catch(() => {});
+    check((await page.locator('.tree-pop-milk').innerText().catch(() => '')).includes('من الرضاع'), W, 'no «من الرضاع:» line in ريما\'s popover');
+    await page.waitForTimeout(500); // the popover's fade-in
+    await shot(page, 'milk-4-tree-popover');
+  } else check(false, W, 'ريما has no card in علي\'s chart');
+
+  // (e) removal: one bond, the pair (ريما and علي) together, a reason → one commit
+  await load(page, `#/p/${RIMA}`);
+  await moreOption(page, 'الرضاع');
+  await page.waitForSelector('dialog.dlg-milk[open]');
+  await dlg.locator('.dlg-milk-rec', { hasText: kidName }).locator('.dlg-milk-rec-remove').click();
+  await page.waitForTimeout(200);
+  check((await dlg.locator('.modal-title').innerText()) === 'إزالة رابطة الرضاع', W, 'no «إزالة رابطة الرضاع» panel');
+  check((await dlg.locator('.dlg-lead').first().innerText()).includes('وزوجها'), W, 'the removal does not name her husband');
+  const reasons = await dlg.locator('select option').allInnerTexts();
+  check(reasons.includes('سُجّلت عن طريق الخطأ') && !reasons.some((x) => x.includes('الشخص')), W, `removal reasons: ${reasons}`);
+  await dlg.locator('.modal-actions .dlg-back').click();
+  await page.waitForTimeout(200);
+  check(await page.evaluate(() => !!document.activeElement?.classList?.contains('dlg-milk-rec-remove')), W, 'focus after «رجوع» is not on the bond\'s «إزالة»');
+  await dlg.locator('.dlg-milk-rec', { hasText: kidName }).locator('.dlg-milk-rec-remove').click();
+  await page.waitForTimeout(200);
+  await dlg.locator('select').selectOption('entered-by-mistake');
+  await shot(page, 'milk-5-remove');
+  await dlg.locator('.modal-actions .btn-danger').click();
+  await modalClosed(page);
+  await waitSaved(2);
+  check(gh.commitsOf().length - 1 === 2, W, `${gh.commitsOf().length - 1} commits after the removal, expected 2`);
+  after = remote();
+  check(milkTies(after, MILK_KID).length === 0 && milkTies(after, KHALID).length === 2, W, `after removal: ${JSON.stringify(after.people[MILK_KID].ties)} / خالد ${JSON.stringify(after.people[KHALID].ties)}`);
+
+  // (f) child mode: «رضع … من امرأة» — ريما from the tree, her husband علي preselected as milk father (nothing saved)
+  await load(page, `#/p/${MILK_KID}`);
+  await moreOption(page, 'الرضاع');
+  await page.waitForSelector('dialog.dlg-milk[open]');
+  check(await dlg.locator('input[type="radio"][value="child"]').count() === 1 && await dlg.locator('input[type="radio"][value="mother"]').count() === 0, W, 'a man is offered «أرضعت {name} طفلاً»');
+  check(await dlg.locator('input[type="radio"][value="father"]').count() === (G.spouses(MILK_KID).some((x) => x.person.gender === 'f') ? 1 : 0), W, '«أرضعت إحدى زوجاته طفلاً» does not follow his marriages');
+  await pickRadio(page, 'child');
+  await dlg.locator('.dlg-milk-who input.picker-input').fill('ريما عدنان');
+  await page.waitForSelector('dialog.dlg-milk[open] .picker-option');
+  await dlg.locator('.picker-option').first().click();
+  await page.waitForTimeout(250);
+  check(await dlg.locator(`.dlg-milk-father-choice input[value="${ALI_ALAM}"]`).isChecked(), W, 'علي is not preselected as milk father');
+  check(await dlg.locator('.dlg-milk-father-choice input[value="none"]').count() === 1, W, 'no «غير مذكور» choice');
+  await shot(page, 'milk-6-child-mode');
+  await wide('milk-6-child-mode');
+  await dlg.locator('.modal-actions .btn-ghost').first().click();
+  await modalClosed(page);
+
+  // (g) Link existing → «أمّ من الرضاع» opens the nursing dialog (never move-person)
+  await moreOption(page, 'ربط شخص موجود في الشجرة');
+  check(await page.locator('dialog.modal[open] input[type="radio"][value="milkMother"], dialog.modal[open] input[type="radio"][value="milkChild"]').count() === 0, W, 'the milk choices are radios (arrowing through them leaves the dialog)');
+  await page.locator('dialog.modal[open] input[type="radio"][value="sibling"]').focus();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowUp');
+  await page.waitForTimeout(200);
+  check(await page.locator('dialog.dlg-link[open]').count() === 1 && await page.locator('dialog.dlg-milk[open]').count() === 0, W, 'arrowing through «ربط شخص موجود» left the dialog');
+  await page.locator('dialog.modal[open] .dlg-link-milk-mother').click();
+  await page.waitForSelector('dialog.dlg-milk[open]', { timeout: 4000 }).catch(() => {});
+  check(await page.locator('dialog.dlg-milk[open] .dlg-milk-who').count() === 1, W, 'Link existing → «أمّ من الرضاع» did not open the nursing dialog in child mode');
+  await page.keyboard.press('Escape');
+  await modalClosed(page).catch(() => {});
+  check(gh.commitsOf().length - 1 === 2, W, 'cancelled dialogs committed something');
+  problemsOf(W, problems);
+  await context.close();
+
+  // (h) a visitor: the same save is two add-tie ops in the draft (no move-person); it applies in final mode
+  const vctx = await newContext(browser, { lang: 'ar', width: 390, height: 844 });
+  const vpage = await vctx.newPage();
+  const vproblems = watch(vpage);
+  await load(vpage, `#/p/${RIMA}`);
+  await moreOption(vpage, 'الرضاع');
+  await vpage.waitForSelector('dialog.dlg-milk[open]');
+  await pickRadio(vpage, 'mother');
+  await vpage.locator('dialog.dlg-milk[open] .dlg-milk-add input.picker-input').fill(lineageName(G, MILK_KID, 'ar'));
+  await vpage.waitForSelector('dialog.dlg-milk[open] .picker-option');
+  await vpage.locator('dialog.dlg-milk[open] .picker-option').first().click();
+  await saveBatch(vpage, W);
+  const ops = await draftOps(vpage);
+  check(JSON.stringify(ops.map((o) => [o.op, o.id, o.person])) === JSON.stringify([['add-tie', MILK_KID, RIMA], ['add-tie', MILK_KID, ALI_ALAM]]), W, `visitor draft ops: ${JSON.stringify(ops)}`);
+  const vres = applyProposal(DATA, { ...newProposal(), ops }, { mode: 'final', now: new Date().toISOString() });
+  check(vres.ok, W, `the visitor's milk proposal does not apply: ${JSON.stringify(vres.errors)}`);
+  check(describeProposal({ ...newProposal(), ops }, G, 'ar').lines.every((l) => l.includes('من الرضاع')), W, 'describeProposal does not say «من الرضاع»');
+  // reopened: the bond is «لم تُنشر بعد», and how to undo it is written in sight (not only in a tooltip)
+  await moreOption(vpage, 'الرضاع');
+  await vpage.waitForSelector('dialog.dlg-milk[open]');
+  const vdlg = vpage.locator('dialog.dlg-milk[open]');
+  check((await vdlg.locator('.dlg-milk-rec', { hasText: kidName }).innerText()).includes('لم تُنشر بعد'), W, 'the visitor\'s bond is not marked «لم تُنشر بعد»');
+  const pnote = vdlg.locator('.dlg-milk-pending-note');
+  check(await pnote.isVisible() && (await pnote.innerText()).includes('ينتظر الموافقة') && await pnote.locator('a[href="#/draft"]').count() === 1, W, 'no visible note on how to undo a bond not published yet');
+  await vdlg.locator('.dlg-milk-pending-note').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await shot(vpage, 'milk-7-visitor-pending');
+  await vpage.keyboard.press('Escape');
+  await modalClosed(vpage);
+  problemsOf(W, vproblems);
+  await vctx.close();
 });
 
 async function main() {

@@ -195,6 +195,13 @@ describe('describeOp: every other operation', () => {
     assert.equal(hijri, 'تعديل بيانات هدى محمد عالم: تاريخ الوفاة الهجري: 1 رمضان 1440 هـ (6 مايو 2019)؛ النبذة بالعربية: (تُمسح القيمة)');
   });
 
+  test('the family\'s note on a nursing follows the line, in its own language only', () => {
+    const op = { op: 'add-tie', id: HUDA, type: 'milk-child-of', person: KHADIJA, note: { ar: 'أرضعتها في سنتها الأولى', en: '' } };
+    assert.deepEqual(both(op, ctx), ['تسجيل هدى محمد عالم ابنةً لـ خديجة فتة من الرضاع (أرضعتها في سنتها الأولى)', 'Record Huda Muhammad Alam as milk daughter of Khadija Fatta']);
+    const en = { ...op, note: { ar: '', en: 'nursed in her first year' } };
+    assert.equal(describeOp(en, ctx, 'en'), 'Record Huda Muhammad Alam as milk daughter of Khadija Fatta (nursed in her first year)');
+  });
+
   test('the milk tie of a person of unknown gender stays neutral', () => {
     // Any person of the real data whose gender is not recorded yet (the keeper fills them in over time).
     const nobody = ctx.graph.people().find((p) => !p.gender && p.id !== KHADIJA);
@@ -346,6 +353,36 @@ describe('refNames', () => {
     // a Map works as refNames too
     const ctx = { graph: g, refNames: new Map(Object.entries(names)) };
     assert.equal(describeOp({ op: 'mark', id: 'new3', mark: 'verified' }, ctx, 'ar'), 'تأكيد صحة بيانات «سارة»');
+  });
+});
+
+describe('describeProposal: one child\'s milk / kafala bond', () => {
+  test('the milk mother and milk father of one child, recorded or removed in one save: one clear title (nobody is deleted)', () => {
+    const add = { ops: [
+      { op: 'add-tie', id: HUDA, type: 'milk-child-of', person: KHADIJA },
+      { op: 'add-tie', id: HUDA, type: 'milk-child-of', person: MUHAMMAD },
+    ] };
+    assert.equal(describeProposal(add, g, 'ar').title, 'تسجيل هدى محمد عالم ابنةً لـ خديجة فتة ومحمد أحمد عالم من الرضاع');
+    assert.equal(describeProposal(add, g, 'en').title, 'Record Huda Muhammad Alam as milk daughter of Khadija Fatta and Muhammad Ahmad Alam');
+    const remove = { ops: add.ops.map((op) => ({ ...op, op: 'remove-tie', reasonCode: 'entered-by-mistake' })) };
+    const ar = describeProposal(remove, g, 'ar').title;
+    assert.equal(ar, 'إزالة رابطة الرضاع بين هدى محمد عالم وخديجة فتة ومحمد أحمد عالم');
+    assert.doesNotMatch(ar, /حذف/);
+    assert.equal(describeProposal(remove, g, 'en').title, 'Remove the milk (nursing) tie of Huda Muhammad Alam with Khadija Fatta and Muhammad Ahmad Alam');
+    assert.equal(describeProposal(remove, g, 'ar').destructive, true);
+  });
+
+  test('anything else keeps the counted title: two children, mixed ops, mixed types', () => {
+    const two = { ops: [
+      { op: 'add-tie', id: HUDA, type: 'milk-child-of', person: KHADIJA },
+      { op: 'add-tie', id: SAMI, type: 'milk-child-of', person: KHADIJA },
+    ] };
+    assert.doesNotMatch(describeProposal(two, g, 'ar').title, /^تسجيل/);
+    const mixed = { ops: [
+      { op: 'add-tie', id: HUDA, type: 'milk-child-of', person: KHADIJA },
+      { op: 'add-tie', id: HUDA, type: 'foster-child-of', person: MUHAMMAD },
+    ] };
+    assert.doesNotMatch(describeProposal(mixed, g, 'ar').title, /^تسجيل/);
   });
 });
 

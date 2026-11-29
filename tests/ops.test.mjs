@@ -771,6 +771,62 @@ test('add-tie / remove-tie', () => {
   assertError(final(data, [{ op: 'remove-tie', id: 'p0008', type: 'milk-child-of', person: 'p0005', reasonCode: 'other' }]), 'DESTRUCTIVE_NOT_ALLOWED', 0);
 });
 
+test('milk ties: the data invariants of every result (MILK_* in the post-condition)', () => {
+  const data = fixture();
+  const milk = (id, person, extra = {}) => ({ op: 'add-tie', id, type: 'milk-child-of', person, ...extra });
+  // the child's own mother, a descendant, a person of unknown gender: errors (no op index: found on the result)
+  let e = assertError(preview(data, [milk('p0006', 'p0005')]), 'MILK_PARENT_IS_PARENT');
+  assert.deepEqual(e.params, { id: 'p0006', person: 'p0005' });
+  assert.equal(e.path, 'people.p0006.ties');
+  assertError(preview(data, [milk('p0005', 'p0008')]), 'MILK_CYCLE'); // زينب "nursed by" the boy she nursed
+  assertError(preview(data, [person({ name: { ar: 'مجهولة' }, gender: '' }, { ref: 'new1' }), milk('p0011', 'new1')]), 'MILK_PARENT_GENDER');
+  // her husband as milk father (his own son here: a co-wife nursed him) — paired, no warning; a stranger: a warning
+  let r = preview(data, [milk('p0008', 'p0003')]);
+  assertOk(r);
+  assert.equal(findIssue(r.warnings, 'MILK_FATHER_UNPAIRED'), undefined);
+  r = preview(data, [milk('p0008', 'p0010')]);
+  assertOk(r);
+  assert.deepEqual(assertWarning(r, 'MILK_FATHER_UNPAIRED').params, { id: 'p0008', person: 'p0010' });
+  // a new milk mother and the milk father in one proposal, with a note
+  r = preview(data, [
+    person({ name: { ar: 'حليمة' }, gender: 'f' }, { ref: 'new1' }),
+    milk('p0011', 'new1', { note: { ar: 'أرضعتها في سنتها الأولى' } }),
+  ]);
+  assertOk(r);
+  assert.deepEqual(r.data.people.p0011.ties, [{ type: 'milk-child-of', person: 'new1', note: { ar: 'أرضعتها في سنتها الأولى', en: '' } }]);
+});
+
+test('milk ties: gender edits of a milk parent; the pair removed in one proposal; a merge keeps both ties', () => {
+  const data = fixture();
+  data.people.p0008.ties.push({ type: 'milk-child-of', person: 'p0003' }); // زينب and her husband حسن
+  assert.deepEqual(validateData(data).warnings.filter((w) => w.code.startsWith('MILK_')), []);
+  // زينب: no gender → blocked; a gender flip of the woman who nursed (also a mother) → GENDER_FLIPS_PARENT
+  assertError(preview(data, [{ op: 'edit-person', id: 'p0005', set: { gender: '' } }]), 'MILK_PARENT_GENDER');
+  // عمر has no children: only the milk tie makes his gender edit a role change
+  const d2 = fixture();
+  d2.people.p0013.ties = [{ type: 'milk-child-of', person: 'p0004' }, { type: 'milk-child-of', person: 'p0014' }];
+  assert.equal(validateData(d2).ok, true);
+  let r = preview(d2, [{ op: 'edit-person', id: 'p0014', set: { gender: 'f' } }]);
+  assert.deepEqual(assertWarning(r, 'GENDER_FLIPS_PARENT').params, { id: 'p0014', from: 'm', to: 'f' });
+  // the pair (mother and milk father) removed together: 2 destructive ops, one proposal
+  r = final(data, [
+    { op: 'remove-tie', id: 'p0008', type: 'milk-child-of', person: 'p0005', reasonCode: 'entered-by-mistake' },
+    { op: 'remove-tie', id: 'p0008', type: 'milk-child-of', person: 'p0003', reasonCode: 'entered-by-mistake' },
+  ], { allowDestructive: true });
+  assertOk(r);
+  assert.deepEqual(r.data.people.p0008.ties, []);
+  assert.equal(findIssue(r.warnings, 'MILK_FATHER_UNPAIRED'), undefined);
+  // removing only the mother leaves an unpaired milk father: a warning
+  r = final(data, [{ op: 'remove-tie', id: 'p0008', type: 'milk-child-of', person: 'p0005', reasonCode: 'other' }], { allowDestructive: true });
+  assertOk(r);
+  assertWarning(r, 'MILK_FATHER_UNPAIRED');
+  // merging a duplicate of the nursling keeps both ties (remapped onto the kept record)
+  data.people.p0030 = { id: 'p0030', name: { ar: 'علي' }, gender: 'm' };
+  r = final(data, [{ op: 'merge-person', keep: 'p0030', remove: 'p0008', reasonCode: 'duplicate', parents: 'remove' }], { allowDestructive: true });
+  assertOk(r);
+  assert.deepEqual(r.data.people.p0030.ties.map((t) => t.person).sort(), ['p0003', 'p0005']);
+});
+
 // =========================================================================================================
 // remove / unlink / detach / restore
 
