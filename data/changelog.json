@@ -2,6 +2,39 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "i3apr75s8k",
+      "hash": "",
+      "commit": "",
+      "rev": 66,
+      "at": "2026-11-29T06:49:28.548Z",
+      "title": "Edit Umm Hussein Daghestani: living or deceased: deceased",
+      "summary": {
+        "en": [
+          "Edit Umm Hussein Daghestani: living or deceased: deceased"
+        ],
+        "ar": [
+          "تعديل بيانات أم حسين داغستاني: الحياة أو الوفاة: متوفاة"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pz687fnv"
+      ],
+      "touched": {
+        "people": [
+          "pz687fnv"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "bqju4fcow3",
       "hash": "",
       "commit": "",
