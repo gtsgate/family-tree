@@ -2,6 +2,39 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "bqju4fcow3",
+      "hash": "",
+      "commit": "",
+      "rev": 65,
+      "at": "2026-11-29T06:49:20.259Z",
+      "title": "Edit Ihsan Qandil: living or deceased: deceased",
+      "summary": {
+        "en": [
+          "Edit Ihsan Qandil: living or deceased: deceased"
+        ],
+        "ar": [
+          "تعديل بيانات إحسان قنديل: الحياة أو الوفاة: متوفاة"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "p8ot12f8"
+      ],
+      "touched": {
+        "people": [
+          "p8ot12f8"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "t97blgowu1",
       "hash": "",
       "commit": "",

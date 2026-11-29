@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 64,
-    "updatedAt": "2026-11-29T06:43:33.973Z"
+    "revision": 65,
+    "updatedAt": "2026-11-29T06:49:20.259Z"
   },
   "people": {
     "pg8caja6": {
@@ -1305,12 +1305,19 @@
         "ar": "قنديل"
       },
       "gender": "f",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 65,
+          "at": "2026-11-29T06:49:20.259Z",
+          "action": "edit-person"
         }
       ]
     },
