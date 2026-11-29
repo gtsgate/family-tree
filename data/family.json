@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 72,
-    "updatedAt": "2026-11-29T07:03:52.518Z"
+    "revision": 73,
+    "updatedAt": "2026-11-29T07:04:06.977Z"
   },
   "people": {
     "pg8caja6": {
@@ -4906,7 +4906,8 @@
         "ar": "هشام"
       },
       "surname": {
-        "ar": "الريس"
+        "ar": "الريس",
+        "en": "Al-Rayess"
       },
       "gender": "m",
       "deceased": true,
@@ -4933,6 +4934,12 @@
           "issue": null,
           "rev": 71,
           "at": "2026-11-29T07:02:44.045Z",
+          "action": "edit-person"
+        },
+        {
+          "issue": null,
+          "rev": 73,
+          "at": "2026-11-29T07:04:06.977Z",
           "action": "edit-person"
         }
       ]

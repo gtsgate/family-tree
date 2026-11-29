@@ -2,6 +2,39 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "2rkpwtpa2o",
+      "hash": "",
+      "commit": "",
+      "rev": 73,
+      "at": "2026-11-29T07:04:06.977Z",
+      "title": "Edit Hisham Ahmad Sidqi Al-Rayyis: English family name: “Al-Rayess”",
+      "summary": {
+        "en": [
+          "Edit Hisham Ahmad Sidqi Al-Rayyis: English family name: “Al-Rayess”"
+        ],
+        "ar": [
+          "تعديل بيانات هشام أحمد صدقي الريس: اسم العائلة بالإنجليزية: «Al-Rayess»"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "p7dwhrqs"
+      ],
+      "touched": {
+        "people": [
+          "p7dwhrqs"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "xs8rc98e4w",
       "hash": "",
       "commit": "",
