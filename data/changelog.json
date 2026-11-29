@@ -2,6 +2,39 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "xs8rc98e4w",
+      "hash": "",
+      "commit": "",
+      "rev": 72,
+      "at": "2026-11-29T07:03:52.518Z",
+      "title": "Edit Tariq Ahmad Sidqi: Arabic family name: “الريس”; English family name: “Al-Rayess”",
+      "summary": {
+        "en": [
+          "Edit Tariq Ahmad Sidqi: Arabic family name: “الريس”; English family name: “Al-Rayess”"
+        ],
+        "ar": [
+          "تعديل بيانات طارق أحمد صدقي: اسم العائلة بالعربية: «الريس»؛ اسم العائلة بالإنجليزية: «Al-Rayess»"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pn4e1y6a"
+      ],
+      "touched": {
+        "people": [
+          "pn4e1y6a"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "z9qnk33y4c",
       "hash": "",
       "commit": "",
