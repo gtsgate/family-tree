@@ -6,10 +6,11 @@
 //
 //   abstractTree(graph, { lang, home, owner }) → <section> element (call .dispose() when the view goes away)
 //     home  = config.json "home" ({hiddenTrees: [head ids], hiddenBridges: ["<husbandId>|<wifeId>"],
-//             shownBridges: ["<husbandId>|<wifeId>"]}): hidden trees and «يلتقي» captions are shown to nobody (SPEC §7.2).
-//     owner = {save(patch)} in owner mode only: small hide buttons on each tree, family name and caption, and a row
-//             listing what is hidden with «إظهار» / "Show" (patch = {hideTrees|showTrees|hideBridges|showBridges|
-//             keepBridges|unkeepBridges: [...]}, see bridgeToggle).
+//             shownBridges: ["<husbandId>|<wifeId>"], order: [head ids]}): hidden trees and «يلتقي» captions are shown
+//             to nobody; `order` sets the order of the families (SPEC §7.2, §6.1).
+//     owner = {save(patch)} in owner mode only: one low-key «تخصيص الصفحة الرئيسية» / "Customise the home page" button
+//             in the section title, which opens the panel of home-customise.js (show / hide and re-arrange every
+//             family, show / hide the «يلتقي» lines; one save = one commit). Visitors never see it.
 //
 // Which families get a drawing: only those whose male line has a CROWN (the top of the trunk has sons, so there are
 // name tags / leaves even with men only). A family that is a single line of men (every man on the trunk — typically
@@ -18,8 +19,16 @@
 // test is independent of the leaf options, so toggling "daughters" never moves a family between the two. The phone
 // family switch lists the drawn families only.
 //
-// «يلتقي» captions (marriages joining two families), at most three on the page, preferred in this order: between two
-// drawn families, then a drawn and a listed one, then two listed ones. A caption is shown when
+// Order: home.order (the keeper's, from the panel) first, then the families it does not name in their natural order
+// (graph.branches(): the family of the root person, then by size). The same order is used for the drawn trees, the
+// phone family switch (its first family is the one shown — a family a device picked on the switch is shown again only
+// until the keeper re-arranges the trees: rememberedFamily) and the names of «عائلات أخرى». Special entries of
+// home.order ("<kind>:<name>", room for the planned illustrated «شجرة السادة آل البيت») are kept in their place by
+// every save of the panel (homeOrderFor).
+//
+// «يلتقي» captions (marriages joining two families), all of those the keeper did not hide (no cap: the panel's
+// switches say exactly what the page shows), in this order: between two drawn families, then a drawn and a listed one,
+// then two listed ones, then by the families' order. A caption is shown when
 //   • it is not in home.hiddenBridges (an explicit hide always wins), and
 //   • both of its families are shown — a caption naming a family the keeper hid is hidden with it (it would name
 //     that family on the page), unless the keeper showed that caption explicitly: home.shownBridges (written by
@@ -35,10 +44,11 @@
 // Phones (≤700px): a switch shows one family at a time; tapping the tree opens a full-screen viewer (pan, pinch,
 // zoom buttons). Wider screens: tapping a leaf or tag opens a small popover (profile / show in the detailed tree).
 import { h, icon, bdi } from '../dom.js';
-import { t, register, lang as currentLang, bi } from '../i18n.js';
+import { t, register, lang as currentLang, bi, fmtNumber } from '../i18n.js';
 import { store } from '../store.js';
 import { nameOf, lineageOf, yearsOf, avatar, nameLabel, badges } from '../ui.js';
 import { personName, familyName, familyTitleOverride } from '../core/names.js';
+import { openHomeCustomise } from './home-customise.js';
 
 register({
   en: {
@@ -71,16 +81,9 @@ register({
     'ht.summary': '{tree}: {generations}, {men} and {women}. Founding grandfather: {founder}.',
     'ht.counts': '{men} · {women}',
     'ht.empty': 'The family trees will appear here once the first family is added.',
-    'ht.own.hide': 'Hide from the home page',
-    'ht.own.hideTree': 'Hide {tree} from the home page',
-    'ht.own.hideLine': 'Hide',
-    'ht.own.hideLineLabel': 'Hide this line from the home page',
-    'ht.own.hidden': 'Hidden from the home page:',
-    'ht.own.hiddenNote': 'Owner mode — only the keeper sees this',
-    'ht.own.show': 'Show',
-    'ht.own.showItem': 'Show {item} on the home page',
-    'ht.own.marriage': 'Marriage of {husband} and {wife}',
-    'ht.own.hideFamily': 'Hide {family} from the home page',
+    'ht.own.customise': 'Customise the home page',
+    'ht.own.hiddenCount': 'hidden: {n}',
+    'ht.own.allHidden': 'Every family is hidden from the home page, so visitors do not see this section.',
     'ht.others': 'Other families:',
     'ht.othersOnly': 'Families:',
   },
@@ -114,16 +117,9 @@ register({
     'ht.summary': '{tree}: {generations}، تضمّ {men} و{women}. الجدّ المؤسّس: {founder}.',
     'ht.counts': '{men} · {women}',
     'ht.empty': 'ستظهر أشجار العائلة هنا عند إضافة أول عائلة.',
-    'ht.own.hide': 'إخفاء من الصفحة الرئيسية',
-    'ht.own.hideTree': 'إخفاء {tree} من الصفحة الرئيسية',
-    'ht.own.hideLine': 'إخفاء',
-    'ht.own.hideLineLabel': 'إخفاء هذا السطر من الصفحة الرئيسية',
-    'ht.own.hidden': 'مخفيّ من الصفحة الرئيسية:',
-    'ht.own.hiddenNote': 'وضع المشرف — لا يرى هذا غير المشرف',
-    'ht.own.show': 'إظهار',
-    'ht.own.showItem': 'إظهار {item} في الصفحة الرئيسية',
-    'ht.own.marriage': 'زواج {husband} و{wife}',
-    'ht.own.hideFamily': 'إخفاء {family} من الصفحة الرئيسية',
+    'ht.own.customise': 'تخصيص الصفحة الرئيسية',
+    'ht.own.hiddenCount': 'المخفيّ: {n}',
+    'ht.own.allHidden': 'كلّ العائلات مخفيّة من الصفحة الرئيسية، فلا يرى الزوّار هذا القسم.',
     'ht.others': 'عائلات أخرى:',
     'ht.othersOnly': 'العائلات:',
   },
@@ -389,22 +385,100 @@ export function treeHiddenBy(fam, hidden) {
   return [...new Set(ids)].filter((id) => hidden.trees.has(id));
 }
 
+/** config.home.order → the keys it lists (absent / malformed = []). */
+export function homeOrder(home) {
+  const h0 = home && typeof home === 'object' && !Array.isArray(home) ? home : {};
+  return Array.isArray(h0.order) ? h0.order.filter((x) => typeof x === 'string' && x) : [];
+}
+
 /**
- * Families and captions as the home page shows them (`fams` = every family, the indexes of `bridges`):
- * → { trees:        the families the keeper did not hide (drawn or listed)
+ * The families in home-page order: those named in config.home.order first, in that order — by their head, or a man
+ * of their trunk (an older ancestor added above the founder later keeps the place) — then the others in their natural
+ * order. Unknown or stale ids are ignored. Does not change `fams`.
+ */
+export function orderFamilies(fams, home) {
+  const pos = new Map();
+  homeOrder(home).forEach((id, i) => { if (!pos.has(id)) pos.set(id, i); });
+  if (!pos.size) return fams.slice();
+  const rank = (f) => {
+    let best = Infinity;
+    for (const p of [f.head, ...(f.chain || [])]) { const i = p && pos.get(p.id); if (i !== undefined && i < best) best = i; }
+    return best;
+  };
+  return fams.map((f, i) => ({ f, r: rank(f), i })).sort((a, b) => (a.r === b.r ? a.i - b.i : a.r - b.r)).map((x) => x.f);
+}
+
+/**
+ * The order of the drawn trees as one string (`ordered` = every family in home-page order, hidden ones included, so
+ * hiding or showing a tree does not change it; re-arranging the trees does).
+ */
+export const treeOrderSig = (ordered) => ordered.filter(hasCrown).map((f) => f.head.id).join(' ');
+
+/**
+ * Phones show one tree at a time: the family a device picked on the family switch (`id`, remembered with the tree
+ * order it was picked under, `sig`) is shown again — unless the keeper has re-arranged the trees since (`current` ≠
+ * `sig`): then the keeper's first tree wins, on every device. → the remembered head id, or null.
+ */
+export function rememberedFamily(id, sig, current) {
+  return id && sig === current ? id : null;
+}
+
+/** An entry of config.home.order that names a special home-page item, not a family: "<kind>:<name>" (owner.js homeOrderItem). */
+export const isSpecialOrderItem = (x) => typeof x === 'string' && /^[a-z]{2,16}:[a-z0-9-]{1,40}$/.test(x);
+
+/**
+ * The config.home.order for a list of families as the keeper arranged them (`ids` = head ids, in the panel's order):
+ * [] when it is the natural order anyway (nothing to store). Families not saved yet (temporary ids) are left out:
+ * they follow the listed ones. `fams` = every family.
+ * `prev` = the order saved so far (homeOrder(home)): its special items ("<kind>:<name>", e.g. the planned illustrated
+ * «شجرة السادة آل البيت») are not in the panel, so they are carried over at the same place — after as many families as
+ * stood before them — whatever the keeper does with the families (a move, «الترتيب الأصلي»).
+ */
+export function homeOrderFor(fams, ids, prev = []) {
+  const byId = new Map(fams.map((f) => [f.head.id, f]));
+  const listed = ids.map((id) => byId.get(id)).filter(Boolean);
+  const out = listed.filter(canHideTree).map((f) => f.head.id);
+  // Where each special item of `prev` stands: the number of (current, saved) families named before it.
+  const famOf = new Map();
+  for (const f of listed) if (canHideTree(f)) for (const p of [f.head, ...(f.chain || [])]) if (p && !famOf.has(p.id)) famOf.set(p.id, f);
+  const seen = new Set();
+  const specials = [];
+  for (const x of Array.isArray(prev) ? prev : []) {
+    if (isSpecialOrderItem(x)) { if (!specials.some((s) => s.x === x)) specials.push({ x, at: seen.size }); } else if (famOf.has(x)) seen.add(famOf.get(x));
+  }
+  const group = (list, crown) => list.filter((f) => hasCrown(f) === crown).map((f) => f.head.id).join(' ');
+  // What the page shows is the order inside each group (drawn trees; «عائلات أخرى»): natural in both → no family needs
+  // naming — only as many as place the special items (the first families of the natural order: still the natural order).
+  const natural = fams.filter((f) => listed.includes(f));
+  const isNatural = group(listed, true) === group(natural, true) && group(listed, false) === group(natural, false);
+  const fam = isNatural ? out.slice(0, Math.max(0, ...specials.map((s) => s.at))) : out;
+  if (!specials.length) return isNatural ? [] : out;
+  const res = fam.slice();
+  // From the last to the first, so the earlier insertions do not shift the later places.
+  for (const s of specials.slice().reverse()) res.splice(Math.min(s.at, fam.length), 0, s.x);
+  return res;
+}
+
+/**
+ * Families and captions as the home page shows them (`fams` = every family, the indexes of `bridges`), in home-page
+ * order (orderFamilies):
+ * → { ordered:      every family, in home-page order
+ *     trees:        the families the keeper did not hide (drawn or listed)
  *     illustrated:  …of those, the ones with a crown: drawn as trees (and listed in the phone family switch)
  *     others:       …the ones without: named in the «عائلات أخرى» line
  *     hiddenTrees:  the families the keeper hid
- *     bridges:      the captions shown, preferred first (between two drawn families, then one, then none) — unsliced
+ *     bridges:      the captions shown, preferred first (between two drawn families, then one, then none; then by the
+ *                   families' order) — all of them, the page shows every one
  *     hiddenBridges: the captions not shown: hidden explicitly, or naming a hidden family (and not shown explicitly)
  *     withFamily:   Set of the hiddenBridges hidden only because one of their families is hidden }
  * See the header comment for the rule.
  */
 export function homeView(fams, bridges, home) {
   const hidden = homeHidden(home);
+  const ordered = orderFamilies(fams, home);
   const isHidden = (f) => treeHiddenBy(f, hidden).length > 0;
   const famHidden = new Set(fams.filter(isHidden).map((f) => f.index));
-  const trees = fams.filter((f) => !famHidden.has(f.index));
+  const trees = ordered.filter((f) => !famHidden.has(f.index));
   const drawn = new Set(trees.filter(hasCrown).map((f) => f.index));
   const withFamily = new Set();
   const shown = [];
@@ -416,14 +490,16 @@ export function homeView(fams, bridges, home) {
   }
   const rank = (b) => 2 - drawn.has(b.from) - drawn.has(b.to);
   const order = new Map(shown.map((b, i) => [b, i]));
-  const lo = (b) => Math.min(b.from, b.to);
-  const hi = (b) => Math.max(b.from, b.to);
+  const at = new Map(ordered.map((f, i) => [f.index, i]));
+  const lo = (b) => Math.min(at.get(b.from) ?? b.from, at.get(b.to) ?? b.to);
+  const hi = (b) => Math.max(at.get(b.from) ?? b.from, at.get(b.to) ?? b.to);
   shown.sort((a, b) => rank(a) - rank(b) || lo(a) - lo(b) || hi(a) - hi(b) || order.get(a) - order.get(b));
   return {
+    ordered,
     trees,
     illustrated: trees.filter(hasCrown),
     others: trees.filter((f) => !hasCrown(f)),
-    hiddenTrees: fams.filter((f) => famHidden.has(f.index)),
+    hiddenTrees: ordered.filter((f) => famHidden.has(f.index)),
     bridges: shown,
     hiddenBridges,
     withFamily,
@@ -453,8 +529,25 @@ export function bridgeToggle(b, fams, home, on) {
   return kept.length ? { hideBridges: [bridgeKey(b)], unkeepBridges: kept } : { hideBridges: [bridgeKey(b)] };
 }
 
+/**
+ * The home.shownBridges keys that do nothing now: the caption's families are both shown, so it shows anyway — but the
+ * key would quietly keep it on the page the day one of them is hidden. The customise panel drops them (unkeepBridges)
+ * as soon as they go idle, except those in `keep` (a Set of keys: what the panel opened with, for families the keeper
+ * did not touch), so turning a family off, its line on, and the family on again leaves nothing behind.
+ */
+export function idleKeeps(fams, bridges, home, keep = new Set()) {
+  const hidden = homeHidden(home);
+  const out = [];
+  for (const b of bridges) {
+    const kept = bridgeShownBy(b, hidden).filter((k) => !keep.has(k));
+    if (!kept.length) continue;
+    if (![fams[b.from], fams[b.to]].some((f) => f && treeHiddenBy(f, hidden).length > 0)) out.push(...kept);
+  }
+  return [...new Set(out)];
+}
+
 /** A family title inside an English sentence or list: "The Eid family" → "the Eid family", "Family of X" → "the family of X". */
-const inSentence = (title, l) => (l === 'en' ? title.replace(/^The /, 'the ').replace(/^Family of /, 'the family of ') : title);
+export const inSentence = (title, l) => (l === 'en' ? title.replace(/^The /, 'the ').replace(/^Family of /, 'the family of ') : title);
 
 /**
  * Parts of a «يلتقي» caption: strings and the two people rendered by `person(p)` (links on the home page, plain
@@ -1257,80 +1350,35 @@ let grownOnce = false;
 const narrow = () => { try { return matchMedia('(max-width: 700px)').matches; } catch { return false; } };
 
 /**
- * Owner mode: «مخفيّ من الصفحة الرئيسية: …» with «إظهار» for each hidden family / caption (null when nothing is
- * hidden). Captions hidden only with their family are not listed (they come back with it; #/admin lists them).
+ * «عائلات أخرى: آل عيد، آل الفواز» / "Other families: …" — the shown families without a crown, in home-page order, each
+ * name a link to its detailed tree (null when there are none).
  */
-function ownerHiddenRow(view, all, home, save) {
-  const lines = view.hiddenBridges.filter((b) => !view.withFamily.has(b));
-  if (!view.hiddenTrees.length && !lines.length) return null;
-  const hidden = homeHidden(home);
-  const item = (label, patch, data, back) => h('li', { class: 'ht-own-item' },
-    h('span', { class: 'ht-own-label' }, label),
-    h('button', {
-      type: 'button', class: 'btn btn-sm ht-own-show', dataset: data,
-      attrs: { 'aria-label': t('ht.own.showItem', { item: label }) },
-      on: { click: () => save(patch, back) },
-    }, icon('eye', { size: 14 }), h('span', null, t('ht.own.show'))));
-  const shortName = (p) => lineageOf(p, { depth: 2 });
-  return h('div', { class: 'ht-own-row', attrs: { role: 'region', 'aria-label': t('ht.own.hidden') } },
-    h('p', { class: 'ht-own-head small', title: t('ht.own.hiddenNote') },
-      icon('key', { size: 14 }), h('span', null, t('ht.own.hidden'))),
-    h('ul', { class: 'ht-own-list' },
-      view.hiddenTrees.map((f) => item(hasCrown(f) ? t('ht.treeOf', { family: bi(f.family) }) : bi(f.family), { showTrees: treeHiddenBy(f, hidden) },
-        { head: f.head.id }, `.ht-own-hide[data-head="${f.head.id}"]`)),
-      lines.map((b) => item(t('ht.own.marriage', { husband: shortName(b.husband), wife: shortName(b.wife) }), bridgeToggle(b, all, home, true),
-        { key: bridgeKey(b) }, `.ht-bridge-hide[data-key="${bridgeKey(b)}"]`))));
-}
-
-/**
- * «عائلات أخرى: آل عيد، آل الفواز» / "Other families: …" — the shown families without a crown, each name a link to
- * its detailed tree; in owner mode each name carries a small hide button (null when there are none).
- */
-function othersRow(others, { lead, l, owner, save }) {
+function othersRow(others, { lead, l }) {
   if (!others.length) return null;
-  // «، » between the names (the line's gap does the spacing); in owner mode each name's hide button separates them.
-  const sep = owner ? null : l === 'ar' ? '،' : ',';
-  return h('div', { class: ['ht-others', 'small', owner ? 'is-owner' : ''], attrs: { role: 'group', 'aria-label': lead.replace(/[:：]\s*$/, '') } },
+  // «، » between the names (the line's gap does the spacing).
+  const sep = l === 'ar' ? '،' : ',';
+  return h('div', { class: 'ht-others small', attrs: { role: 'group', 'aria-label': lead.replace(/[:：]\s*$/, '') } },
     h('span', { class: 'ht-others-lead' }, lead),
     h('ul', { class: 'ht-others-list', attrs: { role: 'list' } }, // display: contents (the names flow after the lead)
-      others.map((f, i) => {
-        const name = bi(f.family);
-        return h('li', { class: 'ht-other', dataset: { head: f.head.id }, attrs: { role: 'listitem' } },
-          h('a', { href: `#/tree/${encodeURIComponent(f.head.id)}` }, bdi(inSentence(name, l))),
-          owner && canHideTree(f) ? h('button', {
-            type: 'button', class: 'btn btn-sm btn-ghost btn-icon ht-own-hide ht-other-hide',
-            dataset: { head: f.head.id },
-            title: t('ht.own.hideFamily', { family: name }),
-            attrs: { 'aria-label': t('ht.own.hideFamily', { family: name }) },
-            on: { click: () => save({ hideTrees: [f.head.id] }, `.ht-own-show[data-head="${f.head.id}"]`) },
-          }, icon('eyeOff', { size: 14 })) : null,
-          sep && i < others.length - 1 ? h('span', { class: 'ht-other-sep', attrs: { 'aria-hidden': 'true' } }, sep) : null);
-      })));
+      others.map((f, i) => h('li', { class: 'ht-other', dataset: { head: f.head.id }, attrs: { role: 'listitem' } },
+        h('a', { href: `#/tree/${encodeURIComponent(f.head.id)}` }, bdi(inSentence(bi(f.family), l))),
+        i < others.length - 1 ? h('span', { class: 'ht-other-sep', attrs: { 'aria-hidden': 'true' } }, sep) : null))));
 }
 
 /**
- * Owner mode: save a hide / show patch. The page re-renders at once (store.setHome), so the button that was pressed
- * is gone: the keyboard focus moves to its counterpart («إظهار» ↔ «إخفاء»), else to the section title.
+ * Owner mode: the low-key «تخصيص الصفحة الرئيسية» / "Customise the home page" button of the section title (with how
+ * many families / lines are hidden). It opens the panel (home-customise.js); after a save the page re-renders, and the
+ * focus comes back to the new button (without scrolling).
  */
-function ownerSaver(owner) {
-  return (patch, focusSel) => {
-    const old = document.querySelector('.home-trees');
-    const done = owner.save(patch);
-    // The app re-renders asynchronously: wait (a few frames at most) for the new section before moving the focus.
-    let frames = 0;
-    const step = () => {
-      const sec = document.querySelector('.home-trees');
-      if (!sec || sec === old) { if (++frames < 30) requestAnimationFrame(step); return; }
-      let el = null;
-      try { el = focusSel ? sec.querySelector(focusSel) : null; } catch { el = null; } // an odd id in a hand-edited config
-      el = el || sec.querySelector('#ht-title') || sec.querySelector('.ht-own-show');
-      if (!el) return;
-      if (el.id === 'ht-title') el.tabIndex = -1;
-      el.focus({ preventScroll: true });
-    };
-    try { requestAnimationFrame(step); } catch { /* no rAF (tests) */ }
-    return done;
-  };
+function customiseButton(graph, view, home, owner) {
+  const n = view.hiddenTrees.length + view.hiddenBridges.filter((b) => !view.withFamily.has(b)).length;
+  const label = n ? `${t('ht.own.customise')} (${t('ht.own.hiddenCount', { n: fmtNumber(n) })})` : t('ht.own.customise');
+  return h('button', {
+    type: 'button', class: 'btn btn-sm ht-customise',
+    attrs: { 'aria-label': label, 'aria-haspopup': 'dialog' },
+    on: { click: (e) => openHomeCustomise({ graph, home, save: owner.save, opener: e.currentTarget, focusBack: '.home-trees .ht-customise' }) },
+  }, icon('sliders', { size: 16 }), h('span', { class: 'ht-customise-text' }, t('ht.own.customise')),
+  n ? h('span', { class: 'ht-customise-count', attrs: { 'aria-hidden': 'true' } }, t('ht.own.hiddenCount', { n: fmtNumber(n) })) : null);
 }
 
 /**
@@ -1351,46 +1399,43 @@ export function abstractTree(graph, { lang: l = currentLang(), home = store.conf
     return section;
   }
   const famTitle = (f) => t('ht.treeOf', { family: bi(f.family) });
-  // Trees and «يلتقي» captions the keeper hid from the home page (config.home) are shown to nobody. Only families
-  // with a crown are drawn; the others are named in one line under the trees (see the header comment).
+  // Trees and «يلتقي» captions the keeper hid from the home page (config.home) are shown to nobody, and the families
+  // follow the keeper's order. Only families with a crown are drawn; the others are named in one line under the trees
+  // (see the header comment).
   const view = homeView(all, familyBridges(graph, all), home);
-  const drawnIds = new Set(view.illustrated.map((f) => f.head.id));
-  const visible = (list) => list.filter((f) => drawnIds.has(f.head.id));
+  const drawnOrder = view.illustrated.map((f) => f.head.id);
+  // The same families, in the same order, from a fresh familyTrees() (the leaf options change the items only).
+  const visible = (list) => drawnOrder.map((id) => list.find((f) => f.head.id === id)).filter(Boolean);
   let fams = view.illustrated;
-  const save = owner ? ownerSaver(owner) : null;
-  const hiddenRow = owner ? ownerHiddenRow(view, all, home, save) : null;
+  const customise = owner ? customiseButton(graph, view, home, owner) : null;
+  const title = h('div', { class: 'section-title' }, h('h2', { id: 'ht-title' }, t('ht.sectionTitle')), customise);
   if (!view.trees.length) {
     // Every family is hidden: nothing of this section — except, for the keeper, the way to show them again.
     section.classList.add('is-all-hidden');
-    if (hiddenRow) section.append(hiddenRow);
+    if (customise) section.append(title, h('p', { class: 'ht-own-note muted small' }, icon('eyeOff', { size: 16 }), h('span', null, t('ht.own.allHidden'))));
     else section.hidden = true;
     return section;
   }
-  const othersLine = othersRow(view.others, { lead: fams.length ? t('ht.others') : t('ht.othersOnly'), l, owner, save });
-  const title = h('div', { class: 'section-title' }, h('h2', { id: 'ht-title' }, t('ht.sectionTitle')));
+  const othersLine = othersRow(view.others, { lead: fams.length ? t('ht.others') : t('ht.othersOnly'), l });
 
   // Marriages that join two families (captions the keeper hid, or naming a hidden family, are left out; those
   // between two drawn families come first).
-  const bridges = view.bridges.slice(0, 3);
   const person = (p) => h('a', { href: `#/p/${encodeURIComponent(p.id)}` }, bdi(lineageOf(p, { depth: 2 })));
-  const bridgesLine = bridges.length ? h('div', { class: 'ht-bridges' }, bridges.map((b) => h('p', { class: 'ht-bridge small', dataset: { key: bridgeKey(b) } },
+  const bridgesLine = view.bridges.length ? h('div', { class: 'ht-bridges' }, view.bridges.map((b) => h('p', { class: 'ht-bridge small', dataset: { key: bridgeKey(b) } },
     h('span', { class: 'ht-rings', attrs: { 'aria-hidden': 'true' } }, icon('heart', { size: 14 })),
-    h('span', null, ...bridgeParts(b, all, l, person)),
-    owner && canHideBridge(b) ? h('button', {
-      type: 'button', class: 'btn btn-sm btn-ghost ht-own-hide ht-bridge-hide', dataset: { key: bridgeKey(b) },
-      title: t('ht.own.hideLineLabel'), attrs: { 'aria-label': t('ht.own.hideLineLabel') },
-      on: { click: () => save(bridgeToggle(b, all, home, false), `.ht-own-show[data-key="${bridgeKey(b)}"]`) },
-    }, icon('eyeOff', { size: 14 }), h('span', null, t('ht.own.hideLine'))) : null))) : null;
+    h('span', null, ...bridgeParts(b, all, l, person))))) : null;
 
   if (!fams.length) {
     // No shown family has a crown (each is a single line of men): no drawing, just the names — never bare trunks.
     section.classList.add('is-names-only');
-    section.append(...[title, othersLine, bridgesLine, hiddenRow].filter(Boolean));
+    section.append(...[title, othersLine, bridgesLine].filter(Boolean));
     return section;
   }
 
-  // Selected family on phones (remembered).
-  let selected = readPref('family');
+  // Selected family on phones: the first of the keeper's order — or the one this device picked on the switch, as long
+  // as the keeper has not re-arranged the trees since (rememberedFamily).
+  const orderSig = treeOrderSig(view.ordered);
+  let selected = rememberedFamily(readPref('family'), readPref('familyOrder') ?? treeOrderSig(all), orderSig);
   if (!fams.some((f) => f.head.id === selected)) selected = fams[0].head.id;
 
   const grid = h('div', { class: ['ht-grid', `ht-n${Math.min(fams.length, 3)}`] });
@@ -1430,6 +1475,7 @@ export function abstractTree(graph, { lang: l = currentLang(), home = store.conf
   function select(id) {
     selected = id;
     writePref('family', id);
+    writePref('familyOrder', orderSig);
     closePop();
     for (const b of switcher?.querySelectorAll('button') || []) b.setAttribute('aria-pressed', String(b.dataset.head === id));
     for (const fr of grid.querySelectorAll('.ht-tree')) fr.classList.toggle('is-selected', fr.dataset.head === id);
@@ -1439,7 +1485,9 @@ export function abstractTree(graph, { lang: l = currentLang(), home = store.conf
   let lays = [];
   function arrange() {
     let vw = 1280;
-    try { vw = grid.isConnected ? grid.clientWidth : Math.min(document.documentElement.clientWidth, 1120) - 64; } catch { /* keep */ }
+    // Not in the page yet (the first draw): estimate from the window. Reading a layout size here would force a layout
+    // of the half-built page, and the browser would clamp the scroll position to it (the keeper thrown to the top).
+    try { vw = grid.isConnected ? grid.clientWidth : Math.min(innerWidth || 1280, 1120) - 64; } catch { /* keep */ }
     const cols = fams.length > 1 && vw >= 940 ? Math.min(fams.length, 3) : 1;
     const col = (vw - (cols - 1) * 16) / cols;
     const cramped = cols > 1 && lays.some((x) => col / x.bbox.w < 0.62);
@@ -1477,14 +1525,7 @@ export function abstractTree(graph, { lang: l = currentLang(), home = store.conf
         stage),
       h('div', { class: 'ht-tree-foot' },
         enlarge,
-        h('a', { class: 'btn btn-sm btn-ghost', href: `#/tree/${encodeURIComponent(fam.head.id)}` }, icon('tree', { size: 16 }), h('span', null, t('ht.detailed'))),
-        owner && canHideTree(fam) ? h('button', {
-          type: 'button', class: 'btn btn-sm btn-ghost ht-own-hide',
-          dataset: { head: fam.head.id },
-          title: t('ht.own.hideTree', { tree: title }),
-          attrs: { 'aria-label': t('ht.own.hideTree', { tree: title }) },
-          on: { click: () => save({ hideTrees: [fam.head.id] }, `.ht-own-show[data-head="${fam.head.id}"]`) },
-        }, icon('eyeOff', { size: 16 }), h('span', null, t('ht.own.hide'))) : null));
+        h('a', { class: 'btn btn-sm btn-ghost', href: `#/tree/${encodeURIComponent(fam.head.id)}` }, icon('tree', { size: 16 }), h('span', null, t('ht.detailed')))));
       // Interaction: phones open the viewer at the tapped spot; wider screens open the popover.
       svg.addEventListener('click', (e) => {
         if (narrow()) {
@@ -1520,6 +1561,8 @@ export function abstractTree(graph, { lang: l = currentLang(), home = store.conf
   }
 
   draw();
+  // Once in the page: the real column width decides side by side vs one per row (draw() could only estimate it).
+  try { requestAnimationFrame(() => { if (grid.isConnected) arrange(); }); } catch { /* no rAF (tests) */ }
   section.append(...[
     title,
     h('p', { class: 'ht-lead muted' }, t('ht.lead')),
@@ -1528,7 +1571,6 @@ export function abstractTree(graph, { lang: l = currentLang(), home = store.conf
     hint,
     othersLine,
     bridgesLine,
-    hiddenRow,
     summary,
   ].filter(Boolean)); // (Element.append would turn a null into the text "null")
 

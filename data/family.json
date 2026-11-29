@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 67,
-    "updatedAt": "2026-11-29T06:53:51.659Z"
+    "revision": 75,
+    "updatedAt": "2026-11-29T08:04:18.553Z"
   },
   "people": {
     "pg8caja6": {
@@ -4873,6 +4873,701 @@
           "action": "add-person"
         }
       ]
+    },
+    "pn4e1y6a": {
+      "id": "pn4e1y6a",
+      "name": {
+        "ar": "طارق"
+      },
+      "surname": {
+        "ar": "الريس",
+        "en": "Al-Rayess"
+      },
+      "gender": "m",
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 68,
+          "at": "2026-11-29T07:00:54.080Z",
+          "action": "add-person"
+        },
+        {
+          "issue": null,
+          "rev": 72,
+          "at": "2026-11-29T07:03:52.518Z",
+          "action": "edit-person"
+        }
+      ]
+    },
+    "p7dwhrqs": {
+      "id": "p7dwhrqs",
+      "name": {
+        "ar": "هشام"
+      },
+      "surname": {
+        "ar": "الريس",
+        "en": "Al-Rayess"
+      },
+      "gender": "m",
+      "deceased": true,
+      "death": {
+        "date": "2024-05-05",
+        "place": {
+          "ar": "الرياض"
+        }
+      },
+      "history": [
+        {
+          "issue": null,
+          "rev": 69,
+          "at": "2026-11-29T07:01:11.974Z",
+          "action": "add-person"
+        },
+        {
+          "issue": null,
+          "rev": 70,
+          "at": "2026-11-29T07:02:19.696Z",
+          "action": "edit-person"
+        },
+        {
+          "issue": null,
+          "rev": 71,
+          "at": "2026-11-29T07:02:44.045Z",
+          "action": "edit-person"
+        },
+        {
+          "issue": null,
+          "rev": 73,
+          "at": "2026-11-29T07:04:06.977Z",
+          "action": "edit-person"
+        }
+      ]
+    },
+    "po7twz0v": {
+      "id": "po7twz0v",
+      "name": {
+        "ar": "علي العريضي",
+        "en": "Ali Al-Uraidhi"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 74,
+          "at": "2026-11-29T08:03:13.502Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pb03cf1k": {
+      "id": "pb03cf1k",
+      "name": {
+        "ar": "محمد"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 74,
+          "at": "2026-11-29T08:03:13.502Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pabwz3xu": {
+      "id": "pabwz3xu",
+      "name": {
+        "ar": "عيسى"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 74,
+          "at": "2026-11-29T08:03:13.502Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "psyyy9zh": {
+      "id": "psyyy9zh",
+      "name": {
+        "ar": "أحمد"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 74,
+          "at": "2026-11-29T08:03:13.502Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pnjonikf": {
+      "id": "pnjonikf",
+      "name": {
+        "ar": "عبيد الله",
+        "en": "Ubaidullah"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 74,
+          "at": "2026-11-29T08:03:13.502Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pplcn3hy": {
+      "id": "pplcn3hy",
+      "name": {
+        "ar": "علوي"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 74,
+          "at": "2026-11-29T08:03:13.502Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pw4xbikf": {
+      "id": "pw4xbikf",
+      "name": {
+        "ar": "محمد"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 74,
+          "at": "2026-11-29T08:03:13.502Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "p20kaw8d": {
+      "id": "p20kaw8d",
+      "name": {
+        "ar": "علوي"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 74,
+          "at": "2026-11-29T08:03:13.502Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "p5zy4a9s": {
+      "id": "p5zy4a9s",
+      "name": {
+        "ar": "علي"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 74,
+          "at": "2026-11-29T08:03:13.502Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pppomfa7": {
+      "id": "pppomfa7",
+      "name": {
+        "ar": "محمد"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 74,
+          "at": "2026-11-29T08:03:13.502Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pe0djqd3": {
+      "id": "pe0djqd3",
+      "name": {
+        "ar": "علي"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 74,
+          "at": "2026-11-29T08:03:13.502Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "puwaz4ts": {
+      "id": "puwaz4ts",
+      "name": {
+        "ar": "محمد الفقيه المقدم",
+        "en": "Muhammad Al-Faqih Al-Muqaddam"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 74,
+          "at": "2026-11-29T08:03:13.502Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pdg26utd": {
+      "id": "pdg26utd",
+      "name": {
+        "ar": "علوي"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 74,
+          "at": "2026-11-29T08:03:13.502Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pnvtu2qq": {
+      "id": "pnvtu2qq",
+      "name": {
+        "ar": "علي"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 74,
+          "at": "2026-11-29T08:03:13.502Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pw07k4v2": {
+      "id": "pw07k4v2",
+      "name": {
+        "ar": "محمد"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 74,
+          "at": "2026-11-29T08:03:13.502Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pavt6scu": {
+      "id": "pavt6scu",
+      "name": {
+        "ar": "عبدالرحمن السقاف",
+        "en": "Abdulrahman Al-Saqqaf"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 74,
+          "at": "2026-11-29T08:03:13.502Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pms6x693": {
+      "id": "pms6x693",
+      "name": {
+        "ar": "أبو بكر السكران",
+        "en": "Abu Bakr Al-Sakran"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 74,
+          "at": "2026-11-29T08:03:13.502Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "ppwg5vj8": {
+      "id": "ppwg5vj8",
+      "name": {
+        "ar": "عبدالله العيدروس",
+        "en": "Abdullah Al-Aidarous"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 74,
+          "at": "2026-11-29T08:03:13.502Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pk9tg6p0": {
+      "id": "pk9tg6p0",
+      "name": {
+        "ar": "حسين"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 74,
+          "at": "2026-11-29T08:03:13.502Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "poi9pncc": {
+      "id": "poi9pncc",
+      "name": {
+        "ar": "أحمد"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 74,
+          "at": "2026-11-29T08:03:13.502Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pebbcrkn": {
+      "id": "pebbcrkn",
+      "name": {
+        "ar": "عبدالله"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 74,
+          "at": "2026-11-29T08:03:13.502Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pgrv25ks": {
+      "id": "pgrv25ks",
+      "name": {
+        "ar": "أحمد"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 74,
+          "at": "2026-11-29T08:03:13.502Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pladxlti": {
+      "id": "pladxlti",
+      "name": {
+        "ar": "علوي"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 74,
+          "at": "2026-11-29T08:03:13.502Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "p9671d2y": {
+      "id": "p9671d2y",
+      "name": {
+        "ar": "علي"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 74,
+          "at": "2026-11-29T08:03:13.502Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pa4ubmiv": {
+      "id": "pa4ubmiv",
+      "name": {
+        "ar": "علوي"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 74,
+          "at": "2026-11-29T08:03:13.502Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "plkt1kb9": {
+      "id": "plkt1kb9",
+      "name": {
+        "ar": "عقيل"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 74,
+          "at": "2026-11-29T08:03:13.502Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pjs0m7t2": {
+      "id": "pjs0m7t2",
+      "name": {
+        "ar": "أحمد"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 74,
+          "at": "2026-11-29T08:03:13.502Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pyswc3pz": {
+      "id": "pyswc3pz",
+      "name": {
+        "ar": "علي"
+      },
+      "surname": {
+        "ar": "العقيل",
+        "en": "Al-Aqeel"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 74,
+          "at": "2026-11-29T08:03:13.502Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "py8s1g0r": {
+      "id": "py8s1g0r",
+      "name": {
+        "ar": "مبارك"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 74,
+          "at": "2026-11-29T08:03:13.502Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "p8wjj7cm": {
+      "id": "p8wjj7cm",
+      "name": {
+        "ar": "ناصر"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 74,
+          "at": "2026-11-29T08:03:13.502Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pswehb8m": {
+      "id": "pswehb8m",
+      "name": {
+        "ar": "عقيل"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 74,
+          "at": "2026-11-29T08:03:13.502Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pzmbohky": {
+      "id": "pzmbohky",
+      "name": {
+        "ar": "خليفة"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 74,
+          "at": "2026-11-29T08:03:13.502Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pgolidhq": {
+      "id": "pgolidhq",
+      "name": {
+        "ar": "طلال"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 74,
+          "at": "2026-11-29T08:03:13.502Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "p4un24wu": {
+      "id": "p4un24wu",
+      "name": {
+        "ar": "عبدالله"
+      },
+      "gender": "m",
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 74,
+          "at": "2026-11-29T08:03:13.502Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pwz3ejta": {
+      "id": "pwz3ejta",
+      "name": {
+        "ar": "خالد"
+      },
+      "gender": "m",
+      "privacy": "year",
+      "ties": [
+        {
+          "type": "milk-child-of",
+          "person": "psy6unmh"
+        },
+        {
+          "type": "milk-child-of",
+          "person": "pgrp61y2"
+        }
+      ],
+      "history": [
+        {
+          "issue": null,
+          "rev": 74,
+          "at": "2026-11-29T08:03:13.502Z",
+          "action": "add-person"
+        },
+        {
+          "issue": null,
+          "rev": 74,
+          "at": "2026-11-29T08:03:13.502Z",
+          "action": "add-tie"
+        },
+        {
+          "issue": null,
+          "rev": 75,
+          "at": "2026-11-29T08:04:18.553Z",
+          "action": "add-tie"
+        }
+      ]
     }
   },
   "unions": {
@@ -5679,7 +6374,9 @@
         "p2mlwwnp"
       ],
       "children": [
-        "petlxraf"
+        "petlxraf",
+        "pn4e1y6a",
+        "p7dwhrqs"
       ]
     },
     "u343x6sc": {
@@ -5968,7 +6665,8 @@
         "pjknjm7z"
       ],
       "children": [
-        "ptubwvn5"
+        "ptubwvn5",
+        "po7twz0v"
       ]
     },
     "ub4qx0vt": {
@@ -6017,6 +6715,312 @@
       ],
       "children": [
         "pk7bry62"
+      ]
+    },
+    "uxv4a7em": {
+      "id": "uxv4a7em",
+      "partners": [
+        "po7twz0v"
+      ],
+      "children": [
+        "pb03cf1k"
+      ]
+    },
+    "u7mgtjam": {
+      "id": "u7mgtjam",
+      "partners": [
+        "pb03cf1k"
+      ],
+      "children": [
+        "pabwz3xu"
+      ]
+    },
+    "un7jmcj2": {
+      "id": "un7jmcj2",
+      "partners": [
+        "pabwz3xu"
+      ],
+      "children": [
+        "psyyy9zh"
+      ]
+    },
+    "u5e5nkdw": {
+      "id": "u5e5nkdw",
+      "partners": [
+        "psyyy9zh"
+      ],
+      "children": [
+        "pnjonikf"
+      ]
+    },
+    "ux6xoi2h": {
+      "id": "ux6xoi2h",
+      "partners": [
+        "pnjonikf"
+      ],
+      "children": [
+        "pplcn3hy"
+      ]
+    },
+    "ufm4tt5i": {
+      "id": "ufm4tt5i",
+      "partners": [
+        "pplcn3hy"
+      ],
+      "children": [
+        "pw4xbikf"
+      ]
+    },
+    "u5ktsuxa": {
+      "id": "u5ktsuxa",
+      "partners": [
+        "pw4xbikf"
+      ],
+      "children": [
+        "p20kaw8d"
+      ]
+    },
+    "u4vmcjxc": {
+      "id": "u4vmcjxc",
+      "partners": [
+        "p20kaw8d"
+      ],
+      "children": [
+        "p5zy4a9s"
+      ]
+    },
+    "ugsypbi2": {
+      "id": "ugsypbi2",
+      "partners": [
+        "p5zy4a9s"
+      ],
+      "children": [
+        "pppomfa7"
+      ]
+    },
+    "u2rqh9aa": {
+      "id": "u2rqh9aa",
+      "partners": [
+        "pppomfa7"
+      ],
+      "children": [
+        "pe0djqd3"
+      ]
+    },
+    "utdo2p77": {
+      "id": "utdo2p77",
+      "partners": [
+        "pe0djqd3"
+      ],
+      "children": [
+        "puwaz4ts"
+      ]
+    },
+    "ugim5vb3": {
+      "id": "ugim5vb3",
+      "partners": [
+        "puwaz4ts"
+      ],
+      "children": [
+        "pdg26utd"
+      ]
+    },
+    "uv3s9hpz": {
+      "id": "uv3s9hpz",
+      "partners": [
+        "pdg26utd"
+      ],
+      "children": [
+        "pnvtu2qq"
+      ]
+    },
+    "ufek237h": {
+      "id": "ufek237h",
+      "partners": [
+        "pnvtu2qq"
+      ],
+      "children": [
+        "pw07k4v2"
+      ]
+    },
+    "uq92shxi": {
+      "id": "uq92shxi",
+      "partners": [
+        "pw07k4v2"
+      ],
+      "children": [
+        "pavt6scu"
+      ]
+    },
+    "udcwb6jk": {
+      "id": "udcwb6jk",
+      "partners": [
+        "pavt6scu"
+      ],
+      "children": [
+        "pms6x693"
+      ]
+    },
+    "uns3l0fx": {
+      "id": "uns3l0fx",
+      "partners": [
+        "pms6x693"
+      ],
+      "children": [
+        "ppwg5vj8"
+      ]
+    },
+    "uuqn7xdl": {
+      "id": "uuqn7xdl",
+      "partners": [
+        "ppwg5vj8"
+      ],
+      "children": [
+        "pk9tg6p0"
+      ]
+    },
+    "ujowwv11": {
+      "id": "ujowwv11",
+      "partners": [
+        "pk9tg6p0"
+      ],
+      "children": [
+        "poi9pncc"
+      ]
+    },
+    "ug91ncx7": {
+      "id": "ug91ncx7",
+      "partners": [
+        "poi9pncc"
+      ],
+      "children": [
+        "pebbcrkn"
+      ]
+    },
+    "u65odioq": {
+      "id": "u65odioq",
+      "partners": [
+        "pebbcrkn"
+      ],
+      "children": [
+        "pgrv25ks"
+      ]
+    },
+    "us6swan9": {
+      "id": "us6swan9",
+      "partners": [
+        "pgrv25ks"
+      ],
+      "children": [
+        "pladxlti"
+      ]
+    },
+    "uf7u0p8w": {
+      "id": "uf7u0p8w",
+      "partners": [
+        "pladxlti"
+      ],
+      "children": [
+        "p9671d2y"
+      ]
+    },
+    "um4n75xe": {
+      "id": "um4n75xe",
+      "partners": [
+        "p9671d2y"
+      ],
+      "children": [
+        "pa4ubmiv"
+      ]
+    },
+    "ur64izyk": {
+      "id": "ur64izyk",
+      "partners": [
+        "pa4ubmiv"
+      ],
+      "children": [
+        "plkt1kb9"
+      ]
+    },
+    "u7p6bldp": {
+      "id": "u7p6bldp",
+      "partners": [
+        "plkt1kb9"
+      ],
+      "children": [
+        "pjs0m7t2"
+      ]
+    },
+    "u9rug1uh": {
+      "id": "u9rug1uh",
+      "partners": [
+        "pjs0m7t2"
+      ],
+      "children": [
+        "pyswc3pz"
+      ]
+    },
+    "uwkj7py8": {
+      "id": "uwkj7py8",
+      "partners": [
+        "pyswc3pz"
+      ],
+      "children": [
+        "py8s1g0r"
+      ]
+    },
+    "u416oxz1": {
+      "id": "u416oxz1",
+      "partners": [
+        "py8s1g0r"
+      ],
+      "children": [
+        "p8wjj7cm"
+      ]
+    },
+    "u85cr421": {
+      "id": "u85cr421",
+      "partners": [
+        "p8wjj7cm"
+      ],
+      "children": [
+        "pswehb8m"
+      ]
+    },
+    "umi1axyj": {
+      "id": "umi1axyj",
+      "partners": [
+        "pswehb8m"
+      ],
+      "children": [
+        "pzmbohky"
+      ]
+    },
+    "uzmfxqlj": {
+      "id": "uzmfxqlj",
+      "partners": [
+        "pzmbohky"
+      ],
+      "children": [
+        "pgolidhq"
+      ]
+    },
+    "uobz5r8o": {
+      "id": "uobz5r8o",
+      "partners": [
+        "pgolidhq"
+      ],
+      "children": [
+        "p4un24wu"
+      ]
+    },
+    "uinwbuxj": {
+      "id": "uinwbuxj",
+      "partners": [
+        "p4un24wu"
+      ],
+      "children": [
+        "pwz3ejta"
       ]
     }
   }

@@ -13,8 +13,8 @@ import { fileURLToPath } from 'node:url';
 import { normalizeData } from '../js/core/schema.js';
 import { buildGraph } from '../js/core/graph.js';
 import { personName } from '../js/core/names.js';
-import { familyTrees, familyBridges, layoutFamily, homeView, homeHidden, bridgeKey, bridgeHiddenBy, bridgeShownBy, bridgeToggle, treeHiddenBy, canHideTree, canHideBridge, hasCrown, LEAF_CATS } from '../js/views/home-tree.js';
-import { patchHome } from '../js/owner.js';
+import { familyTrees, familyBridges, layoutFamily, homeView, homeHidden, bridgeKey, bridgeHiddenBy, bridgeShownBy, bridgeToggle, treeHiddenBy, canHideTree, canHideBridge, hasCrown, LEAF_CATS, homeOrder, orderFamilies, homeOrderFor, idleKeeps, treeOrderSig, rememberedFamily, isSpecialOrderItem } from '../js/views/home-tree.js';
+import { patchHome, homeDiff } from '../js/owner.js';
 
 const raw = JSON.parse(readFileSync(fileURLToPath(new URL('../data/family.json', import.meta.url)), 'utf8'));
 const G = buildGraph(normalizeData(raw));
@@ -314,6 +314,137 @@ describe('home page settings (config.json "home": hidden trees and «يلتقي�
     assert.equal(canHideTree({ ...alam, head: { ...alam.head, id: 'new3' } }), false);
     assert.equal(canHideBridge({ ...aliFaiza, wife: { ...aliFaiza.wife, id: 'new1' } }), false);
     assert.deepEqual(patchHome(undefined, { keepBridges: ['new1|p10p5jzy', 'pa111|pb222|pc333'] }), undefined, 'malformed keys are never written');
+  });
+});
+
+describe('home page order (config.json "home".order) and the customise panel\'s settings', () => {
+  const fams = familyTrees(G, {});
+  const bridges = familyBridges(G, fams);
+  const ids = (list) => list.map((f) => f.head.id);
+  const drawn = fams.filter(hasCrown);
+  const named = fams.filter((f) => !hasCrown(f));
+  const [first, second] = fams;
+  test('absent or malformed → the natural order (branches()); homeOrder reads strings only', () => {
+    for (const home of [undefined, null, {}, [], { order: 'p1' }, { order: [3, null, ''] }]) {
+      assert.deepEqual(ids(orderFamilies(fams, home)), ids(fams));
+      assert.deepEqual(ids(homeView(fams, bridges, home).ordered), ids(fams));
+    }
+    assert.deepEqual(homeOrder({ order: ['pa111', 7, '', 'tree:ahl-al-bayt'] }), ['pa111', 'tree:ahl-al-bayt']);
+    assert.ok(fams.length >= 2 && drawn.length >= 2);
+  });
+  test('the listed families first, in that order; the others after them in their natural order; unknown ids ignored', () => {
+    const last = fams[fams.length - 1];
+    const home = { order: ['pnobody0', last.head.id, 'tree:ahl-al-bayt', second.head.id, last.head.id] };
+    const out = ids(orderFamilies(fams, home));
+    assert.deepEqual(out, [last.head.id, second.head.id, ...ids(fams).filter((id) => id !== last.head.id && id !== second.head.id)]);
+    assert.deepEqual(ids(fams), ids(familyTrees(G, {})), 'fams itself is not reordered');
+    // a man of the trunk keeps the place (an older ancestor added above the founder later)
+    assert.ok(second.chain.length >= 1);
+    const byTrunk = ids(orderFamilies(fams, { order: [second.chain[second.chain.length - 1].id] }));
+    assert.equal(byTrunk[0], second.head.id);
+  });
+  test('homeView: drawn trees, «عائلات أخرى» and the hidden ones follow the order; every caption is shown (no cap)', () => {
+    const rev = [...ids(fams)].reverse();
+    const v = homeView(fams, bridges, { order: rev });
+    assert.deepEqual(ids(v.ordered), rev);
+    assert.deepEqual(ids(v.illustrated), [...ids(drawn)].reverse());
+    assert.deepEqual(ids(v.others), [...ids(named)].reverse());
+    assert.equal(v.bridges.length, bridges.length, 'no cap: the page shows every caption the keeper did not hide');
+    // captions: rank first (two drawn families, one, none), then the families' order
+    const at = new Map(v.ordered.map((f, i) => [f.index, i]));
+    const drawnSet = new Set(v.illustrated.map((f) => f.index));
+    const keyOf = (b) => [2 - drawnSet.has(b.from) - drawnSet.has(b.to), Math.min(at.get(b.from), at.get(b.to)), Math.max(at.get(b.from), at.get(b.to))];
+    const k = v.bridges.map(keyOf);
+    const sorted = k.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
+    assert.deepEqual(k, sorted);
+    const h2 = { order: rev, hiddenTrees: [first.head.id, fams[fams.length - 1].head.id] };
+    assert.deepEqual(ids(homeView(fams, bridges, h2).hiddenTrees), [fams[fams.length - 1].head.id, first.head.id], 'hidden ones in the order too');
+  });
+  test('homeOrderFor: the natural order needs no setting; a move stores every saved family, in the panel\'s order', () => {
+    assert.deepEqual(homeOrderFor(fams, ids(fams)), []);
+    // the page shows the order inside each group: interleaving the groups is still "natural"
+    assert.deepEqual(homeOrderFor(fams, [...ids(named), ...ids(drawn)]), []);
+    const moved = [second.head.id, first.head.id, ...ids(fams).slice(2)];
+    assert.deepEqual(homeOrderFor(fams, moved), moved);
+    assert.deepEqual(ids(orderFamilies(fams, { order: moved })).slice(0, 2), [second.head.id, first.head.id]);
+    // a family not saved yet (temporary id) cannot be named: it follows the listed ones
+    const temp = fams.map((f, i) => (i === 0 ? { ...f, head: { ...f.head, id: 'new3' } } : f));
+    const tempIds = [temp[1].head.id, 'new3', ...ids(temp).slice(2)];
+    assert.deepEqual(homeOrderFor(temp, tempIds), tempIds.filter((id) => id !== 'new3'));
+  });
+  test('homeOrderFor keeps the special entries ("<kind>:<name>") of the saved order in their place, on a move and on «الترتيب الأصلي»', () => {
+    const nat = ids(fams);
+    const moved = [second.head.id, first.head.id, ...nat.slice(2)];
+    const swapNamed = [...ids(drawn), ...[...ids(named)].reverse()];
+    assert.ok(isSpecialOrderItem('tree:ahl-al-bayt') && !isSpecialOrderItem(first.head.id) && !isSpecialOrderItem('Tree:x'));
+    // first: stays first, whatever the keeper does with the families
+    const prev = ['tree:ahl-al-bayt', second.head.id, first.head.id];
+    assert.deepEqual(homeOrderFor(fams, moved, prev), ['tree:ahl-al-bayt', ...moved]);
+    assert.deepEqual(homeOrderFor(fams, swapNamed, prev), ['tree:ahl-al-bayt', ...swapNamed]);
+    // the natural order: no family needs naming, the special entry stays (and the families keep their natural order)
+    assert.deepEqual(homeOrderFor(fams, nat, prev), ['tree:ahl-al-bayt']);
+    assert.deepEqual(ids(orderFamilies(fams, { order: homeOrderFor(fams, nat, prev) })), nat);
+    // after one family: after one family again; on reset, the first family of the natural order is named before it
+    const mid = [second.head.id, 'tree:x', first.head.id, 'pstale123'];
+    assert.deepEqual(homeOrderFor(fams, moved, mid), [moved[0], 'tree:x', ...moved.slice(1)]);
+    const reset = homeOrderFor(fams, nat, mid);
+    assert.deepEqual(reset, [nat[0], 'tree:x']);
+    assert.deepEqual(ids(orderFamilies(fams, { order: reset })), nat);
+    // after the two families named: after two families again (the place is a count, not a neighbour); duplicates once
+    const end = [second.head.id, first.head.id, 'tree:x', 'tree:x', 'note:y'];
+    assert.deepEqual(homeOrderFor(fams, moved, end), [...moved.slice(0, 2), 'tree:x', 'note:y', ...moved.slice(2)]);
+    // the round trip through patchHome / homeDiff keeps them
+    const from = { order: prev };
+    const to = patchHome(from, { setOrder: homeOrderFor(fams, moved, homeOrder(from)) });
+    assert.deepEqual(patchHome(from, homeDiff(from, to)).order, ['tree:ahl-al-bayt', ...moved]);
+  });
+  test('idleKeeps: a shownBridges entry is idle once both families of its line are shown (except the ones to keep)', () => {
+    const b = bridges.find((x) => fams[x.from] && fams[x.to]);
+    const famA = fams[b.from];
+    let home = patchHome(undefined, { hideTrees: [famA.head.id] });
+    home = patchHome(home, bridgeToggle(b, fams, home, true));
+    assert.deepEqual(home.shownBridges, [bridgeKey(b)]);
+    assert.deepEqual(idleKeeps(fams, bridges, home), [], 'its family is hidden: the entry is what shows the line');
+    home = patchHome(home, { showTrees: [famA.head.id] });
+    assert.deepEqual(idleKeeps(fams, bridges, home), [bridgeKey(b)]);
+    assert.deepEqual(idleKeeps(fams, bridges, home, new Set([bridgeKey(b)])), []);
+    // dropping it changes nothing on the page now — and hiding the family later hides the line with it
+    const tidy = patchHome(home, { unkeepBridges: idleKeeps(fams, bridges, home) });
+    assert.deepEqual(homeView(fams, bridges, tidy).bridges.map(bridgeKey), homeView(fams, bridges, home).bridges.map(bridgeKey));
+    assert.equal(tidy, undefined);
+    assert.ok(!homeView(fams, bridges, { hiddenTrees: [famA.head.id] }).bridges.includes(b));
+  });
+  test('phones: a family picked on the switch is shown again until the keeper re-arranges the trees', () => {
+    const nat = treeOrderSig(fams);
+    assert.equal(nat, ids(drawn).join(' '));
+    // hiding a tree does not change the signature (hidden ones are in `ordered` too); re-arranging does
+    assert.equal(treeOrderSig(homeView(fams, bridges, { hiddenTrees: [drawn[0].head.id] }).ordered), nat);
+    const rearranged = treeOrderSig(homeView(fams, bridges, { order: [drawn[1].head.id] }).ordered);
+    assert.notEqual(rearranged, nat);
+    // re-arranging only «عائلات أخرى» does not reset the pick
+    assert.equal(treeOrderSig(homeView(fams, bridges, { order: [...ids(named)].reverse() }).ordered), nat);
+    assert.equal(rememberedFamily(drawn[1].head.id, nat, nat), drawn[1].head.id);
+    assert.equal(rememberedFamily(drawn[1].head.id, nat, rearranged), null);
+    assert.equal(rememberedFamily(null, nat, nat), null);
+  });
+  test('the panel edits a copy of "home" and saves the difference: patchHome(from, homeDiff(from, to)) has to\'s settings', () => {
+    const eid = named[0] || fams[fams.length - 1];
+    const from = { hiddenBridges: [bridgeKey(bridges[0])], extra: { keep: true } };
+    let to = patchHome(from, { setOrder: [second.head.id, first.head.id] });
+    to = patchHome(to, { hideTrees: [eid.head.id] });
+    to = patchHome(to, bridgeToggle(bridges[0], fams, to, true));
+    const patch = homeDiff(from, to);
+    assert.deepEqual(patch, { hideTrees: [eid.head.id], showBridges: [bridgeKey(bridges[0])], setOrder: [second.head.id, first.head.id] });
+    assert.deepEqual(patchHome(from, patch), { extra: { keep: true }, order: [second.head.id, first.head.id], hiddenTrees: [eid.head.id] });
+    assert.deepEqual(homeDiff(to, to), {});
+    assert.deepEqual(homeDiff(undefined, undefined), {});
+    // a change made meanwhile on another device survives (the lists are patched entry by entry)
+    const other = patchHome(from, { hideBridges: [bridgeKey(bridges[1] || bridges[0])], keepBridges: ['pa111|pb222'] });
+    const merged = patchHome(other, patch);
+    assert.ok(merged.hiddenTrees.includes(eid.head.id) && merged.shownBridges.includes('pa111|pb222'));
+    // back to the natural order → "order" is dropped
+    assert.deepEqual(homeDiff(to, patchHome(to, { setOrder: homeOrderFor(fams, ids(fams)) })), { setOrder: [] });
+    assert.equal(patchHome({ order: [first.head.id] }, { setOrder: [] }), undefined);
   });
 });
 

@@ -369,7 +369,7 @@ export function findRelationship(graph, aId, bId) {
 // A label is an idafa chain read from b back to a: "ابن ابن عمّ والدك" = b is the son of the son of the paternal
 // uncle of your father. Each link is a token {key, g}; the first token is nominative, the others genitive; the
 // last one takes the pronoun suffix ("ك") or is followed by the name ("عمّ أحمد"). Modifiers that describe b
-// ("الراحل", "من الرضاعة") follow the chain; a side qualifier ("لأبيك") describing the link next to a comes last.
+// ("الراحل", "من الرضاع") follow the chain; a side qualifier ("لأبيك") describing the link next to a comes last.
 
 const AR_WORDS = {
   parent: { m: 'والد', f: 'والدة', n: 'أحد والدَي' },
@@ -395,7 +395,7 @@ const FIVE_NOUNS = { 'أخ': ['أخو', 'أخي'], 'أب': ['أبو', 'أبي'],
 const AR_MODIFIERS = {
   late: { m: 'الراحل', f: 'الراحلة', n: 'الراحل' },
   former: { m: 'السابق', f: 'السابقة', n: 'السابق' },
-  milk: { m: 'من الرضاعة', f: 'من الرضاعة', n: 'من الرضاعة' },
+  milk: { m: 'من الرضاع', f: 'من الرضاع', n: 'من الرضاع' },
   inLaw: { m: 'بالمصاهرة', f: 'بالمصاهرة', n: 'بالمصاهرة' },
 };
 
@@ -784,8 +784,8 @@ const ROLE_WORDS = {
     parent: { m: 'والد', f: 'والدة', n: 'أحد الوالدين' },
     child: { m: 'ابن', f: 'ابنة', n: 'من الأبناء' },
     spouse: { m: 'زوج', f: 'زوجة', n: 'زوج' },
-    milkParent: { m: 'أب من الرضاعة', f: 'أم من الرضاعة', n: 'من الرضاعة' },
-    milkChild: { m: 'ابن من الرضاعة', f: 'ابنة من الرضاعة', n: 'من الرضاعة' },
+    milkParent: { m: 'أب من الرضاع', f: 'أم من الرضاع', n: 'من الرضاع' },
+    milkChild: { m: 'ابن من الرضاع', f: 'ابنة من الرضاع', n: 'من الرضاع' },
     fosterParent: AR_WORDS.fosterParent,
     fosterChild: AR_WORDS.fosterChild,
   },
@@ -808,7 +808,7 @@ function stepKey(graph, step) {
 
 /**
  * The path person by person: [{id, person, role}] where role says what this person is to the previous one
- * ("father", "daughter", "wife", "milk mother" / "والد", "ابنة", "زوجة", "أم من الرضاعة"); the first has role "".
+ * ("father", "daughter", "wife", "milk mother" / "والد", "ابنة", "زوجة", "أم من الرضاع"); the first has role "".
  */
 export function pathSteps(rel, graph, lang = 'ar') {
   const L = langOf(lang);

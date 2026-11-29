@@ -37,11 +37,15 @@
 
 **ما يظهر في الصفحة الرئيسية، والكنى (في وضع المشرف)**
 
-- **إخفاء شجرة عائلة:** تحت كل شجرة في الصفحة الرئيسية زر صغير **«إخفاء من الصفحة الرئيسية»**. تختفي الشجرة فوراً عند الجميع (خلال دقيقة تقريباً)، ولا يُحذف أحد من الشجرة.
-- **العائلات الصغيرة:** العائلة التي رجالها خطّ واحد (كعائلة من تزوّج من العائلة، تُضاف لنسبها) لا تُرسم جذعاً بلا أغصان، بل تُذكر بالاسم في سطر هادئ تحت الأشجار: **«عائلات أخرى: …»**، وكل اسم رابط إلى شجرتها المفصّلة. تُرسم شجرتها تلقائياً عندما يصبح لرجالها فروع. وبجانب كل اسم (للمشرف وحده) زر إخفاء صغير على شكل عين مشطوبة.
-- **إخفاء سطر «يلتقي…»:** بجانب كل سطر «يلتقي آل … وآل … بزواج …» زر صغير **«إخفاء»**. وعند إخفاء عائلة تختفي معها سطور «يلتقي» التي تذكرها، وتعود عند إظهارها؛ ويمكن إظهار سطر منها رغم ذلك من بطاقة «الصفحة الرئيسية» في أدوات المشرف. تعرض الصفحة ثلاثة سطور على الأكثر، أولها ما يجمع عائلتين مرسومتين.
-- **الإظهار من جديد:** يظهر للمشرف وحده سطر **«مخفيّ من الصفحة الرئيسية: …»** وفيه زر **«إظهار»** لكل ما أُخفي. وفي **أدوات المشرف** بطاقة مطويّة **«الصفحة الرئيسية»** (يظهر عليها عدد المخفيّ)، وعند فتحها تعرض كل الأشجار وكل سطور «يلتقي» مع مربع اختيار للإظهار أو الإخفاء.
-- يُحفظ هذا الاختيار في `config.json` (المفتاح `home`) بإيداع عنوانه `family-tree: owner home settings`، وتظهر رسالة **«تم الحفظ — يصل التغيير إلى الجميع خلال دقيقة»**.
+- **تخصيص الصفحة الرئيسية:** في عنوان قسم «أشجار العائلة» زر هادئ **«تخصيص الصفحة الرئيسية»** (لا يراه غيرك، ويذكر عدد المخفيّ إن وُجد). يفتح لوحة فيها كل العائلات بترتيبها الحالي: **أشجار العائلات** المرسومة، ثم **عائلات أخرى**، ثم **سطور «يلتقي»**.
+  - **الإظهار والإخفاء:** بجانب كل عائلة وكل سطر مفتاح تشغيل. ما يُطفأ لا يظهر لأحد، ولا يُحذف أحد من الشجرة. وعند إخفاء عائلة تُطفأ معها سطور «يلتقي» التي تذكرها، ويُكتب تحتها **«مخفيّ مع آل …»**؛ ويمكن تشغيل سطر منها رغم ذلك.
+  - **الترتيب:** السحب من المقبض (الأسهم الأربعة) بالإصبع أو بالفأرة، أو زرّا **▲ ▼**. الترتيب داخل كل مجموعة، وهو ترتيب الأشجار في الصفحة، وترتيب مفتاح العائلات في الجوال (وأولها هي الظاهرة أولاً؛ ومن اختار عائلة أخرى من المفتاح على جهازه تبقى ظاهرة له إلى أن تغيّر ترتيب الأشجار، فتظهر له عندها أولها)، وترتيب الأسماء في سطر «عائلات أخرى». وزر **«الترتيب الأصلي»** يعيد الترتيب التلقائي.
+  - **حفظ / إلغاء:** لا يُحفظ شيء أثناء التعديل. زر **«حفظ»** يحفظ كل التغييرات دفعة واحدة (إيداع واحد في `config.json`، المفتاح `home`، عنوانه `family-tree: owner home settings`)، فتتغيّر الصفحة فوراً في مكانها، وتظهر رسالة **«تم الحفظ — يصل التغيير إلى الجميع خلال دقيقة»**. و**«إلغاء»** يتجاهل التغييرات. وإذا أطفأت عائلة ثم شغّلت أحد سطورها ثم أعدت العائلة، فلا يبقى من ذلك شيء: لا يُحفظ ما لا يغيّر الصفحة.
+  - إذا سُجِّل الخروج من وضع المشرف أثناء فتح اللوحة (من نافذة أخرى مثلاً)، فإن **«حفظ»** لا يغلقها ولا يضيّع التغييرات، بل يذكر ذلك؛ بعد تسجيل الدخول من جديد في نافذة أخرى يعمل **«حفظ»**.
+  - وفي **أدوات المشرف** بطاقة **«الصفحة الرئيسية»** تلخّص ما يظهر وبأي ترتيب، وفيها الزر نفسه.
+- **العائلات الصغيرة:** العائلة التي رجالها خطّ واحد (كعائلة من تزوّج من العائلة، تُضاف لنسبها) لا تُرسم جذعاً بلا أغصان، بل تُذكر بالاسم في سطر هادئ تحت الأشجار: **«عائلات أخرى: …»**، وكل اسم رابط إلى شجرتها المفصّلة. تُرسم شجرتها تلقائياً عندما يصبح لرجالها فروع.
+- **سطور «يلتقي…»:** تظهر كلها ما لم تُطفأ في اللوحة، أولها ما يجمع عائلتين مرسومتين.
+- إذا أعدت تحميل الصفحة قبل أن ينشر GitHub التغيير، يبقى ما حفظته ظاهراً على جهازك؛ ويراه الزوّار خلال دقيقة تقريباً.
 - **إخفاء الكنية:** يعرض الموقع بجانب الاسم الكنية المكتوبة، أو كنية تلقائية من الابن الأكبر (أو البنت). لإخفائها عند شخص: صفحته ← **تصحيح المعلومات** ← تحت حقل «الكنية أو اللقب» مربع **«إخفاء الكنية»** ← **حفظ في الشجرة**. لا تظهر بعدها أي كنية بجانب اسمه، ويبقى البحث بالكنية المكتوبة ممكناً. وإلغاء المربع يعيدها.
 
 **إضافة عدة أشخاص دفعة واحدة، واسم الأب والجد والعائلة**
@@ -99,11 +103,15 @@ In owner mode there are no proposals and no approval step: every addition or cor
 
 **What the home page shows, and kunyas (owner mode)**
 
-- **Hide a family tree:** under each tree on the home page there is a small **“Hide from the home page”** button. The tree disappears for everyone (within about a minute); nobody is removed from the tree.
-- **Small families:** a family whose men form a single line (such as the family of someone who married in, added for her lineage) is not drawn as a bare trunk: it is named in a quiet line under the trees, **“Other families: …”**, each name a link to its detailed tree. Its tree is drawn by itself once its men have branches. Each name has (for the keeper only) a small eye-off hide button.
-- **Hide a “… meet through the marriage of …” line:** each such line has a small **“Hide”** button. Hiding a family also hides the lines that name it; they come back when it is shown again, and one of them can still be shown on its own from the “Home page” card in Owner tools. The page shows at most three lines, those joining two drawn families first.
-- **Show again:** only the keeper sees a row **“Hidden from the home page: …”** with a **“Show”** button for each hidden item. **Owner tools** also has a folded **“Home page”** card (it shows how many items are hidden); opened, it lists every tree and every such line with a show/hide checkbox.
-- The choice is saved in `config.json` (the `home` key) as a commit `family-tree: owner home settings`; the message **“Saved — the change reaches everyone in about a minute”** confirms it.
+- **Customise the home page:** the title of “The family trees” has a quiet **“Customise the home page”** button (only you see it; it says how many items are hidden, if any). It opens a panel listing every family in its current order: the drawn **Family trees**, then **Other families**, then the **“meet through marriage” lines**.
+  - **Show / hide:** each family and each line has a switch. What is switched off is shown to nobody; nobody is removed from the tree. Switching a family off also switches off the lines that name it, marked **“Hidden with …”**; one of them can still be switched on.
+  - **Order:** drag a row by its handle (the four arrows) with a finger or the mouse, or use the **▲ ▼** buttons. The order inside each group is the order of the trees on the page, of the family switch on phones (its first family is the one shown first; someone who picked another family on the switch keeps seeing it on that device until you re-arrange the trees, and then sees your first one) and of the names in “Other families”. **Original order** brings back the automatic order.
+  - **Save / Cancel:** nothing is saved while you work. **Save** saves everything in one go (one commit to `config.json`, the `home` key, titled `family-tree: owner home settings`); the page changes at once, where you are, and **“Saved — the change reaches everyone in about a minute”** confirms it. **Cancel** throws the changes away. Switching a family off, one of its lines on, and the family on again leaves nothing behind: what does not change the page is not saved.
+  - If owner mode is signed out while the panel is open (in another tab, say), **Save** does not close it or lose the changes; it says so, and works again once you sign in again in another tab.
+  - **Owner tools** has a **“Home page”** card summing up what is shown and in which order, with the same button.
+- **Small families:** a family whose men form a single line (such as the family of someone who married in, added for her lineage) is not drawn as a bare trunk: it is named in a quiet line under the trees, **“Other families: …”**, each name a link to its detailed tree. Its tree is drawn by itself once its men have branches.
+- **“… meet through the marriage of …” lines:** all of them are shown unless switched off in the panel, those joining two drawn families first.
+- If you reload before GitHub publishes the change, what you saved stays on your device; visitors see it within about a minute.
 - **Hide a kunya:** next to a name the site shows the recorded kunya, or an automatic one from the eldest son (or daughter). To hide it for someone: their page → **Correct info** → under “Nickname or kunya”, tick **“Don’t show a kunya”** → **Save to the tree**. No kunya then appears beside the name; search still finds a kunya written there. Unticking brings it back.
 
 **Adding several people at once, and the father, grandfather and family name**

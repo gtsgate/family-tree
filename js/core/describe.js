@@ -383,7 +383,7 @@ const MARK_TEXT = {
 };
 
 const TIE_WORDS = {
-  'milk-child-of': { en: 'milk (nursing)', ar: 'الرضاعة' },
+  'milk-child-of': { en: 'milk (nursing)', ar: 'الرضاع' },
   'foster-child-of': { en: 'foster (kafala)', ar: 'الكفالة' },
 };
 
@@ -524,8 +524,8 @@ const OPS = {
       return `تسجيل ${a} في كفالة ${b}`;
     }
     if (L === 'en') return `Record ${a} as milk ${REL.child.en[g || 'n']} of ${b}`;
-    if (!g) return `تسجيل ${a} من أبناء ${b} بالرضاعة`;
-    return `تسجيل ${a} ${REL.child.acc[g]} لـ ${b} من الرضاعة`;
+    if (!g) return `تسجيل ${a} من أبناء ${b} بالرضاع`;
+    return `تسجيل ${a} ${REL.child.acc[g]} لـ ${b} من الرضاع`;
   },
 
   'restore-person': (op, h) => (h.L === 'en' ? `Restore ${h.N(op.id)}` : `استعادة ${h.N(op.id)}`),

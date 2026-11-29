@@ -203,7 +203,7 @@ const FIELD_LABELS = {
   needsInfo: { en: 'missing-information note', ar: 'ملاحظة المعلومات الناقصة' },
   duplicateOf: { en: 'duplicate mark', ar: 'علامة التكرار' },
   spouseOrder: { en: 'order of spouses', ar: 'ترتيب الأزواج' },
-  ties: { en: 'milk and foster ties', ar: 'روابط الرضاعة والكفالة' },
+  ties: { en: 'milk and foster ties', ar: 'روابط الرضاع والكفالة' },
   removed: { en: 'removal record', ar: 'سجل الحذف' },
   history: { en: 'history', ar: 'السجل التاريخي' },
   id: { en: 'id', ar: 'المعرّف' },
@@ -343,7 +343,7 @@ export function valueLabel(path, value, lang = 'ar') {
 }
 
 const TIE_LABELS = {
-  'milk-child-of': { en: 'milk (nursing)', ar: 'الرضاعة' },
+  'milk-child-of': { en: 'milk (nursing)', ar: 'الرضاع' },
   'foster-child-of': { en: 'foster (kafala)', ar: 'الكفالة' },
 };
 
@@ -444,7 +444,7 @@ const T = {
   },
   DUPLICATE_TIE: {
     en: (h) => `This ${TIE_LABELS[h.p.type]?.en || 'milk/foster'} tie${h.two('id', 'person', 'en', ' between ')} is already recorded.`,
-    ar: (h) => `رابطة ${TIE_LABELS[h.p.type]?.ar || 'الرضاعة أو الكفالة'}${h.two('id', 'person', 'ar', ' بين ')} مسجّلة من قبل.`,
+    ar: (h) => `رابطة ${TIE_LABELS[h.p.type]?.ar || 'الرضاع أو الكفالة'}${h.two('id', 'person', 'ar', ' بين ')} مسجّلة من قبل.`,
   },
   MULTIPLE_BIRTH_UNIONS: {
     en: (h) => `${h.P('id') || 'A person'} is listed as a child of more than one set of parents.`,
@@ -730,7 +730,7 @@ const T = {
   },
   TIE_NOT_FOUND: {
     en: (h) => `There is no ${TIE_LABELS[h.p.type]?.en || 'milk/foster'} tie${h.two('id', 'person', 'en', ' between ')} to remove.`,
-    ar: (h) => `لا توجد رابطة ${TIE_LABELS[h.p.type]?.ar || 'رضاعة أو كفالة'}${h.two('id', 'person', 'ar', ' بين ')} لإزالتها.`,
+    ar: (h) => `لا توجد رابطة ${TIE_LABELS[h.p.type]?.ar || 'رضاع أو كفالة'}${h.two('id', 'person', 'ar', ' بين ')} لإزالتها.`,
   },
   NOT_REMOVED: {
     en: (h) => `${h.S() || 'This record'} is not removed, so there is nothing to restore.`,

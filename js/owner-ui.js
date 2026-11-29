@@ -54,6 +54,7 @@ register({
     'owner.err.network': 'Could not reach GitHub. Please check the connection and try again.',
     'owner.err.http': 'GitHub answered with an error. Please try again in a moment.',
     'owner.err.conflict': 'The tree kept changing at the same moment. Please try again.',
+    'owner.err.signedOut': 'Owner mode was signed out on this device. Please sign in again, then make the change again.',
     'owner.publicOn': 'Owner mode is on for this device: changes made here go straight into the tree.',
     'owner.rejected': 'Not saved: {problems} The change is kept on this device, in “My proposal”.',
     'owner.failed.network': 'Not saved: GitHub could not be reached. The change is kept on this device, in “My proposal”.',
@@ -130,6 +131,7 @@ register({
     'owner.err.network': 'تعذّر الوصول إلى GitHub. يُرجى التحقق من الاتصال والمحاولة مجدداً.',
     'owner.err.http': 'أعاد GitHub خطأً. يُرجى المحاولة بعد قليل.',
     'owner.err.conflict': 'كانت الشجرة تتغيّر في اللحظة نفسها. يُرجى المحاولة مجدداً.',
+    'owner.err.signedOut': 'سُجِّل الخروج من وضع المشرف على هذا الجهاز. يُرجى تسجيل الدخول من جديد ثم إعادة التغيير.',
     'owner.publicOn': 'وضع المشرف مفعّل على هذا الجهاز: التعديلات من هنا تدخل الشجرة مباشرة.',
     'owner.rejected': 'لم يُحفظ: {problems} التعديل باقٍ على هذا الجهاز في «مقترحي».',
     'owner.failed.network': 'لم يُحفظ: تعذّر الوصول إلى GitHub. التعديل باقٍ على هذا الجهاز في «مقترحي».',
@@ -383,7 +385,9 @@ export async function saveHomeSetting(patch) {
     dismissHomeToast = toast(text, opts);
   };
   if (res.ok) show(t('owner.homeSaved'), { type: 'success', timeout: 7000 });
-  else if (!['auth', 'forbidden', 'signedOut'].includes(res.error?.kind)) {
+  // Signed out on this device while the save waited: nothing else says so (a refused key, 401 / 403, has its dialog).
+  else if (res.error?.kind === 'signedOut') show(t('owner.homeFailed', { why: t('owner.err.signedOut') }), { type: 'error', timeout: 12000 });
+  else if (!['auth', 'forbidden'].includes(res.error?.kind)) {
     show(t('owner.homeFailed', { why: failText(res.error?.kind) }), { type: 'error', timeout: 12000 });
   }
   return res;

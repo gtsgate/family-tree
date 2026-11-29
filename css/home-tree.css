@@ -215,30 +215,99 @@
 .ht-others-lead { color: var(--ink-3); }
 .ht-others-list { display: contents; }
 .ht-other { display: inline-flex; align-items: center; list-style: none; }
-.ht-others.is-owner { column-gap: 14px; }
 .ht-other a { color: var(--ink-2); font-weight: 600; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: 4px; }
 @media (hover: hover) { .ht-other a:hover { color: var(--accent); } }
-.btn.btn-icon.btn-sm.ht-other-hide { inline-size: 28px; min-block-size: 28px; block-size: 28px; margin-inline-start: 2px; border-radius: 8px; }
-@media (pointer: coarse) { .btn.btn-icon.btn-sm.ht-other-hide { inline-size: var(--tap); min-block-size: var(--tap); block-size: var(--tap); } }
 .home-trees.is-names-only .ht-others { justify-content: flex-start; margin-block-start: 0; text-align: start; }
 
-/* ---- Owner mode: hide / show (config.json "home"; only the keeper sees these) ---- */
-.ht-own-hide { --btn-ink: var(--ink-2); font-weight: 500; }
-.ht-own-hide .icon { opacity: .8; }
-.ht-bridge-hide { min-block-size: 30px; padding: 2px 8px; font-size: var(--fs-xs); flex: none; }
-@media (pointer: coarse) { .ht-bridge-hide { min-block-size: var(--tap); } }
-.ht-own-row {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px var(--s3);
-  margin-block-start: var(--s3); padding: 8px 12px;
-  border: 1px dashed var(--line-strong, var(--line)); border-radius: 12px;
-  background: var(--surface-2); color: var(--ink-2);
+/* ---- Owner mode: «تخصيص الصفحة الرئيسية» (only the keeper sees these; js/views/home-customise.js) ---- */
+.ht-customise {
+  --btn-bg: transparent; --btn-ink: var(--ink-2); --btn-line: var(--line-strong);
+  min-block-size: 40px; border-style: dashed; font-weight: 500;
 }
-.ht-own-head { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-weight: 600; }
-.ht-own-head .icon { color: var(--gold); }
-.ht-own-list { display: flex; flex-wrap: wrap; gap: 6px var(--s3); margin: 0; padding: 0; list-style: none; }
-.ht-own-item { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-sm); color: var(--ink); }
-.ht-own-show { padding-inline: 10px; }
-.home-trees.is-all-hidden .ht-own-row { margin-block-start: 0; }
+.ht-customise .icon { color: var(--gold-ink); }
+.ht-customise-count {
+  padding: 1px 8px; border-radius: var(--radius-pill);
+  background: var(--surface-2); color: var(--ink-2); font-size: var(--fs-xs); font-weight: 600; white-space: nowrap;
+}
+@media (pointer: coarse) { .ht-customise { min-block-size: var(--tap); } }
+.ht-own-note { display: flex; align-items: center; gap: 8px; margin: 0; }
+
+/* The panel: a sheet on phones (dialog.modal), two sortable lists of families and the «يلتقي» lines */
+.hc-body { display: flex; flex-direction: column; gap: var(--s4); }
+.hc-lead { margin: 0; line-height: 1.7; }
+.hc-group { display: flex; flex-direction: column; gap: var(--s2); }
+.hc-head { display: flex; align-items: center; gap: 8px; margin: 0; font-size: var(--fs-base); }
+.hc-head .icon { color: var(--gold-ink); }
+.hc-group-note { margin: -4px 0 0; }
+.hc-list { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.hc-row {
+  display: flex; align-items: center; gap: 6px;
+  min-block-size: 56px; padding: 6px; padding-inline-end: 4px;
+  border: 1.5px solid var(--line); border-radius: 14px;
+  background: var(--surface); box-shadow: var(--shadow-sm);
+  transition: box-shadow .15s, border-color .15s, background-color .15s, transform .15s var(--ease);
+}
+.hc-row.is-dragging {
+  position: relative; z-index: 2;
+  border-color: var(--accent); background: color-mix(in srgb, var(--accent-soft) 60%, var(--surface));
+  box-shadow: var(--shadow-lg); transform: scale(1.015);
+}
+.hc-list.is-sorting { user-select: none; -webkit-user-select: none; }
+.hc-row.is-off { border-style: dashed; background: var(--surface-2); box-shadow: none; }
+.hc-row.is-off .hc-name { color: var(--ink-2); }
+.hc-handle {
+  display: inline-grid; place-items: center; flex: none;
+  inline-size: 40px; block-size: 44px; border: 0; border-radius: 10px;
+  background: var(--surface-2); color: var(--ink-2); cursor: grab; touch-action: none;
+}
+.hc-handle:active { cursor: grabbing; }
+.hc-handle:disabled { opacity: .35; cursor: default; }
+@media (hover: hover) { .hc-handle:not(:disabled):hover { background: var(--accent-soft); color: var(--accent); } }
+.hc-main { display: flex; flex: 1; flex-direction: column; min-inline-size: 0; line-height: 1.4; }
+.hc-name { font-weight: 600; overflow-wrap: break-word; }
+.hc-sub { color: var(--ink-2); overflow-wrap: break-word; }
+.hc-note { color: var(--ink-3); }
+.hc-note:empty { display: none; }
+.hc-row.is-off .hc-note { color: var(--ink-2); font-weight: 600; }
+.hc-move { display: flex; flex: none; gap: 2px; }
+.hc-move .btn.btn-icon { inline-size: 40px; min-inline-size: 40px; min-block-size: 44px; }
+.hc-move .btn:disabled { opacity: .3; }
+/* Very narrow screens (320px, or large text): ▲ above ▼, so the family name keeps room for whole words */
+@media (max-width: 359.98px) {
+  .hc-move { flex-direction: column; gap: 0; }
+  .hc-move .btn.btn-icon { min-block-size: 40px; block-size: 40px; }
+}
+.hc-rings { display: inline-grid; place-items: center; flex: none; inline-size: 28px; block-size: 28px; margin-inline: 6px 2px; border-radius: 50%; background: var(--gold-soft); color: var(--gold-ink); }
+.hc-line { min-block-size: 52px; padding-inline-start: 4px; }
+.hc-tools { display: flex; justify-content: flex-end; margin-block-start: calc(-1 * var(--s2)); }
+.hc-tools .btn { min-block-size: 40px; }
+.hc-tools:has(> [hidden]:only-child) { display: none; }
+/* Switch (role=switch): the whole button is the target (≥ 40px), the track shows the state */
+.hc-switch {
+  display: inline-grid; place-items: center; flex: none;
+  inline-size: 52px; block-size: 44px; padding: 0; border: 0; border-radius: 12px;
+  background: transparent; cursor: pointer;
+}
+.hc-switch-track {
+  position: relative; inline-size: 44px; block-size: 26px; border-radius: 13px;
+  background: color-mix(in srgb, var(--ink-3) 55%, var(--surface)); transition: background-color .15s;
+}
+.hc-switch-knob {
+  position: absolute; inset-block-start: 3px; inset-inline-start: 3px;
+  inline-size: 20px; block-size: 20px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .25); transition: transform .15s var(--ease);
+}
+.hc-switch[aria-checked="true"] .hc-switch-track { background: var(--accent); }
+.hc-switch[aria-checked="true"] .hc-switch-knob { transform: translateX(18px); }
+:root[dir="rtl"] .hc-switch[aria-checked="true"] .hc-switch-knob { transform: translateX(-18px); }
+.hc-switch:disabled { opacity: .4; cursor: default; }
+.hc-switch:focus-visible { outline-offset: 0; }
+@media (hover: hover) { .hc-switch:not(:disabled):hover .hc-switch-track { box-shadow: 0 0 0 4px var(--accent-soft); } }
+.hc-actions { align-items: center; flex-wrap: wrap; }
+.hc-signed-out { flex: 1 1 100%; margin: 0; }
+.hc-foot { flex: 1 1 100%; margin: 0; }
+@media (min-width: 601px) { .hc-foot { flex: 1 1 0; min-inline-size: 12em; } }
+@media (prefers-reduced-motion: reduce) { .hc-row, .hc-switch-knob, .hc-switch-track { transition: none; } }
 
 /* ---- Drawing --------------------------------------------------------------- */
 .ht-svg text { font-family: var(--font-names); font-weight: 700; }
@@ -403,6 +472,6 @@ dialog.ht-viewer::backdrop { background: rgba(10, 16, 13, .55); }
 }
 
 @media print {
-  .ht-controls, .ht-tree-foot, .ht-hint, .ht-own-row, .ht-bridge-hide, .ht-other-hide { display: none !important; }
+  .ht-controls, .ht-tree-foot, .ht-hint, .ht-customise, .ht-own-note { display: none !important; }
   .ht-tree:not(.is-selected) { display: flex !important; }
 }
