@@ -2,6 +2,39 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "t97blgowu1",
+      "hash": "",
+      "commit": "",
+      "rev": 64,
+      "at": "2026-11-29T06:43:33.973Z",
+      "title": "Edit child of Hussein Asghar: name status: known; Arabic name: “مصطفى”; gender: male",
+      "summary": {
+        "en": [
+          "Edit child of Hussein Asghar: name status: known; Arabic name: “مصطفى”; gender: male"
+        ],
+        "ar": [
+          "تعديل بيانات أحد أبناء حسين أصغر: حالة الاسم: معروف؛ الاسم بالعربية: «مصطفى»؛ الجنس: ذكر"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pgza7wp1"
+      ],
+      "touched": {
+        "people": [
+          "pgza7wp1"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "lng1zjpy3l",
       "hash": "",
       "commit": "",

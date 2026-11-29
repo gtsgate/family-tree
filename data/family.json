@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 63,
-    "updatedAt": "2026-11-28T21:45:55.901Z"
+    "revision": 64,
+    "updatedAt": "2026-11-29T06:43:33.973Z"
   },
   "people": {
     "pg8caja6": {
@@ -885,7 +885,10 @@
     },
     "pgza7wp1": {
       "id": "pgza7wp1",
-      "nameStatus": "unknown",
+      "name": {
+        "ar": "مصطفى"
+      },
+      "gender": "m",
       "privacy": "year",
       "tags": [
         "needs-info"
@@ -896,6 +899,12 @@
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 64,
+          "at": "2026-11-29T06:43:33.973Z",
+          "action": "edit-person"
         }
       ]
     },
