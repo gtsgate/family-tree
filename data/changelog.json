@@ -2,6 +2,39 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "pdsl58dnyt",
+      "hash": "",
+      "commit": "",
+      "rev": 70,
+      "at": "2026-11-29T07:02:19.696Z",
+      "title": "Edit Hisham Ahmad Sidqi: date of death: 5 May 2024; place of death (Arabic): “الرياض”",
+      "summary": {
+        "en": [
+          "Edit Hisham Ahmad Sidqi: date of death: 5 May 2024; place of death (Arabic): “الرياض”"
+        ],
+        "ar": [
+          "تعديل بيانات هشام أحمد صدقي: تاريخ الوفاة: 5 مايو 2024؛ مكان الوفاة بالعربية: «الرياض»"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "p7dwhrqs"
+      ],
+      "touched": {
+        "people": [
+          "p7dwhrqs"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "t5ig5yujd4",
       "hash": "",
       "commit": "",

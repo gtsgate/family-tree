@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 69,
-    "updatedAt": "2026-11-29T07:01:11.974Z"
+    "revision": 70,
+    "updatedAt": "2026-11-29T07:02:19.696Z"
   },
   "people": {
     "pg8caja6": {
@@ -4897,12 +4897,24 @@
       },
       "gender": "m",
       "deceased": true,
+      "death": {
+        "date": "2024-05-05",
+        "place": {
+          "ar": "الرياض"
+        }
+      },
       "history": [
         {
           "issue": null,
           "rev": 69,
           "at": "2026-11-29T07:01:11.974Z",
           "action": "add-person"
+        },
+        {
+          "issue": null,
+          "rev": 70,
+          "at": "2026-11-29T07:02:19.696Z",
+          "action": "edit-person"
         }
       ]
     }
