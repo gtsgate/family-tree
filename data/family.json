@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 67,
-    "updatedAt": "2026-11-29T06:53:51.659Z"
+    "revision": 68,
+    "updatedAt": "2026-11-29T07:00:54.080Z"
   },
   "people": {
     "pg8caja6": {
@@ -4873,6 +4873,22 @@
           "action": "add-person"
         }
       ]
+    },
+    "pn4e1y6a": {
+      "id": "pn4e1y6a",
+      "name": {
+        "ar": "طارق"
+      },
+      "gender": "m",
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 68,
+          "at": "2026-11-29T07:00:54.080Z",
+          "action": "add-person"
+        }
+      ]
     }
   },
   "unions": {
@@ -5679,7 +5695,8 @@
         "p2mlwwnp"
       ],
       "children": [
-        "petlxraf"
+        "petlxraf",
+        "pn4e1y6a"
       ]
     },
     "u343x6sc": {

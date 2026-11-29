@@ -2,6 +2,45 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "xdgfv2hajv",
+      "hash": "",
+      "commit": "",
+      "rev": 68,
+      "at": "2026-11-29T07:00:54.080Z",
+      "title": "Add “Tariq” as brother of Zulfa Ahmad Sidqi Al-Rayyis (same father and mother)",
+      "summary": {
+        "en": [
+          "Add “Tariq” as brother of Zulfa Ahmad Sidqi Al-Rayyis (same father and mother)"
+        ],
+        "ar": [
+          "إضافة «طارق» شقيقاً لـ زلفى أحمد صدقي الريس"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pn4e1y6a"
+      ],
+      "touched": {
+        "people": [
+          "pn4e1y6a"
+        ],
+        "unions": [
+          "uhw46i34"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new70": "pn4e1y6a",
+        "newu71": "uhw46i34"
+      }
+    },
+    {
+      "issue": null,
       "proposalId": "rn69tlti4x",
       "hash": "",
       "commit": "",
