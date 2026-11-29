@@ -2,6 +2,45 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "o4vgfaxxjs",
+      "hash": "",
+      "commit": "",
+      "rev": 76,
+      "at": "2026-11-29T13:47:42.884Z",
+      "title": "Add “Hassan” as son of Adel Hassan Alam (b. 2026)",
+      "summary": {
+        "en": [
+          "Add “Hassan” as son of Adel Hassan Alam (b. 2026)"
+        ],
+        "ar": [
+          "إضافة «حسن» ابناً لـ عادل حسن عالم (م 2026)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pulz3gof"
+      ],
+      "touched": {
+        "people": [
+          "pulz3gof"
+        ],
+        "unions": [
+          "uddfgwyf"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new74": "pulz3gof",
+        "newu75": "uddfgwyf"
+      }
+    },
+    {
+      "issue": null,
       "proposalId": "3rq62s2nsk",
       "hash": "",
       "commit": "",

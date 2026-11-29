@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 75,
-    "updatedAt": "2026-11-29T08:04:18.553Z"
+    "revision": 76,
+    "updatedAt": "2026-11-29T13:47:42.884Z"
   },
   "people": {
     "pg8caja6": {
@@ -5568,6 +5568,25 @@
           "action": "add-tie"
         }
       ]
+    },
+    "pulz3gof": {
+      "id": "pulz3gof",
+      "name": {
+        "ar": "حسن"
+      },
+      "gender": "m",
+      "birth": {
+        "date": "2026"
+      },
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 76,
+          "at": "2026-11-29T13:47:42.884Z",
+          "action": "add-person"
+        }
+      ]
     }
   },
   "unions": {
@@ -7021,6 +7040,15 @@
       ],
       "children": [
         "pwz3ejta"
+      ]
+    },
+    "uddfgwyf": {
+      "id": "uddfgwyf",
+      "partners": [
+        "pljmnoca"
+      ],
+      "children": [
+        "pulz3gof"
       ]
     }
   }
