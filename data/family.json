@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 74,
-    "updatedAt": "2026-11-29T08:03:13.502Z"
+    "revision": 75,
+    "updatedAt": "2026-11-29T08:04:18.553Z"
   },
   "people": {
     "pg8caja6": {
@@ -5542,6 +5542,10 @@
         {
           "type": "milk-child-of",
           "person": "psy6unmh"
+        },
+        {
+          "type": "milk-child-of",
+          "person": "pgrp61y2"
         }
       ],
       "history": [
@@ -5555,6 +5559,12 @@
           "issue": null,
           "rev": 74,
           "at": "2026-11-29T08:03:13.502Z",
+          "action": "add-tie"
+        },
+        {
+          "issue": null,
+          "rev": 75,
+          "at": "2026-11-29T08:04:18.553Z",
           "action": "add-tie"
         }
       ]

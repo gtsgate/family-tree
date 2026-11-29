@@ -2,6 +2,40 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "3rq62s2nsk",
+      "hash": "",
+      "commit": "",
+      "rev": 75,
+      "at": "2026-11-29T08:04:18.553Z",
+      "title": "Record Khalid Abdullah Al-Aqeel as milk son of Ali Essam Alam",
+      "summary": {
+        "en": [
+          "Record Khalid Abdullah Al-Aqeel as milk son of Ali Essam Alam"
+        ],
+        "ar": [
+          "تسجيل خالد عبدالله العقيل ابناً لـ علي عصام عالم من الرضاع"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pwz3ejta",
+        "pgrp61y2"
+      ],
+      "touched": {
+        "people": [
+          "pwz3ejta"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "nhqc068m0b",
       "hash": "",
       "commit": "",
