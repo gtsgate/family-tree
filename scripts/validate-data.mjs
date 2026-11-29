@@ -28,7 +28,7 @@ function readJson(file, problems, label) {
 
 /**
  * config.json "home" (home-page settings, SPEC §5.1/§6.1): {hiddenTrees: [person ids], hiddenBridges: ["<husbandId>|<wifeId>"],
- * shownBridges: ["<husbandId>|<wifeId>"]}.
+ * shownBridges: ["<husbandId>|<wifeId>"], order: [founder ids, or special items "<kind>:<name>"]}.
  * Unknown or removed people (a stale entry hides nothing) and wrong shapes → warnings. `data` = raw family.json or undefined.
  */
 export function homeConfigWarnings(home, data, graph = null) {
@@ -39,7 +39,7 @@ export function homeConfigWarnings(home, data, graph = null) {
   const active = (id) => !people || (Object.prototype.hasOwnProperty.call(people, id) && people[id] && !people[id].removed);
   const unions = data && typeof data.unions === 'object' && data.unions ? Object.values(data.unions) : null;
   const married = (a, b) => !unions || unions.some((u) => u && !u.removed && Array.isArray(u.partners) && u.partners.includes(a) && u.partners.includes(b));
-  for (const k of Object.keys(home)) if (!['hiddenTrees', 'hiddenBridges', 'shownBridges'].includes(k)) out.push(`"home.${k}" is not a known setting (ignored)`);
+  for (const k of Object.keys(home)) if (!['hiddenTrees', 'hiddenBridges', 'shownBridges', 'order'].includes(k)) out.push(`"home.${k}" is not a known setting (ignored)`);
   const list = (k) => {
     const v = home[k];
     if (v === undefined) return [];
@@ -73,6 +73,13 @@ export function homeConfigWarnings(home, data, graph = null) {
       else if (!active(a) || !active(b)) out.push(`"home.${k}": unknown person in ${key} (${does} nothing)`);
       else if (!married(a, b)) out.push(`"home.${k}": ${key} are not a married couple (${does} nothing)`);
     }
+  }
+  // order: the families' order on the home page (by founder, or a man of the trunk); special items are kept as they are.
+  for (const id of list('order')) {
+    if (/^[a-z]{2,16}:[a-z0-9-]{1,40}$/.test(id)) continue;
+    if (!/^p[a-z0-9]{3,24}$/.test(id)) out.push(`"home.order": ${JSON.stringify(id)} is not a person id`);
+    else if (!active(id)) out.push(`"home.order": unknown person ${id} (ignored)`);
+    else if (trunks && !trunks.has(id)) out.push(`"home.order": ${id} is not the founder of a family tree (ignored)`);
   }
   return out;
 }

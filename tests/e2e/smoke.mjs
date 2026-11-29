@@ -14,9 +14,10 @@
 //   families without a crown named in the «عائلات أخرى» line instead of drawn);
 //   owner mode (api.github.com routed to tests/fake-github-api.mjs): sign in, a child added from the person page is
 //   committed at once and shown without a proposal, "Apply now" on a preview; signed out → the proposal flow again;
-//   home-page settings (hide a family tree and a «يلتقي» line → one commit of config.json only; the lines naming a
-//   hidden family go with it; a visitor loading that config does not see them; hide / show a family of the «عائلات
-//   أخرى» line; the #/admin "Home page" card) and «إخفاء الكنية» from the edit form.
+//   home-page settings (the «تخصيص الصفحة الرئيسية» panel: drag آل محمود first, hide آل عيد → one commit of
+//   config.json only, the page follows at once without scrolling; the lines naming a hidden family go with it; a
+//   visitor loading that config sees the same; «إلغاء» discards; the #/admin "Home page" card opens the same panel)
+//   and «إخفاء الكنية» from the edit form.
 // Needs Playwright with Chromium (`require('playwright')` must resolve, e.g. via NODE_PATH or a global install).
 // --flow=<text> runs only the flows whose name contains <text> (with the i18n check and route sweep unless --flows-only).
 import { createRequire } from 'node:module';
@@ -1078,13 +1079,17 @@ const KUNYA_MAN = people.find((p) => p.gender === 'm' && p.nameStatus === 'known
 /** The site's config.json without the keeper's live home settings (hidden trees / «يلتقي» lines): the starting point. */
 const BASE_CONFIG = (() => { const { home: _home, ...rest } = JSON.parse(fs.readFileSync(path.join(SITE, 'config.json'), 'utf8')); return rest; })();
 
-/** A fake GitHub (tests/fake-github-api.mjs) holding this site's files, answering api.github.com for `context`. */
+/**
+ * A fake GitHub (tests/fake-github-api.mjs) holding this site's files, answering api.github.com for `context`. GitHub Pages
+ * (the site's own config.json) and the repository start from the SAME config.json: BASE_CONFIG, nothing hidden.
+ */
 async function fakeGitHubFor(context) {
+  const configText = `${JSON.stringify(BASE_CONFIG, null, 2)}\n`;
   await context.route((url) => url.hostname === 'localhost' && url.pathname.endsWith('/config.json'),
-    (route) => route.fulfill({ status: 200, contentType: 'application/json; charset=utf-8', body: JSON.stringify(BASE_CONFIG) }));
+    (route) => route.fulfill({ status: 200, contentType: 'application/json; charset=utf-8', body: configText }));
   const CONFIG = JSON.parse(fs.readFileSync(path.join(SITE, 'config.json'), 'utf8'));
   const files = Object.fromEntries(['family.json', 'changelog.json', 'applied.json'].map((f) => [`data/${f}`, fs.readFileSync(path.join(SITE, 'data', f), 'utf8')]));
-  files['config.json'] = fs.readFileSync(path.join(SITE, 'config.json'), 'utf8');
+  files['config.json'] = configText;
   const gh = createFakeGitHub({ files, owner: CONFIG.repo.owner, repo: CONFIG.repo.name, branch: CONFIG.repo.branch || 'main', login: CONFIG.approvers[0] });
   await context.route((url) => url.hostname === 'api.github.com', async (route) => {
     const req = route.request();
@@ -1095,7 +1100,7 @@ async function fakeGitHubFor(context) {
   return gh;
 }
 
-flow('owner home settings: hide a tree and a «يلتقي» line (config.json only); a visitor does not see them; admin card; hide a kunya (ar, 390px)', async (browser) => {
+flow('owner home settings: «تخصيص الصفحة الرئيسية» — آل محمود first, آل عيد hidden → ONE config.json commit; a visitor sees it; cancel; admin card; hide a kunya (ar, 390px)', async (browser) => {
   const W = 'owner-home';
   const owner = JSON.stringify({ v: 1, token: FAKE_TOKEN, login: 'gtsgate', at: new Date().toISOString() });
   const context = await newContext(browser, { lang: 'ar', width: 390, height: 844, storage: { 'gft.owner.v1': owner } });
@@ -1111,9 +1116,13 @@ flow('owner home settings: hide a tree and a «يلتقي» line (config.json on
   const bridges = familyBridges(G, fams);
   const drawn = fams.filter(hasCrown);
   const named = fams.filter((f) => !hasCrown(f));
-  const mahmoudFam = fams.find((f) => f.head.id === mahmoud);
+  const eidFam = fams.find((f) => f.family.ar === 'آل عيد') || named[0] || fams[fams.length - 1];
+  const eid = eidFam.head.id;
   const touching = (f) => bridges.filter((b) => b.from === f.index || b.to === f.index).map((b) => `${b.husband.id}|${b.wife.id}`);
   const shownKeys = () => page.locator('.ht-bridge').evaluateAll((els) => els.map((e) => e.dataset.key));
+  const treeOrder = () => page.locator('.ht-tree').evaluateAll((els) => els.map((e) => e.dataset.head));
+  const panelOrder = () => page.locator('.hc-dialog .hc-list[data-group] .hc-row').evaluateAll((els) => els.map((e) => e.dataset.head));
+  const sw = (sel) => page.locator(`.hc-dialog ${sel} .hc-switch`);
   /** Wait until the fake repository has `n` commits after the initial one and the save is over → exactly n? */
   const waitCommits = async (n) => {
     for (let i = 0; i < 150 && gh.commitsOf().length - 1 < n; i++) await page.waitForTimeout(100);
@@ -1121,52 +1130,113 @@ flow('owner home settings: hide a tree and a «يلتقي» line (config.json on
     await settle(page);
     return gh.commitsOf().length - 1 === n;
   };
+  const openPanel = async (sel = '.home-trees .ht-customise') => {
+    await page.locator(sel).click();
+    await page.waitForSelector('dialog.hc-dialog[open]', { timeout: 5000 });
+    await page.waitForTimeout(300); // the sheet animation
+  };
 
-  // (1) The keeper sees the low-key owner controls on the home page.
+  // (1) The keeper sees ONE low-key «تخصيص الصفحة الرئيسية» button in the trees section (no scattered hide buttons).
   await load(page, '#/');
   await page.waitForSelector('.ht-tree');
   check(await page.locator('.owner-pill').count() === 1, W, 'not in owner mode');
-  check(await page.locator('.ht-tree .ht-own-hide').count() === drawn.length, W, 'no «إخفاء من الصفحة الرئيسية» button on each tree');
-  check(await page.locator('.ht-bridge .ht-bridge-hide').count() === Math.min(3, bridges.length), W, 'no «إخفاء» button on each «يلتقي» line');
-  check(await page.locator('.ht-others .ht-other-hide').count() === named.length, W, 'no hide button on each of the other families');
-  check(await page.locator('.ht-own-row').count() === 0, W, 'the hidden row is shown while nothing is hidden');
-  check(/إخفاء من الصفحة الرئيسية/.test(await page.locator('.ht-own-hide').first().innerText()), W, 'hide button label');
-  await page.locator(`.ht-tree[data-head="${mahmoud}"] .ht-tree-foot`).scrollIntoViewIfNeeded().catch(() => {});
-  await shot(page, 'owner-home-0-controls');
+  check(await page.locator('.home-trees .section-title .ht-customise').count() === 1, W, 'no «تخصيص الصفحة الرئيسية» button in the section title');
+  check(/تخصيص الصفحة الرئيسية/.test(await page.locator('.ht-customise').innerText()), W, 'customise button label');
+  check(await page.locator('.ht-own-hide, .ht-own-row, .ht-other-hide, .ht-bridge-hide').count() === 0, W, 'the old hide buttons are still there');
+  check(await page.locator('.ht-bridge').count() === bridges.length, W, `not every «يلتقي» line is shown: ${await page.locator('.ht-bridge').count()} of ${bridges.length}`);
+  check(JSON.stringify(await treeOrder()) === JSON.stringify(drawn.map((f) => f.head.id)), W, `natural tree order ${await treeOrder()}`);
+  // The keeper once looked at آل محمود on the phone switch, then went back to آل عالم: this device remembers آل عالم.
+  await page.locator(`.ht-switch button[data-head="${mahmoud}"]`).click();
+  await page.locator(`.ht-switch button[data-head="${alam}"]`).click();
+  check(await page.evaluate(() => localStorage.getItem('gft.hometree.family')) === alam, W, 'the phone switch does not remember the family picked');
+  await page.locator('.home-trees .section-title').scrollIntoViewIfNeeded();
+  await shot(page, 'owner-home-0-customise-button');
 
-  // (2) Hide «شجرة آل محمود» → gone at once; one commit changing config.json only.
-  await page.evaluate((id) => document.querySelector(`.ht-tree[data-head="${id}"] .ht-own-hide`).click(), mahmoud);
-  await page.waitForFunction((id) => !document.querySelector(`.ht-tree[data-head="${id}"]`), mahmoud, { timeout: 3000 });
-  check(await waitCommits(1), W, `${gh.commitsOf().length - 1} commits after hiding a tree`);
-  let c = gh.commitsOf()[0];
+  // (2) The panel lists every family (trees, then «عائلات أخرى») with a switch and reorder controls, then the lines.
+  await openPanel();
+  const panelBox = await page.locator('dialog.hc-dialog').boundingBox();
+  check(panelBox && panelBox.width <= 390, W, 'the panel is wider than the screen');
+  check(JSON.stringify(await panelOrder()) === JSON.stringify([...drawn, ...named].map((f) => f.head.id)), W, `panel order ${await panelOrder()}`);
+  check(await sw('.hc-row[data-head]').count() === fams.length, W, 'not one switch per family');
+  check(await page.locator('.hc-dialog .hc-switch[role="switch"][aria-checked="true"]').count() === fams.length + bridges.length, W, 'a switch is off at the start');
+  check(await page.locator('.hc-dialog .hc-line').count() === bridges.length, W, 'not one row per «يلتقي» line');
+  check(await page.locator('.hc-dialog .hc-row[data-head] .hc-handle').count() === fams.length, W, 'no drag handle per family');
+  const small = await page.locator('.hc-dialog button').evaluateAll((els) => els.filter((b) => { const r = b.getBoundingClientRect(); return r.width && (r.width < 40 || r.height < 40); }).map((b) => b.className));
+  check(!small.length, W, `buttons under 40px: ${small.join(', ')}`);
+  check(await page.evaluate(() => { const d = document.querySelector('.hc-dialog'); return [...d.querySelectorAll('*')].every((e) => { const r = e.getBoundingClientRect(); return !r.width || (r.right <= innerWidth + 1 && r.left >= -1); }); }), W, 'something in the panel sticks out sideways');
+  await shot(page, 'owner-home-1-panel');
+
+  // (3) Drag آل محمود above آل عالم by its handle (pointer events: mouse, finger and pen alike) → the list follows; ▲▼ too.
+  const hb = await page.locator(`.hc-row[data-head="${mahmoud}"] .hc-handle`).boundingBox();
+  const tb = await page.locator(`.hc-row[data-head="${alam}"]`).boundingBox();
+  await page.mouse.move(hb.x + hb.width / 2, hb.y + hb.height / 2);
+  await page.mouse.down();
+  for (let i = 1; i <= 8; i++) { await page.mouse.move(hb.x + hb.width / 2, hb.y + hb.height / 2 + (tb.y + 4 - hb.y - hb.height / 2) * i / 8); await page.waitForTimeout(20); }
+  await page.mouse.up();
+  const expected = [mahmoud, ...drawn.map((f) => f.head.id).filter((id) => id !== mahmoud), ...named.map((f) => f.head.id)];
+  check(JSON.stringify(await panelOrder()) === JSON.stringify(expected), W, `after the drag: ${await panelOrder()}`);
+  check(await page.locator('dialog.hc-dialog[open]').count() === 1, W, 'the drag closed the panel');
+  // keyboard: ↓ on the handle moves it down, ▲ brings it back up
+  await page.locator(`.hc-row[data-head="${mahmoud}"] .hc-handle`).focus();
+  await page.keyboard.press('ArrowDown');
+  check((await panelOrder())[0] !== mahmoud, W, 'ArrowDown on the handle did not move the family');
+  await page.locator(`.hc-row[data-head="${mahmoud}"] .hc-up`).click();
+  check(JSON.stringify(await panelOrder()) === JSON.stringify(expected), W, `after ↓ ▲: ${await panelOrder()}`);
+  check(await page.locator(`.hc-row[data-head="${mahmoud}"] .hc-up`).isDisabled(), W, '▲ of the first family is not disabled');
+  check(await page.locator('.hc-reset:not([hidden])').count() === 1, W, 'no «الترتيب الأصلي» button after a move');
+
+  // (3b) آل عالم off, one of its lines switched on anyway, آل عالم on again: nothing is left behind (no idle shownBridges
+  // entry that would keep that line the day آل عالم is hidden) — the commit below holds no shownBridges.
+  const alamFam = fams.find((f) => f.head.id === alam);
+  const alamLine = touching(alamFam)[0];
+  if (alamLine) {
+    await sw(`.hc-row[data-head="${alam}"]`).click();
+    check(/مخفيّ مع/.test(await page.locator(`.hc-line[data-key="${alamLine}"] .hc-note`).innerText()), W, `line ${alamLine} does not say it is hidden with آل عالم`);
+    await sw(`.hc-line[data-key="${alamLine}"]`).click();
+    check(/يظهر رغم إخفاء/.test(await page.locator(`.hc-line[data-key="${alamLine}"] .hc-note`).innerText()), W, `line ${alamLine} does not say it is shown although آل عالم is hidden`);
+    await sw(`.hc-row[data-head="${alam}"]`).click();
+    check(await sw(`.hc-line[data-key="${alamLine}"]`).getAttribute('aria-checked') === 'true', W, `line ${alamLine} off after showing آل عالم again`);
+  }
+
+  // (4) Hide آل عيد: its switch goes off and its «يلتقي» lines say they are hidden with it.
+  await sw(`.hc-row[data-head="${eid}"]`).click();
+  check(await sw(`.hc-row[data-head="${eid}"]`).getAttribute('aria-checked') === 'false', W, 'the switch of آل عيد is still on');
+  for (const k of touching(eidFam)) {
+    check(await page.locator(`.hc-line[data-key="${k}"] .hc-switch`).getAttribute('aria-checked') === 'false', W, `line ${k} still on`);
+    check(/مخفيّ مع/.test(await page.locator(`.hc-line[data-key="${k}"] .hc-note`).innerText()), W, `line ${k} does not say it is hidden with آل عيد`);
+  }
+  check(gh.commitsOf().length === 1, W, 'something was committed before «حفظ»');
+  await shot(page, 'owner-home-2-panel-changed');
+
+  // (5) «حفظ»: the page changes at once (no reload, no jump to the top); ONE commit changing only config.json.
+  const y0 = await page.evaluate(() => scrollY);
+  await page.locator('.hc-dialog .hc-save').click();
+  await page.waitForFunction(() => !document.querySelector('dialog.hc-dialog'), null, { timeout: 3000 });
+  await page.waitForFunction((id) => document.querySelector('.ht-tree')?.dataset.head === id, mahmoud, { timeout: 3000 }).catch(() => {});
+  check(Math.abs(await page.evaluate(() => scrollY) - y0) <= 2, W, `the page scrolled from ${y0} to ${await page.evaluate(() => scrollY)} after saving`);
+  check(await waitCommits(1), W, `${gh.commitsOf().length - 1} commits after saving the panel`);
+  const c = gh.commitsOf()[0];
   check(JSON.stringify(c.files) === JSON.stringify(['config.json']), W, `the commit changed ${c.files}`);
   check(c.message === 'family-tree: owner home settings\n', W, `commit message ${JSON.stringify(c.message)}`);
-  check(JSON.stringify(remoteConfig().home) === JSON.stringify({ hiddenTrees: [mahmoud] }), W, `config.home ${JSON.stringify(remoteConfig().home)}`);
-  const toastText = await page.locator('.toast-success').last().innerText().catch(() => '');
-  check(/تم الحفظ — يصل التغيير إلى الجميع خلال دقيقة/.test(toastText), W, `toast says "${toastText}"`);
-  check(await page.locator(`.ht-switch button[data-head="${mahmoud}"]`).count() === 0, W, 'the phone family switch still lists the hidden tree');
-  check(await page.locator('.ht-tree').count() === drawn.length - 1, W, 'not exactly one tree fewer');
-  check(/شجرة آل محمود/.test(await page.locator('.ht-own-row').innerText().catch(() => '')), W, 'the hidden row does not list «شجرة آل محمود»');
-  // the «يلتقي» lines naming آل محمود are hidden with it (not listed in the hidden row: they come back with it)
-  check(!(await shownKeys()).some((k) => touching(mahmoudFam).includes(k)), W, `a «يلتقي» line still names the hidden family: ${await shownKeys()}`);
-
-  // (3) Hide a «يلتقي» line.
-  const key = await page.locator('.ht-bridge').first().getAttribute('data-key');
-  await page.locator(`.ht-bridge[data-key="${key}"] .ht-bridge-hide`).click();
-  await page.waitForFunction((k) => !document.querySelector(`.ht-bridge[data-key="${k}"]`), key, { timeout: 3000 });
-  check(await waitCommits(2), W, `${gh.commitsOf().length - 1} commits after hiding the line`);
-  c = gh.commitsOf()[0];
-  check(JSON.stringify(c.files) === JSON.stringify(['config.json']), W, `the second commit changed ${c.files}`);
-  check(JSON.stringify(remoteConfig().home) === JSON.stringify({ hiddenTrees: [mahmoud], hiddenBridges: [key] }), W, `config.home ${JSON.stringify(remoteConfig().home)}`);
-  check(await page.locator('.ht-own-row .ht-own-item').count() === 2, W, 'the hidden row does not list the tree and the line');
-  check(!/\bnull\b/.test(await page.locator('.home-trees').innerText()), W, 'a stray "null" in the trees section');
+  check(JSON.stringify(remoteConfig().home) === JSON.stringify({ hiddenTrees: [eid], order: expected }), W, `config.home ${JSON.stringify(remoteConfig().home)}`);
   const { home: _h, ...rest } = remoteConfig();
   check(JSON.stringify(rest) === JSON.stringify(BASE_CONFIG), W, 'other settings of config.json changed');
-  await page.locator('.ht-own-row').scrollIntoViewIfNeeded();
-  await shot(page, 'owner-home-1-hidden');
+  const toastText = await page.locator('.toast-success').last().innerText().catch(() => '');
+  check(/تم الحفظ — يصل التغيير إلى الجميع خلال دقيقة/.test(toastText), W, `toast says "${toastText}"`);
+  check((await treeOrder())[0] === mahmoud, W, `the first tree is ${(await treeOrder())[0]}`);
+  check(await page.locator('.ht-switch button').first().getAttribute('data-head') === mahmoud, W, 'the phone family switch does not start with آل محمود');
+  // The keeper re-arranged the trees: the family this device remembered gives way to the keeper's first one.
+  check(await page.locator('.ht-tree.is-selected').getAttribute('data-head') === mahmoud, W, 'the keeper\'s phone still shows the family it remembered, not آل محمود');
+  check(await page.locator(`.ht-switch button[data-head="${mahmoud}"]`).getAttribute('aria-pressed') === 'true', W, 'آل محمود is not the pressed family');
+  check(await page.locator(`.ht-other[data-head="${eid}"], .ht-tree[data-head="${eid}"]`).count() === 0, W, 'آل عيد is still on the page');
+  check(!(await shownKeys()).some((k) => touching(eidFam).includes(k)), W, 'a «يلتقي» line still names آل عيد');
+  check(await page.evaluate(() => document.activeElement?.classList.contains('ht-customise')), W, 'the focus did not come back to the customise button');
+  check(/المخفيّ: (1|١)/.test(await page.locator('.ht-customise').innerText()), W, 'the customise button does not say one family is hidden');
+  check(!/\bnull\b/.test(await page.locator('.home-trees').innerText()), W, 'a stray "null" in the trees section');
+  await shot(page, 'owner-home-3-saved');
   problemsOf(W, problems);
 
-  // (4) A visitor (no owner key) loading the committed config.json does not see them, nor any owner control.
+  // (6) A visitor (no owner key) loading the committed config.json sees آل محمود first, no آل عيد, no owner control.
   const visitor = await newContext(browser, { lang: 'ar', width: 390, height: 844 });
   await visitor.route((url) => url.hostname === 'localhost' && url.pathname.endsWith('/config.json'),
     (route) => route.fulfill({ status: 200, contentType: 'application/json; charset=utf-8', body: gh.file('config.json') }));
@@ -1174,67 +1244,65 @@ flow('owner home settings: hide a tree and a «يلتقي» line (config.json on
   const vproblems = watch(vpage);
   await load(vpage, '#/');
   await vpage.waitForSelector('.ht-tree');
-  check(await vpage.locator(`.ht-tree[data-head="${mahmoud}"]`).count() === 0, W, 'visitor: «شجرة آل محمود» is shown');
-  check(await vpage.locator(`.ht-tree[data-head="${alam}"]`).count() === 1, W, 'visitor: «شجرة آل عالم» is missing');
+  const vtrees = await vpage.locator('.ht-tree').evaluateAll((els) => els.map((e) => e.dataset.head));
+  check(vtrees[0] === mahmoud, W, `visitor: the first tree is ${vtrees[0]}`);
+  check(await vpage.locator('.ht-tree.is-selected').getAttribute('data-head') === mahmoud, W, 'visitor (phone): آل محمود is not the tree shown first');
+  check(await vpage.locator(`.ht-other[data-head="${eid}"], .ht-tree[data-head="${eid}"]`).count() === 0, W, 'visitor: آل عيد is shown');
+  const vothers = await vpage.locator('.ht-others .ht-other').evaluateAll((els) => els.map((e) => e.dataset.head));
+  check(JSON.stringify(vothers) === JSON.stringify(named.map((f) => f.head.id).filter((id) => id !== eid)), W, `visitor: other families ${vothers}`);
   const vkeys = await vpage.locator('.ht-bridge').evaluateAll((els) => els.map((e) => e.dataset.key));
-  check(!vkeys.includes(key), W, 'visitor: the hidden «يلتقي» line is shown');
-  check(!vkeys.some((k) => touching(mahmoudFam).includes(k)), W, 'visitor: a «يلتقي» line names the hidden family');
-  check(await vpage.locator('.ht-others .ht-other').count() === named.length, W, 'visitor: the other families line changed');
-  check(await vpage.locator('.ht-own-hide, .ht-own-row').count() === 0, W, 'visitor: owner controls are shown');
-  check(await vpage.locator('.ht-switch').count() === (drawn.length - 1 > 1 ? 1 : 0), W, 'visitor: the family switch lists a hidden tree');
-  await shot(vpage, 'owner-home-2-visitor');
+  check(!vkeys.some((k) => touching(eidFam).includes(k)), W, 'visitor: a «يلتقي» line names the hidden family');
+  check(await vpage.locator('.ht-customise, .hc-dialog').count() === 0, W, 'visitor: owner controls are shown');
+  await vpage.locator('.home-trees').scrollIntoViewIfNeeded();
+  await shot(vpage, 'owner-home-4-visitor');
   problemsOf(`${W} (visitor)`, vproblems);
   await visitor.close();
 
-  // (5) «إظهار» from the hidden row brings the tree back.
-  await page.locator('.ht-own-row .ht-own-show').first().click();
-  await page.waitForSelector(`.ht-tree[data-head="${mahmoud}"]`, { state: 'attached', timeout: 3000 });
-  check(await page.locator('.ht-switch button').count() === drawn.length, W, 'the family switch does not list the tree shown again');
-  check(await waitCommits(3), W, `${gh.commitsOf().length - 1} commits after showing the tree`);
-  check(JSON.stringify(remoteConfig().home) === JSON.stringify({ hiddenBridges: [key] }), W, `config.home after «إظهار» ${JSON.stringify(remoteConfig().home)}`);
-  let commits = 3;
+  // (7) «إلغاء» discards: nothing changes, nothing is committed.
+  await openPanel();
+  check(JSON.stringify(await panelOrder()) === JSON.stringify(expected), W, `the panel reopened in another order: ${await panelOrder()}`);
+  check(await sw(`.hc-row[data-head="${eid}"]`).getAttribute('aria-checked') === 'false', W, 'the panel reopened with آل عيد shown');
+  await sw(`.hc-row[data-head="${alam}"]`).click();
+  // Signed out meanwhile in another tab: «حفظ» keeps the panel (and the changes) open and says so; signing in again clears it.
+  const otherTab = (v) => page.evaluate((val) => {
+    if (val) localStorage.setItem('gft.owner.v1', val); else localStorage.removeItem('gft.owner.v1');
+    dispatchEvent(new StorageEvent('storage', { key: 'gft.owner.v1' }));
+  }, v);
+  await otherTab(null);
+  await page.locator('.hc-dialog .hc-save').click();
+  await settle(page, 300);
+  check(await page.locator('dialog.hc-dialog[open]').count() === 1, W, 'signed out: «حفظ» closed the panel');
+  check(await page.locator('.hc-dialog .hc-signed-out:not([hidden])').count() === 1, W, 'signed out: the panel does not say so');
+  check(await sw(`.hc-row[data-head="${alam}"]`).getAttribute('aria-checked') === 'false', W, 'signed out: the change was lost');
+  check(gh.commitsOf().length - 1 === 1, W, 'signed out: something was committed');
+  await shot(page, 'owner-home-4b-signed-out');
+  await otherTab(owner);
+  await settle(page, 200);
+  check(await page.locator('.hc-dialog .hc-signed-out:not([hidden])').count() === 0, W, 'signed in again: the notice stays');
+  await page.locator('.hc-dialog .hc-cancel').click();
+  await page.waitForFunction(() => !document.querySelector('dialog.hc-dialog'), null, { timeout: 3000 });
+  await settle(page, 400);
+  check(gh.commitsOf().length - 1 === 1, W, '«إلغاء» committed something');
+  check(await page.locator(`.ht-tree[data-head="${alam}"]`).count() === 1, W, '«إلغاء» hid آل عالم');
 
-  // (5b) A family named in «عائلات أخرى»: its small hide button → gone from the line (and its «يلتقي» lines), listed
-  // in the hidden row; «إظهار» brings it back. Focus moves to the counterpart button each time.
-  if (named.length) {
-    const other = named[0];
-    await page.locator(`.ht-other[data-head="${other.head.id}"] .ht-other-hide`).click();
-    await page.waitForFunction((id) => !document.querySelector(`.ht-other[data-head="${id}"]`), other.head.id, { timeout: 3000 });
-    check(await waitCommits(++commits), W, `${gh.commitsOf().length - 1} commits after hiding ${other.family.ar}`);
-    check(JSON.stringify(remoteConfig().home) === JSON.stringify({ hiddenBridges: [key], hiddenTrees: [other.head.id] }), W, `config.home after hiding an other family ${JSON.stringify(remoteConfig().home)}`);
-    check(await page.locator('.ht-others .ht-other').count() === named.length - 1, W, 'the other families line still lists the hidden family');
-    check(!(await shownKeys()).some((k) => touching(other).includes(k)), W, 'a «يلتقي» line still names the hidden other family');
-    check(await page.locator(`.ht-own-row .ht-own-show[data-head="${other.head.id}"]`).count() === 1, W, 'the hidden row does not list the other family');
-    check((await page.locator('.ht-own-row').innerText()).includes(other.family.ar), W, 'the hidden row does not name the other family');
-    check(await page.evaluate((id) => document.activeElement?.matches?.(`.ht-own-show[data-head="${id}"]`), other.head.id), W, 'focus did not move to «إظهار»');
-    await page.locator('.ht-own-row').scrollIntoViewIfNeeded();
-    await shot(page, 'owner-home-1b-other-hidden');
-    await page.locator(`.ht-own-row .ht-own-show[data-head="${other.head.id}"]`).click();
-    await page.waitForSelector(`.ht-other[data-head="${other.head.id}"]`, { state: 'attached', timeout: 3000 });
-    check(await waitCommits(++commits), W, `${gh.commitsOf().length - 1} commits after showing ${other.family.ar} again`);
-    check(JSON.stringify(remoteConfig().home) === JSON.stringify({ hiddenBridges: [key] }), W, `config.home after showing the other family ${JSON.stringify(remoteConfig().home)}`);
-  }
-
-  // (6) #/admin «الصفحة الرئيسية» card: every tree and line with a toggle.
+  // (8) #/admin «الصفحة الرئيسية»: what the page shows, and the same panel; showing all and the original order drops "home".
   await load(page, '#/admin');
   await page.waitForSelector('.admin-home');
-  // low-key: a closed disclosure with a one-line status; opened, it lists everything
-  check(await page.evaluate(() => !document.querySelector('.admin-home').open), W, 'admin: the home card is open by default');
   const homeStatus = await page.locator('.admin-home-status').innerText().catch(() => '');
   check(/المخفيّ: (1|١)/.test(homeStatus), W, `admin: home card status «${homeStatus}»`);
-  await page.locator('.admin-home > summary').click();
-  check(await page.locator('.admin-home .admin-home-row').count() === fams.length + bridges.length, W, `admin card rows: ${await page.locator('.admin-home .admin-home-row').count()}`);
-  const lineBox = page.locator(`.admin-home .admin-home-row[data-key="${key}"] input[type=checkbox]`);
-  check(await lineBox.count() === 1 && !(await lineBox.isChecked()), W, 'admin: the hidden line is not unchecked');
-  check(await page.locator(`.admin-home .admin-home-row[data-head="${mahmoud}"] input[type=checkbox]`).isChecked(), W, 'admin: the shown tree is not checked');
+  check((await page.locator('.admin-home-summary').innerText()).includes('آل محمود'), W, 'admin: the summary does not list the trees');
   await page.locator('.admin-home').scrollIntoViewIfNeeded();
-  await shot(page, 'owner-home-3-admin');
-  await lineBox.check();
-  check(await waitCommits(++commits), W, `${gh.commitsOf().length - 1} commits after the admin toggle`);
-  check(!('home' in remoteConfig()), W, `config.home left after showing everything: ${JSON.stringify(remoteConfig().home)}`);
-  check(await page.locator(`.admin-home .admin-home-row[data-key="${key}"] input[type=checkbox]`).isChecked(), W, 'admin: the line toggle did not follow');
-  check(await page.evaluate(() => document.querySelector('.admin-home')?.open === true), W, 'admin: the home card closed after a toggle');
-  check(await page.evaluate((id) => document.activeElement?.id === id, `admin-home-b-${key.replace('|', '-')}`), W, 'admin: the focus left the toggle');
+  await shot(page, 'owner-home-5-admin');
+  await openPanel('.admin-home-open');
+  await sw(`.hc-row[data-head="${eid}"]`).click();
+  await page.locator('.hc-dialog .hc-reset').click();
+  check(JSON.stringify(await panelOrder()) === JSON.stringify([...drawn, ...named].map((f) => f.head.id)), W, `admin: after «الترتيب الأصلي» ${await panelOrder()}`);
+  await page.locator('.hc-dialog .hc-save').click();
+  check(await waitCommits(2), W, `${gh.commitsOf().length - 1} commits after the admin panel`);
+  check(!('home' in remoteConfig()), W, `config.home left after showing everything in the original order: ${JSON.stringify(remoteConfig().home)}`);
+  check(/كلّ العائلات والسطور ظاهرة/.test(await page.locator('.admin-home-status').innerText()), W, 'admin: the status did not follow');
+  check(await page.evaluate(() => document.activeElement?.classList.contains('admin-home-open')), W, 'admin: the focus did not come back to the button');
+  let commits = 2;
 
   // (7) «إخفاء الكنية» from the edit form: no kunya on the person's page nor on their card.
   if (check(!!KUNYA_MAN, W, 'no person with an automatic kunya in the data')) {
@@ -1249,7 +1317,7 @@ flow('owner home settings: hide a tree and a «يلتقي» line (config.json on
     check(/إخفاء الكنية/.test(await page.locator('dialog.modal[open] .form-hide-kunya').innerText()), W, 'checkbox label');
     await box.check();
     await page.locator('dialog.modal[open] .form-hide-kunya').scrollIntoViewIfNeeded();
-    await shot(page, 'owner-home-4-hide-kunya-form');
+    await shot(page, 'owner-home-6-hide-kunya-form');
     await primaryAction(page).click();
     await modalClosed(page);
     await page.waitForFunction(() => globalThis.__gft.saving.length === 0, null, { timeout: 15000 });
@@ -1261,7 +1329,7 @@ flow('owner home settings: hide a tree and a «يلتقي» line (config.json on
     await settle(page);
     check(await page.locator('.person-nick').count() === 0, W, 'the person page still shows a kunya');
     check(!(await page.locator('.person-hero').innerText()).includes(kunya), W, 'the kunya is still in the header');
-    await shot(page, 'owner-home-5-kunya-hidden');
+    await shot(page, 'owner-home-7-kunya-hidden');
     if (kid) {
       await load(page, `#/p/${kid.id}`);
       const card = page.locator(`#app a[href="#/p/${KUNYA_MAN}"]`).first();

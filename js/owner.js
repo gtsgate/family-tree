@@ -7,9 +7,10 @@
 //   planSave(files, items, opts)               pure: apply items to the repository's files → new files + commit message
 //   saveItems(api, items, opts)                read the branch head → plan → ONE commit (blobs → tree → commit → ref),
 //                                              re-reading and re-applying on a non-fast-forward (≤ SAVE_TRIES tries)
-//   planHomeConfig(text, patch) / patchHome     pure: the home-page settings of config.json ("home": hidden trees and
-//                                              «يلتقي» lines) after a patch {hideTrees, showTrees, hideBridges, showBridges,
-//                                              keepBridges, unkeepBridges}
+//   planHomeConfig(text, patch) / patchHome     pure: the home-page settings of config.json ("home": hidden trees,
+//                                              «يلتقي» lines and the order of the families) after a patch {hideTrees,
+//                                              showTrees, hideBridges, showBridges, keepBridges, unkeepBridges, setOrder}
+//   homeDiff(from, to)                         pure: the patch that turns one "home" into another (the customise panel)
 //   saveHomeConfig(api, patch, opts)           read config.json at the head → patch "home" only → ONE commit (retry on
 //                                              a non-fast-forward, like the data saves)
 //   owner                                      the controller: credentials, the save queue (one save at a time),
@@ -27,6 +28,9 @@ import { buildGraph } from './core/graph.js';
 import { describeProposal } from './core/describe.js';
 
 export const OWNER_KEY = 'gft.owner.v1';
+/** The home-page settings this device saved last ({home, at}): a reload shows them while GitHub Pages catches up. */
+export const HOME_CACHE_KEY = 'gft.owner.home.v1';
+const HOME_CACHE_MS = 10 * 60 * 1000;
 export const API_ROOT = 'https://api.github.com';
 export const CHANGELOG_MAX = 500;
 export const SAVE_TRIES = 4;
@@ -456,8 +460,11 @@ export async function saveItems(api, items, { config, actor = '', now = () => ne
 
 // ---------------------------------------------------------------------------------------------------------------
 // Home-page settings (config.json "home": {hiddenTrees: [head person ids], hiddenBridges: ["<husbandId>|<wifeId>"],
-// shownBridges: ["<husbandId>|<wifeId>"]}). shownBridges = «يلتقي» lines the keeper shows although one of their
-// families is hidden (otherwise such a line is hidden with its family — js/views/home-tree.js homeView).
+// shownBridges: ["<husbandId>|<wifeId>"], order: [head person ids]}). shownBridges = «يلتقي» lines the keeper shows
+// although one of their families is hidden (otherwise such a line is hidden with its family — js/views/home-tree.js
+// homeView). order = the order of the families on the home page (trees, the phone switch, «عائلات أخرى»): the listed
+// ones first, the others after them in their natural order; unknown ids are ignored. An entry may also name a special
+// home-page item ("<kind>:<name>", e.g. a future illustrated «شجرة السادة آل البيت»); nothing uses one yet.
 
 export const HOME_COMMIT_MESSAGE = 'family-tree: owner home settings\n';
 const HOME_LISTS = {
@@ -466,26 +473,59 @@ const HOME_LISTS = {
   shownBridges: ['keepBridges', 'unkeepBridges'],
 };
 const PID_RE = /^p[a-z0-9]{3,24}$/;
+const SPECIAL_RE = /^[a-z]{2,16}:[a-z0-9-]{1,40}$/;
 const coupleKey = (x) => { const [a, b, ...rest] = x.split('|'); return !rest.length && PID_RE.test(a || '') && PID_RE.test(b || ''); };
 const HOME_ITEM = { hiddenTrees: (x) => PID_RE.test(x), hiddenBridges: coupleKey, shownBridges: coupleKey };
+/** An entry of home.order: a family's founder id, or a special home-page item ("<kind>:<name>"). */
+export const homeOrderItem = (x) => typeof x === 'string' && (PID_RE.test(x) || SPECIAL_RE.test(x));
+const strList = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string' && x) : []);
 
 /**
  * The "home" settings after `patch` = {hideTrees?, showTrees?, hideBridges?, showBridges?, keepBridges?,
- * unkeepBridges?} (lists of ids / keys; keep/unkeep add to / remove from shownBridges).
- * Applied to the LATEST settings, so changes made meanwhile on another device are kept. Other keys of "home" are kept;
- * empty lists are dropped; → undefined when nothing is left (absent = nothing hidden). Malformed ids are never written.
+ * unkeepBridges?, setOrder?} (lists of ids / keys; keep/unkeep add to / remove from shownBridges; setOrder REPLACES
+ * home.order — [] removes it).
+ * Applied to the LATEST settings, so changes made meanwhile on another device are kept. Other keys of "home" (and
+ * their order) are kept; empty lists are dropped; → undefined when nothing is left (absent = nothing hidden, natural
+ * order). Malformed ids are never written.
  */
 export function patchHome(home, patch = {}) {
   const out = isObj(home) ? { ...home } : {};
-  const list = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string' && x) : []);
   for (const [key, [hide, show]] of Object.entries(HOME_LISTS)) {
-    const cur = list(out[key]);
-    const drop = new Set(list(patch?.[show]));
-    const next = [...new Set([...cur, ...list(patch?.[hide]).filter(HOME_ITEM[key])])].filter((x) => !drop.has(x));
+    const cur = strList(out[key]);
+    const drop = new Set(strList(patch?.[show]));
+    const next = [...new Set([...cur, ...strList(patch?.[hide]).filter(HOME_ITEM[key])])].filter((x) => !drop.has(x));
     if (next.length) out[key] = next;
     else delete out[key];
   }
+  if (Array.isArray(patch?.setOrder)) {
+    const next = [...new Set(strList(patch.setOrder).filter(homeOrderItem))];
+    if (next.length) out.order = next;
+    else delete out.order;
+  } else if (hasOwn(out, 'order') && !strList(out.order).length) delete out.order;
   return Object.keys(out).length ? out : undefined;
+}
+
+/**
+ * Pure: the patch that turns the settings `from` into `to` (what the customise panel changed): the lists as
+ * added / removed entries — so a change made meanwhile on another device survives — and the order as a whole.
+ * patchHome(from, homeDiff(from, to)) has the same lists and order as `to`. {} = nothing changed.
+ */
+export function homeDiff(from, to) {
+  const a = isObj(from) ? from : {};
+  const b = isObj(to) ? to : {};
+  const patch = {};
+  for (const [key, [hide, show]] of Object.entries(HOME_LISTS)) {
+    const x = new Set(strList(a[key]));
+    const y = new Set(strList(b[key]));
+    const add = [...y].filter((v) => !x.has(v));
+    const drop = [...x].filter((v) => !y.has(v));
+    if (add.length) patch[hide] = add;
+    if (drop.length) patch[show] = drop;
+  }
+  const oa = strList(a.order);
+  const ob = strList(b.order);
+  if (oa.length !== ob.length || oa.some((v, i) => v !== ob[i])) patch.setOrder = ob;
+  return patch;
 }
 
 /**
@@ -588,8 +628,25 @@ function readCreds(config) {
 function writeCreds(c) {
   try {
     if (c) localStorage.setItem(OWNER_KEY, JSON.stringify({ v: 1, token: c.token, login: c.login, at: env.now() }));
-    else localStorage.removeItem(OWNER_KEY);
+    else { localStorage.removeItem(OWNER_KEY); localStorage.removeItem(HOME_CACHE_KEY); }
   } catch { /* unavailable */ }
+}
+
+/**
+ * GitHub Pages serves config.json about a minute after a commit: the device that saved home-page settings keeps them
+ * (HOME_CACHE_KEY) and shows them again after a reload in that window, before the repository is read (catchUpHome).
+ */
+function writeHomeCache(home) {
+  try { localStorage.setItem(HOME_CACHE_KEY, JSON.stringify({ v: 1, home: isObj(home) ? home : null, at: env.now() })); } catch { /* unavailable */ }
+}
+function readHomeCache() {
+  try {
+    const v = JSON.parse(localStorage.getItem(HOME_CACHE_KEY) || 'null');
+    if (!isObj(v) || !('home' in v)) return null;
+    const age = Date.parse(env.now()) - Date.parse(v.at);
+    if (!(age >= 0 && age < HOME_CACHE_MS)) { localStorage.removeItem(HOME_CACHE_KEY); return null; }
+    return { home: isObj(v.home) ? v.home : undefined };
+  } catch { return null; }
 }
 
 const api = () => createApi({ token: creds?.token || '', config: store.config, fetchImpl: env.fetch });
@@ -646,7 +703,8 @@ async function closeRequest(n, { rev, sha }) {
 async function runJob(job) {
   if (job.kind === 'refresh') {
     // Each read on its own: a failed data read must not leave the home-page settings stale (and the other way round).
-    for (const read of [catchUp, catchUpHome]) {
+    // The home-page settings first: one small read, and a page showing old settings looks as if a change was lost.
+    for (const read of [catchUpHome, catchUp]) {
       try {
         await read();
       } catch (e) {
@@ -670,6 +728,7 @@ async function runJob(job) {
     }
     homeState.pending = homeState.pending.filter((p) => p !== job.patch);
     homeState.base = res.home;
+    if (res.committed) writeHomeCache(res.home);
     showHome();
     setStatus('saved', { lastError: null });
     job.resolve?.({ ok: true, committed: res.committed, sha: res.sha || '' });
@@ -828,6 +887,9 @@ export const owner = {
   /** Read the credentials of this device (after store.init: needs config.approvers). */
   load() {
     creds = store.config ? readCreds(store.config) : null;
+    // Settings this device saved a moment ago, which GitHub Pages may not serve yet (the repository is read next).
+    const cached = creds && !homeState.pending.length ? readHomeCache() : null;
+    if (cached) { homeState.base = cached.home; showHome(); }
     return !!creds;
   },
 

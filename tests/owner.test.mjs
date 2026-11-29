@@ -51,7 +51,7 @@ globalThis.fetch = async (url, init = {}) => {
 };
 
 const { store } = await import('../js/store.js');
-const { owner, verifyToken, planSave, ownerCommitMessage, OWNER_KEY, utf8ToBase64, base64ToUtf8, dataPaths, planHomeConfig, patchHome, configPath, HOME_COMMIT_MESSAGE } = await import('../js/owner.js');
+const { owner, verifyToken, planSave, ownerCommitMessage, OWNER_KEY, utf8ToBase64, base64ToUtf8, dataPaths, planHomeConfig, patchHome, homeDiff, configPath, HOME_COMMIT_MESSAGE, HOME_CACHE_KEY } = await import('../js/owner.js');
 const { normalizeData, serializeData, validateData } = await import('../js/core/schema.js');
 const { buildGraph } = await import('../js/core/graph.js');
 const { newProposal, proposalHash } = await import('../js/core/ops.js');
@@ -605,6 +605,13 @@ describe('owner: home-page settings (config.json "home")', () => {
     assert.deepEqual(patchHome({ hiddenTrees: [TREE], other: 1 }, { hideTrees: [TREE, 'bad id', 'new3'], hideBridges: [LINE, 'p1|p2', 'pa111|pb222|pc333'] }),
       { hiddenTrees: [TREE], other: 1, hiddenBridges: [LINE] }, 'malformed ids are never written');
     assert.equal(patchHome({ hiddenTrees: [TREE] }, { showTrees: [TREE] }), undefined);
+    // setOrder replaces "order": duplicates and malformed entries dropped, special items ("<kind>:<name>") kept
+    assert.deepEqual(patchHome({ order: [TREE], other: 1 }, { setOrder: ['p4dddddd', 'p4dddddd', 'bad id', 'tree:ahl-al-bayt', TREE, 7] }),
+      { order: ['p4dddddd', 'tree:ahl-al-bayt', TREE], other: 1 });
+    assert.deepEqual(patchHome({ order: [TREE], hiddenTrees: [TREE] }, { setOrder: [] }), { hiddenTrees: [TREE] });
+    assert.deepEqual(patchHome({ order: [TREE] }, { hideTrees: [TREE] }), { order: [TREE], hiddenTrees: [TREE] }, 'no setOrder: the order stays');
+    assert.equal(patchHome({ order: [] }, {}), undefined, 'an empty order is dropped');
+    assert.deepEqual(homeDiff({ hiddenTrees: [TREE], order: [TREE] }, { hiddenBridges: [LINE], order: [TREE] }), { showTrees: [TREE], hideBridges: [LINE] });
     const plan = planHomeConfig(CONFIG_TEXT, { hideTrees: [TREE] });
     assert.equal(plan.changed, true);
     assert.equal(plan.text, `${JSON.stringify({ ...CONFIG, home: { hiddenTrees: [TREE] } }, null, 2)}\n`);
@@ -612,6 +619,72 @@ describe('owner: home-page settings (config.json "home")', () => {
     assert.throws(() => planHomeConfig('{oops', {}), /GitHub http/);
     assert.equal(configPath({ portalPath: '' }), 'config.json');
     assert.equal(configPath({ portalPath: 'family-tree' }), 'family-tree/config.json');
+  });
+
+  test('the customise panel: several changes and a new order → the page at once, then ONE commit; "order" replaced as a whole', async () => {
+    const ORDER = ['p4dddddd', 'p5eeeeee', TREE];
+    const events = [];
+    const off = store.on('config', () => events.push(JSON.stringify(store.config.home ?? null)));
+    const before = undefined;
+    let after = patchHome(before, { setOrder: ORDER });
+    after = patchHome(after, { hideTrees: [TREE] });
+    after = patchHome(after, { hideBridges: [LINE] });
+    const patch = homeDiff(before, after);
+    assert.deepEqual(patch, { hideTrees: [TREE], hideBridges: [LINE], setOrder: ORDER });
+    const done = owner.saveHome(patch);
+    assert.deepEqual(store.config.home, { hiddenTrees: [TREE], hiddenBridges: [LINE], order: ORDER }, 'optimistic');
+    const r = await done;
+    off();
+    assert.deepEqual([r.ok, r.committed], [true, true]);
+    assert.equal(gh.commitsOf().length, 2, 'one commit');
+    assert.deepEqual(gh.commitsOf()[0].files, ['config.json']);
+    assert.deepEqual(remoteConfig().home, { hiddenTrees: [TREE], hiddenBridges: [LINE], order: ORDER });
+    assert.equal(events.length, 1);
+    // a new order replaces the old one (not merged entry by entry); back to natural ([]) drops it
+    await owner.saveHome({ setOrder: [TREE, 'p4dddddd'] });
+    assert.deepEqual(remoteConfig().home.order, [TREE, 'p4dddddd']);
+    await owner.saveHome({ setOrder: [] });
+    assert.equal('order' in remoteConfig().home, false);
+    // the key order of "home" and of config.json is kept
+    assert.deepEqual(Object.keys(remoteConfig().home), ['hiddenTrees', 'hiddenBridges']);
+    const { home: _h, ...rest } = remoteConfig();
+    assert.deepEqual(Object.keys(rest), Object.keys(CONFIG));
+  });
+
+  test('a reload right after a save shows the saved settings at once (GitHub Pages still serves the old config.json)', async () => {
+    const ORDER = ['p4dddddd', TREE];
+    await owner.saveHome({ hideTrees: [TREE], setOrder: ORDER });
+    const saved = { hiddenTrees: [TREE], order: ORDER };
+    assert.deepEqual(JSON.parse(localStorage.getItem(HOME_CACHE_KEY)).home, saved);
+    // the reload: Pages' config.json has no "home" yet; owner.load() runs before the first render
+    store.setHome(undefined);
+    assert.equal(store.config.home, undefined);
+    owner.load();
+    assert.deepEqual(store.config.home, saved, 'before any GitHub request');
+    // too old (Pages has long caught up) → not used
+    const cache = JSON.parse(localStorage.getItem(HOME_CACHE_KEY));
+    localStorage.setItem(HOME_CACHE_KEY, JSON.stringify({ ...cache, at: new Date(Date.now() - 11 * 60 * 1000).toISOString() }));
+    store.setHome(undefined);
+    owner.load();
+    assert.equal(store.config.home, undefined);
+    assert.equal(localStorage.getItem(HOME_CACHE_KEY), null);
+    // signing out forgets it
+    await owner.saveHome({ showTrees: [TREE] });
+    assert.notEqual(localStorage.getItem(HOME_CACHE_KEY), null);
+    owner.signOut();
+    assert.equal(localStorage.getItem(HOME_CACHE_KEY), null);
+  });
+
+  test('on load the repository\'s home-page settings are read before the data (one small read first)', async () => {
+    const other = JSON.parse(gh.file('config.json'));
+    other.home = { order: [TREE] };
+    gh.commit({ 'config.json': `${JSON.stringify(other, null, 2)}\n` }, 'another device');
+    fetchCalls.length = 0;
+    await owner.refresh();
+    const reads = fetchCalls.map((c) => c.url).filter((u) => /contents\//.test(u));
+    assert.ok(reads.length >= 2);
+    assert.match(reads[0], /contents\/config\.json/);
+    assert.deepEqual(store.config.home, { order: [TREE] });
   });
 
   test('signed out: nothing is saved and the page does not change', async () => {

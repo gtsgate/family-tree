@@ -258,6 +258,12 @@ async function render() {
   if (seq !== renderSeq) return; // a newer navigation started
 
   const section = h('section', { class: `view view-${parsed.segments[0] || 'home'}` });
+  // The same page drawn again (data, settings or language changed — e.g. the keeper saved home-page settings): keep the
+  // reader where they were. While the old content is gone the page is short, and anything that reads a layout size
+  // during the render would make the browser clamp the scroll position to it.
+  const again = routeKey === lastRouteKey;
+  const keepY = again ? window.scrollY : 0;
+  if (again && keepY > 0) main.style.minHeight = `${main.offsetHeight}px`;
   clear(main);
   main.appendChild(section);
   try {
@@ -269,6 +275,10 @@ async function render() {
   } catch (e) {
     console.error(e);
     mount(main, errorBox(e));
+  }
+  if (again && keepY > 0) {
+    main.style.minHeight = '';
+    if (Math.abs(window.scrollY - keepY) > 1) window.scrollTo(0, keepY);
   }
   if (routeKey !== lastRouteKey) {
     const firstRender = lastRouteKey === '';

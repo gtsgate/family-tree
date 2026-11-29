@@ -293,7 +293,8 @@ function whoCard() {
 }
 
 function render(root) {
-  // Owner mode: hide / show family trees and «يلتقي» captions for everyone (config.json "home", SPEC §5.1).
+  // Owner mode: «تخصيص الصفحة الرئيسية» — show / hide and re-arrange the families, show / hide the «يلتقي» lines, for
+  // everyone (config.json "home", SPEC §5.1).
   const owner = ownerMode() ? { save: (patch) => saveHomeSetting(patch) } : null;
   const trees = abstractTree(store.working, { lang: lang(), home: store.config?.home, owner });
   add(root, hero(), whoCard(), trees);

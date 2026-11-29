@@ -46,7 +46,7 @@ family-tree/
     core/                      # PURE logic (no DOM/fetch). Browser AND Node ES modules.
       schema.js dates.js names.js graph.js ops.js codec.js describe.js kinship.js messages.js
     i18n.js dom.js store.js app.js ui.js submit.js owner.js (owner mode: GitHub API, save queue) owner-ui.js
-    views/   home.js home-tree.js tree.js person.js search.js wizard.js draft.js me.js relationship.js changes.js about.js admin.js preview.js
+    views/   home.js home-tree.js home-customise.js tree.js person.js search.js wizard.js draft.js me.js relationship.js changes.js about.js admin.js preview.js
     forms/   person-form.js dialogs.js picker.js
   scripts/
     apply-proposal.mjs  check-proposal.mjs  validate-data.mjs  import-initial.mjs  backup.mjs(optional)
@@ -428,23 +428,42 @@ The one exception to "the site never holds a GitHub credential": the keeper's ow
   proposalId, commit: "", idMap, at, rev}}`, so the bot treats the same proposal arriving later as already applied; with a request
   number: a bilingual note (no "/"), label `applied`, close (best effort). Hash already applied → "already in the tree"; an id
   already used under another hash → refused. A relative's temp refs never become aliases (other devices' counters).
-* **Home-page settings** (keeper only; `config.json` `"home"`, §6.1): in owner mode each family tree on the home page carries a small
-  low-key «إخفاء من الصفحة الرئيسية» / "Hide from the home page" button (eye-off icon), each family of the «عائلات أخرى» line a small
-  eye-off icon button and each «يلتقي» caption a small «إخفاء» / "Hide"; a compact row «مخفيّ من الصفحة الرئيسية: …» lists what the keeper
-  hid with «إظهار» / "Show" (captions hidden only with their family are not listed: they come back with it); `#/admin` has a «الصفحة الرئيسية» /
-  "Home page" disclosure listing every tree and «يلتقي» line with show/hide toggles (§7.8). After a hide / show the keyboard focus moves
-  to the counterpart button (the page re-renders). People not saved yet (temporary ids) get no hide control (an id that is not `p…`
-  would hide nothing). `owner.saveHome(patch)` (`patch` =
-  `{hideTrees|showTrees|hideBridges|showBridges|keepBridges|unkeepBridges: [...]}`; keep/unkeep add to / remove from `shownBridges`;
-  `home-tree.js bridgeToggle` builds a caption's patch: showing one that names a hidden family keeps it, hiding a kept one unkeeps it) changes `store.config.home` at once (`store.setHome` → event `config`, the
-  page re-renders), then queues ONE save job: `GET git/ref` → `GET contents/<portalPath>config.json?ref=<head>` → `planHomeConfig`
+* **Home-page settings** (keeper only; `config.json` `"home"`, §6.1): in owner mode the title of the home trees section carries ONE
+  low-key button «تخصيص الصفحة الرئيسية» / "Customise the home page" (dashed, sliders icon; with «المخفيّ: n» / "hidden: n" when
+  the keeper hid something). It opens the **customise panel** (`js/views/home-customise.js`; a sheet on phones, a dialog on wider
+  screens): every family the home page knows in the current order — «أشجار العائلات» (drawn trees) then «عائلات أخرى» (named under
+  the trees) — each row with the family name, a show / hide switch (`role=switch`, `aria-checked`, named by the row) and reorder
+  controls inside its group: a drag handle (pointer events, so mouse, finger and pen alike; `touch-action: none`; the panel scrolls
+  near its edges; the arrow keys on the handle move it too) and ▲ ▼ buttons («نقل … إلى الأعلى/الأسفل»; a live region says the new
+  position); «الترتيب الأصلي» / "Original order" when the order is not the natural one; then «سطور «يلتقي»» with a switch per line
+  (a line naming a hidden family says «مخفيّ مع آل …» / "Hidden with …", and switching it on keeps it: `shownBridges`). Every control is
+  ≥ 40px; it works at 360px without sideways scrolling. Nothing is saved while the keeper works: the panel edits a copy of `"home"` with
+  the same functions as the page (`patchHome`, `bridgeToggle`, `homeView`), so it always says what the page will show. «حفظ» / "Save"
+  sends `homeDiff(before, after)` — the lists as added / removed entries (a change made meanwhile on another device survives) and
+  `setOrder` (the whole order; `home-tree.js homeOrderFor(fams, ids, prev)`: [] when each group is in its natural order, else every
+  saved family's head id in the panel's order; the special entries of the saved order keep their place — after as many families as
+  stood before them — on every move and on «الترتيب الأصلي») — as ONE patch. A «يلتقي» line switched on while its family was off
+  leaves no idle `shownBridges` entry once the family is on again (`idleKeeps`: dropped at once for entries added in the session, and
+  at «حفظ» for those of a family switched back on), so a session that changes nothing on the page makes no commit and a later hide of
+  that family hides the line with it; «إلغاء» / "Cancel", Esc and × discard (the backdrop closes it only for a tap that starts and
+  ends there, never for a drag released outside). Signed out meanwhile (another tab: the `storage` event): «حفظ» keeps the panel open
+  with the changes and a notice «سُجِّل الخروج من وضع المشرف على هذا الجهاز…» (`role=alert`), cleared when owner mode comes back (event
+  `owner`); a save cut off by «تسجيل الخروج» on this device (`signedOut`) → toast «لم يُحفظ: سُجِّل الخروج…». After a save the page re-renders at once at the same scroll position (`app.js`
+  keeps it for a re-render of the same route) and the focus returns to the customise button. `#/admin` has a «الصفحة الرئيسية» card
+  that opens the same panel (§7.8). There are no other hide buttons on the page. People not saved yet (temporary ids) have their
+  controls disabled («لم يُحفظ في الشجرة بعد»: an id that is not `p…` would hide nothing). `owner.saveHome(patch)` (`patch` =
+  `{hideTrees|showTrees|hideBridges|showBridges|keepBridges|unkeepBridges: [...], setOrder?: [...]}`; keep/unkeep add to / remove from
+  `shownBridges`; `setOrder` replaces `order`, `[]` removes it) changes `store.config.home` at once (`store.setHome` → event `config`,
+  the page re-renders), then queues ONE save job: `GET git/ref` → `GET contents/<portalPath>config.json?ref=<head>` → `planHomeConfig`
   applies the patch to the LATEST `"home"` only (other keys and their order untouched; empty lists and an empty `"home"` dropped;
   malformed ids never written) → a commit changing only `config.json`, message `family-tree: owner home settings` (no personal text);
   nothing to change → no commit; 409/422 → re-read and re-patch (≤ 4 tries). Toast «تم الحفظ — يصل التغيير إلى الجميع خلال دقيقة» / "Saved —
   the change reaches everyone in about a minute". Failures drop the patch again (the page goes back): 401 → signed out + the dialog; 403 → the
   "GitHub refused to save" dialog (both say «لم تتغيّر الصفحة الرئيسية» / "The home page was not changed" when only a home setting
-  failed — nothing joined «مقترحي»); network / rate limit / http → «لم يُحفظ: …» toast; one toast at a time. A signed-in device re-reads `config.json` from the
-  repository on load (`refresh`), so a reload before GitHub Pages republishes keeps the new settings. Visitors never see these controls.
+  failed — nothing joined «مقترحي»); network / rate limit / http → «لم يُحفظ: …» toast; one toast at a time. A reload before GitHub
+  Pages republishes keeps the new settings: the device that saved keeps them (`gft.owner.home.v1`, `{home, at}`, used for 10 minutes,
+  forgotten on sign-out) and shows them before the first render (`owner.load`), and a signed-in device re-reads `config.json` from the
+  repository on load (`refresh`: the home-page settings first, then the data). Visitors never see these controls.
 * **Bot side**: `commitTrailers` maps `Gft-Owner-Edit: <id>` → `owner:<id>`, so `backfillCommits` fills the `commit` of owner
   entries; an applied.json entry without issue → "already applied directly by the keeper" (check comment, queue).
 
@@ -461,13 +480,21 @@ The one exception to "the site never holds a GitHub credential": the keeper's ow
   "lineageStyle":"plain", "showDivorce":false, "treeDefaultDepth":3,
   "privacyDefaults": {"femaleNameStatus":"known", "photos":"all"},
   "home": {"hiddenTrees": ["<head personId>"], "hiddenBridges": ["<husbandId>|<wifeId>"],
-           "shownBridges": ["<husbandId>|<wifeId>"]} }   // optional; absent = nothing hidden
+           "shownBridges": ["<husbandId>|<wifeId>"],
+           "order": ["<head personId>"]} }   // optional; absent = nothing hidden, natural order
 ```
 `home` is written by owner mode (§5.1). A tree is hidden when `hiddenTrees` holds its founder (head) or a man of its trunk (so adding an
 older ancestor later keeps it hidden). A caption is hidden by `"<husbandId>|<wifeId>"` or the same couple the other way round (a hand
 edit); «إظهار» removes either. A caption naming a hidden family is hidden with it unless `shownBridges` names it (either spelling;
-`hiddenBridges` wins over it). `validate-data` warns on entries naming unknown/removed people, non-founders, non-couples or
-wrong shapes (they hide nothing).
+`hiddenBridges` wins over it). `order` is the order of the families on the home page (the drawn trees, the phone family switch —
+whose first family is the one shown; a family a device picked on the switch, `gft.hometree.family` with `gft.hometree.familyOrder` =
+the order of the drawn trees it was picked under, is shown again only until the keeper re-arranges the trees: `rememberedFamily` — and
+the names of «عائلات أخرى»): the families it names come first, in that order
+(by founder, or a man of the trunk, like `hiddenTrees`), then the others in their natural order (`graph.branches()`); unknown or
+stale ids are ignored. An entry may also be a special home-page item `"<kind>:<name>"` (room for the planned illustrated «شجرة
+السادة آل البيت»; nothing reads one yet). The panel does not list them, and keeps each in its place — after as many families as
+stood before it — on every save (`homeOrderFor`; a natural order then names only the first families needed to place them). `validate-data` warns on entries naming unknown/removed people,
+non-founders, non-couples or wrong shapes (they hide or order nothing).
 Label names are constants in `scripts/lib/labels.mjs` (not config): `family-tree, approve, approve-deletion, needs-changes, applied,
 deletion-request, duplicate, undone`.
 
@@ -626,7 +653,7 @@ trigger and sends a test e-mail; `stopRelay()` removes the trigger; `doGet` → 
 ### 7.2 Routes
 | hash | module | purpose |
 |---|---|---|
-| `#/` | home | owner welcome (config.owner) + "get to know me" link; search; primary actions (Explore tree, Add my family); "Who are you?" (set me); then one illustrated tree per family branch that has a crown (`home-tree.js`, titled «شجرة آل عالم» / "The Alam family tree" from `branches()[i].family`): trunk = founder + the single line of sons above him (names written on it), male line as branches, sons who have families as name tags, everyone else as a leaf with their first name («؟» when unknown); two option chips (remembered, `gft.hometree.*`) add leaves in their own colour + outline: «الأمهات والزوجات» (the wives of the men in the line, mothers included, one colour; a divorced wife with no children from that marriage is neither drawn nor counted) and «البنات»; there is no "others" option, and a child with no gender recorded is not drawn; leaves never overlap; pending people dashed; tap → popover (profile, "show in the detailed tree" `#/tree/<head>?focus=<id>`); phones: family switch (visible drawn trees only) + full-screen pan/zoom viewer. A family whose male line has NO crown (every man on the trunk: no tags/leaves with men only — typically a family added for someone who married in) is not drawn as a bare trunk: under the trees one compact low-key line «عائلات أخرى: عائلة أحمد الريس، آل عيد» / "Other families: …" names each such family (its `branches()[i].family` title) as a link to `#/tree/<head>` (the test ignores the leaf options; when no shown family has a crown the line reads «العائلات: …» and nothing is drawn). Under that, up to three «يلتقي آل X وآل Y بزواج …» captions (marriages joining two families), those between two drawn families first, then a drawn and a named one, then two named ones. Families and captions listed in `config.home` (§6.1) are shown to nobody, and a caption naming a hidden family is hidden with it unless `home.shownBridges` names it; when every family is hidden the section shows nothing — except, in owner mode, the «مخفيّ من الصفحة الرئيسية» row; the keeper's hide/show controls are §5.1. No suggestions list (it lives on `#/me`), no birthdays. |
+| `#/` | home | owner welcome (config.owner) + "get to know me" link; search; primary actions (Explore tree, Add my family); "Who are you?" (set me); then one illustrated tree per family branch that has a crown (`home-tree.js`, titled «شجرة آل عالم» / "The Alam family tree" from `branches()[i].family`): trunk = founder + the single line of sons above him (names written on it), male line as branches, sons who have families as name tags, everyone else as a leaf with their first name («؟» when unknown); two option chips (remembered, `gft.hometree.*`) add leaves in their own colour + outline: «الأمهات والزوجات» (the wives of the men in the line, mothers included, one colour; a divorced wife with no children from that marriage is neither drawn nor counted) and «البنات»; there is no "others" option, and a child with no gender recorded is not drawn; leaves never overlap; pending people dashed; tap → popover (profile, "show in the detailed tree" `#/tree/<head>?focus=<id>`); phones: family switch (visible drawn trees only) + full-screen pan/zoom viewer. A family whose male line has NO crown (every man on the trunk: no tags/leaves with men only — typically a family added for someone who married in) is not drawn as a bare trunk: under the trees one compact low-key line «عائلات أخرى: عائلة أحمد الريس، آل عيد» / "Other families: …" names each such family (its `branches()[i].family` title) as a link to `#/tree/<head>` (the test ignores the leaf options; when no shown family has a crown the line reads «العائلات: …» and nothing is drawn). Under that, every «يلتقي آل X وآل Y بزواج …» caption (marriages joining two families) the keeper did not hide — no cap, so the panel's switches say exactly what the page shows — those between two drawn families first, then a drawn and a named one, then two named ones, then by the families' order. The families follow `config.home.order` (§6.1: the keeper's order first, then the natural one) in the drawings, the phone switch (its first family is shown — a family the device picked is shown again until the keeper re-arranges the trees) and the «عائلات أخرى» line. Families and captions listed in `config.home` are shown to nobody, and a caption naming a hidden family is hidden with it unless `home.shownBridges` names it; when every family is hidden the section shows nothing — except, in owner mode, its title with the customise button and a one-line note; the keeper's «تخصيص الصفحة الرئيسية» panel is §5.1. No suggestions list (it lives on `#/me`), no birthdays. |
 | `#/tree/:id?` `?view=chart\|list&dir=down\|up` | tree | descendants chart, ancestors (`dir=up`), outline list (default when width < 700px) |
 | `#/p/:id` | person | family card (§7.5) |
 | `#/search?q=` | search | results with lineage & years |
@@ -716,11 +743,10 @@ Acceptance: self + spouse + 5 children in ≤3 screens and ≤25 taps at 360px. 
 click-by-click key steps (Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token;
 name "family-tree keeper", 1 year, only this repository, Contents + Issues: Read and write; the same key serves the relay) and
 a link to the owner guide; signed in → "Signed in as {login} on this device" + "Sign out". With owner mode on, every preview
-offers "Apply now" and restores/photo paths save directly, and a **«الصفحة الرئيسية» / "Home page" disclosure** follows the owner card,
-closed by default with a one-line status («المخفيّ: n» / "Hidden: n", or «كلّ الأشجار والسطور ظاهرة» / "Every family tree and line is
-shown"); opened (it stays open across the re-render after a toggle), it lists every family tree (with its counts; a family without a crown notes that it is named under the trees) and every «يلتقي»
-line, each with a checkbox «تظهر/يظهر في الصفحة الرئيسية» / "Shown on the home page" (saved as in §5.1); a line hidden with its family
-says so, and ticking it shows it anyway (`shownBridges`). The status counts what the keeper hid.
+offers "Apply now" and restores/photo paths save directly, and a **«الصفحة الرئيسية» / "Home page" card** follows the owner card: a
+one-line status («المخفيّ: n» / "Hidden: n" — what the keeper hid, lines hidden only with their family not counted — or «كلّ العائلات
+والسطور ظاهرة» / "Every family and line is shown"), what the page shows in order («الأشجار: …», «عائلات أخرى: …», «المخفيّ: …») and a
+button «تخصيص الصفحة الرئيسية» that opens the same panel as the home page (§5.1; one save = one commit).
 Paste code(s) → preview → **"Create issue and approve"** (issue-form URL with `&labels=family-tree,approve` or `approve-deletion` — GitHub
 honours labels only for users with triage rights; noted "needs a computer browser", as the GitHub app empties the form). With
 `config.relayUrl` set, the primary action is **"Send for approval by e-mail"** instead (same payload as the draft send, §5.0; "Sent ✓ —
@@ -756,13 +782,26 @@ links) and "weekly family news" generator from the changelog · photo tool: pick
   all", refused on fresh data → draft + problems, resume after a reload without applying twice, removal applies directly,
   "Apply now" (applied.json entry, already applied, request closed with Gft-Apply trailer, refused proposals), home-page settings
   (one commit changing only config.json, other keys kept, show again drops "home", conflict → re-patched on top, 401 → signed out and
-  the page goes back, 403 / network, a signed-in device adopts the repository's settings). `tests/hide-kunya.test.mjs`: hideKunya
+  the page goes back, 403 / network, a signed-in device adopts the repository's settings — the home-page settings read first; the
+  customise panel's patch: several changes + `setOrder` in ONE commit, the order replaced as a whole and dropped by `[]`, key order
+  kept; a reload right after a save shows the saved settings before any GitHub request, not after 10 minutes, forgotten on sign-out).
+  `tests/home-tree.test.mjs` also covers `home.order` (`orderFamilies`: listed first, then natural; unknown ids and special items
+  ignored; a man of the trunk keeps the place; drawn / named / hidden all follow it; every caption shown, ranked by the order),
+  `homeOrderFor` (natural → no setting; temporary ids left out; special entries kept in their place on a move and on reset, through
+  `patchHome` / `homeDiff`), `idleKeeps` (a shownBridges entry is idle once both families are shown; dropping it changes nothing on
+  the page), `treeOrderSig` / `rememberedFamily` (hiding a tree or re-arranging «عائلات أخرى» keeps a phone's pick, re-arranging the
+  trees resets it) and `patchHome(from, homeDiff(from, to))`. `tests/hide-kunya.test.mjs`: hideKunya
   in the schema, edit-person (STALE_EDIT), merge, display (incl. the relational-label fallback), describe lines, search. Bot side
   (`tests/scripts-apply.test.mjs`): owner trailers backfill commits; a directly applied proposal arriving as a request.
 * E2E (local): `tests/e2e/smoke.mjs` — serve folder, visit every route in both languages at 360px and 1280px, add a family through the
   wizard, check the draft, the WhatsApp/GitHub URLs, the relay send (a routed fake relayUrl: failure → other ways, success → sent with
   the request number), owner mode (api.github.com routed to the fake: sign in, a child added from the person dialog is committed at
-  once and shown without a proposal, "Apply now", sign out → proposals again; hiding «شجرة آل محمود» and a «يلتقي» line commits
-  config.json only, the lines naming آل محمود go with it, and a visitor loading that config does not see them; a family of the «عائلات
-  أخرى» line hidden and shown again; the #/admin "Home page" card; «إخفاء الكنية» from the edit form
+  once and shown without a proposal, "Apply now", sign out → proposals again; the «تخصيص الصفحة الرئيسية» panel at 390px (every
+  family and line listed with a switch, buttons ≥ 40px, nothing sticking out): آل محمود dragged first by its handle (and ↓ / ▲),
+  آل عالم off, one of its lines on, آل عالم on again (nothing left behind), آل عيد switched off → nothing committed until «حفظ», then
+  ONE commit of config.json only (`{hiddenTrees, order}`, no `shownBridges`), the page follows at once at the same scroll position with
+  the focus back on the button, the keeper's phone shows آل محمود although it remembered آل عالم from an earlier tap, the lines naming
+  آل عيد go with it, and a visitor loading that config sees آل محمود first (and shown first on the phone) and no آل عيد; signed out in
+  another tab, «حفظ» keeps the panel and its changes and says so (cleared on signing in again); «إلغاء» discards; the #/admin "Home page" card opens
+  the same panel, and showing all in the original order drops "home"; «إخفاء الكنية» from the edit form
   removes the kunya from the person's page and card), and that there are no console errors.

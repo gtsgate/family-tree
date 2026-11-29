@@ -75,6 +75,7 @@ describe('validate-data: config.json "home" (home-page settings)', () => {
       cfg.home = {
         hiddenTrees: ['pgrand01', 'pmona001', 'pnobody1', 'x'], hiddenBridges: ['pahmed01|pwife001', 'pahmed01|pmona001', 'bad'],
         shownBridges: ['pahmed01|pwife001', 'pnobody1|pwife001', 'a|b'], extra: 1,
+        order: ['pgrand01', 'tree:ahl-al-bayt', 'pmona001', 'pnobody1', 'Bad'],
       };
       writeFileSync(f, `${JSON.stringify(cfg, null, 2)}\n`);
       const res = validateAll({ portalDir: p.portalDir });
@@ -89,6 +90,9 @@ describe('validate-data: config.json "home" (home-page settings)', () => {
         '"home.hiddenBridges": "bad" is not "<husbandId>|<wifeId>"',
         '"home.shownBridges": unknown person in pnobody1|pwife001 (shows nothing)',
         '"home.shownBridges": "a|b" is not "<husbandId>|<wifeId>"',
+        '"home.order": pmona001 is not the founder of a family tree (ignored)',
+        '"home.order": unknown person pnobody1 (ignored)',
+        '"home.order": "Bad" is not a person id',
       ]);
       cfg.home = [];
       writeFileSync(f, `${JSON.stringify(cfg, null, 2)}\n`);
