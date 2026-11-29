@@ -340,7 +340,7 @@ grandson/granddaughter, great-…, uncle/aunt (paternal/maternal), great-uncle, 
 husband/wife (late husband/wife; "former" only when showDivorce), *-in-law, "spouse of your …", "your spouse's …", milk mother/brother,
 foster parent/child. AR: أب/أم، ابن/ابنة، أخ/أخت شقيق/شقيقة، أخ لأب/لأم، أخ (unspecified)، جد/جدة لأب/لأم، حفيد/حفيدة، عم/عمة/خال/خالة،
 ابن/ابنة الأخ/الأخت، ابن/ابنة العم/العمة/الخال/الخالة، composed chains for distant relations ("ابن ابن عمّ والدك"، "عمّ جدّك")، زوج/زوجة،
-زوجها الراحل، حمو/حماة، زوجة الأخ، زوج الأخت، "زوج/زوجة <relation>"، "<relation> زوجتك/زوجك"، أم/أخ من الرضاعة، كافل/مكفول.
+زوجها الراحل، حمو/حماة، زوجة الأخ، زوج الأخت، "زوج/زوجة <relation>"، "<relation> زوجتك/زوجك"، أم/أخ من الرضاع، كافل/مكفول.
 Gender-unknown people use neutral forms ("قريب/Relative" fallback with a path description).
 
 **messages.js** — `formatIssue(issue, lang)`; `ISSUE_CODES`. Every code has ar+en text; unknown → generic text with code.

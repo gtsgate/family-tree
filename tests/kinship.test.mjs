@@ -265,9 +265,9 @@ describe('kinship: spouses and in-laws (synthetic family)', () => {
 
 describe('kinship: milk and foster ties', () => {
   test('milk mother, milk child, milk sibling', () => {
-    assert.deepEqual(labels(g, 'pme', 'pamina'), ['أمك من الرضاعة', 'أم علي من الرضاعة', 'your milk mother', "Ali's milk mother"]);
-    assert.deepEqual(labels(g, 'pamina', 'pme').slice(0, 3), ['ابنك من الرضاعة', 'ابن أمينة من الرضاعة', 'your milk son']);
-    assert.deepEqual(labels(g, 'pme', 'prana').slice(0, 3), ['أختك من الرضاعة', 'أخت علي من الرضاعة', 'your milk sister']);
+    assert.deepEqual(labels(g, 'pme', 'pamina'), ['أمك من الرضاع', 'أم علي من الرضاع', 'your milk mother', "Ali's milk mother"]);
+    assert.deepEqual(labels(g, 'pamina', 'pme').slice(0, 3), ['ابنك من الرضاع', 'ابن أمينة من الرضاع', 'your milk son']);
+    assert.deepEqual(labels(g, 'pme', 'prana').slice(0, 3), ['أختك من الرضاع', 'أخت علي من الرضاع', 'your milk sister']);
     const rel = findRelationship(g, 'pme', 'prana');
     assert.equal(rel.type, 'tie');
     assert.deepEqual(rel.tie, { type: 'milk-child-of', direction: 'sibling' });
