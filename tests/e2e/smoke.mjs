@@ -11,7 +11,8 @@
 // * Runs the main flows end to end: wizard → draft → WhatsApp code that applies in FINAL mode; person-page dialogs;
 //   send via "copy code" → #/me → simulated approval (new family.json + changelog + applied ledger) → toast;
 //   admin paste → preview → approve-issue URL; home family trees (options, popover, keyboard, viewer, no overlaps;
-//   families without a crown named in the «عائلات أخرى» line instead of drawn);
+//   the generations key, the bands behind each bunch of brothers, a father and his son in different generation
+//   colours; families without a crown named in the «عائلات أخرى» line instead of drawn);
 //   owner mode (api.github.com routed to tests/fake-github-api.mjs): sign in, a child added from the person page is
 //   committed at once and shown without a proposal, "Apply now" on a preview; signed out → the proposal flow again;
 //   home-page settings (the «تخصيص الصفحة الرئيسية» panel: drag آل محمود first, hide آل عيد → one commit of
@@ -842,6 +843,39 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
   check(branches.every((b) => titles.some((x) => x.includes(`شجرة ${b.family.ar}`))), W, `tree titles: ${titles.join(' | ')}`);
   check(await page.locator('.ht-leaf').count() > 0 && await page.locator('.ht-leaf:not(.ht-c-man)').count() === 0, W, 'by default the trees should show the men only');
   check(await page.locator('.ht-trunk-name').count() >= branches.length, W, 'no names on the trunks');
+  // Generations: a key under the counts («الجيل: ● الأول ● الثاني …», text — the dots are decoration), a band behind
+  // every bunch of brothers whose father is a name tag (the sons of the man at the top of the trunk need none: the
+  // fork groups them), and a father never in his son's generation colour.
+  const gens = await page.evaluate(() => [...document.querySelectorAll('.ht-tree')].map((tree) => {
+    const key = tree.querySelector('.ht-banner .ht-gens');
+    const cls = (el) => [...el.classList].find((c) => /^ht-gen-\d+$/.test(c)) || '';
+    const tags = [...tree.querySelectorAll('.ht-tag')];
+    return {
+      key: key ? key.textContent.replace(/\s+/g, ' ').trim() : null,
+      dots: key ? [...key.querySelectorAll('.ht-gen-dot')].every((d) => d.getAttribute('aria-hidden') === 'true') : false,
+      keyGens: key ? [...key.querySelectorAll('[data-gen]')].map((x) => Number(x.dataset.gen)) : [],
+      drawnGens: [...new Set([...tree.querySelectorAll('.ht-tag, .ht-leaf')].map((el) => Number(cls(el).slice(7))).filter((d) => d >= 1))].sort((a, b) => a - b),
+      bands: tree.querySelectorAll('.ht-bands .ht-band').length,
+      bandGens: [...tree.querySelectorAll('.ht-band')].every((b) => /\bht-gen-\d+\b/.test(b.getAttribute('class'))),
+      tagGens: tags.map(cls),
+      tagFonts: tags.map((g) => Number(g.querySelector('.ht-tag-text').getAttribute('font-size'))),
+    };
+  }));
+  for (const [i, g] of gens.entries()) {
+    check(g.key && /^الجيل: الأول/.test(g.key) && (g.drawnGens.length < 2 || /^الجيل: الأول، الثاني/.test(g.key)) && g.dots, W, `tree ${i}: generations key «${g.key}»`);
+    check(JSON.stringify(g.keyGens) === JSON.stringify(g.drawnGens), W, `tree ${i}: the key lists ${g.keyGens} but the tree has generations ${g.drawnGens}`);
+    check(g.bands === g.tagGens.length && g.bandGens, W, `tree ${i}: ${g.bands} bands behind the bunches of brothers of ${g.tagGens.length} fathers`);
+    check(g.tagGens.every(Boolean), W, `tree ${i}: a name tag without a generation class`);
+  }
+  // آل عالم: علي (first generation) and his son عصام (second): different classes, the father's pill is bigger.
+  const fatherSon = await page.locator('.ht-tree').first().evaluate((tree) => {
+    const tag = (name, gen) => [...tree.querySelectorAll(`.ht-tag.ht-gen-${gen}`)].find((g) => g.querySelector('.ht-tag-text').textContent === name);
+    const f = tag('علي', 1);
+    const s = tag('عصام', 2);
+    const stroke = (g) => getComputedStyle(g.querySelector('.ht-tag-bg')).stroke;
+    return f && s ? { fClass: f.getAttribute('class'), sClass: s.getAttribute('class'), fStroke: stroke(f), sStroke: stroke(s), fFont: Number(f.querySelector('.ht-tag-text').getAttribute('font-size')), sFont: Number(s.querySelector('.ht-tag-text').getAttribute('font-size')) } : null;
+  });
+  check(fatherSon && fatherSon.fClass !== fatherSon.sClass && fatherSon.fStroke !== fatherSon.sStroke && fatherSon.fFont > fatherSon.sFont, W, `a father and his son look alike: ${JSON.stringify(fatherSon)}`);
   // «عائلات أخرى: …»: each family without a crown, once, as a link to its detailed tree — never a bare trunk.
   const others = await page.locator('.ht-others .ht-other a').evaluateAll((as) => as.map((a) => [a.getAttribute('href'), a.textContent]));
   check(JSON.stringify(others) === JSON.stringify(named.map((f) => [`#/tree/${f.head.id}`, f.family.ar])), W, `other families line: ${JSON.stringify(others)}`);
@@ -890,6 +924,7 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
   await page.locator('.ht-enlarge').first().click();
   await page.waitForSelector('dialog.ht-viewer[open]', { timeout: 3000 });
   check(await page.locator('dialog.ht-viewer .ht-leaf').count() > 0, W, 'the viewer shows no tree');
+  check(await page.locator('dialog.ht-viewer .ht-viewer-bar .ht-gens').count() === 1, W, 'the viewer header has no generations key');
   await page.locator('dialog.ht-viewer button[aria-label="تكبير"]').click();
   await page.keyboard.press('Escape');
   check(await page.locator('dialog.ht-viewer').count() === 0, W, 'Esc does not close the viewer');

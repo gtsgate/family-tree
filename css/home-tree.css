@@ -52,6 +52,21 @@
   --ht-tag-ink: #3f2a16;
   --ht-tag-shadow: rgba(48, 32, 12, .22);
   --ht-me: #e0ad2e;
+  --ht-me-ring: #ffffff;
+  --ht-me-glow: #14213f;
+
+  /* Generations (1 = the sons of the man at the top of the trunk), cycled after 6: gold, teal, copper,
+     periwinkle, lime, rose — in this order every two neighbouring generations (6 → 7 included) stay apart for
+     red-green colour-blind readers too. line = the pill's border and the band's rim, fill = the pill's tint (dark
+     text on it), band = the soft band behind a bunch of brothers. */
+  --ht-gen1-line: #a87a12; --ht-gen1-fill: #fff3d2; --ht-gen1-band: #f0c24f;
+  --ht-gen2-line: #0f7d74; --ht-gen2-fill: #daf3ef; --ht-gen2-band: #49c2b2;
+  --ht-gen3-line: #c2410c; --ht-gen3-fill: #ffe6da; --ht-gen3-band: #f48352;
+  --ht-gen4-line: #4c5fc4; --ht-gen4-fill: #e5e9ff; --ht-gen4-band: #8a9bf0;
+  --ht-gen5-line: #5d8a12; --ht-gen5-fill: #edf6d6; --ht-gen5-band: #aed650;
+  --ht-gen6-line: #b53a6e; --ht-gen6-fill: #fde2ee; --ht-gen6-band: #ea82ae;
+  --ht-band-opacity: .34;
+  --ht-rim-opacity: .5;
 }
 :root[data-theme="dark"] {
   --ht-sky-1: #0b1520;
@@ -98,6 +113,18 @@
   --ht-tag-ink: #f5ecd4;
   --ht-tag-shadow: rgba(0, 0, 0, .45);
   --ht-me: #f0c75a;
+  --ht-me-ring: #ffffff;
+  --ht-me-glow: rgba(255, 255, 255, .75);
+
+  /* (the bands are pastel here: a light mist over the dark canopy, never the colour of the bark) */
+  --ht-gen1-line: #e9c062; --ht-gen1-fill: #3a3220; --ht-gen1-band: #ffe3a1;
+  --ht-gen2-line: #5fd3c4; --ht-gen2-fill: #173834; --ht-gen2-band: #a8efe4;
+  --ht-gen3-line: #ff8a5b; --ht-gen3-fill: #43241a; --ht-gen3-band: #ffc4a3;
+  --ht-gen4-line: #a3b1ff; --ht-gen4-fill: #272d48; --ht-gen4-band: #cdd5ff;
+  --ht-gen5-line: #b9df63; --ht-gen5-fill: #2d381d; --ht-gen5-band: #dcf3a6;
+  --ht-gen6-line: #f290b9; --ht-gen6-fill: #3d2232; --ht-gen6-band: #ffc2db;
+  --ht-band-opacity: .24;
+  --ht-rim-opacity: .55;
 }
 
 /* ---- Section ------------------------------------------------------------- */
@@ -199,6 +226,18 @@
 :root[dir="rtl"] .ht-name::before { background: linear-gradient(90deg, var(--gold), transparent); }
 :root[dir="rtl"] .ht-name::after { background: linear-gradient(90deg, transparent, var(--gold)); }
 .ht-count { margin: 0; color: var(--ht-title-2); font-size: var(--fs-sm); font-weight: 500; }
+/* The generations key under the counts: «الجيل: ● الأول ● الثاني …» (text, the dots are decoration) */
+.ht-gens {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 10px;
+  margin: 4px 0 0; color: var(--ht-title-2); font-size: var(--fs-xs); font-weight: 500; line-height: 1.6;
+}
+.ht-gens-lead { font-weight: 600; }
+.ht-gens-item { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.ht-gen-dot {
+  flex: none; inline-size: 11px; block-size: 11px; border-radius: 50%;
+  background: color-mix(in srgb, var(--gen-band) 70%, var(--gen-fill)); box-shadow: inset 0 0 0 1.6px var(--gen-line);
+}
+.ht-viewer-bar .ht-gens { flex: 1 1 100%; justify-content: flex-start; margin: 0; order: 3; }
 .ht-stage { position: relative; direction: ltr; margin-block-start: auto; padding-block-start: var(--s2); }
 .ht-svg { display: block; inline-size: 100%; block-size: auto; max-block-size: min(74vh, 680px); overflow: visible; -webkit-tap-highlight-color: transparent; }
 .ht-tree-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s2); }
@@ -347,7 +386,29 @@ pattern[id$="-hatch"] .ht-pat { fill: var(--ht-other-hatch); }
 .ht-leaf-rib { fill: none; stroke: var(--leaf-rib); stroke-width: .9; stroke-linecap: round; pointer-events: none; }
 .ht-leaf-text { fill: var(--leaf-ink); pointer-events: none; }
 
-.ht-tag-bg { fill: var(--ht-tag-bg); stroke: var(--ht-tag-line); stroke-width: 1.3; }
+/* Generations: each its own colour (pill border + tint, band behind the brothers, the key's dot, a leaf's stem pip)
+   and, not by colour alone, its own border weight: the elder generation's pill has the heavier border */
+.ht-hue-1 { --gen-line: var(--ht-gen1-line); --gen-fill: var(--ht-gen1-fill); --gen-band: var(--ht-gen1-band); }
+.ht-hue-2 { --gen-line: var(--ht-gen2-line); --gen-fill: var(--ht-gen2-fill); --gen-band: var(--ht-gen2-band); }
+.ht-hue-3 { --gen-line: var(--ht-gen3-line); --gen-fill: var(--ht-gen3-fill); --gen-band: var(--ht-gen3-band); }
+.ht-hue-4 { --gen-line: var(--ht-gen4-line); --gen-fill: var(--ht-gen4-fill); --gen-band: var(--ht-gen4-band); }
+.ht-hue-5 { --gen-line: var(--ht-gen5-line); --gen-fill: var(--ht-gen5-fill); --gen-band: var(--ht-gen5-band); }
+.ht-hue-6 { --gen-line: var(--ht-gen6-line); --gen-fill: var(--ht-gen6-fill); --gen-band: var(--ht-gen6-band); }
+.ht-band path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.ht-band-fill { stroke: var(--gen-band); opacity: var(--ht-band-opacity); }
+.ht-band-rim { stroke: var(--gen-line); opacity: var(--ht-rim-opacity); }
+.ht-band.is-wide .ht-band-fill { opacity: calc(var(--ht-band-opacity) * .62); } /* two rows: a big band, kept light */
+.ht-mask-on, .ht-mask-off { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.ht-mask-on { stroke: #fff; }
+.ht-mask-off { stroke: #000; }
+
+.ht-item { --gen-sw: 1.6; }
+.ht-gen-1 { --gen-sw: 2.8; }
+.ht-gen-2 { --gen-sw: 2.2; }
+.ht-gen-3 { --gen-sw: 1.8; }
+.ht-tag-bg { fill: var(--gen-fill, var(--ht-tag-bg)); stroke: var(--gen-line, var(--ht-tag-line)); stroke-width: var(--gen-sw); }
+/* a leaf's generation: a small pip in its colour where the leaf meets its twig */
+.ht-pip { fill: var(--gen-line); stroke: var(--ht-tag-bg); stroke-width: .9; pointer-events: none; }
 .ht-tag-shadow { fill: var(--ht-tag-shadow); }
 .ht-tag-text { fill: var(--ht-tag-ink); pointer-events: none; }
 
@@ -362,19 +423,24 @@ pattern[id$="-hatch"] .ht-pat { fill: var(--ht-other-hatch); }
 .ht-trunk-name:not(.is-top) text { font-weight: 600; opacity: .94; }
 .ht-hit { fill: transparent; }
 
-/* Status: pending (dashed), "me" (gold ring) */
-.ht-item.is-draft .ht-leaf-shape, .ht-item.is-draft .ht-tag-bg { stroke: var(--pending); stroke-width: 1.8; stroke-dasharray: 3.2 2.2; }
-.ht-item.is-sent .ht-leaf-shape, .ht-item.is-sent .ht-tag-bg { stroke: var(--sent); stroke-width: 1.8; stroke-dasharray: 3.2 2.2; }
-.ht-item.is-me .ht-leaf-shape, .ht-item.is-me .ht-tag-bg { stroke: var(--ht-me); stroke-width: 2.6; }
+/* Status: pending (dashed: a tag keeps its generation's colour, a leaf takes the status colour), "me" (a ring) */
+.ht-item.is-draft .ht-leaf-shape { stroke: var(--pending); stroke-width: 1.8; stroke-dasharray: 3.2 2.2; }
+.ht-item.is-sent .ht-leaf-shape { stroke: var(--sent); stroke-width: 1.8; stroke-dasharray: 3.2 2.2; }
+.ht-item.is-draft .ht-tag-bg, .ht-item.is-sent .ht-tag-bg { stroke-dasharray: 3.2 2.2; }
+/* «is-me»: a bright ring with a glow around the tag or leaf — never one of the generation colours */
+.ht-me-ring { fill: none; stroke: var(--ht-me-ring); stroke-width: 2.6; filter: drop-shadow(0 0 1.2px var(--ht-me-glow)) drop-shadow(0 0 3px var(--ht-me-glow)); pointer-events: none; }
 
 /* Interaction */
 .ht-item { cursor: pointer; }
 .ht-item:focus { outline: none; }
-.ht-item:focus-visible .ht-leaf-shape, .ht-item:focus-visible .ht-tag-bg { stroke: var(--accent); stroke-width: 3; stroke-dasharray: none; }
+/* keyboard focus: a leaf's outline; a tag keeps its generation's border and gets a dashed ring outside it */
+.ht-item:focus-visible .ht-leaf-shape { stroke: var(--accent); stroke-width: 3; stroke-dasharray: none; }
+.ht-focus-ring { fill: none; stroke: none; stroke-width: 2; stroke-dasharray: 4 3; pointer-events: none; }
+.ht-item:focus-visible .ht-focus-ring { stroke: var(--accent); }
 .ht-trunk-name:focus-visible text { fill: var(--ht-me); }
 @media (hover: hover) {
   .ht-leaf:hover .ht-leaf-shape { filter: brightness(1.1) saturate(1.1); }
-  .ht-tag:hover .ht-tag-bg { stroke-width: 2; }
+  .ht-tag:hover .ht-tag-bg { stroke-width: calc(var(--gen-sw) + .9); }
 }
 @media (max-width: 700px) { .ht-stage .ht-svg { cursor: zoom-in; } }
 
@@ -382,11 +448,12 @@ pattern[id$="-hatch"] .ht-pat { fill: var(--ht-other-hatch); }
 .ht-grow .ht-wood { transform-box: view-box; animation: ht-wood 1s var(--ease) both; }
 .ht-grow .ht-leaf-in { transform-box: fill-box; transform-origin: 0% 50%; animation: ht-leaf .5s var(--ease) both; animation-delay: calc(.4s + var(--d, 1) * 110ms); }
 .ht-grow .ht-tags, .ht-grow .ht-trunk-names { animation: gft-fade .6s .3s var(--ease) both; }
+.ht-grow .ht-band { animation: gft-fade .5s var(--ease) both; animation-delay: calc(.4s + var(--d, 1) * 110ms); } /* with its leaves */
 .ht-fade { animation: gft-fade .3s var(--ease); }
 @keyframes ht-wood { from { opacity: 0; transform: scale(.92); } }
 @keyframes ht-leaf { from { opacity: 0; transform: scale(.25) rotate(-12deg); } }
 @media (prefers-reduced-motion: reduce) {
-  .ht-grow .ht-wood, .ht-grow .ht-leaf-in, .ht-grow .ht-tags, .ht-grow .ht-trunk-names, .ht-fade { animation: none !important; }
+  .ht-grow .ht-wood, .ht-grow .ht-leaf-in, .ht-grow .ht-tags, .ht-grow .ht-trunk-names, .ht-grow .ht-band, .ht-fade { animation: none !important; }
 }
 
 /* ---- Popover --------------------------------------------------------------- */

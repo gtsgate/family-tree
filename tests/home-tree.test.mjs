@@ -1,7 +1,9 @@
 // Tests for js/views/home-tree.js — the home page family trees: who appears on each tree for each option, the
 // trunk (founder + single line of ancestors), which families are drawn (a crown) and which are only named, marriages
-// joining two families, the home-page settings, and the layout guarantee that leaves and name tags never overlap
-// (real data with every option, and a synthetic family of 300 men).
+// joining two families, the home-page settings, and the layout guarantees: leaves and name tags never overlap (real
+// data with every option, and a synthetic family of 300 men); each generation has its own look; the children of one
+// father grow together as one bunch, in birth order, further out than him, with nobody else inside their band; a wife
+// sits beside her husband, not among his children.
 //
 // The keeper keeps adding families (those of people who married in), so nothing here depends on how many families
 // the real data has: assertions about آل عالم / آل محمود use the first two families; the invariants hold for every one.
@@ -13,17 +15,17 @@ import { fileURLToPath } from 'node:url';
 import { normalizeData } from '../js/core/schema.js';
 import { buildGraph } from '../js/core/graph.js';
 import { personName } from '../js/core/names.js';
-import { familyTrees, familyBridges, layoutFamily, homeView, homeHidden, bridgeKey, bridgeHiddenBy, bridgeShownBy, bridgeToggle, treeHiddenBy, canHideTree, canHideBridge, hasCrown, LEAF_CATS, homeOrder, orderFamilies, homeOrderFor, idleKeeps, treeOrderSig, rememberedFamily, isSpecialOrderItem } from '../js/views/home-tree.js';
+import { familyTrees, familyBridges, layoutFamily, genClass, genHue, genOrdinal, tagSize, treeGenerations, homeView, homeHidden, bridgeKey, bridgeHiddenBy, bridgeShownBy, bridgeToggle, treeHiddenBy, canHideTree, canHideBridge, hasCrown, LEAF_CATS, homeOrder, orderFamilies, homeOrderFor, idleKeeps, treeOrderSig, rememberedFamily, isSpecialOrderItem } from '../js/views/home-tree.js';
 import { patchHome, homeDiff } from '../js/owner.js';
 
 const raw = JSON.parse(readFileSync(fileURLToPath(new URL('../data/family.json', import.meta.url)), 'utf8'));
 const G = buildGraph(normalizeData(raw));
 const ALL = { wives: true, daughters: true };
 
-/** Every item of a tree (crown, depth-first) + the trunk's side shoots. */
+/** Every item of a tree (crown, depth-first, each man's wives after him) + the trunk's side shoots. */
 function itemsOf(fam) {
   const out = [];
-  const walk = (items) => { for (const it of items) { out.push(it); if (it.children) walk(it.children); } };
+  const walk = (items) => { for (const it of items) { out.push(it, ...(it.wives || [])); if (it.children) walk(it.children); } };
   walk(fam.items);
   for (const s of fam.side) out.push(...s.items);
   return out;
@@ -515,5 +517,268 @@ describe('layoutFamily', () => {
       // a round crown, not a thin fan: roughly as tall as it is wide
       assert.ok(lay.bbox.h > lay.bbox.w * 0.45, `crown ${Math.round(lay.bbox.w)}×${Math.round(lay.bbox.h)}`);
     }
+  });
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// Generations and bunches
+
+/** A synthetic family: spec = [name, [child specs…], {wives: n, daughters: n}] (men; the first is the founder). */
+function synthGraph(spec) {
+  const people = {};
+  const unions = {};
+  let n = 0;
+  const person = (ar, gender) => { const id = `p${String(++n).padStart(7, '0')}`; people[id] = { id, name: { ar }, gender }; return id; };
+  const WOMEN = ['فاطمة', 'مريم', 'زينب', 'نورة', 'سارة', 'هند', 'أمل'];
+  const grow = ([name, kids = [], extra = {}]) => {
+    const id = person(name, 'm');
+    const children = kids.map(grow);
+    for (let i = 0; i < (extra.daughters || 0); i++) children.push(person(WOMEN[(n + i) % WOMEN.length], 'f'));
+    const wives = Math.max(extra.wives || 0, children.length ? 1 : 0);
+    for (let w = 0; w < wives; w++) {
+      const uid = `u${String(++n).padStart(7, '0')}`;
+      unions[uid] = { id: uid, partners: [id, person(WOMEN[(n + w) % WOMEN.length], 'f')], children: w === 0 ? children : [], status: 'married' };
+    }
+    return id;
+  };
+  const root = grow(spec);
+  return buildGraph(normalizeData({ schema: raw.schema, meta: { ...raw.meta, rootPersonId: root }, people, unions }));
+}
+const MEN = ['أحمد', 'محمد', 'علي', 'حسن', 'عبدالرحمن', 'خالد', 'يوسف', 'إبراهيم', 'عمر', 'طارق', 'فيصل', 'عبدالله'];
+const man = (i, kids = [], extra) => [MEN[i % MEN.length], kids, extra];
+
+/** Polar position of an item on the crown's ellipse (radius, angle; 0 = straight up, positive = right). */
+const crownPolar = (lay, it) => {
+  const [cx, cy] = lay.crown.center;
+  const u = (it.x - cx) / lay.crown.kx;
+  return [Math.hypot(u, it.y - cy), Math.atan2(u, -(it.y - cy))];
+};
+/** The item's reserved box (as in overlaps()) as a polygon. */
+function boxOf(it) {
+  const leaf = it.kind === 'leaf';
+  const w = leaf ? it.L * 0.94 + 3 : it.w + 6;
+  const h = leaf ? it.H * 0.86 + 3 : it.h + 6;
+  const a = leaf ? Math.atan2(it.axis[1], it.axis[0]) : 0;
+  const c = Math.cos(a);
+  const s = Math.sin(a);
+  return [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]].map(([x, y]) => [it.x + x * c - y * s, it.y + x * s + y * c]);
+}
+function polysMeet(A, B) {
+  const axes = (P) => P.map((p, i) => { const q = P[(i + 1) % P.length]; const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [-(q[1] - p[1]) / l, (q[0] - p[0]) / l]; });
+  return ![...axes(A), ...axes(B)].some((ax) => {
+    const a = A.map((q) => q[0] * ax[0] + q[1] * ax[1]);
+    const b = B.map((q) => q[0] * ax[0] + q[1] * ax[1]);
+    return Math.max(...a) <= Math.min(...b) + 1e-6 || Math.max(...b) <= Math.min(...a) + 1e-6;
+  });
+}
+/** The distance between two convex polygons (0 when they meet). */
+function gapBetween(A, B) {
+  if (polysMeet(A, B)) return 0;
+  const toSeg = (p, a, b) => {
+    const dx = b[0] - a[0]; const dy = b[1] - a[1];
+    const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1)));
+    return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
+  };
+  let best = Infinity;
+  for (const [P, Q] of [[A, B], [B, A]]) for (const p of P) Q.forEach((q, i) => { best = Math.min(best, toSeg(p, q, Q[(i + 1) % Q.length])); });
+  return best;
+}
+/** Does the item's box reach into the core of the bunch's band (its centre line ± 80% of its half-width)? */
+function inBand(it, b) {
+  const box = boxOf(it);
+  const R = b.bandR * 0.8;
+  const segs = b.pts.length === 1 ? [[b.pts[0], b.pts[0]]] : b.pts.slice(1).map((q, i) => [b.pts[i], q]);
+  return segs.some(([p, q]) => {
+    const len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    const d = len ? [(q[0] - p[0]) / len, (q[1] - p[1]) / len] : [1, 0];
+    const nrm = [-d[1], d[0]];
+    const a = [p[0] - d[0] * R, p[1] - d[1] * R];
+    const e = [q[0] + d[0] * R, q[1] + d[1] * R];
+    const rect = [[a[0] + nrm[0] * R, a[1] + nrm[1] * R], [e[0] + nrm[0] * R, e[1] + nrm[1] * R], [e[0] - nrm[0] * R, e[1] - nrm[1] * R], [a[0] - nrm[0] * R, a[1] - nrm[1] * R]];
+    return polysMeet(box, rect);
+  });
+}
+
+/** The distance between two polylines (their segments do not cross: the bands never overlap). */
+function lineDist(P, Q) {
+  const toSeg = (p, a, b) => {
+    const dx = b[0] - a[0]; const dy = b[1] - a[1];
+    const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1)));
+    return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
+  };
+  const segs = (L) => (L.length === 1 ? [[L[0], L[0]]] : L.slice(1).map((q, i) => [L[i], q]));
+  let best = Infinity;
+  for (const [a, b] of segs(P)) for (const [c, d] of segs(Q)) best = Math.min(best, toSeg(a, c, d), toSeg(b, c, d), toSeg(c, a, b), toSeg(d, a, b));
+  return best;
+}
+/** The rim of a drawn band: its half-width plus half the rim's stroke (see treeSvg). */
+const RIM = 1.6;
+
+/** Every generation / bunch invariant of a laid-out tree; `where` names it in the messages. */
+function checkBunches(fam, lay, rtl, where) {
+  const crown = lay.items.filter((it) => !it.side);
+  const wivesOf = new Map();
+  for (const it of crown) for (const w of it.wives || []) wivesOf.set(w, it);
+  // generations: the sons of the top man are generation 1, each child one more than his father, a wife her husband's
+  for (const it of fam.items) assert.equal(it.depth, 1, where);
+  for (const it of crown) {
+    assert.ok(Number.isInteger(it.depth) && it.depth >= 1, `${where}: ${it.text} has no generation`);
+    for (const c of it.children || []) assert.equal(c.depth, it.depth + 1, `${where}: ${c.text}`);
+    if (wivesOf.has(it)) assert.equal(it.depth, wivesOf.get(it).depth, `${where}: the wife ${it.text}`);
+    assert.ok(genClass(it.depth).split(' ').includes(`ht-gen-${it.depth}`));
+  }
+  for (const it of lay.items.filter((x) => x.side)) assert.equal(it.depth, 0, `${where}: a side shoot of the trunk`);
+  // every child is further from the crown centre than his father
+  for (const it of crown) {
+    for (const c of it.children || []) {
+      assert.ok(crownPolar(lay, c)[0] > crownPolar(lay, it)[0], `${where}: ${c.text} is not further out than his father ${it.text}`);
+    }
+  }
+  // one bunch per father (the top man included): his children in birth order, each followed by his wives
+  const fathers = [{ children: fam.items, depth: 0 }, ...crown.filter((it) => it.children && it.children.length)];
+  assert.equal(lay.bunches.length, fathers.length, where);
+  for (const b of lay.bunches) {
+    const f = b.father || fathers[0];
+    assert.equal(b.kids, f.children, `${where}: a bunch is not exactly one father's children`);
+    assert.deepEqual(b.members, b.kids.flatMap((k) => [k, ...(k.wives || [])]), where);
+    assert.equal(b.depth, (b.father ? b.father.depth : 0) + 1, where);
+    for (const m of b.members) assert.equal(m.bunch, lay.bunches.indexOf(b), where);
+    if (b.father) assert.notEqual(b.father.bunch, lay.bunches.indexOf(b), `${where}: a father sits in his sons' bunch`);
+    // the sons of the man at the top of the trunk have no band (the fork groups them); every other bunch has one
+    assert.equal(!!b.bare, !b.father, `${where}: the bunch of ${b.father?.text || 'the top man'}`);
+    // contiguous, side by side in birth order along the arc (the first-born on the right in Arabic, on the left in English)
+    const ang = b.members.map((m) => crownPolar(lay, m)[1]);
+    for (let i = 1; i < ang.length; i++) {
+      assert.ok(rtl ? ang[i] < ang[i - 1] : ang[i] > ang[i - 1], `${where}: ${b.members[i].text} is out of birth order in the bunch of ${b.father?.text || 'the top man'}`);
+    }
+    // nobody else sits inside (or between) the brothers: no other item reaches into their band
+    for (const it of b.bare ? [] : lay.items) {
+      if (b.members.includes(it)) continue;
+      assert.ok(!inBand(it, b), `${where}: ${it.text} sits inside the band of the bunch of ${b.father?.text || 'the top man'}`);
+    }
+  }
+  // two bunches of different fathers never touch: their bands' rims keep at least 8 units apart (cousins never read
+  // as one bunch of brothers)
+  const banded = lay.bunches.filter((b) => !b.bare);
+  for (let i = 0; i < banded.length; i++) {
+    for (let j = i + 1; j < banded.length; j++) {
+      const [A, B] = [banded[i], banded[j]];
+      const rim = lineDist(A.pts, B.pts) - (A.bandR + RIM) - (B.bandR + RIM);
+      assert.ok(rim >= 7.9, `${where}: the bands of ${A.father.text}'s and ${B.father.text}'s children are ${rim.toFixed(1)} apart`);
+    }
+  }
+  // a wife sits beside her husband: in his bunch; her nearest man is her husband (the gap between their shapes: a
+  // name tag is much wider than a leaf) — never a brother-in-law, a son or a neighbour; among the men of his
+  // generation he is the nearest by their centres too; and she is closer to him than to any of his children
+  const men = crown.filter((it) => it.cat === 'man');
+  const d = (a, c) => gapBetween(boxOf(a), boxOf(c));
+  const dc = (a, c) => Math.hypot(a.x - c.x, a.y - c.y);
+  for (const [w, hb] of wivesOf) {
+    assert.equal(w.bunch, hb.bunch, `${where}: ${w.text} is not in her husband's bunch`);
+    for (const m of men) {
+      if (m === hb) continue;
+      assert.ok(d(w, hb) < d(w, m), `${where}: ${w.text} is nearer ${m.text} than her husband ${hb.text}`);
+      if (m.depth === hb.depth) assert.ok(dc(w, hb) < dc(w, m), `${where}: ${w.text}'s centre is nearer ${m.text} than her husband ${hb.text}`);
+    }
+    for (const c of hb.children || []) assert.ok(d(w, hb) < d(w, c), `${where}: ${w.text} is closer to her husband's child ${c.text} than to him`);
+  }
+}
+
+describe('generations and bunches of brothers', () => {
+  test('the generation look: 6 hues cycled, the elder generation bigger, ordinals in both languages', () => {
+    assert.deepEqual([1, 2, 3, 6, 7, 8, 13].map(genHue), [1, 2, 3, 6, 1, 2, 1]);
+    assert.equal(genClass(2), 'ht-gen-2 ht-hue-2');
+    assert.equal(genClass(7), 'ht-gen-7 ht-hue-1');
+    assert.equal(genClass(0), 'ht-gen-0');
+    // a father and his son never look alike: a different class, a different colour, and a pill no bigger
+    for (let d = 1; d < 12; d++) {
+      assert.notEqual(genClass(d), genClass(d + 1));
+      assert.notEqual(genHue(d), genHue(d + 1));
+      assert.ok(tagSize(d).fs >= tagSize(d + 1).fs && tagSize(d).h >= tagSize(d + 1).h);
+    }
+    assert.ok(tagSize(1).fs > tagSize(2).fs && tagSize(2).fs > tagSize(3).fs);
+    assert.deepEqual([1, 2, 3, 4, 10].map((d) => genOrdinal(d, 'ar')), ['الأول', 'الثاني', 'الثالث', 'الرابع', 'العاشر']);
+    assert.match(genOrdinal(11, 'ar'), /^الجيل /);
+    assert.deepEqual([1, 2, 3, 4, 11, 12, 13, 21, 22].map((d) => genOrdinal(d, 'en')), ['1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '21st', '22nd']);
+  });
+  test('real data, every family and option, both directions: generations, bunches in birth order, bands, wives', () => {
+    for (const [lang, rtl] of [['ar', true], ['en', false]]) {
+      for (const [opt, show] of [['men', {}], ['wives', { wives: true }], ['all', ALL]]) {
+        for (const fam of familyTrees(G, show)) {
+          if (!hasCrown(fam)) continue;
+          checkBunches(fam, layoutFamily(fam, { rtl, lang }), rtl, `${fam.family.ar} (${lang}, ${opt})`);
+        }
+      }
+    }
+  });
+  test('laid out again (the fonts arrived): the same layout, with every rule kept — nothing of the first one is read back', () => {
+    for (const [lang, rtl] of [['ar', true], ['en', false]]) {
+      for (const show of [{}, ALL]) {
+        for (const fam of familyTrees(G, show).filter(hasCrown)) {
+          const first = layoutFamily(fam, { rtl, lang }).items.map((it) => [it.x, it.y]);
+          const again = layoutFamily(fam, { rtl, lang });
+          assert.deepEqual(again.items.map((it) => [it.x, it.y]), first, `${fam.family.ar} (${lang})`);
+          checkBunches(fam, again, rtl, `${fam.family.ar} (${lang}, again)`);
+        }
+      }
+    }
+  });
+  test('the trees stay about the size they were before the bunches (phones fit a tree to their width)', () => {
+    // The sizes of آل عالم / آل محمود before generations and bunches (this file's text widths), while the families are
+    // as they were then (their counts): the width at most 20% more, the height at most 30% more — a guard against a
+    // much bigger tree. (The browser, with the real text widths, is measured by hand: see docs/SPEC.md §7.2.)
+    const before = {
+      'آل عالم 20/33': { ar: [[395, 422], [626, 490]], en: [[435, 456], [679, 526]] },
+      'آل محمود 28/45': { ar: [[448, 418], [676, 559]], en: [[520, 466], [753, 594]] },
+    };
+    for (const [k, show] of [[0, {}], [1, ALL]]) {
+      for (const fam of familyTrees(G, show).slice(0, 2)) {
+        const ref = before[`${fam.family.ar} ${fam.stats.men}/${fam.stats.women}`];
+        if (!ref) continue; // the family has changed since: nothing to compare with
+        for (const [lang, rtl] of [['ar', true], ['en', false]]) {
+          const { w, h } = layoutFamily(fam, { rtl, lang }).bbox;
+          const [w0, h0] = ref[lang][k];
+          assert.ok(w <= w0 * 1.2 && h <= h0 * 1.3, `${fam.family.ar} (${lang}, ${k ? 'all' : 'men'}): ${Math.round(w)}×${Math.round(h)}, before ${w0}×${h0}`);
+        }
+      }
+    }
+  });
+  test('آل عالم as the family reads it: محمد → أحمد, علي; علي → حسن … عماد الدين (one bunch, in order); generations 1–4', () => {
+    const fam = familyTrees(G, {})[0];
+    const lay = layoutFamily(fam, { rtl: true, lang: 'ar' });
+    const sons = (b) => names(b.kids);
+    const of = (name, depth) => lay.bunches.find((b) => (b.father ? personName(b.father.p, 'ar') === name && b.father.depth === depth : name === null));
+    assert.deepEqual(sons(of(null)), ['أحمد', 'علي']);
+    assert.deepEqual(sons(of('أحمد', 1)), ['محمد', 'ابراهيم']);
+    assert.deepEqual(sons(of('علي', 1)).slice(0, 5), ['حسن', 'حسين', 'عصام', 'عادل', 'عماد الدين']);
+    assert.ok(treeGenerations(lay).length >= 4);
+    assert.deepEqual(treeGenerations(lay), [...treeGenerations(lay)].sort((a, b) => a - b));
+    // the elder generation's pill is bigger than his son's
+    const ali = lay.items.find((it) => it.depth === 1 && personName(it.p, 'ar') === 'علي');
+    const essam = lay.items.find((it) => it.depth === 2 && personName(it.p, 'ar') === 'عصام');
+    assert.ok(ali.fs > essam.fs && ali.h > essam.h);
+  });
+  test('synthetic families: a big first generation, a father of many sons (two rows), married men with no children', () => {
+    const families = {
+      'seven sons, three each': ['سالم', [0, 1, 2, 3, 4, 5, 6].map((i) => man(i, [man(i + 1), man(i + 2), man(i + 3)]))],
+      'one son with ten sons': ['سالم', [man(0, [man(1), man(2)]), man(3, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => man(i, i % 4 ? [] : [man(i + 1)]))), man(5)]],
+      'wives and daughters': ['سالم', [man(0, [man(1, [], { wives: 2 }), man(2, [man(4)], { wives: 1, daughters: 2 })], { wives: 2, daughters: 1 }), man(3, [], { wives: 1 }), man(6, [man(7)], { daughters: 3 })], { wives: 2 }],
+      'a deep line': ['سالم', [man(0, [man(1, [man(2, [man(3, [man(4, [man(5, [man(6), man(7)])])])]), man(8)])]), man(9)]],
+    };
+    for (const [label, spec] of Object.entries(families)) {
+      const g = synthGraph(spec);
+      for (const show of [{}, { wives: true }, ALL]) {
+        for (const [lang, rtl] of [['ar', true], ['en', false]]) {
+          const [fam] = familyTrees(g, show);
+          const lay = layoutFamily(fam, { rtl, lang });
+          assert.deepEqual(overlaps(lay), [], `${label} (${lang})`);
+          checkBunches(fam, lay, rtl, `${label} (${lang}, ${JSON.stringify(show)})`);
+        }
+      }
+    }
+    // a married man with no children is a leaf, his wife beside him (not a tag of his own)
+    const [fam] = familyTrees(synthGraph(families['wives and daughters']), { wives: true });
+    const lonely = fam.items.find((it) => it.wives && !it.children);
+    assert.equal(lonely?.kind, 'leaf');
   });
 });
