@@ -196,9 +196,13 @@ describe('describeOp: every other operation', () => {
   });
 
   test('the milk tie of a person of unknown gender stays neutral', () => {
-    const op = { op: 'add-tie', id: 'pgza7wp1', type: 'milk-child-of', person: KHADIJA };
-    assert.equal(describeOp(op, ctx, 'ar'), 'تسجيل أحد أبناء حسين أصغر من أبناء خديجة فتة بالرضاعة');
-    assert.equal(describeOp(op, ctx, 'en'), 'Record child of Hussein Asghar as milk child of Khadija Fatta');
+    // Any person of the real data whose gender is not recorded yet (the keeper fills them in over time).
+    const nobody = ctx.graph.people().find((p) => !p.gender && p.id !== KHADIJA);
+    if (!nobody) return;
+    const op = { op: 'add-tie', id: nobody.id, type: 'milk-child-of', person: KHADIJA };
+    assert.match(describeOp(op, ctx, 'ar'), /^تسجيل .+ من أبناء خديجة فتة بالرضاعة$/);
+    assert.doesNotMatch(describeOp(op, ctx, 'ar'), /ابناً|بنتاً/);
+    assert.match(describeOp(op, ctx, 'en'), /^Record .+ as milk child of Khadija Fatta$/);
   });
 });
 

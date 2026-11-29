@@ -396,7 +396,12 @@ describe('kinship: path choice, self, none, steps', () => {
 // The real family data (data/family.json)
 
 const realRaw = JSON.parse(readFileSync(fileURLToPath(new URL('../data/family.json', import.meta.url)), 'utf8'));
-const real = buildGraph(normalizeData(realRaw));
+// The relationships of the real data, with everyone treated as living: who is في ذمة الله changes as the keeper edits,
+// and the «الراحل» / "late" wording is tested on its own (above).
+const real = buildGraph(normalizeData({ ...realRaw, people: Object.fromEntries(Object.entries(realRaw.people).map(([id, p]) => {
+  const { deceased: _d, death: _death, ...rest } = p;
+  return [id, rest];
+})) }));
 
 // People of the real data used below (id: name).
 const R = {
