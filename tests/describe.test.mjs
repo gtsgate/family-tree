@@ -177,7 +177,7 @@ describe('describeOp: every other operation', () => {
     ['إعادة ترتيب أبناء محمد أحمد عالم وزكية إسماعيل قربان: سلوى، هدى، سامي، أحمد، هيفاء، هيام',
       'Reorder the children of Muhammad Ahmad Alam and Zakiya Ismail Qurban: Salwa, Huda, Sami, Ahmad, Haifa, Hiyam'],
     ['إعادة ترتيب زوجات محمد علي محمود: عائشة، إحسان قنديل', 'Reorder the spouses of Muhammad Ali Mahmoud: Aisha, Ihsan Qandil'],
-    ['تسجيل هدى محمد عالم ابنةً لـ خديجة فتة من الرضاعة', 'Record Huda Muhammad Alam as milk daughter of Khadija Fatta'],
+    ['تسجيل هدى محمد عالم ابنةً لـ خديجة فتة من الرضاع', 'Record Huda Muhammad Alam as milk daughter of Khadija Fatta'],
     ['تسجيل سامي محمد عالم في كفالة خديجة فتة', 'Record Sami Muhammad Alam as foster son of Khadija Fatta (kafala)'],
     ['استعادة سامي محمد عالم', 'Restore Sami Muhammad Alam'],
     ['استعادة زواج محمد أحمد عالم وزكية إسماعيل قربان', 'Restore the marriage of Muhammad Ahmad Alam and Zakiya Ismail Qurban'],
@@ -200,7 +200,7 @@ describe('describeOp: every other operation', () => {
     const nobody = ctx.graph.people().find((p) => !p.gender && p.id !== KHADIJA);
     if (!nobody) return;
     const op = { op: 'add-tie', id: nobody.id, type: 'milk-child-of', person: KHADIJA };
-    assert.match(describeOp(op, ctx, 'ar'), /^تسجيل .+ من أبناء خديجة فتة بالرضاعة$/);
+    assert.match(describeOp(op, ctx, 'ar'), /^تسجيل .+ من أبناء خديجة فتة بالرضاع$/);
     assert.doesNotMatch(describeOp(op, ctx, 'ar'), /ابناً|بنتاً/);
     assert.match(describeOp(op, ctx, 'en'), /^Record .+ as milk child of Khadija Fatta$/);
   });
@@ -227,7 +227,7 @@ describe('describeOp: removals show only the reason-code label', () => {
         'Unlink the marriage of Maryam Muhammad Alam and Abdulmalik Zaini (reason: other reason)'],
       ['فصل ابراهيم أحمد عالم عن أسرة أحمد محمد عالم وخديجة فتة (السبب: ربط بوالدين غير صحيحين)',
         'Detach Ibrahim Ahmad Alam from the family of Ahmad Muhammad Alam and Khadija Fatta (reason: linked to the wrong parents)'],
-      ['إزالة رابطة الرضاعة بين هدى محمد عالم وخديجة فتة (السبب: إدخال مكرر)',
+      ['إزالة رابطة الرضاع بين هدى محمد عالم وخديجة فتة (السبب: إدخال مكرر)',
         'Remove the milk (nursing) tie between Huda Muhammad Alam and Khadija Fatta (reason: duplicate entry)'],
       ['إزالة رابطة الكفالة بين سامي محمد عالم وخديجة فتة (السبب: سبب آخر)',
         'Remove the foster (kafala) tie between Sami Muhammad Alam and Khadija Fatta (reason: other reason)'],
