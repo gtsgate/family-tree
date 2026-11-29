@@ -44,7 +44,7 @@ family-tree/
   css/  base.css tree.css person.css forms.css pages.css home-tree.css flows.css owner.css
   js/
     core/                      # PURE logic (no DOM/fetch). Browser AND Node ES modules.
-      schema.js dates.js names.js graph.js ops.js codec.js describe.js kinship.js messages.js
+      schema.js dates.js names.js graph.js ops.js codec.js describe.js kinship.js messages.js lineage.js
     i18n.js dom.js store.js app.js ui.js submit.js owner.js (owner mode: GitHub API, save queue) owner-ui.js
     views/   home.js home-tree.js tree.js person.js search.js wizard.js draft.js me.js relationship.js changes.js about.js admin.js preview.js
     forms/   person-form.js dialogs.js picker.js
@@ -331,6 +331,16 @@ excluding `createdAt`; async, `crypto.subtle`) · `skipOps(p, indexes)` → prop
 AR `إضافة «أحمد» ابناً لـ محمد حسن`; ctx = `{graph, refNames}` (temp refs named from their add-person op) ·
 `describeProposal(p, graph, lang)` → `{title, lines, destructive, counts:{add, edit, mark, arrange, remove}}` · Arabic is natural MSA with
 gender agreement (ابناً/ابنةً، زوجاً/زوجةً، والداً/والدةً); never echo removal reasons beyond the reason-code label.
+
+**lineage.js** — the father, grandfather and family name typed together with a new person (the lineage «+», §7.4/§7.7) ·
+`lineageOps({ref, lineage: {father, grandfather, family, fatherId?}, newRef, newUnionRef})` → `{ok, ops, surname, errors}`: ops to append
+right after the person's own add-person op in the same `store.addOps` call — the father as a new man linked `parent` of the person, the
+grandfather as a new man `parent` of the father, each with the family name as `surname`; the person gets `surname` too. Gender, birth and
+life status are the person's only. `fatherId` (an existing man picked instead of typing) → one `move-person` placing the person under him,
+nothing created. `errors: [{code: 'LINEAGE_GAP'}]` for a grandfather without a father · `lineageIsEmpty(lineage)`.
+describe.js reads the `move-person` of a person added by the same proposal (no birth union of their own yet) as «تسجيل «X» ابنةً لـ Y» /
+"Record “X” as daughter of Y", and a move into a record of brothers and sisters without parents as «تسجيل X أخاً لـ …» (refNames lists
+the children of a record a sibling op opens, so it is never named by its temp ref).
 
 **kinship.js** — `findRelationship(graph, aId, bId)` → `{type:"self"|"blood"|"spouse"|"affinal"|"tie"|"none", up, down, path, lca,
 half, via, side:"paternal"|"maternal"|null, spouseVia?, tie?}` ("what is b to a"; shortest path; cousin marriages → shortest) ·
@@ -679,6 +689,32 @@ Any route with `?rev=N` where N > loaded `meta.revision` shows "Publishing your 
   Before any add, a quick duplicate check shows "Is it one of these?" matches. Each dialog ends with `store.addOps([...])` + the shared
   toast (`ui.js notifyAdded`: linking to the draft, or "Saved — live on the site in about a minute" in owner mode, whose dialogs
   also say "Save to the tree" and drop the "needs the owner's approval" notes).
+* **Several people in one add** (`openAddRelative`): the relation questions (other parent and kind for children, scope for parents,
+  shared parents for siblings) are asked once for the whole save; under them a numbered list of entries, each a `personForm` of its own,
+  and a «+» button: «+ ابن أو ابنة أخرى» / «+ إضافة أخ أو أخت آخر» / «+ زوجة أخرى» («زوج آخر» for a woman) / for parents «إضافة الأم
+  أيضاً» or «إضافة الأب أيضاً» — only while neither parent is recorded, at most two, the second gets the other gender (picking one
+  gender for either gives the other the other one). Entry 1 is the full form, so a single add is exactly as before; entries 2+ are
+  `brief` (name, gender, living/passed away, birth date with the year / full date / nothing choice, death date — no kunya/family-name
+  section or "more details") with a × to remove them; an untouched extra entry is dropped on save. A spouse's current/former status is
+  per entry. All entries of one save → ONE `store.addOps` call (owner mode: one commit), built by the pure `relativeBatchOps({as, of,
+  entries, opts, graph, newRef, newUnionRef})` → `{ops, owner, errors}` (`owner[i]` = the entry op i belongs to, so errors are shown on
+  that entry). Validation errors stay inline on their entry; the duplicate check runs entry by entry («علي — 1 من 3»): «نعم، ربطهما»
+  marks the entry "will be linked to this person already in the tree" and the save goes on (with one entry it saves the link at once, as
+  before). Several children with "another mother" share one new mother; a second new parent joins the birth union the first one completed;
+  brothers and sisters of someone with no family record: he first joins a linked person's brothers and sisters whose parents are not
+  recorded either, else the new ones open a record that a linked person without any family joins — anyone with parents or other
+  brothers and sisters is an error on his entry (add a parent first), never moved away from them.
+* **Lineage «+»** (`personForm` context `lineage`), only where the relation does not give the new person's father: a spouse and a parent
+  (for a father: HIS father and grandfather) — never a child or a sibling. A small ghost button «إضافة اسم الأب والجد والعائلة» / "Add
+  father, grandfather and family name" right under the given name (whose hint then drops "the father's name comes from the tree") opens
+  اسم الأب، اسم الجد، اسم العائلة (each Arabic + automatic English; the form's family-name field moves into it) and a one-line hint: the
+  father and grandfather become people of their own (male line); gender, birth date and living/deceased are this person's only. «حذف
+  اسمَي الأب والجد» closes and clears it (in a brief entry «حذف اسم الأب والجد والعائلة», the family name too: its usual place is hidden
+  there). A full name typed into the given-name box offers «توزيع الاسم على الأب والجد والعائلة» (one grandfather at most; a longer chain
+  keeps the plain hint). A typed father who matches a man in the tree — `fatherMatches(graph, lineage, {exclude})`: same given name plus a
+  matching recorded father (the typed grandfather) or family name, never from a given name alone; the person's own ancestors and
+  descendants excluded — is offered as «هل الأب أحد هؤلاء؟» → «نعم، هو» (→ `lineage.fatherId`, a chosen card with «تغيير») or «لا، ليس
+  منهم»; never linked silently. A grandfather without a father is an error on the father field. The ops come from core/lineage.js.
 
 ### 7.5 Person page (family card)
 Order: avatar, display name (other language small), lineage name, nickname, badges, "رحمه الله/رحمها الله" if deceased, relation to me;
@@ -704,7 +740,18 @@ Step 0 "من أنت؟ / Who are you?": (a) "I'm in the tree" → search (scoped 
 mother → add self as son/daughter; (c) "I married into the family" → find spouse → add self as spouse. Step 1 spouses: confirm/add,
 "+ another spouse". Step 2 children per union: inline repeatable rows [name · ابن/ابنة toggle · birth year with م/هـ · living/deceased]
 with "+ another child" on ONE screen (no modal per child). Step 3 (optional per child row "add their family"): spouse & children (recursive).
-Step 4 (path c only, optional): your parents and siblings, with the public-data notice. Step 5: review describe lines → send (§5).
+Step 4 «الوالدان والإخوة» (every path, optional, about the person of steps 1–2): a row for a missing father and for a missing mother only
+(both recorded → just listed), with «هل هو كذلك والد …؟ / هل هي كذلك والدة …؟» (all of them / only F) when F shares the birth union
+with others — a parent "of all of them" is committed before one "only of F", and two "only" answers put both in one new record for F —
+then brothers and sisters, several at once («+ أخ أو أخت آخر», share both parents); the duplicate check of a sibling row lists the
+siblings already there and, elsewhere in the tree, only someone with F's family name and no parents or brothers and sisters of his own
+(«نعم، الشخص نفسه» moves him into F's birth union); with the public-data notice. Step 5: review describe lines → send (§5).
+Lineage «+» (as §7.4, the wizard's own compact panel) on the spouse rows, the father and mother rows of step 4 and the "I married into
+the family" self row — not on child or sibling rows: «إضافة اسم الأب والجد والعائلة» opens father, grandfather and family name under
+the first name (Arabic + automatic English each), «إزالة» clears it; «هل الأب أحد هؤلاء؟» uses the same `fatherMatches` and leaves out
+the person of the row (the anchor for the self row) with his ancestors, descendants and spouses; a full name typed as the first name
+offers «توزيع الاسم». Each row's lineage ops follow its add-person op; all the rows of a step (children of every union, parents and
+siblings) go in ONE `store.addOps` call on "Next" (owner mode: one commit per step).
 Every step: Skip, and "Tell {owner} on WhatsApp instead (voice notes welcome)" → wa.me with "بخصوص: <lineageName> <siteUrl>#/p/<id>".
 Owner mode (§5.1): each committed row (rows committed together → one commit) is saved straight into the tree; the wizard's state
 and typed rows follow the new real ids (`store.realId`); step 5 becomes «تم» / "Done" (anything not saved is listed with

@@ -44,6 +44,16 @@
 - يُحفظ هذا الاختيار في `config.json` (المفتاح `home`) بإيداع عنوانه `family-tree: owner home settings`، وتظهر رسالة **«تم الحفظ — يصل التغيير إلى الجميع خلال دقيقة»**.
 - **إخفاء الكنية:** يعرض الموقع بجانب الاسم الكنية المكتوبة، أو كنية تلقائية من الابن الأكبر (أو البنت). لإخفائها عند شخص: صفحته ← **تصحيح المعلومات** ← تحت حقل «الكنية أو اللقب» مربع **«إخفاء الكنية»** ← **حفظ في الشجرة**. لا تظهر بعدها أي كنية بجانب اسمه، ويبقى البحث بالكنية المكتوبة ممكناً. وإلغاء المربع يعيدها.
 
+**إضافة عدة أشخاص دفعة واحدة، واسم الأب والجد والعائلة**
+
+- **عدة إخوة أو أبناء أو زوجات معاً:** صفحة الشخص ← **إضافة قريب** ← أخ أو أخت (أو ابن، أو زوج/زوجة). بعد كتابة الأول يُضغط زر **«+ إضافة أخ أو أخت آخر»** (أو «+ ابن أو ابنة أخرى»، «+ زوجة أخرى») فيظهر شخص ثانٍ مرقّم، لكلٍّ اسمه وجنسه وتاريخ ميلاده وحاله (على قيد الحياة أو في ذمّة الله). الزر × يحذف الشخص الزائد، والشخص الزائد الذي لم يُكتب فيه شيء يُترك. وعند إضافة الوالدين لشخص ليس له والدان مسجّلان: **«إضافة الأم أيضاً»** (أو الأب).
+- الأسئلة المشتركة (الأم أو الأب الآخر، أشقاء أم من الأب أو الأم فقط) تُسأل مرة واحدة للجميع.
+- **حفظ في الشجرة** مرة واحدة: يُحفظ الجميع معاً في إيداع واحد. وإن كان في أحدهم خطأ يظهر تحته وحده، ولا يُحفظ شيء حتى يُصحَّح. وسؤال «هل هو أحد هؤلاء؟» يأتي لكل شخص على حدة.
+- **اسم الأب والجد والعائلة:** عند إضافة زوجة (أو زوج) أو والد أو والدة، تحت «الاسم الأول فقط» زر صغير **«+ إضافة اسم الأب والجد والعائلة»**. يُكتب فيه اسم الأب واسم الجد واسم العائلة، فيُضاف الأب والجد كلٌّ في صفحة مستقلة (من جهة الأب، رجالاً)، ويُسجَّل اسم العائلة للثلاثة. أما الجنس وتاريخ الميلاد والحال فللشخص نفسه وحده. وإن كُتب الاسم كاملاً في خانة الاسم الأول يظهر زر **«توزيع الاسم على الأب والجد والعائلة»**.
+- إن كان الأب موجوداً في الشجرة يظهر سؤال **«هل الأب أحد هؤلاء؟»** بعد كتابة اسم الجد أو العائلة؛ و**«نعم، هو»** يجعل الشخص الجديد من أبنائه دون إنشاء سجل ثانٍ. لا يُربط أحد دون هذا الاختيار.
+- لا يظهر هذا الزر عند إضافة ابن أو أخ، فأبوهما معروف من الشجرة.
+- **في معالج «إضافة عائلتي»** الزر نفسه في صفوف الزوجات وصفّي الأب والأم، وخطوة **«الوالدان والإخوة»** في كل المسارات، وفيها **«+ أخ أو أخت آخر»**. كل خطوة تُحفظ بإيداع واحد عند **«التالي»**.
+
 **مفتاح واحد للأمرين:** هذا المفتاح يصلح أيضاً لوسيط البريد (القسم التالي): يكفي وضعه في خاصية `GITHUB_TOKEN` في إعدادات السكربت (الخطوة (ب) 4 هناك)، فيُجدَّد مفتاح واحد فقط كل سنة.
 
 **عند انتهاء المفتاح أو تجديده:** تظهر في الموقع رسالة «توقّف وضع المشرف»، ويبقى ما لم يُحفظ في «مقترحي». يُنشأ مفتاح جديد (أو **Regenerate token**) ويُلصق في أدوات المشرف على كل جهاز، وفي `GITHUB_TOKEN` إن كان الوسيط يستخدمه.
@@ -95,6 +105,16 @@ In owner mode there are no proposals and no approval step: every addition or cor
 - **Show again:** only the keeper sees a row **“Hidden from the home page: …”** with a **“Show”** button for each hidden item. **Owner tools** also has a folded **“Home page”** card (it shows how many items are hidden); opened, it lists every tree and every such line with a show/hide checkbox.
 - The choice is saved in `config.json` (the `home` key) as a commit `family-tree: owner home settings`; the message **“Saved — the change reaches everyone in about a minute”** confirms it.
 - **Hide a kunya:** next to a name the site shows the recorded kunya, or an automatic one from the eldest son (or daughter). To hide it for someone: their page → **Correct info** → under “Nickname or kunya”, tick **“Don’t show a kunya”** → **Save to the tree**. No kunya then appears beside the name; search still finds a kunya written there. Unticking brings it back.
+
+**Adding several people at once, and the father, grandfather and family name**
+
+- **Several brothers and sisters, children or wives together:** the person’s page → **Add a relative** → brother or sister (or son/daughter, or husband/wife). After the first one, **“+ Add another brother or sister”** (or “+ Another son or daughter”, “+ Another wife”) opens a second, numbered person, each with their own name, gender, birth date and living / passed away. × removes an extra person; one left empty is simply ignored. Adding parents to someone who has none recorded: **“Add the mother too”** (or the father).
+- The shared questions (the other mother or father; same father and mother, or only one) are asked once for all of them.
+- **Save to the tree** once: everyone is saved together in one commit. A mistake is shown under the person it belongs to, and nothing is saved until it is fixed. “Is it one of these?” comes for each person in turn.
+- **Father, grandfather and family name:** when adding a wife (or husband), a father or a mother, a small **“+ Add father, grandfather and family name”** button sits under “First name only”. The father and the grandfather typed there become people of their own (the male line), all three with the family name; the gender, birth date and living / passed away are the person’s own. A full name typed as the first name offers **“Split it into father, grandfather and family name”**.
+- If the father is already in the tree, **“Is the father one of these?”** appears once a grandfather or family name is typed; **“Yes, it is him”** places the new person among his children instead of a second record. Nobody is linked without that choice.
+- The button is not offered for a son or a brother: their father is already known from the tree.
+- **In the “Add my family” wizard** the same button is on the wife rows and the father and mother rows, and the **“Parents & siblings”** step comes in every path, with **“+ Another brother or sister”**. Each step is saved as one commit on **“Next”**.
 
 **One key for both:** the same key also serves the e-mail relay (next section): put it in the relay’s `GITHUB_TOKEN` script property (step (b) 4 there), so only one key needs renewing each year.
 

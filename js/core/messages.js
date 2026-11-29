@@ -149,9 +149,12 @@ export function unionLabel(uid, lang = 'ar', ctx = {}) {
   const partners = unionPartnerRefs(uid, ctx);
   if (partners && partners.length) return listText(partners.map((p) => personLabel(p, L, ctx)), L);
   if (partners) {
-    // A record with no partners (siblings whose parents are unknown): name its children.
+    // A record with no partners (siblings whose parents are unknown): name its children — those in the tree and,
+    // for a record a proposal opens, the ones describe.js#refNames lists for it.
     const u = findUnion(ctx?.graph, uid);
-    const kids = (u?.children || []).map((c) => personLabel(c, L, ctx));
+    const entry = refEntry(ctx?.refNames, uid);
+    const listed = isObj(entry) && Array.isArray(entry.children) ? entry.children : [];
+    const kids = [...new Set([...(u?.children || []), ...listed])].filter(Boolean).map((c) => personLabel(c, L, ctx));
     if (kids.length) return L === 'en' ? `the siblings ${listText(kids, L, { max: 3 })}` : `الإخوة ${listText(kids, L, { max: 3 })}`;
   }
   return L === 'en' ? `family record ${uid || ''}`.trim() : `السجل العائلي ${uid || ''}`.trim();
@@ -678,6 +681,10 @@ const T = {
   PARENT_GENDER_CONFLICT: {
     en: (h) => `${h.subjectOr('This person')} already has a ${h.p.gender === 'f' ? 'mother' : h.p.gender === 'm' ? 'father' : 'parent of that gender'} recorded; the new parent must be the other one.`,
     ar: (h) => `لدى ${h.subjectOr('هذا الشخص')} ${h.p.gender === 'f' ? 'أم مسجّلة' : h.p.gender === 'm' ? 'أب مسجّل' : 'والد من الجنس نفسه مسجّل'} من قبل؛ فيجب أن يكون الوالد الجديد من الجنس الآخر.`,
+  },
+  LINEAGE_GAP: { // core/lineage.js: a grandfather typed with a new person, without the father
+    en: () => 'The grandfather’s name needs the father’s name too: please write the father’s name, or remove the grandfather’s.',
+    ar: () => 'اسم الجد يحتاج إلى اسم الأب أيضاً: يُرجى كتابة اسم الأب، أو حذف اسم الجد.',
   },
   FATHER_UNKNOWN: {
     en: (h) => `${h.subjectOr('This person')} has no father recorded, so a sibling through the father cannot be added.`,

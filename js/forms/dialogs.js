@@ -2,7 +2,9 @@
 // to true when operations were added to the visitor's draft proposal (false when cancelled):
 //
 //   openEditPerson(id)            "Correct info"
-//   openAddRelative(id, as)       as: 'child' | 'spouse' | 'parent' | 'sibling'
+//   openAddRelative(id, as)       as: 'child' | 'spouse' | 'parent' | 'sibling' — one or several people of that
+//                                 relation in one save («+ ابن أو ابنة أخرى»…); spouses and parents may get their
+//                                 father, grandfather and family name typed with them (lineage «+»)
 //   openAddRelativeSheet(id)      4 big tiles → the specific add dialog
 //   openMarkAs(id)                deceased / living / verified / needs-info / duplicate / private …
 //   openReorderChildren(id)       picks the union when there are several
@@ -20,7 +22,7 @@
 // Before adding a person, a quick duplicate check asks "Is it one of these?" so an existing record can be linked
 // instead. Never inserts user data as HTML.
 import { h, icon, bdi, toast, copyText } from '../dom.js';
-import { t, register, lang } from '../i18n.js';
+import { t, register, lang, fmtNumber } from '../i18n.js';
 import { store } from '../store.js';
 import { nameOf, lineageOf, avatar, nameLabel, yearsOf, whatsappUrl, ownerName, notifyAdded, ownerMode } from '../ui.js';
 import { personPicker, neighbourhood } from './picker.js';
@@ -31,6 +33,7 @@ import { opRefs } from '../core/ops.js';
 import { REASON_CODES, LIMITS, isPersonId, isUnionId, isTempUnionRef } from '../core/schema.js';
 import { normalizeArabic, skeletonKey, personName } from '../core/names.js';
 import { englishOf } from '../core/translit.js';
+import { lineageOps, lineageIsEmpty } from '../core/lineage.js';
 
 register({
   en: {
@@ -109,6 +112,21 @@ register({
     'dlg.share.noParents': 'Parents are not recorded yet — they will be grouped as siblings.',
     'dlg.siblingOther.m': 'Their mother',
     'dlg.siblingOther.f': 'Their father',
+    // several at once
+    'dlg.another.child': 'Another son or daughter',
+    'dlg.another.sibling': 'Add another brother or sister',
+    'dlg.another.spouse.m': 'Another wife',
+    'dlg.another.spouse.f': 'Another husband',
+    'dlg.another.spouse.u': 'Another husband or wife',
+    'dlg.another.parent.m': 'Add the mother too',
+    'dlg.another.parent.f': 'Add the father too',
+    'dlg.another.parent.u': 'Add the other parent too',
+    'dlg.entryRemove': 'Remove person {n}',
+    'dlg.fixEntries': 'Some of them need a correction — see the marked ones below.',
+    'dlg.parentsPair': 'Please make one of them the father and the other the mother.',
+    'dlg.scope.both': 'Are they also the parents of {siblings}?',
+    'dlg.dupFor': '{name} — {n} of {total}',
+    'dlg.willLink': 'Will be linked to this person already in the tree',
     // duplicates
     'dlg.dupTitle': 'Is it one of these?',
     'dlg.dupLead': 'These people in the tree have a similar name. If one of them is the same person, linking avoids a duplicate.',
@@ -352,6 +370,20 @@ register({
     'dlg.share.noParents': 'الوالدان غير مسجّلين بعد — سيُجمعان إخوةً.',
     'dlg.siblingOther.m': 'والدته',
     'dlg.siblingOther.f': 'والده',
+    'dlg.another.child': 'ابن أو ابنة أخرى',
+    'dlg.another.sibling': 'إضافة أخ أو أخت آخر',
+    'dlg.another.spouse.m': 'زوجة أخرى',
+    'dlg.another.spouse.f': 'زوج آخر',
+    'dlg.another.spouse.u': 'زوج أو زوجة أخرى',
+    'dlg.another.parent.m': 'إضافة الأم أيضاً',
+    'dlg.another.parent.f': 'إضافة الأب أيضاً',
+    'dlg.another.parent.u': 'إضافة الوالد الآخر أيضاً',
+    'dlg.entryRemove': 'حذف الشخص {n}',
+    'dlg.fixEntries': 'بعضهم يحتاج إلى تصحيح — انظر المواضع المعلَّمة أدناه.',
+    'dlg.parentsPair': 'يُرجى أن يكون أحدهما الأب والآخر الأم.',
+    'dlg.scope.both': 'هل هما كذلك والدا {siblings}؟',
+    'dlg.dupFor': '{name} — {n} من {total}',
+    'dlg.willLink': 'سيُربط بهذا الشخص الموجود في الشجرة',
     'dlg.dupTitle': 'هل هو أحد هؤلاء؟',
     'dlg.dupLead': 'في الشجرة أشخاص بأسماء مشابهة. إن كان أحدهم هو الشخص نفسه، فربطه يمنع التكرار.',
     'dlg.dupYes': 'نعم، ربطهما',
@@ -662,14 +694,15 @@ function trialOps(ops) {
  * Returns true when the ops were added. `skipDuplicateIds`: POSSIBLE_DUPLICATE warnings about people the visitor
  * already said are different.
  */
-function commit(shell, issues, ops, { skipDuplicateIds = [] } = {}) {
+function commit(shell, issues, ops, { skipDuplicateIds = [], route = null } = {}) {
   if (!ops || !ops.length) { issues.show('info', t('dlg.nothingChanged')); return false; }
   const tr = trialOps(ops);
   const ctx = { graph: g(), refNames: safeRefNames(tr.proposal), withOp: false };
   const fmt = (list) => [...new Set(list.map((x) => formatIssue(x, lang(), ctx)))];
   if (!tr.ok) {
-    issues.show('danger', t('dlg.fixErrors'), fmt(tr.errors));
     shell.confirmedKey = null;
+    if (route && showRouted(issues, tr.errors, tr.proposal.ops.length - ops.length, route, fmt)) return false;
+    issues.show('danger', t('dlg.fixErrors'), fmt(tr.errors));
     return false;
   }
   const warns = tr.warnings.filter((w) => !SILENT.has(w.code) && !(w.code === 'POSSIBLE_DUPLICATE' && skipDuplicateIds.includes(w.params?.id)));
@@ -688,6 +721,24 @@ function commit(shell, issues, ops, { skipDuplicateIds = [] } = {}) {
   }
   shell.close(true);
   notifyAdded(res);
+  return true;
+}
+
+/**
+ * Errors of a batch shown next to the entry they belong to: `route(i)` → the issues box of the entry that owns
+ * op `i` of the batch (null = the top box). `base` = ops of the draft before the batch. False when none routed.
+ */
+function showRouted(issues, errors, base, route, fmt) {
+  const byBox = new Map();
+  const rest = [];
+  for (const e of errors) {
+    const box = Number.isInteger(e.op) ? route(e.op - base) : null;
+    if (box) { if (!byBox.has(box)) byBox.set(box, []); byBox.get(box).push(e); } else rest.push(e);
+  }
+  if (!byBox.size) return false;
+  issues.show('danger', rest.length ? t('dlg.fixErrors') : t('dlg.fixEntries'), fmt(rest));
+  // last shown gets the focus: the first entry with a problem
+  [...byBox].reverse().forEach(([box, list]) => box.show('danger', '', fmt(list)));
   return true;
 }
 
@@ -838,13 +889,12 @@ function duplicatesPanel(matches, { onLink, onNew }) {
  * opts: spouse {former}; child {withId|null, kind:'bio'|'foster'|'milk'}; parent {scope}; sibling {share}.
  * Returns {ops} or {error: message}.
  */
-function linkOps(pId, as, qId, opts = {}) {
-  const graph = g();
+function linkOps(pId, as, qId, opts = {}, { graph = g(), newUnionRef = () => store.newUnionRef() } = {}) {
   const P = graph.person(pId);
   const Q = graph.person(qId);
   if (!P || !Q) return { error: t('common.personNotFound') };
   if (as === 'spouse') {
-    return { ops: [{ op: 'link-spouse', a: pId, b: qId, status: opts.former ? 'divorced' : 'married', unionRef: store.newUnionRef() }] };
+    return { ops: [{ op: 'link-spouse', a: pId, b: qId, status: opts.former ? 'divorced' : 'married', unionRef: newUnionRef() }] };
   }
   if (as === 'child') {
     if (opts.kind === 'foster' || opts.kind === 'milk') {
@@ -853,7 +903,7 @@ function linkOps(pId, as, qId, opts = {}) {
       if (opts.withId) ops.push({ op: 'add-tie', id: qId, type, person: opts.withId });
       return { ops };
     }
-    return { ops: [{ op: 'move-person', id: qId, to: { of: pId, with: opts.withId || null }, unionRef: store.newUnionRef() }] };
+    return { ops: [{ op: 'move-person', id: qId, to: { of: pId, with: opts.withId || null }, unionRef: newUnionRef() }] };
   }
   if (as === 'parent') {
     const B = graph.birthUnion(pId);
@@ -864,7 +914,7 @@ function linkOps(pId, as, qId, opts = {}) {
     if (X && Q.gender && X.gender === Q.gender) return { error: t('dlg.parentSameGender', { name: nameOf(P), role: t(`dlg.role.${genderKey(Q)}`) }) };
     const kids = B && opts.scope !== 'only' ? graph.childrenOfUnion(B.id).map((c) => c.id) : [pId];
     if (!kids.includes(pId)) kids.unshift(pId);
-    const u = store.newUnionRef();
+    const u = newUnionRef();
     const ops = kids.map((cid, i) => (i === 0
       ? { op: 'move-person', id: cid, to: { of: qId, with: X ? X.id : null }, unionRef: u }
       : { op: 'move-person', id: cid, to: { union: u } }));
@@ -874,21 +924,188 @@ function linkOps(pId, as, qId, opts = {}) {
     const share = opts.share || 'both';
     if (share === 'both') {
       const B = graph.birthUnion(pId);
-      if (!B) return { error: t('dlg.noSiblingUnion', { name: nameOf(P) }) };
+      if (!B) {
+        // P has no family record yet: P joins Q's brothers and sisters when their parents are not recorded either
+        // (nobody's parents change). Otherwise a parent of P is needed first.
+        const QB = graph.birthUnion(qId);
+        if (QB && !(QB.partners || []).some((x) => graph.person(x)) && referenceableUnion(QB.id)) {
+          return { ops: [{ op: 'move-person', id: pId, to: { union: QB.id } }] };
+        }
+        return { error: t('dlg.noSiblingUnion', { name: nameOf(P) }) };
+      }
       const partners = (B.partners || []).filter((x) => graph.person(x));
       if (referenceableUnion(B.id)) return { ops: [{ op: 'move-person', id: qId, to: { union: B.id } }] };
       if (!partners.length) return { error: t('dlg.noSiblingUnion', { name: nameOf(P) }) };
-      return { ops: [{ op: 'move-person', id: qId, to: { of: partners[0], with: partners[1] || null }, unionRef: store.newUnionRef() }] };
+      return { ops: [{ op: 'move-person', id: qId, to: { of: partners[0], with: partners[1] || null }, unionRef: newUnionRef() }] };
     }
     const parent = share === 'father' ? graph.father(pId) : graph.mother(pId);
     if (!parent) return { error: t(share === 'father' ? 'dlg.share.noFather' : 'dlg.share.noMother') };
-    return { ops: [{ op: 'move-person', id: qId, to: { of: parent.id, with: opts.otherParent || null }, unionRef: store.newUnionRef() }] };
+    return { ops: [{ op: 'move-person', id: qId, to: { of: parent.id, with: opts.otherParent || null }, unionRef: newUnionRef() }] };
   }
   return { error: t('common.error') };
 }
 
 // =========================================================================================================
-// openAddRelative
+// openAddRelative — one or several new relatives of the same kind in one save
+
+/** How many people one add dialog takes at once (a person has at most two parents). */
+const MAX_ENTRIES = { child: 15, sibling: 15, spouse: 6, parent: 2 };
+
+/**
+ * Both parents at once, both already in the tree: P (and, with scope "union", the brothers and sisters of P's
+ * birth union) move under the pair. Only when no parent is recorded yet. → {ops} or {error}.
+ */
+function parentPairLinkOps(pId, xId, yId, scope, { graph, newUnionRef }) {
+  const P = graph.person(pId);
+  const X = graph.person(xId);
+  const Y = graph.person(yId);
+  if (!P || !X || !Y) return { error: t('common.personNotFound') };
+  if (X.gender && Y.gender && X.gender === Y.gender) return { error: t('dlg.parentsPair') };
+  const B = graph.birthUnion(pId);
+  const partners = B ? (B.partners || []).filter((x) => graph.person(x)) : [];
+  if (partners.length) return { error: t('dlg.parentsFull', { name: nameOf(P) }) };
+  const kids = B && scope !== 'only' ? graph.childrenOfUnion(B.id).map((c) => c.id) : [pId];
+  if (!kids.includes(pId)) kids.unshift(pId);
+  const u = newUnionRef();
+  return {
+    ops: kids.map((cid, i) => (i === 0
+      ? { op: 'move-person', id: cid, to: { of: xId, with: yId }, unionRef: u }
+      : { op: 'move-person', id: cid, to: { union: u } })),
+  };
+}
+
+/**
+ * Ops for one save of the add-relative dialog: one or several people, all `as` of person `of` — for one
+ * store.addOps call (owner mode: one commit). Reads only `graph`; refs come from the factories.
+ *   entries [{ input: PersonInput, lineage: {father, grandfather, family, fatherId?} | null,
+ *              link: id of a person already in the tree ("Is it one of these?" → yes) | null,
+ *              status: 'married' | 'divorced' (spouse) }]
+ *   opts    child   { other: 's:<spouse id>' | 'new' | 'unknown', otherInput (the new other parent), kind: 'bio'|'foster'|'milk' }
+ *           parent  { scope: 'union' | 'only' }      sibling { share: 'both'|'father'|'mother', otherParent }
+ * → { ops, owner: [index of the entry each op belongs to; -1 = shared], errors: [{ entry, message }] }
+ * Each new person's own add-person op comes first, then their lineage (core/lineage.js: the father and the
+ * father's father as records of their own, the family name on all three; birth / gender / life status stay on
+ * the person). Several parents: the first takes `scope`, the second joins the same birth union. Siblings who
+ * share both parents when P has no family record: P first joins a linked person's brothers and sisters whose parents
+ * are not recorded either (else the new ones open a record); a linked person without a family of his own joins it;
+ * anyone with parents or other brothers and sisters is an error on his entry (add a parent first) — never moved.
+ */
+export function relativeBatchOps({ as, of, entries, opts = {}, graph, newRef, newUnionRef }) {
+  const ops = [];
+  const owner = [];
+  const errors = [];
+  const env = { graph, newUnionRef };
+  const push = (i, ...list) => { for (const o of list) { ops.push(o); owner.push(i); } };
+  const linkInto = (i, r) => { if (r.error) errors.push({ entry: i, message: r.error }); else push(i, ...r.ops); };
+  /** The person's own add-person op, then their lineage. */
+  const addNew = (i, op) => {
+    const lin = entries[i].lineage && !lineageIsEmpty(entries[i].lineage)
+      ? lineageOps({ ref: op.ref, lineage: entries[i].lineage, newRef, newUnionRef })
+      : null;
+    if (lin && !lin.ok) { errors.push({ entry: i, message: t('pf.lineageGap') }); return; }
+    const person = { ...op.person };
+    if (lin?.surname) person.surname = { ...lin.surname };
+    push(i, { ...op, person }, ...(lin ? lin.ops : []));
+  };
+  const idx = entries.map((_, i) => i);
+  const linked = idx.filter((i) => entries[i].link);
+  const fresh = idx.filter((i) => !entries[i].link);
+
+  if (as === 'child') {
+    const kind = opts.kind === 'foster' || opts.kind === 'milk' ? opts.kind : 'bio';
+    const other = String(opts.other || 'unknown');
+    const spouseId = other.startsWith('s:') ? other.slice(2) : null;
+    if (kind !== 'bio') {
+      // a kafala / nursing bond: ties, no parentage (and no new "other parent")
+      const type = kind === 'milk' ? 'milk-child-of' : 'foster-child-of';
+      for (const i of idx) {
+        if (entries[i].link) { linkInto(i, linkOps(of, 'child', entries[i].link, { withId: spouseId, kind }, env)); continue; }
+        const ref = newRef();
+        push(i, { op: 'add-person', ref, person: entries[i].input }, { op: 'add-tie', id: ref, type, person: of });
+        if (spouseId) push(i, { op: 'add-tie', id: ref, type, person: spouseId });
+      }
+    } else {
+      let withId = spouseId;
+      if (other === 'new') {
+        // one new mother (or father) for all of them
+        const pref = newRef();
+        push(-1, { op: 'add-person', ref: pref, person: opts.otherInput, link: { as: 'spouse', of }, unionRef: newUnionRef() });
+        withId = pref;
+      }
+      for (const i of idx) {
+        if (entries[i].link) linkInto(i, linkOps(of, 'child', entries[i].link, { withId, kind }, env));
+        else addNew(i, { op: 'add-person', ref: newRef(), person: entries[i].input, link: { as: 'child', of, with: withId }, unionRef: newUnionRef() });
+      }
+    }
+  } else if (as === 'spouse') {
+    for (const i of idx) {
+      const status = entries[i].status === 'divorced' ? 'divorced' : 'married';
+      if (entries[i].link) linkInto(i, linkOps(of, 'spouse', entries[i].link, { former: status === 'divorced' }, env));
+      else addNew(i, { op: 'add-person', ref: newRef(), person: entries[i].input, link: { as: 'spouse', of, status }, unionRef: newUnionRef() });
+    }
+  } else if (as === 'parent') {
+    let scope = opts.scope === 'only' ? 'only' : 'union';
+    if (linked.length >= 2) {
+      const r = parentPairLinkOps(of, entries[linked[0]].link, entries[linked[1]].link, scope, env);
+      linkInto(linked[0], r);
+      scope = 'union';
+    } else if (linked.length === 1) {
+      linkInto(linked[0], linkOps(of, 'parent', entries[linked[0]].link, { scope }, env));
+      scope = 'union';
+    }
+    for (const i of fresh) {
+      addNew(i, { op: 'add-person', ref: newRef(), person: entries[i].input, link: { as: 'parent', of, scope }, unionRef: newUnionRef() });
+      scope = 'union'; // the second parent joins the birth union the first one completed
+    }
+  } else if (as === 'sibling') {
+    const share = ['both', 'father', 'mother'].includes(opts.share) ? opts.share : 'both';
+    // P has no family record yet (no parents, no brothers or sisters recorded).
+    const noFamily = share === 'both' && !graph.birthUnion(of);
+    const hasParents = (u) => (u.partners || []).some((x) => graph.person(x));
+    // A linked person whose brothers and sisters have no recorded parents takes P in first (as a single link would),
+    // so the new ones join that same record.
+    let joined = null;
+    let host = -1;
+    if (noFamily) {
+      host = linked.find((i) => { const qb = graph.birthUnion(entries[i].link); return !!qb && !hasParents(qb) && referenceableUnion(qb.id); }) ?? -1;
+      if (host >= 0) {
+        joined = graph.birthUnion(entries[host].link).id;
+        push(host, { op: 'move-person', id: of, to: { union: joined } });
+      }
+    }
+    let firstUnion = null;
+    for (const i of fresh) {
+      const link = { as: 'sibling', of, share };
+      if (opts.otherParent) link.otherParent = opts.otherParent;
+      const ref = newRef();
+      const u = newUnionRef();
+      if (!firstUnion) firstUnion = u;
+      addNew(i, { op: 'add-person', ref, person: entries[i].input, link, unionRef: u });
+    }
+    for (const i of linked) {
+      if (i === host) continue;
+      if (noFamily) {
+        // Someone with no family of his own yet joins P's new record (the one P joined, or the first new brother or
+        // sister opened). Anyone else would lose his own parents or brothers and sisters: a parent of P is needed
+        // first, as for a single link — nobody is ever taken away from his family here.
+        const qb = graph.birthUnion(entries[i].link);
+        const u = joined || firstUnion;
+        if (!qb && u) push(i, { op: 'move-person', id: entries[i].link, to: { union: u } });
+        else errors.push({ entry: i, message: t('dlg.noSiblingUnion', { name: nameOf(graph.person(of)) }) });
+        continue;
+      }
+      linkInto(i, linkOps(of, 'sibling', entries[i].link, { share, otherParent: opts.otherParent || null }, env));
+    }
+  }
+  return { ops, owner, errors };
+}
+
+/** The typed name of a new person in the page language (for "Is it one of these?" with several people). */
+function typedName(input) {
+  const n = input?.name || {};
+  if (lang() === 'ar') return n.ar || n.en || input?.nickname?.ar || '…';
+  return n.en || (n.ar ? englishOf(n) : '') || n.ar || input?.nickname?.en || '…';
+}
 
 export function openAddRelative(personId, as = 'child') {
   const graph = g();
@@ -897,13 +1114,13 @@ export function openAddRelative(personId, as = 'child') {
   if (!['child', 'spouse', 'parent', 'sibling'].includes(as)) as = 'child';
   const shell = openShell({ title: t(`dlg.add.${as}`), size: 'md', className: `dlg-add dlg-add-${as}` });
   const issues = issuesBox();
-  let dupesDismissed = false;
   let shownDupes = [];
 
-  // --- relation-specific questions ------------------------------------------------------------------------
+  // --- relation-specific questions (shared by every person of this save) -----------------------------------
   const q = {}; // question widgets
   let formCtx = { relation: as };
   let blocked = null; // a node explaining why nothing can be added
+  let parentSlots = 2;
 
   if (as === 'child') {
     const opk = otherParentKey(P);
@@ -948,6 +1165,7 @@ export function openAddRelative(personId, as = 'child') {
   if (as === 'parent') {
     const B = graph.birthUnion(personId);
     const partners = B ? (B.partners || []).map((x) => graph.person(x)).filter(Boolean) : [];
+    parentSlots = Math.max(0, 2 - partners.length);
     if (partners.length >= 2) {
       blocked = h('div', { class: 'notice notice-info' }, icon('info'),
         h('div', null, h('p', null, t('dlg.parentsFull', { name: nameOf(P) })),
@@ -966,6 +1184,7 @@ export function openAddRelative(personId, as = 'child') {
             { value: 'only', label: t('dlg.scope.only', { name: nameOf(P) }) },
           ],
         });
+        q.scopeLegend = { one: t('dlg.scope', { role: t(`dlg.role.${role}`), pron: t(`dlg.pron.${role}`), siblings: listNames(sibs) }), two: t('dlg.scope.both', { siblings: listNames(sibs) }) };
       }
     }
   }
@@ -1006,14 +1225,135 @@ export function openAddRelative(personId, as = 'child') {
     };
   }
 
-  if (as === 'spouse') {
-    q.spouseStatus = radioCards({
-      legend: t('dlg.spouseStatus'), value: 'current',
-      options: [{ value: 'current', label: t('dlg.current') }, { value: 'former', label: t('dlg.former') }],
-    });
+  // --- the people of this save: one entry each ----------------------------------------------------------------
+  // The father, grandfather and family name can be typed only where the relation does not give the father.
+  const lineageAllowed = as === 'spouse' || as === 'parent';
+  const lineageExclude = new Set([personId]);
+  if (lineageAllowed) {
+    try {
+      graph.ancestors(personId).forEach((_, id) => lineageExclude.add(id));
+      graph.descendants(personId).forEach((_, id) => lineageExclude.add(id));
+    } catch { /* keep the person alone */ }
+  }
+  const spouseDefault = P.gender === 'm' ? 'f' : P.gender === 'f' ? 'm' : '';
+  const maxEntries = as === 'parent' ? parentSlots : MAX_ENTRIES[as];
+  const entries = [];
+  const listEl = h('ol', { class: 'dlg-entries' });
+  const anotherLabel = h('span', { class: 'btn-label' });
+  const anotherBtn = h('button', { type: 'button', class: 'btn btn-block dlg-another', on: { click: () => addEntry({ focus: true }) } }, icon('plus'), anotherLabel);
+
+  const genderOf = (e) => (e.decision?.link ? g().person(e.decision.link)?.gender || '' : e.form.peek().gender || '');
+  function anotherText() {
+    if (as === 'parent') return t(`dlg.another.parent.${genderOf(entries[0]) || 'u'}`);
+    if (as === 'spouse') return t(`dlg.another.spouse.${genderKey(P)}`);
+    return t(`dlg.another.${as}`);
   }
 
-  const form = blocked ? null : personForm({ mode: 'add', context: formCtx });
+  function makeEntry(extraCtx = {}) {
+    const e = { issues: issuesBox(), decision: null, status: null };
+    e.form = personForm({
+      mode: 'add',
+      context: { ...formCtx, ...extraCtx, lineage: lineageAllowed, lineageExclude, onGenderChange: (v) => onEntryGender(e, v) },
+    });
+    if (as === 'spouse') {
+      e.status = radioCards({
+        legend: t('dlg.spouseStatus'), value: 'current',
+        options: [{ value: 'current', label: t('dlg.current') }, { value: 'former', label: t('dlg.former') }],
+      });
+    }
+    e.num = h('span', { class: 'dlg-entry-num', attrs: { 'aria-hidden': 'true' } });
+    e.title = h('span', { class: 'dlg-entry-title' });
+    e.removeBtn = h('button', { type: 'button', class: 'btn btn-icon btn-sm btn-ghost dlg-entry-remove', on: { click: () => removeEntry(e) } }, icon('close', { size: 18 }));
+    e.head = h('div', { class: 'dlg-entry-head' }, e.num, e.title, e.removeBtn);
+    e.linked = h('div', { class: 'dlg-entry-linked', hidden: true });
+    e.body = h('div', { class: 'dlg-entry-body' }, e.form.el, e.status ? e.status.el : null);
+    e.el = h('li', { class: 'dlg-entry' }, e.head, e.issues.el, e.linked, e.body);
+    return e;
+  }
+
+  /** A father and a mother: picking one gender for one of them gives the other the other one. */
+  function onEntryGender(e, v) {
+    if (as === 'parent' && entries.length === 2) {
+      const other = entries.find((x) => x !== e);
+      if (other && !other.decision?.link) other.form.setGender(v === 'm' ? 'f' : 'm');
+    }
+    renumber();
+  }
+
+  function renumber() {
+    const multi = entries.length > 1;
+    listEl.classList.toggle('is-multi', multi);
+    entries.forEach((e, i) => {
+      e.head.hidden = !multi;
+      e.num.textContent = fmtNumber(i + 1);
+      e.removeBtn.hidden = i === 0;
+      e.removeBtn.setAttribute('aria-label', t('dlg.entryRemove', { n: fmtNumber(i + 1) }));
+      e.removeBtn.title = t('dlg.entryRemove', { n: fmtNumber(i + 1) });
+      const gnd = as === 'parent' ? genderOf(e) : '';
+      e.title.textContent = gnd === 'm' ? t('dlg.father') : gnd === 'f' ? t('dlg.mother') : '';
+    });
+    anotherBtn.hidden = entries.length >= maxEntries;
+    anotherLabel.textContent = anotherText();
+    if (q.scope && q.scopeLegend) {
+      const legend = q.scope.el.querySelector('legend');
+      if (legend) legend.textContent = multi ? q.scopeLegend.two : q.scopeLegend.one;
+    }
+  }
+
+  function addEntry({ focus = false } = {}) {
+    if (entries.length >= maxEntries) return null;
+    // the first person keeps the full form (a single add is unchanged); the others: name, gender, life, year
+    const extra = entries.length ? { brief: true } : {};
+    if (as === 'parent' && entries.length === 1) {
+      const g0 = genderOf(entries[0]);
+      if (g0) extra.gender = g0 === 'm' ? 'f' : 'm';
+    }
+    if (as === 'spouse' && entries.length) {
+      const g0 = genderOf(entries[0]) || spouseDefault;
+      if (g0) extra.defaultGender = g0;
+    }
+    const e = makeEntry(extra);
+    entries.push(e);
+    listEl.append(e.el);
+    renumber();
+    if (focus) {
+      setTimeout(() => {
+        try { e.el.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch { /* ignore */ }
+        e.form.focus();
+      }, 30);
+    }
+    return e;
+  }
+
+  function removeEntry(e, { focus = true } = {}) {
+    const i = entries.indexOf(e);
+    if (i <= 0) return;
+    e.el.remove();
+    entries.splice(i, 1);
+    renumber();
+    shell.confirmedKey = null;
+    if (focus) (anotherBtn.hidden ? entries[i - 1].form : anotherBtn).focus();
+  }
+
+  /** The entry is a person already in the tree ("Is it one of these?" → yes, with several people). */
+  function setLinked(e, cand) {
+    e.decision = { link: cand.id };
+    e.linked.replaceChildren(
+      h('p', { class: 'small muted dlg-entry-linked-lead' }, t('dlg.willLink')),
+      chosenCard(cand, () => {
+        e.decision = null;
+        e.linked.hidden = true;
+        e.linked.replaceChildren();
+        e.body.hidden = false;
+        renumber();
+        e.form.focus();
+      }));
+    e.linked.hidden = false;
+    e.body.hidden = true;
+    renumber();
+  }
+
+  if (!blocked) addEntry();
 
   // --- steps ----------------------------------------------------------------------------------------------
   const formStep = h('div', { class: 'dlg-step' },
@@ -1021,8 +1361,7 @@ export function openAddRelative(personId, as = 'child') {
     q.scope ? q.scope.el : null,
     q.share ? q.share.el : null,
     q.siblingOtherWrap || null,
-    form ? h('div', { class: 'dlg-form-wrap' }, form.el) : null,
-    q.spouseStatus ? q.spouseStatus.el : null,
+    blocked ? null : h('div', { class: 'dlg-form-wrap' }, listEl, anotherBtn),
     q.kindWrap || null);
 
   function showForm() {
@@ -1063,7 +1402,7 @@ export function openAddRelative(personId, as = 'child') {
       },
     });
     const pickWrap = h('div', { class: 'dlg-pick' }, picker, h('p', { class: 'field-hint' }, t('dlg.spouseSearchHint')));
-    const newBtn = h('button', { type: 'button', class: 'btn btn-block dlg-new-person', on: { click: () => { showForm(); form.focus(); } } }, icon('plus'), t('dlg.spouseNew'));
+    const newBtn = h('button', { type: 'button', class: 'btn btn-block dlg-new-person', on: { click: () => { showForm(); entries[0].form.focus(); } } }, icon('plus'), t('dlg.spouseNew'));
     function setActs() {
       shell.setActions(chosen
         ? [
@@ -1084,30 +1423,58 @@ export function openAddRelative(personId, as = 'child') {
     setTimeout(() => picker.focus(), 30);
   }
 
-  function showDupes(matches, input) {
-    shownDupes = matches.map((m) => m.id);
+  /** One person only: "Yes, link them" saves the link at once (as it always did). */
+  function linkSingle(e, cand) {
+    let r;
+    if (as === 'child') {
+      const other = q.other.value;
+      r = linkOps(personId, 'child', cand.id, { withId: other.startsWith('s:') ? other.slice(2) : null, kind: q.kind.value });
+    } else if (as === 'spouse') r = linkOps(personId, 'spouse', cand.id, { former: e.status?.value === 'former' });
+    else if (as === 'parent') r = linkOps(personId, 'parent', cand.id, { scope: q.scope ? q.scope.value : 'union' });
+    else r = linkOps(personId, 'sibling', cand.id, { share: q.share.value, otherParent: q.siblingOther ? q.siblingOther.value || null : null });
+    if (r.error) return issues.show('danger', r.error);
+    commit(shell, issues, r.ops);
+  }
+
+  function showDupes(e, matches, input) {
+    const multi = entries.length > 1;
+    shownDupes = [...new Set([...shownDupes, ...matches.map((m) => m.id)])];
     shell.setTitle(t('dlg.dupTitle'));
-    shell.setBody(targetCard(P, ''), issues.el, duplicatesPanel(matches, {
+    const about = multi
+      ? h('p', { class: 'dlg-dupes-for' }, bdi(t('dlg.dupFor', { name: typedName(input), n: fmtNumber(entries.indexOf(e) + 1), total: fmtNumber(entries.length) })))
+      : null;
+    shell.setBody(targetCard(P, ''), issues.el, about, duplicatesPanel(matches, {
       onLink: (cand) => {
-        let r;
-        if (as === 'child') {
-          const other = q.other.value;
-          r = linkOps(personId, 'child', cand.id, { withId: other.startsWith('s:') ? other.slice(2) : null, kind: q.kind.value });
-        } else if (as === 'spouse') r = linkOps(personId, 'spouse', cand.id, { former: q.spouseStatus?.value === 'former' });
-        else if (as === 'parent') r = linkOps(personId, 'parent', cand.id, { scope: q.scope ? q.scope.value : 'union' });
-        else r = linkOps(personId, 'sibling', cand.id, { share: q.share.value, otherParent: q.siblingOther ? q.siblingOther.value || null : null });
-        if (r.error) return issues.show('danger', r.error);
-        commit(shell, issues, r.ops);
+        if (!multi) return linkSingle(e, cand);
+        setLinked(e, cand);
+        showForm();
+        save();
       },
-      onNew: () => { dupesDismissed = true; showForm(); save(); },
+      onNew: () => { e.decision = { new: true }; showForm(); save(); },
     }));
     shell.setActions([{ label: t('dlg.back'), variant: 'ghost', icon: 'chevronStart', className: 'dlg-back', onClick: () => { showForm(); } }]);
-    void input;
+  }
+
+  /** People who can never be the new relative typed in entry `e` ("Is it one of these?" leaves them out). */
+  function dupExclude(e) {
+    const graphNow = g();
+    const exclude = new Set([personId]);
+    // Ancestors and descendants can never be the new child / parent / sibling / spouse.
+    graphNow.ancestors(personId).forEach((_, id) => exclude.add(id));
+    graphNow.descendants(personId).forEach((_, id) => exclude.add(id));
+    if (as === 'spouse') graphNow.spouses(personId).forEach((s) => exclude.add(s.person.id));
+    if (as === 'sibling') { const s = graphNow.siblings(personId); [...s.full, ...s.unspecified, ...s.half.map((x) => x.person)].forEach((x) => exclude.add(x.id)); }
+    // someone already chosen for another entry of this save
+    for (const x of entries) if (x !== e && x.decision?.link) exclude.add(x.decision.link);
+    return exclude;
   }
 
   // --- save -----------------------------------------------------------------------------------------------
   function save() {
     issues.clear();
+    // an extra person added with «+» but left untouched is dropped, not an error
+    for (const e of entries.slice(1)) if (!e.decision && e.form.isBlank()) removeEntry(e, { focus: false });
+    entries.forEach((e) => e.issues.clear());
     // relation questions first
     if (q.other && !q.other.value) { q.other.setError(t('dlg.chooseOne')); return false; }
     if (q.other && q.other.value === 'new') {
@@ -1115,59 +1482,60 @@ export function openAddRelative(personId, as = 'child') {
       if (!nm.ar && !nm.en) { q.newNameField.setError(t('dlg.otherNameRequired')); q.newName.ar.focus(); return false; }
       q.newNameField.setError('');
     }
-    const v = form.validate();
-    if (!v.ok) return false;
-    const input = v.value;
-
-    // duplicate check (once)
-    if (!dupesDismissed) {
-      const graphNow = g();
-      const exclude = new Set([personId]);
-      // Ancestors and descendants can never be the new child / parent / sibling / spouse.
-      graphNow.ancestors(personId).forEach((_, id) => exclude.add(id));
-      graphNow.descendants(personId).forEach((_, id) => exclude.add(id));
-      if (as === 'spouse') graphNow.spouses(personId).forEach((s) => exclude.add(s.person.id));
-      if (as === 'sibling') { const s = graphNow.siblings(personId); [...s.full, ...s.unspecified, ...s.half.map((x) => x.person)].forEach((x) => exclude.add(x.id)); }
-      const matches = findMatches(input, { near: personId, exclude, nearOnly: as !== 'spouse' });
-      if (matches.length) { showDupes(matches, input); return false; }
+    // every person: errors inline on each, the first one focused
+    const vals = entries.map((e) => (e.decision?.link ? { ok: true } : e.form.validate({ focus: false })));
+    const bad = entries.findIndex((e, i) => !vals[i].ok);
+    if (bad >= 0) { entries[bad].form.validate(); return false; }
+    if (as === 'parent' && entries.length === 2) {
+      const gs = entries.map((e, i) => (e.decision?.link ? g().person(e.decision.link)?.gender || '' : vals[i].value.gender));
+      if (gs[0] && gs[0] === gs[1]) { entries[1].issues.show('danger', t('dlg.parentsPair')); return false; }
     }
 
-    const ref = store.newRef();
-    const ops = [];
+    // duplicate check, person by person (once each)
+    for (let i = 0; i < entries.length; i++) {
+      const e = entries[i];
+      if (e.decision) continue;
+      const matches = findMatches(vals[i].value, { near: personId, exclude: dupExclude(e), nearOnly: as !== 'spouse' });
+      if (matches.length) { showDupes(e, matches, vals[i].value); return false; }
+    }
+
+    const opts = {};
     if (as === 'child') {
-      const other = q.other.value;
-      const kind = q.kind.value;
-      if (kind !== 'bio') {
-        const type = kind === 'milk' ? 'milk-child-of' : 'foster-child-of';
-        ops.push({ op: 'add-person', ref, person: input });
-        ops.push({ op: 'add-tie', id: ref, type, person: personId });
-        if (other.startsWith('s:')) ops.push({ op: 'add-tie', id: ref, type, person: other.slice(2) });
-      } else if (other === 'new') {
-        const pref = store.newRef();
+      opts.other = q.other.value;
+      opts.kind = q.kind.value;
+      if (opts.other === 'new') {
         const nm = q.newName.value();
         const opk = otherParentKey(P);
-        const parentInput = { name: Object.fromEntries(Object.entries(nm).filter(([, x]) => x)), gender: opk === 'u' ? '' : opk, privacy: 'year' };
-        ops.push({ op: 'add-person', ref: pref, person: parentInput, link: { as: 'spouse', of: personId }, unionRef: store.newUnionRef() });
-        ops.push({ op: 'add-person', ref, person: input, link: { as: 'child', of: personId, with: pref }, unionRef: store.newUnionRef() });
-      } else {
-        const withId = other.startsWith('s:') ? other.slice(2) : null;
-        ops.push({ op: 'add-person', ref, person: input, link: { as: 'child', of: personId, with: withId }, unionRef: store.newUnionRef() });
+        opts.otherInput = { name: Object.fromEntries(Object.entries(nm).filter(([, x]) => x)), gender: opk === 'u' ? '' : opk, privacy: 'year' };
       }
-    } else if (as === 'spouse') {
-      const status = q.spouseStatus?.value === 'former' ? 'divorced' : 'married';
-      ops.push({ op: 'add-person', ref, person: input, link: { as: 'spouse', of: personId, status }, unionRef: store.newUnionRef() });
-    } else if (as === 'parent') {
-      ops.push({ op: 'add-person', ref, person: input, link: { as: 'parent', of: personId, scope: q.scope ? q.scope.value : 'union' }, unionRef: store.newUnionRef() });
-    } else {
-      const link = { as: 'sibling', of: personId, share: q.share.value || 'both' };
-      if (q.siblingOther && q.siblingOther.value) link.otherParent = q.siblingOther.value;
-      ops.push({ op: 'add-person', ref, person: input, link, unionRef: store.newUnionRef() });
+    } else if (as === 'parent') opts.scope = q.scope ? q.scope.value : 'union';
+    else if (as === 'sibling') {
+      opts.share = q.share.value || 'both';
+      if (q.siblingOther && q.siblingOther.value) opts.otherParent = q.siblingOther.value;
     }
-    return commit(shell, issues, ops, { skipDuplicateIds: shownDupes });
+    const r = relativeBatchOps({
+      as, of: personId, opts, graph: g(),
+      newRef: () => store.newRef(), newUnionRef: () => store.newUnionRef(),
+      entries: entries.map((e, i) => ({
+        input: vals[i].value,
+        lineage: vals[i].lineage || null,
+        link: e.decision?.link || null,
+        status: e.status?.value === 'former' ? 'divorced' : 'married',
+      })),
+    });
+    if (r.errors.length) {
+      const multi = entries.length > 1;
+      if (!multi) { issues.show('danger', t('dlg.fixErrors'), r.errors.map((x) => x.message)); return false; }
+      issues.show('danger', t('dlg.fixEntries'));
+      [...r.errors].reverse().forEach((x) => entries[x.entry]?.issues.show('danger', '', [x.message]));
+      return false;
+    }
+    const route = entries.length > 1 ? (k) => (r.owner[k] >= 0 ? entries[r.owner[k]]?.issues || null : null) : null;
+    return commit(shell, issues, r.ops, { skipDuplicateIds: shownDupes, route });
   }
 
-  if (as === 'spouse') showSpouseSearch();
-  else { showForm(); setTimeout(() => { if (form) form.focus(); }, 30); }
+  if (as === 'spouse' && !blocked) showSpouseSearch();
+  else { showForm(); setTimeout(() => { if (entries[0]) entries[0].form.focus(); }, 30); }
   return shell.promise;
 }
 

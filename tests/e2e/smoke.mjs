@@ -347,9 +347,11 @@ const FLOWS = [];
 const flow = (name, fn) => FLOWS.push([name, fn]);
 
 // A father in the tree with exactly one wife and children (wizard "I'm not listed" path), and a father whose
-// children have no listed mother (person-page dialogs).
+// children have no listed mother (person-page dialogs). The dialogs flow marks DLG_PERSON's father as deceased, so
+// that father must still be living in the data (the keeper marks whole generations «في ذمة الله»).
 const WIZ_FATHER = people.find((p) => p.gender === 'm' && G.spouses(p.id).length === 1 && G.children(p.id).length >= 2 && G.father(p.id))?.id;
-const DLG_PERSON = people.find((p) => p.gender === 'm' && p.id !== WIZ_FATHER && G.children(p.id).length >= 3 && G.father(p.id) && !p.deceased)?.id;
+const DLG_PERSON = people.find((p) => p.gender === 'm' && p.id !== WIZ_FATHER && G.children(p.id).length >= 3 && G.father(p.id) && !p.deceased
+  && !G.father(p.id).deceased)?.id;
 if (!WIZ_FATHER || !DLG_PERSON) throw new Error('could not pick flow test people');
 
 const draftOps = (page) => page.evaluate(() => globalThis.__gft.draft.ops.map((o) => JSON.parse(JSON.stringify(o))));
@@ -404,6 +406,8 @@ flow('wizard → draft → WhatsApp code applies in final mode (ar, 360px)', asy
   }
   await shot(page, 'wizard-2-children');
   await page.locator('.wiz-step-children .wiz-footer .wiz-next').click();
+  await page.waitForSelector('.wiz-step-parents'); // optional step: parents & siblings
+  await page.locator('.wiz-step-parents .wiz-skip').click();
   await page.waitForSelector('.wiz-step-review');
   const lines = await page.locator('.wiz-review-list li').allInnerTexts();
   check(lines.length === 5, W, `review lists ${lines.length} changes, expected 5`);
@@ -453,6 +457,21 @@ async function pickRadio(page, value) {
   check(await page.locator(`dialog.modal[open] input[type="radio"][value="${value}"]`).first().isChecked(), 'dialogs', `radio ${value} not checked`);
 }
 const primaryAction = (page) => page.locator('dialog.modal[open] .modal-actions .btn-primary').last();
+/**
+ * Save an add dialog for a NEW person named `nameAr` and wait until it closes. The keeper keeps adding relatives, so a
+ * near relative may already carry the same name: then «Is it one of these?» comes first — it must list someone with
+ * that name — and the test answers «No, add a new person», as a relative adding a namesake would.
+ */
+async function saveNewPerson(page, nameAr, where) {
+  await primaryAction(page).click();
+  await page.waitForFunction(() => !document.querySelector('dialog.modal[open]') || !!document.querySelector('dialog.modal[open] .dlg-dupes'), null, { timeout: 5000 });
+  const dupes = page.locator('dialog.modal[open] .dlg-dupes');
+  if (await dupes.count()) {
+    check((await dupes.locator('.dlg-dupe').allInnerTexts()).every((x) => x.includes(nameAr)), where, `«Is it one of these?» lists someone not named ${nameAr}`);
+    await dupes.locator('.dlg-dupes-no button').click();
+  }
+  await modalClosed(page);
+}
 
 let SENT_STATE = null; // handed from the dialogs flow to the approval flow
 
@@ -472,8 +491,7 @@ flow('person-page dialogs (en, 360px)', async (browser) => {
   await pickRadio(page, 'm');
   await page.locator('dialog.modal[open] input.form-year').first().fill('2019');
   await shot(page, 'dialogs-2-add-child');
-  await primaryAction(page).click();
-  await modalClosed(page);
+  await saveNewPerson(page, 'يوسف', W);
   let ops = await draftOps(page);
   check(ops.length === 1 && ops[0].op === 'add-person' && ops[0].link?.as === 'child' && ops[0].link?.of === DLG_PERSON, W, `add child produced ${JSON.stringify(ops).slice(0, 200)}`);
   await settle(page);
@@ -521,8 +539,7 @@ flow('person-page dialogs (en, 360px)', async (browser) => {
   if (await page.locator('dialog.modal[open] label:has(input[type="radio"][value="f"])').count()) await pickRadio(page, 'f');
   await pickRadio(page, 'former');
   await shot(page, 'dialogs-6-former-wife');
-  await primaryAction(page).click();
-  await modalClosed(page);
+  await saveNewPerson(page, 'ميسون', W);
   ops = await draftOps(page);
   const spouseOp = ops[3];
   check(ops.length === 4 && spouseOp.op === 'add-person' && spouseOp.link?.as === 'spouse' && spouseOp.link?.status === 'divorced', W, `former spouse produced ${JSON.stringify(spouseOp)}`);
@@ -954,8 +971,7 @@ flow('owner mode: sign in → a child added on the person page is committed at o
   await page.locator('dialog.modal[open] input.form-input-ar[id$="-name"]').fill('نوفل');
   await pickRadio(page, 'm');
   await page.locator('dialog.modal[open] input.form-year').first().fill('2021');
-  await primaryAction(page).click();
-  await modalClosed(page);
+  await saveNewPerson(page, 'نوفل', W);
   const toastText = await page.locator('.toast-success').last().innerText().catch(() => '');
   check(/Saved — live on the site in about a minute/.test(toastText), W, `toast says "${toastText}"`);
   await page.waitForFunction((r) => globalThis.__gft.saving.length === 0 && globalThis.__gft.data.meta.revision > r, rev0, { timeout: 15000 });
@@ -1025,6 +1041,8 @@ flow('owner mode: sign in → a child added on the person page is committed at o
     await row.locator(`.wiz-gender button[data-v="${kids[i][1]}"]`).click();
   }
   await page.locator('.wiz-step-children .wiz-footer .wiz-next').click();
+  await page.waitForSelector('.wiz-step-parents'); // optional step: parents & siblings
+  await page.locator('.wiz-step-parents .wiz-skip').click();
   await page.waitForSelector('.wiz-review-owner .wiz-done');
   await page.waitForFunction(() => globalThis.__gft.saving.length === 0 && !document.querySelector('.owner-pill.is-saving'), null, { timeout: 15000 });
   await settle(page);
@@ -1059,8 +1077,7 @@ flow('owner mode: sign in → a child added on the person page is committed at o
   check(/proposal/i.test(await primaryAction(page).innerText()), W, 'signed out, the dialog does not add to the proposal');
   await page.locator('dialog.modal[open] input.form-input-ar[id$="-name"]').fill('رتاج');
   await pickRadio(page, 'f');
-  await primaryAction(page).click();
-  await modalClosed(page);
+  await saveNewPerson(page, 'رتاج', W);
   await settle(page);
   const ops = await draftOps(page);
   check(ops.length === 1 && ops[0].op === 'add-person', W, `signed out, the draft has ${ops.length} ops`);
@@ -1078,14 +1095,19 @@ const KUNYA_MAN = people.find((p) => p.gender === 'm' && p.nameStatus === 'known
 /** The site's config.json without the keeper's live home settings (hidden trees / «يلتقي» lines): the starting point. */
 const BASE_CONFIG = (() => { const { home: _home, ...rest } = JSON.parse(fs.readFileSync(path.join(SITE, 'config.json'), 'utf8')); return rest; })();
 
-/** A fake GitHub (tests/fake-github-api.mjs) holding this site's files, answering api.github.com for `context`. */
+/**
+ * A fake GitHub (tests/fake-github-api.mjs) holding this site's files, answering api.github.com for `context`.
+ * Both copies of config.json start from BASE_CONFIG (nothing hidden): the one the page loads from the site AND the one
+ * in the fake repository — in owner mode the page re-reads "home" from the repository head (js/owner.js catchUpHome)
+ * and every home commit patches that copy, so seeding it with the live file would bring the keeper's settings back.
+ */
 async function fakeGitHubFor(context) {
+  const baseText = `${JSON.stringify(BASE_CONFIG, null, 2)}\n`;
   await context.route((url) => url.hostname === 'localhost' && url.pathname.endsWith('/config.json'),
-    (route) => route.fulfill({ status: 200, contentType: 'application/json; charset=utf-8', body: JSON.stringify(BASE_CONFIG) }));
-  const CONFIG = JSON.parse(fs.readFileSync(path.join(SITE, 'config.json'), 'utf8'));
+    (route) => route.fulfill({ status: 200, contentType: 'application/json; charset=utf-8', body: baseText }));
   const files = Object.fromEntries(['family.json', 'changelog.json', 'applied.json'].map((f) => [`data/${f}`, fs.readFileSync(path.join(SITE, 'data', f), 'utf8')]));
-  files['config.json'] = fs.readFileSync(path.join(SITE, 'config.json'), 'utf8');
-  const gh = createFakeGitHub({ files, owner: CONFIG.repo.owner, repo: CONFIG.repo.name, branch: CONFIG.repo.branch || 'main', login: CONFIG.approvers[0] });
+  files['config.json'] = baseText;
+  const gh = createFakeGitHub({ files, owner: BASE_CONFIG.repo.owner, repo: BASE_CONFIG.repo.name, branch: BASE_CONFIG.repo.branch || 'main', login: BASE_CONFIG.approvers[0] });
   await context.route((url) => url.hostname === 'api.github.com', async (route) => {
     const req = route.request();
     const r = gh.handle({ method: req.method(), url: req.url(), headers: await req.allHeaders(), body: req.postData() });
@@ -1269,6 +1291,186 @@ flow('owner home settings: hide a tree and a «يلتقي» line (config.json on
       check(await card.locator('.pname-kunya').count() === 0, W, 'the father card still shows a kunya');
       check(!(await card.innerText()).includes(kunya), W, 'the father card text still has the kunya');
     }
+  }
+  problemsOf(W, problems);
+  await context.close();
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// Batch add (several relatives in one save; the lineage «+» for father, grandfather and family name)
+
+const knownName = (p) => p && p.nameStatus === 'known' && !!p.name?.ar;
+/** A living person whose father and mother are both recorded: new brothers and sisters join that birth union. */
+const BATCH_SIB = people.find((p) => knownName(p) && !p.deceased && G.father(p.id) && G.mother(p.id) && ![WIZ_FATHER, DLG_PERSON].includes(p.id))?.id;
+/** A living man: a new wife is added for him with her father, grandfather and family name. */
+const BATCH_HUSBAND = people.find((p) => p.gender === 'm' && knownName(p) && !p.deceased && G.father(p.id) && ![WIZ_FATHER, DLG_PERSON, BATCH_SIB].includes(p.id))?.id;
+/** Wizard path "I am in the tree": an unmarried man with both parents recorded, findable by his lineage name. */
+const WIZ_SELF = people.find((p) => p.gender === 'm' && knownName(p) && !p.deceased && G.father(p.id) && G.mother(p.id) && !G.spouses(p.id).length
+  && people.filter((q) => lineageName(G, q.id, 'ar') === lineageName(G, p.id, 'ar')).length === 1)?.id;
+if (!BATCH_SIB || !BATCH_HUSBAND || !WIZ_SELF) throw new Error('could not pick batch-add test people');
+
+/**
+ * Save the add dialog with several new people and wait until it closes: «Is it one of these?» (one entry at a time) is
+ * answered «No, add a new person»; a warning to confirm («Yes, add it anyway») is confirmed. → the warnings seen.
+ */
+async function saveBatch(page, where) {
+  const seen = [];
+  await primaryAction(page).click();
+  for (let i = 0; i < 8; i++) {
+    await page.waitForFunction(() => !document.querySelector('dialog.modal[open]') || !!document.querySelector('dialog.modal[open] .dlg-dupes')
+      || !!document.querySelector('dialog.modal[open] .dlg-issues:not([hidden])'), null, { timeout: 5000 });
+    if (!(await page.locator('dialog.modal[open]').count())) return seen;
+    if (await page.locator('dialog.modal[open] .dlg-dupes').count()) { await page.locator('dialog.modal[open] .dlg-dupes-no button').click(); await page.waitForTimeout(150); continue; }
+    const box = page.locator('dialog.modal[open] .dlg-issues:not([hidden])').first();
+    const text = await box.innerText();
+    if (!check(await box.evaluate((el) => el.classList.contains('notice-warning')), where, `the dialog shows a problem: ${text}`)) return seen;
+    seen.push(text);
+    await primaryAction(page).click();
+    await page.waitForTimeout(150);
+  }
+  check(false, where, 'the add dialog did not close');
+  return seen;
+}
+
+flow('batch add on the person page (owner mode): 3 siblings in one commit; a wife with her father, grandfather and family name (ar, 390px)', async (browser) => {
+  const W = 'batch-dialog';
+  const owner = JSON.stringify({ v: 1, token: FAKE_TOKEN, login: 'gtsgate', at: new Date().toISOString() });
+  const context = await newContext(browser, { lang: 'ar', width: 390, height: 844, storage: { 'gft.owner.v1': owner } });
+  const gh = await fakeGitHubFor(context);
+  const page = await context.newPage();
+  const problems = watch(page);
+  const remote = () => normalizeData(JSON.parse(gh.file('data/family.json')));
+  const entry = (i) => page.locator('dialog.modal[open] .dlg-entry').nth(i);
+  const waitSaved = async (n) => {
+    for (let i = 0; i < 150 && gh.commitsOf().length - 1 < n; i++) await page.waitForTimeout(100);
+    await page.waitForFunction(() => globalThis.__gft.saving.length === 0, null, { timeout: 15000 }).catch(() => {});
+    await settle(page);
+  };
+
+  // (a) Three brothers and sisters in one save → ONE commit, three people in the same birth union.
+  await load(page, `#/p/${BATCH_SIB}`);
+  check(await page.locator('.owner-pill').count() === 1, W, 'not in owner mode');
+  await page.click('.person-btn-add');
+  await modalOpen(page);
+  await page.click('dialog.modal[open] .dlg-tile-sibling');
+  await page.waitForSelector('dialog.dlg-add-sibling[open]');
+  check(await page.locator('dialog.modal[open] .form-lineage-add').count() === 0, W, 'the lineage «+» is offered for a sibling (he shares the parents)');
+  const sibs = [['زياد', 'm', '1991'], ['رغد', 'f', '1994'], ['مهنّد', 'm', '1999']];
+  for (let i = 0; i < sibs.length; i++) {
+    if (i > 0) { await page.locator('dialog.modal[open] .dlg-another').click(); await page.waitForTimeout(200); }
+    const e = entry(i);
+    await e.locator('input.form-input-ar[id$="-name"]').fill(sibs[i][0]);
+    await e.locator(`label:has(input[type="radio"][value="${sibs[i][1]}"])`).first().click();
+    await e.locator('input.form-year').first().fill(sibs[i][2]);
+  }
+  check(await page.locator('dialog.modal[open] .dlg-entry').count() === 3, W, 'three entries are not shown');
+  check(await page.locator('dialog.modal[open] .dlg-entry-remove:visible').count() === 2, W, 'the extra entries have no remove (×) button');
+  await shot(page, 'batch-1-siblings');
+  await saveBatch(page, W);
+  await waitSaved(1);
+  check(gh.commitsOf().length - 1 === 1, W, `${gh.commitsOf().length - 1} commits for one save of 3 siblings, expected 1`);
+  check(/\(rev \d+, 3 changes\)/.test(gh.commitsOf()[0].message), W, `commit message ${JSON.stringify(gh.commitsOf()[0].message)}`);
+  let after = remote();
+  let ga = buildGraph(after);
+  const unionOf = ga.birthUnion(BATCH_SIB)?.id;
+  for (const [ar, gender, year] of sibs) {
+    const p = Object.values(after.people).find((x) => x.name?.ar === ar);
+    check(!!p && p.gender === gender && p.birth?.date === year, W, `${ar} not committed as ${gender} born ${year}: ${JSON.stringify(p)}`);
+    check(!!p && ga.birthUnion(p.id)?.id === unionOf, W, `${ar} is not in the birth union of ${BATCH_SIB}`);
+  }
+
+  // (b) A wife with father + grandfather + family name → 3 new records: male ancestors, the family name on all three,
+  // the birth year on the wife only.
+  await load(page, `#/p/${BATCH_HUSBAND}`);
+  await page.click('.person-btn-add');
+  await modalOpen(page);
+  await page.click('dialog.modal[open] .dlg-tile-spouse');
+  await page.waitForSelector('dialog.dlg-add-spouse[open]');
+  await page.click('dialog.modal[open] .dlg-new-person');
+  await page.waitForTimeout(200);
+  const wife = entry(0);
+  await wife.locator('input.form-input-ar[id$="-name"]').fill('سلافة');
+  if (await wife.locator('label:has(input[type="radio"][value="f"])').count()) await wife.locator('label:has(input[type="radio"][value="f"])').first().click();
+  check(!(await wife.locator('.field-hint').first().innerText()).includes('من الشجرة'), W, 'the given-name hint still says the father’s name comes from the tree');
+  await wife.locator('.form-lineage-add').click();
+  await wife.locator('.form-lineage input.form-input-ar[id$="-lfather"]').fill('مبارك');
+  await wife.locator('.form-lineage input.form-input-ar[id$="-lgrand"]').fill('سلطان');
+  await wife.locator('.form-lineage input.form-input-ar[id$="-surname"]').fill('الدوسري');
+  await wife.locator('input.form-year').first().fill('1990');
+  await page.waitForTimeout(600);
+  await shot(page, 'batch-2-wife-lineage');
+  await saveBatch(page, W);
+  await waitSaved(2);
+  check(gh.commitsOf().length - 1 === 2, W, `${gh.commitsOf().length - 2} commits for the wife and her lineage, expected 1`);
+  after = remote();
+  ga = buildGraph(after);
+  const w = Object.values(after.people).find((x) => x.name?.ar === 'سلافة');
+  const f = w ? ga.father(w.id) : null;
+  const gf = f ? ga.father(f.id) : null;
+  check(!!w && ga.spouses(BATCH_HUSBAND).some((s) => s.person.id === w.id), W, 'the wife is not married to him');
+  check(w?.gender === 'f' && w?.birth?.date === '1990' && w?.surname?.ar === 'الدوسري', W, `wife ${JSON.stringify(w)}`);
+  check(f?.name?.ar === 'مبارك' && f?.gender === 'm' && f?.surname?.ar === 'الدوسري' && !f?.birth?.date && !f?.birth?.hijri, W, `her father ${JSON.stringify(f)}`);
+  check(gf?.name?.ar === 'سلطان' && gf?.gender === 'm' && gf?.surname?.ar === 'الدوسري' && !gf?.birth?.date && !gf?.birth?.hijri, W, `her grandfather ${JSON.stringify(gf)}`);
+  check(Object.keys(after.people).length === Object.keys(DATA.people).length + 6, W, `${Object.keys(after.people).length - Object.keys(DATA.people).length} people added, expected 6`);
+  problemsOf(W, problems);
+  await context.close();
+});
+
+flow('wizard batch add: a wife with father, grandfather and family name; parents & siblings step with 2 siblings (path "in", ar, 390px)', async (browser) => {
+  const W = 'batch-wizard';
+  const context = await newContext(browser, { lang: 'ar', width: 390, height: 844 });
+  const page = await context.newPage();
+  const problems = watch(page);
+  await load(page, '#/add-family');
+  await page.locator('.wiz-tile').nth(0).click(); // "I am in the tree"
+  await page.fill('.picker-input', lineageName(G, WIZ_SELF, 'ar'));
+  await page.waitForSelector('.picker-option');
+  await page.locator('.picker-option').first().click();
+  // Spouses step: one wife, with the lineage «+»
+  await page.waitForSelector('.wiz-step-spouses');
+  const wife = page.locator('.wiz-step-spouses .wiz-row').last();
+  await wife.locator('.wiz-ar').first().fill('جود');
+  await wife.locator('.wiz-year').fill('1996');
+  await wife.locator('.wiz-lin-add').click();
+  await page.waitForSelector('.wiz-step-spouses .wiz-lin');
+  await wife.locator('.wiz-lin-father .wiz-ar').fill('ضاري');
+  await wife.locator('.wiz-lin-grandfather .wiz-ar').fill('مشعل');
+  await wife.locator('.wiz-lin-family .wiz-ar').fill('العنزي');
+  check(/^[A-Z][a-z]+$/.test(await wife.locator('.wiz-lin-father .wiz-en').inputValue()), W, 'the father’s English name is not filled in automatically');
+  await shot(page, 'batch-3-wizard-wife');
+  await page.locator('.wiz-step-spouses .wiz-footer .wiz-next').click();
+  await page.waitForSelector('.wiz-step-children');
+  let ops = await draftOps(page);
+  check(ops.length === 3 && ops[0].link?.as === 'spouse' && ops[0].link?.of === WIZ_SELF && ops[0].person?.surname?.ar === 'العنزي', W, `spouse step ops ${JSON.stringify(ops).slice(0, 300)}`);
+  check(ops[1]?.link?.as === 'parent' && ops[1]?.link?.of === ops[0].ref && ops[1]?.person?.gender === 'm' && ops[2]?.link?.of === ops[1]?.ref,
+    W, 'the father and grandfather are not added as the male line of the wife');
+  check(ops.slice(1).every((o) => o.person?.surname?.ar === 'العنزي' && !o.person?.birth), W, 'the family name is not on the ancestors, or they got a birth year');
+  // Children: none → the parents & siblings step (every path now), both parents recorded → only brothers and sisters.
+  await page.locator('.wiz-step-children .wiz-footer .wiz-next').click();
+  await page.waitForSelector('.wiz-step-parents');
+  check(await page.locator('.wiz-step-parents .wiz-parents .wiz-row').count() === 0, W, 'rows for parents who are already recorded');
+  const sibs = [['ثامر', 'm'], ['لُجين', 'f']];
+  for (let i = 0; i < sibs.length; i++) {
+    if (i > 0 || !(await page.locator('.wiz-siblings .wiz-row').count())) { await page.locator('.wiz-siblings .wiz-another').click(); await page.waitForTimeout(200); }
+    const row = page.locator('.wiz-siblings .wiz-row').last();
+    await row.locator('.wiz-ar').first().fill(sibs[i][0]);
+    await row.locator(`.wiz-gender button[data-v="${sibs[i][1]}"]`).click();
+  }
+  await shot(page, 'batch-4-wizard-siblings');
+  await page.locator('.wiz-step-parents .wiz-footer .wiz-next').click();
+  await page.waitForSelector('.wiz-step-review');
+  ops = await draftOps(page);
+  const sibOps = ops.filter((o) => o.op === 'add-person' && o.link?.as === 'sibling');
+  check(sibOps.length === 2 && sibOps.every((o) => o.link.of === WIZ_SELF && o.link.share === 'both'), W, `sibling ops ${JSON.stringify(sibOps)}`);
+  check((await page.locator('.wiz-review-list li').count()) === 5, W, 'review does not list the 5 changes');
+  const r = applyProposal(DATA, { ...newProposal(), ops }, { mode: 'preview', now: new Date().toISOString() });
+  check(r.ok, W, `the wizard's draft does not apply: ${JSON.stringify(r.errors).slice(0, 300)}`);
+  if (r.ok) {
+    const gg = buildGraph(r.data);
+    const B = gg.birthUnion(WIZ_SELF)?.id;
+    check(sibOps.every((o) => gg.birthUnion(r.idMap[o.ref])?.id === B), W, 'the new brother and sister are not in his birth union');
+    const jud = r.idMap[ops[0].ref];
+    check(gg.father(jud)?.name?.ar === 'ضاري' && gg.father(gg.father(jud).id)?.name?.ar === 'مشعل', W, 'the wife’s father / grandfather are not recorded');
   }
   problemsOf(W, problems);
   await context.close();

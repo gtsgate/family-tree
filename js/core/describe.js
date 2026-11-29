@@ -7,7 +7,8 @@
 //   describeOp(op, ctx, lang)          ctx = {graph, refNames}; e.g. EN Add “Ahmad” as son of Muhammad Ahmad Alam
 //                                                                    AR إضافة «أحمد» ابناً لـ محمد أحمد عالم
 //   refNames(proposalOrOps, graph?)    temp refs → what describe needs to name them ("new3" → its PersonInput,
-//                                      "newu4" → the partners of the union it binds)
+//                                      "newu4" → the partners of the union it binds; for a brother or sister added
+//                                      to a record without parents, also its children)
 //   describeProposal(p, graph, lang)   → {title, lines, destructive, counts: {add, edit, mark, arrange, remove}}
 //   opCategory(type)                   "add" | "edit" | "mark" | "arrange" | "remove" | null
 //
@@ -87,6 +88,18 @@ function makeCtx(ctx, L) {
     },
     U: (uid) => unionLabel(uid, L, c),
     partnersOf: (uid) => unionPartnerRefs(uid, c),
+    /** Children of a union: in the tree, and those refNames lists for a record a proposal opens. */
+    childrenOf: (uid) => {
+      const e = entryOf(uid);
+      const u = findUnion(graph, uid);
+      return [...new Set([...(u?.children || []), ...(isObj(e) && Array.isArray(e.children) ? e.children : [])])].filter(Boolean);
+    },
+    /** How a person this proposal adds is first linked ('child', 'spouse', …; '' = no link), or null for anyone else. */
+    newLink: (ref) => {
+      const e = entryOf(ref);
+      if (!isTempRef(ref) || !isObj(e) || !isObj(e.person)) return null;
+      return isObj(e.link) && typeof e.link.as === 'string' ? e.link.as : '';
+    },
   };
 }
 
@@ -130,8 +143,10 @@ const NAME_NOTE = {
 /**
  * What describe needs to name the temp refs of a proposal (or a list of ops):
  *   "new3"  → {person: PersonInput, link, op}            (declared by add-person)
- *   "newu4" → {partners: [PersonRef…]}                    (bound by an op's unionRef)
- * With a graph, unions found through an existing person (add parent / sibling) get their partners too.
+ *   "newu4" → {partners: [PersonRef…], children?}         (bound by an op's unionRef)
+ * With a graph, unions found through an existing person (add parent / sibling) get their partners too. A sibling of
+ * the same father and mother binds P's birth union — opened by the op when P has none — so its entry also lists the
+ * children (P, the new person): a record with no partners is named by them («الإخوة …»), never by its temp ref.
  */
 export function refNames(proposalOrOps, graph = null) {
   const ops = Array.isArray(proposalOrOps) ? proposalOrOps : Array.isArray(proposalOrOps?.ops) ? proposalOrOps.ops : [];
@@ -148,6 +163,7 @@ export function refNames(proposalOrOps, graph = null) {
     }
     if (typeof op.unionRef !== 'string' || !op.unionRef) return;
     let partners = null;
+    let children = null;
     const link = isObj(op.link) ? op.link : null;
     if (op.op === 'link-spouse') partners = [op.a, op.b];
     else if ((op.op === 'edit-union' || op.op === 'reorder-children') && typeof op.union === 'string') {
@@ -164,10 +180,15 @@ export function refNames(proposalOrOps, graph = null) {
       } else if (link.as === 'sibling') {
         if (link.share === 'father') partners = [parentOf(link.of, 'm'), link.otherParent];
         else if (link.share === 'mother') partners = [parentOf(link.of, 'f'), link.otherParent];
-        else partners = birthPartners(link.of) || [];
+        else {
+          partners = birthPartners(link.of) || [];
+          const b = graph && !isTempRef(link.of) ? graph.birthUnion?.(link.of) : null;
+          children = [...new Set([...(b ? b.children || [] : [link.of]), op.ref])];
+        }
       }
     }
-    out[op.unionRef] = { partners: (partners || []).filter((x) => typeof x === 'string' && x) };
+    const clean = (list) => (list || []).filter((x) => typeof x === 'string' && x);
+    out[op.unionRef] = { partners: clean(partners), ...(children ? { children: clean(children) } : {}) };
   });
   return out;
 }
@@ -439,6 +460,25 @@ const OPS = {
     const to = isObj(op.to) ? op.to : {};
     const target = to.union ? h.U(to.union) : listText([to.of, to.with].filter(Boolean).map(h.N), L);
     const now = currentParents(h, op.id);
+    if (!now) {
+      // Nothing is changed from (no parents recorded): it reads as what it is, an addition to a family.
+      const g = h.G(op.id);
+      const n = h.N(op.id);
+      // A record of brothers and sisters whose parents are not recorded: name them.
+      const partners = to.union ? h.partnersOf(to.union) || [] : null;
+      const kids = partners && !partners.length ? h.childrenOf(to.union).filter((c) => c !== op.id) : [];
+      if (kids.length) {
+        const list = listText(kids.map(h.N), L, { max: 3 });
+        if (L === 'en') return `Record ${n} as ${REL.sibling.en[g || 'n']} of ${list}`;
+        return g ? `تسجيل ${n} ${REL.sibling.acc[g]} لـ ${list}` : `تسجيل ${n} ضمن ${REL.sibling.group} ${list}`;
+      }
+      // A person this proposal adds (as a spouse, a parent…) placed under the father picked from the tree.
+      const as = h.newLink(op.id);
+      if (as !== null && as !== 'child' && as !== 'sibling' && target) {
+        if (L === 'en') return `Record ${n} as ${REL.child.en[g || 'n']} of ${target}`;
+        return g ? `تسجيل ${n} ${REL.child.acc[g]} لـ ${target}` : `تسجيل ${n} ضمن ${REL.child.group} ${target}`;
+      }
+    }
     const notes = now ? [L === 'en' ? `now: ${now}` : `حالياً: ${now}`] : [];
     return withNotes(L === 'en' ? `Change the parents of ${h.N(op.id)} to ${target}` : `تغيير والدَي ${h.N(op.id)} إلى ${target}`, notes, L);
   },

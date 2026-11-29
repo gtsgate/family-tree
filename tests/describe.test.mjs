@@ -408,3 +408,36 @@ describe('describeProposal', () => {
     assert.equal(r.title, 'Add “Omar” as son of pabcdef1');
   });
 });
+
+describe('move-person lines for batch adds (lineage «+» with an existing father, siblings without parents)', () => {
+  const AMMAR = 'pbqc1skd'; // عمار بليلة: no parents, no brothers or sisters recorded
+
+  test('a new person placed under the father picked from the tree reads as an addition, not a change of parents', () => {
+    const ops = [
+      add('new3', { name: { ar: 'ريمة' }, gender: 'f' }, { as: 'spouse', of: MUHAMMAD, status: 'divorced' }, { unionRef: 'newu4' }),
+      { op: 'move-person', id: 'new3', to: { of: IBRAHIM, with: null }, unionRef: 'newu5' },
+      add('new6', { name: { ar: 'سعد' } }, { as: 'parent', of: KHADIJA }, { unionRef: 'newu7' }),
+      { op: 'move-person', id: 'new6', to: { of: IBRAHIM, with: null }, unionRef: 'newu8' },
+    ];
+    const ctx = ctxFor(ops);
+    assert.deepEqual(both(ops[1], ctx), ['تسجيل «ريمة» ابنةً لـ ابراهيم أحمد عالم', 'Record “Reema” as daughter of Ibrahim Ahmad Alam']);
+    assert.deepEqual(both(ops[3], ctx), ['تسجيل «سعد» ضمن أبناء ابراهيم أحمد عالم', 'Record “Saad” as child of Ibrahim Ahmad Alam']);
+  });
+
+  test('joining a record of brothers and sisters whose parents are not recorded: named by them, never by its temp ref', () => {
+    const ops = [
+      add('new1', { name: { ar: 'نادر' }, gender: 'm' }, { as: 'sibling', of: KHADIJA, share: 'both' }, { unionRef: 'newu2' }),
+      { op: 'move-person', id: AMMAR, to: { union: 'newu2' } },
+    ];
+    const ctx = ctxFor(ops);
+    assert.deepEqual(ctx.refNames.newu2, { partners: [], children: [KHADIJA, 'new1'] });
+    const lines = both(ops[1], ctx);
+    assert.deepEqual(lines, ['تسجيل عمار بليلة أخاً لـ خديجة فتة و«نادر»', 'Record Ammar Balila as brother of Khadija Fatta and “Nader”']);
+    assert.ok(!lines.some((x) => /newu|السجل العائلي|family record/.test(x)));
+  });
+
+  test('someone who has parents still reads as a change of parents (with the current ones)', () => {
+    const text = describeOp({ op: 'move-person', id: SAMI, to: { of: IBRAHIM, with: null } }, ctxFor([]), 'en');
+    assert.match(text, /^Change the parents of Sami Muhammad Alam to Ibrahim Ahmad Alam \(now: /);
+  });
+});

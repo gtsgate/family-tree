@@ -431,6 +431,78 @@ a.btn[aria-disabled="true"] { opacity: .55; }
 .wiz-dup-name { font-weight: 600; overflow-wrap: anywhere; }
 .wiz-dup-already { color: var(--ink-2); }
 
+/* Lineage «+»: father, grandfather and family name under the first name */
+.wiz-lin-add {
+  /* the .btn-sm height (44px on touch screens) */
+  align-self: flex-start;
+  margin-block-start: -2px;
+  padding-inline: 6px 10px;
+  font-weight: 600;
+}
+.wiz-lin-add[hidden] { display: none; }
+.wiz-lin-host:empty { display: none; }
+.wiz-lin {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-inline-start: 36px;
+  padding: 10px 12px 12px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface-2);
+  animation: wiz-in .2s var(--ease);
+}
+.wiz-lin-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.wiz-lin-title { font-size: var(--fs-sm); font-weight: 700; color: var(--ink-2); }
+.wiz-lin-remove { flex: none; padding-inline: 8px; color: var(--ink-2); }
+@media (hover: hover) { .wiz-lin-remove:hover { color: var(--danger); } }
+.wiz-lin-fields { display: grid; gap: 10px; }
+@media (min-width: 640px) {
+  .wiz-lin-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .wiz-lin-fields.has-chosen { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+}
+.wiz-lin-field { display: flex; flex-direction: column; gap: 4px; min-inline-size: 0; }
+.wiz-lin-label { font-size: var(--fs-sm); font-weight: 600; color: var(--ink-2); }
+.wiz-lin .wiz-ar { min-block-size: var(--tap); padding-block: 6px; font-size: 1rem; }
+@media (max-width: 639px) {
+  /* Phones: Arabic and English side by side, so the three names stay short. */
+  .wiz-lin-field:not(.wiz-lin-chosen) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 4px 6px; }
+  .wiz-lin-field:not(.wiz-lin-chosen) .wiz-lin-label { grid-column: 1 / -1; }
+  /* The English box is dir=ltr: keep the room on the side of the EN tag (the right in Arabic). */
+  .wiz-lin .wiz-en { min-block-size: var(--tap); padding-left: 34px; padding-right: 8px; font-size: .88rem; }
+  :root[dir="rtl"] .wiz-lin .wiz-en { padding-left: 8px; padding-right: 34px; }
+  .wiz-lin .wiz-en-tag { inset-inline-start: 6px; padding: 0 4px; font-size: .62rem; }
+}
+.wiz-lin-chosen-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.wiz-lin-chosen-person {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 160px;
+  min-inline-size: 0;
+  min-block-size: var(--tap);
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+}
+.wiz-lin-chosen-name { font-family: var(--font-names); font-weight: 600; overflow-wrap: anywhere; }
+.wiz-lin-hint { margin: 0; }
+.wiz-full-hint:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.wiz-split { flex: none; }
+@media (max-width: 420px) {
+  .wiz-lin { margin-inline-start: 0; padding: 8px; }
+  .wiz-parents .wiz-row { padding: 8px; }
+}
+
+/* "Is she also the mother of …?" (a missing parent while the birth union has other children) */
+.wiz-scope { display: flex; flex-direction: column; gap: 6px; }
+.wiz-scope-q { margin: 0; color: var(--ink-2); }
+.wiz-scope-choice { display: flex; align-self: flex-start; }
+.wiz-scope-choice > button { flex: 0 1 auto; white-space: normal; }
+
 .wiz-another {
   align-self: flex-start;
   border-style: dashed;

@@ -2,19 +2,43 @@
 //
 //   const form = personForm({ mode: 'add' | 'edit', person, context });
 //   form.el          the form element (mount it inside a dialog body)
-//   form.validate()  → add:  { ok, value: PersonInput, warnings }
+//   form.validate({ focus = true })
+//                    → add:  { ok, value: PersonInput, lineage, warnings }   (lineage: see below, or null)
 //                      edit: { ok, set, before, warnings }       (set = only the changed paths)
-//                      not ok: { ok: false, errors: [message] }  (errors are also shown inline)
+//                      not ok: { ok: false, errors: [message] }  (errors are also shown inline; the first error
+//                      field is focused unless focus is false)
 //   form.focus()     focus the first useful field
 //   form.peek()      current name-ish values without validating ({ ar, en, nickname, gender }) for duplicate checks
+//   form.setGender(g) set 'm' | 'f' from outside (e.g. the other parent of a father + mother pair); no onGenderChange
+//   form.isBlank()   add mode: nothing typed yet (no name, kunya, family name, lineage, year; living) — the gender
+//                    alone does not count (it may be preset)
 //
 // context = {
 //   relation: 'child' | 'spouse' | 'parent' | 'sibling' | '' — words the gender choice (son/daughter, husband/wife…)
 //   gender: 'm' | 'f'          fixed gender (the choice is hidden), e.g. "add a mother"
 //   defaultGender: 'm' | 'f'   pre-selected but changeable
+//   onGenderChange(g)          called when the visitor picks the gender
+//   lineage: boolean           add mode: «+ إضافة اسم الأب والجد والعائلة» under the given name — only where the new
+//                              person's father is not implied by the relation (a spouse, a parent; never a child or
+//                              a sibling). Opens father, grandfather and family name (the family-name field moves
+//                              into it); validate() then returns lineage = { father, grandfather, family, fatherId? }
+//                              for core/lineage.js lineageOps. A typed father who matches someone in the tree is
+//                              offered as «هل الأب أحد هؤلاء؟» → fatherId (never linked silently) — see
+//                              fatherMatches below: only once a grandfather or a family name is typed too. The
+//                              given-name hint then no longer says the father's name comes from the tree.
+//   lineageExclude: Set<id>    people who can never be that father (the person the dialog is about, their
+//                              ancestors and descendants…)
 //   admin: boolean             show the photo URL field (default: ?admin=1 in the URL or the #/admin route)
 //   compact: boolean           hide the "more details" disclosure (quick add)
+//   brief: boolean             add mode, one of several people added at once: only the name (+ lineage «+»), gender,
+//                              living / passed away, the birth date (year, or the full date through the publishing
+//                              choice) and the death date — no family name / kunya section or "more details"
+//                              (privacy stays the default). The family name is then typed in the lineage «+» only,
+//                              and removing the «+» empties it as well.
 // }
+//
+//   fatherMatches(graph, lineage, {exclude, limit}) → men in the tree who may be the typed father (pure; also used
+//                              by the wizard's «+»).
 //
 // Auto English: the English name/surname/nickname fills itself from the Arabic (translit.js) until someone edits
 // it; on save the English is included only when it differs from the automatic spelling.
@@ -23,9 +47,9 @@
 import { h, icon } from '../dom.js';
 import { t, register, lang, intlLocale } from '../i18n.js';
 import { store } from '../store.js';
-import { whatsappUrl, ownerName, lineageOf } from '../ui.js';
+import { whatsappUrl, ownerName, lineageOf, avatar, nameLabel, yearsOf } from '../ui.js';
 import { transliterate } from '../core/translit.js';
-import { looksLikeFullName, splitFullName, autoKunya } from '../core/names.js';
+import { looksLikeFullName, splitFullName, autoKunya, skeletonKey, familyName } from '../core/names.js';
 import {
   toAsciiDigits, isValidDate, isValidHijri, hijriToGregorian, gregorianToHijri, isMinor,
   HIJRI_MONTHS, LEVANTINE_MONTHS, getMonthNames, yearOf,
@@ -44,6 +68,7 @@ register({
     'pf.fullNameFamily': 'The family name ({family}) belongs in the “Family name” field.',
     'pf.useGiven': 'Keep only “{given}”',
     'pf.useGivenFamily': 'Keep “{given}” and move “{family}” to the family name',
+    'pf.fullNameLin': 'The father’s, grandfather’s and family names go under the button below.',
     'pf.ns.unknown': 'The name is not known',
     'pf.ns.withheld': 'Prefer not to publish the name',
     'pf.nsHint': 'The tree will show a polite description instead, such as “Wife of Muhammad Hassan”, or the nickname if one is given.',
@@ -113,6 +138,24 @@ register({
     'pf.writtenIn': 'Written in {lang}',
     'pf.langAr': 'Arabic',
     'pf.langEn': 'English',
+    // Lineage «+» (father, grandfather and family name typed with the new person)
+    'pf.lineageAdd': 'Add father, grandfather and family name',
+    'pf.lineageFather': 'Father’s name',
+    'pf.lineageGrandfather': 'Grandfather’s name',
+    'pf.lineageHint': 'The father and the grandfather (the father’s line) are added as people of their own. Gender, birth date and living or passed away below are for this person only.',
+    'pf.lineageLinkedHint': 'This person is added as his son or daughter; the rest of the lineage comes from the tree.',
+    'pf.lineageFamilyHint': 'Recorded for this person, the father and the grandfather.',
+    'pf.lineageRemove': 'Remove father and grandfather',
+    'pf.lineageRemoveAll': 'Remove father, grandfather and family name',
+    'pf.givenNameHintLin': 'For example: Muhammad, Abdullah, Nour Al-Din.',
+    'pf.lineageGap': 'Please write the father’s name first, or remove the grandfather’s.',
+    'pf.lineageMatchTitle': 'Is the father one of these?',
+    'pf.lineageMatchLead': 'If he is already in the tree, linking to him avoids a second record.',
+    'pf.lineageMatchYes': 'Yes, it is him',
+    'pf.lineageMatchNo': 'No, none of them',
+    'pf.lineageChosen': 'Father (already in the tree)',
+    'pf.lineageChange': 'Change',
+    'pf.useLineage': 'Split it into father, grandfather and family name',
   },
   ar: {
     'pf.givenName': 'الاسم الأول فقط',
@@ -125,6 +168,7 @@ register({
     'pf.fullNameFamily': 'واسم العائلة ({family}) مكانه حقل «اسم العائلة».',
     'pf.useGiven': 'الاكتفاء بـ«{given}»',
     'pf.useGivenFamily': 'الاكتفاء بـ«{given}» ونقل «{family}» إلى اسم العائلة',
+    'pf.fullNameLin': 'ويُكتب اسم الأب والجد والعائلة بالزر أدناه.',
     'pf.ns.unknown': 'الاسم غير معروف',
     'pf.ns.withheld': 'تفضيل عدم نشر الاسم',
     'pf.nsHint': 'ستعرض الشجرة بدلاً منه وصفاً لائقاً مثل «زوجة محمد حسن»، أو الكنية إن وُجدت.',
@@ -194,6 +238,23 @@ register({
     'pf.writtenIn': 'بـ{lang}',
     'pf.langAr': 'العربية',
     'pf.langEn': 'الإنجليزية',
+    'pf.lineageAdd': 'إضافة اسم الأب والجد والعائلة',
+    'pf.lineageFather': 'اسم الأب',
+    'pf.lineageGrandfather': 'اسم الجد',
+    'pf.lineageHint': 'يُضاف الأب والجد (من جهة الأب) كلٌّ في سجلّ مستقل، أمّا الجنس وتاريخ الميلاد والحياة أو الوفاة أدناه فلهذا الشخص وحده.',
+    'pf.lineageLinkedHint': 'يُضاف هذا الشخص ابناً أو ابنةً له، ويأتي بقية نسبه من الشجرة.',
+    'pf.lineageFamilyHint': 'يُسجَّل لهذا الشخص ولأبيه وجدّه.',
+    'pf.lineageRemove': 'حذف اسمَي الأب والجد',
+    'pf.lineageRemoveAll': 'حذف اسم الأب والجد والعائلة',
+    'pf.givenNameHintLin': 'مثال: محمد، عبد الله، نور الدين.',
+    'pf.lineageGap': 'يُرجى كتابة اسم الأب أولاً، أو حذف اسم الجد.',
+    'pf.lineageMatchTitle': 'هل الأب أحد هؤلاء؟',
+    'pf.lineageMatchLead': 'إن كان مسجّلاً في الشجرة، فربطه به يمنع تكرار سجله.',
+    'pf.lineageMatchYes': 'نعم، هو',
+    'pf.lineageMatchNo': 'لا، ليس منهم',
+    'pf.lineageChosen': 'الأب (من الشجرة)',
+    'pf.lineageChange': 'تغيير',
+    'pf.useLineage': 'توزيع الاسم على الأب والجد والعائلة',
   },
 });
 
@@ -425,6 +486,251 @@ export function dateInput({ value = {}, id = uid('date'), withApprox = true, wit
 }
 
 // ---------------------------------------------------------------------------------------------------------
+// Lineage typed with a new person: «+ إضافة اسم الأب والجد والعائلة»
+
+/** Skeleton keys of a typed {ar, en} name (Arabic, English, and the automatic English of the Arabic). */
+function typedKeys(x, kind = 'given') {
+  const keys = new Set();
+  const add = (s) => { const k = trim(s) ? skeletonKey(s) : ''; if (k) keys.add(k); };
+  if (!x) return keys;
+  add(x.ar);
+  add(x.en);
+  if (trim(x.ar) && !trim(x.en)) add(transliterate(trim(x.ar), { kind }));
+  return keys;
+}
+/** Skeleton keys of a recorded person's given name. */
+function givenKeys(p) {
+  if (!p || (p.nameStatus && p.nameStatus !== 'known')) return new Set();
+  return typedKeys({ ar: p.name?.ar || '', en: p.name?.en || '' });
+}
+const meets = (a, b) => [...a].some((k) => b.has(k));
+
+/**
+ * People already in the tree who may be the typed father: men with the same given name (محمد = Mohamed =
+ * Muhammad) AND at least one more typed part that matches what the tree knows about them — a given name alone
+ * matches far too many people, so nothing is offered before a grandfather or a family name is typed. A typed
+ * grandfather must be their recorded father's name; a typed family name must be their family name (inherited along
+ * the father's line). A part the tree does not know (no recorded father, no family name) neither rules a man out
+ * nor counts as a match. Best first. Pure: reads only `graph`. Shared by the add dialogs and the wizard.
+ *   lineage { father, grandfather, family }  ({ar, en} each)   opts { exclude: Set<id>, limit }
+ */
+export function fatherMatches(graph, lineage, { exclude = new Set(), limit = 3 } = {}) {
+  if (!graph || !lineage) return [];
+  const fKeys = typedKeys(lineage.father);
+  const q = trim(lineage.father?.ar) || trim(lineage.father?.en);
+  if (!fKeys.size || q.length < 2) return [];
+  const gKeys = typedKeys(lineage.grandfather);
+  const famKeys = typedKeys(lineage.family, 'surname');
+  if (!gKeys.size && !famKeys.size) return [];
+  const gq = trim(lineage.grandfather?.ar) || trim(lineage.grandfather?.en);
+  const seen = new Set();
+  const out = [];
+  const consider = (results) => {
+    for (const r of results || []) {
+      const p = r.person;
+      if (!p || seen.has(p.id) || exclude.has(p.id)) continue;
+      seen.add(p.id);
+      if (p.gender && p.gender !== 'm') continue;
+      if (!meets(fKeys, givenKeys(p))) continue;
+      let rank = Math.min(r.score || 0, 999);
+      let confirmed = false;
+      if (gKeys.size) {
+        const gf = graph.father(p.id);
+        if (gf) {
+          if (!meets(gKeys, givenKeys(gf))) continue;
+          rank += 4000;
+          confirmed = true;
+        }
+      }
+      if (famKeys.size) {
+        const fam = typedKeys({ ar: familyName(graph, p.id, 'ar'), en: familyName(graph, p.id, 'en') }, 'surname');
+        if (fam.size) {
+          if (!meets(famKeys, fam)) continue;
+          rank += 2000;
+          confirmed = true;
+        }
+      }
+      if (confirmed) out.push({ p, rank });
+    }
+  };
+  // "محمد أحمد" also finds محمد بن أحمد through the lineage index; the father's name alone covers the rest.
+  if (gq) consider(graph.search(`${q} ${gq}`, { limit: 40 }));
+  consider(graph.search(q, { limit: 80 }));
+  return out.sort((a, b) => b.rank - a.rank).slice(0, limit).map((x) => x.p);
+}
+
+/** A person row for the lineage suggestions (same look as the dialogs' "Is it one of these?" rows). */
+function matchRow(p, onPick) {
+  const y = yearsOf(p);
+  return h('li', { class: 'dlg-dupe' },
+    h('a', { class: 'dlg-dupe-person', href: `#/p/${encodeURIComponent(p.id)}`, target: '_blank', rel: 'noopener' },
+      avatar(p),
+      h('span', { class: 'person-row-main' },
+        nameLabel(p, { other: true }),
+        h('bdi', { class: 'small muted' }, lineageOf(p)),
+        y ? h('span', { class: 'small muted' }, y) : null)),
+    h('button', { type: 'button', class: 'btn btn-sm dlg-dupe-yes', on: { click: () => onPick(p) } }, icon('link', { size: 16 }), t('pf.lineageMatchYes')));
+}
+
+/**
+ * The lineage disclosure. `surField` (the form's family-name field) moves into it while open, so the family
+ * name is typed once. → { addBtn, panel, open(), close(clear), fill({father, grandfather, family}, isAr),
+ *   value() → lineage | null, check() → LINEAGE_GAP error | null, isOpen, chosen, inputs: {father, grandfather} }
+ * `brief`: the form has no family-name section of its own (one of several people), so closing with `clear` empties
+ * the family name too — it would otherwise be saved while nowhere to be seen.
+ */
+function lineageBlock({ surField, surBi, exclude = new Set(), brief = false }) {
+  const fatherId = uid('lfather');
+  const grandId = uid('lgrand');
+  const fatherBi = bilingualInputs({ id: fatherId, kind: 'given', placeholderAr: 'محمد', placeholderEn: 'Muhammad' });
+  const grandBi = bilingualInputs({ id: grandId, kind: 'given', placeholderAr: 'أحمد', placeholderEn: 'Ahmad' });
+  const fatherField = field({ label: t('pf.lineageFather'), control: fatherBi.el, id: fatherId });
+  const grandField = field({ label: t('pf.lineageGrandfather'), control: grandBi.el, id: grandId });
+  const matchHost = h('div', { class: 'form-lineage-match', hidden: true, attrs: { 'aria-live': 'polite' } });
+  const chosenHost = h('div', { class: 'form-lineage-chosen', hidden: true });
+  const typed = h('div', { class: 'form-lineage-typed' }, fatherField.el, matchHost, grandField.el);
+  const familySlot = h('div', { class: 'form-lineage-family' });
+  const hint = h('p', { class: 'field-hint form-lineage-hint' }, t('pf.lineageHint'));
+  const removeBtn = h('button', { type: 'button', class: 'btn btn-sm btn-ghost form-lineage-remove', on: { click: () => close(true) } },
+    icon('close', { size: 16 }), h('span', null, t(brief ? 'pf.lineageRemoveAll' : 'pf.lineageRemove')));
+  const panelId = uid('lineage');
+  const panel = h('div', { class: 'form-lineage', id: panelId, hidden: true, attrs: { role: 'group', 'aria-label': t('pf.lineageAdd') } },
+    typed, chosenHost, familySlot, hint, removeBtn);
+  const addBtn = h('button', {
+    type: 'button', class: 'btn btn-sm btn-ghost form-lineage-add',
+    attrs: { 'aria-expanded': 'false', 'aria-controls': panelId }, on: { click: () => { open(); fatherBi.ar.focus(); } },
+  }, icon('plus', { size: 16 }), h('span', null, t('pf.lineageAdd')));
+
+  let isOpen = false;
+  let chosen = null; // an existing father picked from the suggestions
+  let dismissedKey = '';
+  let home = null; // where the family-name field lives while the panel is closed
+  const surHint = surField.hintEl ? surField.hintEl.textContent : '';
+
+  const typedValue = () => ({ father: fatherBi.value(), grandfather: grandBi.value(), family: surBi.value() });
+  const keyOf = (v) => JSON.stringify([fatherBi.ar.value, fatherBi.en.value, grandBi.ar.value, grandBi.en.value, v.family.ar, v.family.en].map(trim));
+
+  let renderedKey = null; // the typed names the suggestions were built for
+  function renderMatches({ force = false } = {}) {
+    const v = typedValue();
+    const key = `${isOpen}|${chosen?.id || ''}|${keyOf(v)}`;
+    // Rebuilt only when something changed: a blur right before a click on «نعم، هو» must not replace the button.
+    if (!force && key === renderedKey) return;
+    renderedKey = key;
+    matchHost.replaceChildren();
+    matchHost.hidden = true;
+    if (!isOpen || chosen) return;
+    if (keyOf(v) === dismissedKey) return;
+    let list = [];
+    try { list = fatherMatches(store.working, v, { exclude }); } catch { list = []; }
+    if (!list.length) return;
+    matchHost.append(
+      h('p', { class: 'form-lineage-match-title' }, t('pf.lineageMatchTitle')),
+      h('p', { class: 'small muted form-lineage-match-lead' }, t('pf.lineageMatchLead')),
+      h('ul', { class: 'list dlg-dupes-list' }, list.map((p) => matchRow(p, pick))),
+      h('button', { type: 'button', class: 'btn btn-sm btn-ghost form-lineage-match-no', on: { click: () => { dismissedKey = keyOf(typedValue()); renderMatches({ force: true }); fatherBi.ar.focus(); } } }, t('pf.lineageMatchNo')));
+    matchHost.hidden = false;
+  }
+  let timer = null;
+  const soon = () => { clearTimeout(timer); timer = setTimeout(renderMatches, 450); };
+  for (const inp of [fatherBi.ar, fatherBi.en, grandBi.ar, grandBi.en, surBi.ar, surBi.en]) inp.addEventListener('input', soon);
+  fatherBi.ar.addEventListener('input', () => fatherField.setError(''));
+  fatherBi.ar.addEventListener('blur', () => { clearTimeout(timer); renderMatches(); });
+
+  function pick(p) {
+    chosen = p;
+    fatherField.setError('');
+    const y = yearsOf(p);
+    chosenHost.replaceChildren(h('div', { class: 'dlg-chosen form-lineage-chosen-card' },
+      avatar(p, { size: 'sm' }),
+      h('div', { class: 'dlg-target-text' },
+        h('span', { class: 'small muted dlg-target-caption' }, t('pf.lineageChosen')),
+        nameLabel(p, { other: false }),
+        h('span', { class: 'small muted' }, h('bdi', null, lineageOf(p)), y ? ` · ${y}` : '')),
+      h('button', { type: 'button', class: 'btn btn-sm btn-ghost', on: { click: unpick } }, t('pf.lineageChange'))));
+    chosenHost.hidden = false;
+    typed.hidden = true;
+    hint.textContent = t('pf.lineageLinkedHint');
+    if (surField.hintEl) surField.hintEl.hidden = true; // the family name is then this person's only
+    renderMatches();
+    chosenHost.querySelector('button')?.focus();
+  }
+  function unpick() {
+    chosen = null;
+    chosenHost.hidden = true;
+    chosenHost.replaceChildren();
+    typed.hidden = false;
+    hint.textContent = t('pf.lineageHint');
+    if (surField.hintEl) surField.hintEl.hidden = false;
+    renderMatches();
+    fatherBi.ar.focus();
+  }
+  function open() {
+    if (isOpen) return;
+    isOpen = true;
+    home = { parent: surField.el.parentNode, next: surField.el.nextSibling };
+    familySlot.append(surField.el);
+    if (surField.hintEl) surField.hintEl.textContent = t('pf.lineageFamilyHint');
+    panel.hidden = false;
+    addBtn.hidden = true;
+    addBtn.setAttribute('aria-expanded', 'true');
+    renderMatches();
+  }
+  /** Close; with `clear` the father and grandfather are emptied (the family name stays, back in its place — except in
+   *  a brief form, where that place is hidden: there it is emptied too). */
+  function close(clear = true) {
+    if (!isOpen) return;
+    isOpen = false;
+    if (clear) {
+      fatherBi.clear(); grandBi.clear(); chosen = null; chosenHost.hidden = true; chosenHost.replaceChildren(); typed.hidden = false; hint.textContent = t('pf.lineageHint');
+      if (brief) surBi.clear();
+    }
+    fatherField.setError('');
+    if (home?.parent) home.parent.insertBefore(surField.el, home.next && home.next.parentNode === home.parent ? home.next : null);
+    if (surField.hintEl) { surField.hintEl.textContent = surHint; surField.hintEl.hidden = false; }
+    panel.hidden = true;
+    addBtn.hidden = false;
+    addBtn.setAttribute('aria-expanded', 'false');
+    matchHost.hidden = true;
+    addBtn.focus();
+  }
+  /** Fill from a split full name (only the empty fields; `isAr` picks the Arabic or the English inputs). */
+  function fill({ father = '', grandfather = '', family = '' } = {}, isAr = true) {
+    open();
+    const put = (bi, v) => { if (!v) return; if (isAr) { if (!trim(bi.ar.value)) bi.setAr(v); } else if (!trim(bi.en.value)) { bi.en.value = v; bi.en.dispatchEvent(new Event('input')); } };
+    put(fatherBi, father);
+    put(grandBi, grandfather);
+    put(surBi, family);
+    renderMatches();
+  }
+  function value() {
+    if (!isOpen) return null;
+    const v = typedValue();
+    const out = { father: v.father, grandfather: v.grandfather, family: v.family };
+    if (chosen) { out.fatherId = chosen.id; delete out.father; delete out.grandfather; }
+    return out;
+  }
+  /** LINEAGE_GAP (a grandfather without a father) → error on the father field. */
+  function check() {
+    fatherField.setError('');
+    if (!isOpen || chosen) return null;
+    const v = typedValue();
+    const has = (x) => !!(x.ar || x.en);
+    if (has(v.grandfather) && !has(v.father)) {
+      fatherField.setError(t('pf.lineageGap'));
+      return { msg: t('pf.lineageGap'), focusEl: fatherBi.ar };
+    }
+    return null;
+  }
+  return {
+    addBtn, panel, open, close, fill, value, check,
+    get isOpen() { return isOpen; },
+    get chosen() { return chosen; },
+    inputs: { father: fatherBi, grandfather: grandBi },
+  };
+}
+
+// ---------------------------------------------------------------------------------------------------------
 // The form
 
 const GENDER_CONTEXTS = ['child', 'spouse', 'parent', 'sibling'];
@@ -437,6 +743,7 @@ export function personForm({ mode = 'add', person = null, context = {} } = {}) {
   const admin = context.admin ?? isAdminMode();
   const L = lang();
   const femaleDefault = store.config?.privacyDefaults?.femaleNameStatus || 'known';
+  const brief = isAdd && !!context.brief;
 
   const state = {
     nameStatus: isAdd ? 'known' : (p.nameStatus || 'known'),
@@ -461,10 +768,14 @@ export function personForm({ mode = 'add', person = null, context = {} } = {}) {
   const nsWithheld = h('input', { type: 'checkbox', checked: state.nameStatus === 'withheld' });
   const nsHint = h('p', { class: 'field-hint form-ns-hint' }, t('pf.nsHint'));
   const nameInputs = h('div', { class: 'form-name-inputs' }, nameBi.el, fullNameBox);
+  // The lineage «+» sits right under the given name (outside nameInputs: a father can be known when the name is not).
+  const lineageHost = h('div', { class: 'form-lineage-host' });
   const nameField = field({
-    label: t('pf.givenName'), id: nameId, hint: t('pf.givenNameHint'),
+    // With the lineage «+» right below, the father's and family names are typed there, not taken from the tree.
+    label: t('pf.givenName'), id: nameId, hint: t(isAdd && context.lineage ? 'pf.givenNameHintLin' : 'pf.givenNameHint'),
     control: h('div', { class: 'form-name' },
       nameInputs,
+      lineageHost,
       h('div', { class: 'form-ns' },
         h('label', { class: 'check' }, nsUnknown, h('span', null, t('pf.ns.unknown'))),
         h('label', { class: 'check' }, nsWithheld, h('span', null, t('pf.ns.withheld')))),
@@ -484,7 +795,13 @@ export function personForm({ mode = 'add', person = null, context = {} } = {}) {
   nsUnknown.addEventListener('change', () => { state.nsTouched = true; state.nameStatus = nsUnknown.checked ? 'unknown' : 'known'; applyNameStatus(); });
   nsWithheld.addEventListener('change', () => { state.nsTouched = true; state.nameStatus = nsWithheld.checked ? 'withheld' : 'known'; applyNameStatus(); });
 
+  // Rebuilt only when the typed name changed: the blur that comes right before a tap on one of its buttons must not
+  // replace that button (the tap would land on nothing).
+  let fullKey = null;
   function checkFullName() {
+    const key = JSON.stringify([nameBi.ar.value, nameBi.en.value, surBi.ar.value, surBi.en.value, !!lin?.isOpen]);
+    if (key === fullKey) return;
+    fullKey = key;
     const v = trim(nameBi.ar.value) || trim(nameBi.en.value);
     fullNameBox.replaceChildren();
     if (!v || !looksLikeFullName(v)) { fullNameBox.hidden = true; return; }
@@ -494,18 +811,39 @@ export function personForm({ mode = 'add', person = null, context = {} } = {}) {
     const useGiven = () => {
       if (isAr) nameBi.setAr(s.given); else nameBi.en.value = s.given;
       fullNameBox.hidden = true;
+      fullKey = null;
       nameBi.ar.focus();
     };
     const lines = [h('p', null, t('pf.fullNameDetected', { given: s.given }))];
-    if (s.father) lines.push(h('p', { class: 'small' }, t('pf.fullNameFather', { father: s.father })));
-    if (s.family) lines.push(h('p', { class: 'small' }, t('pf.fullNameFamily', { family: s.family })));
+    // With the lineage «+» the father and grandfather can be typed here, so the name is split into its fields.
+    // Only up to one grandfather fits the fields: a longer chain keeps the plain hint (nothing is silently dropped).
+    const split = !!(lin && s.father && s.grandfathers.length <= 1);
+    if (lin) {
+      // the father is not taken from the tree here: he is typed with the «+» (a longer chain than it holds: by hand)
+      if (!split && (s.father || s.family)) lines.push(h('p', { class: 'small' }, t('pf.fullNameLin')));
+    } else {
+      if (s.father) lines.push(h('p', { class: 'small' }, t('pf.fullNameFather', { father: s.father })));
+      // a brief form has no family-name field of its own to move it to
+      if (s.family && !brief) lines.push(h('p', { class: 'small' }, t('pf.fullNameFamily', { family: s.family })));
+    }
     const btns = h('div', { class: 'row form-fullname-actions' },
-      h('button', { type: 'button', class: 'btn btn-sm', on: { click: useGiven } }, t('pf.useGiven', { given: s.given })));
+      split ? h('button', {
+        type: 'button', class: 'btn btn-sm form-use-lineage',
+        on: { click: () => { lin.fill({ father: s.father, grandfather: s.grandfathers[0] || '', family: s.family }, isAr); useGiven(); } },
+      }, t('pf.useLineage')) : null,
+      h('button', { type: 'button', class: split ? 'btn btn-sm btn-ghost' : 'btn btn-sm', on: { click: useGiven } }, t('pf.useGiven', { given: s.given })));
     const surnameEmpty = !trim(surBi.ar.value) && !trim(surBi.en.value);
-    if (s.family && surnameEmpty) {
+    if (s.family && surnameEmpty && !split && (lin || !brief)) {
       btns.appendChild(h('button', {
         type: 'button', class: 'btn btn-sm btn-ghost',
-        on: { click: () => { if (isAr) surBi.setAr(s.family); else surBi.en.value = s.family; useGiven(); } },
+        on: {
+          click: () => {
+            // with the «+», the family name goes into it (opened, so it stays in sight — also in a brief form)
+            if (lin) lin.fill({ family: s.family }, isAr);
+            else if (isAr) surBi.setAr(s.family); else surBi.en.value = s.family;
+            useGiven();
+          },
+        },
       }, t('pf.useGivenFamily', { given: s.given, family: s.family })));
     }
     fullNameBox.append(icon('info'), h('div', null, ...lines, btns));
@@ -530,14 +868,18 @@ export function personForm({ mode = 'add', person = null, context = {} } = {}) {
       { value: 'f', label: t(`pf.g.${rel}.f`) },
     ],
     onChange: (v) => {
-      state.gender = v;
-      genderField.setError('');
-      if (isAdd && !state.nsTouched) {
-        state.nameStatus = v === 'f' ? (femaleDefault === 'withheld' || femaleDefault === 'unknown' ? femaleDefault : 'known') : 'known';
-        applyNameStatus();
-      }
+      applyGender(v);
+      if (typeof context.onGenderChange === 'function') context.onGenderChange(v);
     },
   });
+  function applyGender(v) {
+    state.gender = v;
+    genderField.setError('');
+    if (isAdd && !state.nsTouched) {
+      state.nameStatus = v === 'f' ? (femaleDefault === 'withheld' || femaleDefault === 'unknown' ? femaleDefault : 'known') : 'known';
+      applyNameStatus();
+    }
+  }
   genderSeg.el.setAttribute('aria-labelledby', `${genderLabelId}`);
   const genderField = field({ label: t(`pf.g.${rel}`), control: genderSeg.el, id: genderLabelId, labelTag: 'div' });
   genderField.el.classList.add('form-gender-field');
@@ -547,6 +889,12 @@ export function personForm({ mode = 'add', person = null, context = {} } = {}) {
   const surId = uid('surname');
   const surBi = bilingualInputs({ id: surId, value: p.surname, kind: 'surname', maxLength: LIMITS.surname, placeholderAr: 'عالم', placeholderEn: 'Alam' });
   const surField = field({ label: t('pf.surname'), control: surBi.el, id: surId, hint: t('pf.surnameHint') });
+  // Lineage «+» (add mode, where the relation does not already give the father)
+  const lin = isAdd && context.lineage
+    ? lineageBlock({ surField, surBi, brief, exclude: context.lineageExclude instanceof Set ? context.lineageExclude : new Set() })
+    : null;
+  if (lin) lineageHost.append(lin.addBtn, lin.panel);
+  else lineageHost.hidden = true;
   const nickId = uid('nick');
   // Without a recorded kunya the tree shows an automatic one (eldest son, else eldest daughter): show it as the
   // placeholder so it is clear what appears unless something else is typed.
@@ -659,21 +1007,29 @@ export function personForm({ mode = 'add', person = null, context = {} } = {}) {
   function refresh() {
     state.minor = minorNow();
     deathGroup.hidden = !state.deceased;
+    // A brief form keeps the publishing choice (year / full date / nothing) for the living: the full date is
+    // entered through it. Only its long explanation is left out, unless it explains why a minor gets no full date.
     privField.el.hidden = state.deceased && isAdd;
+    privNote.hidden = brief && !state.minor;
     // Minors: no full date, no personal details.
     privSeg.setDisabled('full', state.minor);
     if (state.minor && state.privacy === 'full') { state.privacy = 'year'; privSeg.value = 'year'; }
     privNote.textContent = state.minor ? t('pf.privMinor') : t('pf.privHint');
     birthInput.setDetail(state.deceased || state.privacy === 'full');
-    more.hidden = state.minor || (context.compact && !hasMore);
-    minorNote.hidden = !state.minor;
+    more.hidden = brief || state.minor || (context.compact && !hasMore);
+    minorNote.hidden = brief || !state.minor;
   }
   applyNameStatus();
   refresh();
 
-  const el = h('div', { class: 'form person-form', dataset: { mode: isAdd ? 'add' : 'edit' } },
+  const namesSection = h('div', { class: 'form-section form-names-section' }, surField.el, nickField.el);
+  if (brief) {
+    namesSection.hidden = true;
+    if (nameField.hintEl) nameField.hintEl.hidden = true;
+  }
+  const el = h('div', { class: ['form', 'person-form', brief ? 'is-brief' : ''], dataset: { mode: isAdd ? 'add' : 'edit' } },
     h('div', { class: 'form-section' }, nameField.el, genderField.el),
-    h('div', { class: 'form-section' }, surField.el, nickField.el),
+    namesSection,
     h('div', { class: 'form-section' }, lifeField.el, birthField.el, privField.el, deathGroup),
     minorNote,
     more);
@@ -706,14 +1062,22 @@ export function personForm({ mode = 'add', person = null, context = {} } = {}) {
       photo = trim(photoInput.value);
       if (photo && !PHOTO_RE.test(photo)) fail(photoField, t('pf.err.photo'), photoInput);
     }
+    if (lin) {
+      const gap = lin.check();
+      // shown right under the given name: report it right after the name's own errors (focus order = page order)
+      if (gap) {
+        const pos = errors.findIndex((e) => !nameInputs.contains(e.focusEl));
+        errors.splice(pos < 0 ? errors.length : pos, 0, gap);
+      }
+    }
     return { errors, ns, name, nick, sur, b, d, photo };
   }
 
-  function validate() {
+  function validate({ focus: doFocus = true } = {}) {
     const r = readAll();
     if (r.errors.length) {
       const first = r.errors[0];
-      if (first.focusEl) {
+      if (first.focusEl && doFocus) {
         if (more.contains(first.focusEl)) more.open = true;
         first.focusEl.focus({ preventScroll: false });
       }
@@ -759,7 +1123,8 @@ export function personForm({ mode = 'add', person = null, context = {} } = {}) {
         if (r.photo) value.photo = r.photo;
       }
       value.privacy = state.deceased && !state.privTouched ? 'full' : state.privacy;
-      return { ok: true, value, warnings: [] };
+      const lineage = lin ? lin.value() : null;
+      return { ok: true, value, lineage, warnings: [] };
     }
 
     // edit: diff against the current values
@@ -818,7 +1183,23 @@ export function personForm({ mode = 'add', person = null, context = {} } = {}) {
     else birthInput.focus();
   }
 
-  return { el, validate, focus, peek };
+  function isBlank() {
+    const typed = (bi) => !!(trim(bi.ar.value) || trim(bi.en.value));
+    // The name status counts only when the visitor chose it (the female default may be "withheld").
+    if ((state.nsTouched && state.nameStatus !== 'known') || state.deceased) return false;
+    if (typed(nameBi) || typed(nickBi) || typed(surBi) || trim(birthInput.year.value)) return false;
+    if (lin && lin.isOpen && (lin.chosen || typed(lin.inputs.father) || typed(lin.inputs.grandfather))) return false;
+    return true;
+  }
+
+  /** Set the gender from outside (no onGenderChange call). */
+  function setGender(v) {
+    if (v !== 'm' && v !== 'f') return;
+    genderSeg.value = v;
+    applyGender(v);
+  }
+
+  return { el, validate, focus, peek, setGender, isBlank, lineage: lin };
 }
 
 // ---------------------------------------------------------------------------------------------------------

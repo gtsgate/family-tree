@@ -380,3 +380,73 @@ dialog.dlg .btn .icon-chevronStart { transform: none; }
 .dlg-form-wrap { padding-block-start: var(--s4); border-block-start: 1px solid var(--line); }
 .dlg-step > .dlg-form-wrap:first-child { padding-block-start: 0; border-block-start: 0; }
 .dlg-kind-wrap { border-block-start: 1px solid var(--line); padding-block-start: var(--s2); }
+
+/* --- Several people in one add dialog («+ ابن أو ابنة أخرى», «+ زوجة أخرى»…) ------------------------- */
+.dlg-entries { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s4); }
+.dlg-entry { display: flex; flex-direction: column; gap: var(--s3); min-inline-size: 0; }
+.dlg-entry > .dlg-issues { margin: 0; }
+.dlg-entry-body { display: flex; flex-direction: column; gap: var(--s4); min-inline-size: 0; }
+.dlg-entries.is-multi > .dlg-entry {
+  padding: var(--s3);
+  padding-block-start: var(--s2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.dlg-entry-head { display: flex; align-items: center; gap: var(--s2); min-block-size: 36px; }
+.dlg-entry-num {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 50%;
+  background: var(--gold-soft);
+  color: var(--gold-ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.dlg-entry-title { font-weight: 700; min-inline-size: 0; }
+.dlg-entry-remove { margin-inline-start: auto; }
+.dlg-entry-linked { display: flex; flex-direction: column; gap: var(--s2); }
+.dlg-entry-linked-lead { margin: 0; }
+.dlg-another { min-block-size: 50px; margin-block-start: var(--s3); border-style: dashed; font-weight: 600; }
+.dlg-another .icon { color: var(--accent); }
+.dlg-dupes-for { margin: 0; font-weight: 700; }
+
+/* --- Lineage «+ إضافة اسم الأب والجد والعائلة» under the given name ------------------------------------ */
+.form-lineage-host { display: flex; flex-direction: column; gap: var(--s2); }
+.form-lineage-add { align-self: flex-start; padding-inline: 8px; font-weight: 600; white-space: normal; text-align: start; }
+.form-lineage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  padding: var(--s3);
+  border-inline-start: 3px solid var(--gold);
+  border-radius: 12px;
+  border-start-start-radius: 4px;
+  border-end-start-radius: 4px;
+  background: var(--surface-2);
+}
+.form-lineage .field + .field, .form-lineage-typed .field + .field { margin-block-start: 0; }
+.form-lineage .field-label { font-size: .95rem; }
+.form-lineage-typed { display: flex; flex-direction: column; gap: var(--s3); }
+.form-lineage-family > .field { margin: 0; }
+.form-lineage-hint { margin: 0; line-height: 1.55; }
+.form-lineage-remove { align-self: flex-start; padding-inline: 8px; color: var(--ink-2); white-space: normal; text-align: start; }
+.form-lineage-match {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  padding: var(--s3);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
+  border-radius: 12px;
+  background: var(--surface);
+}
+.form-lineage-match-title { margin: 0; font-weight: 700; }
+.form-lineage-match-lead { margin: 0; line-height: 1.5; }
+.form-lineage-match .dlg-dupe { padding-inline: var(--s2); }
+.form-lineage-match-no { align-self: flex-start; }
+.form-lineage-chosen-card { background: var(--accent-soft); }
+/* quieter: the automatic-spelling note is said once, by the given name of the full form */
+.form-lineage .form-auto-note, .person-form.is-brief .form-auto-note { display: none; }
