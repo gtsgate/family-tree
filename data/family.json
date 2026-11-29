@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 66,
-    "updatedAt": "2026-11-29T06:49:28.548Z"
+    "revision": 67,
+    "updatedAt": "2026-11-29T06:53:51.659Z"
   },
   "people": {
     "pg8caja6": {
@@ -19,6 +19,7 @@
         "ar": "عالم"
       },
       "gender": "m",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
@@ -31,6 +32,12 @@
           "rev": 3,
           "at": "2026-11-26T12:41:48.018Z",
           "action": "mark"
+        },
+        {
+          "issue": null,
+          "rev": 67,
+          "at": "2026-11-29T06:53:51.659Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -40,6 +47,7 @@
         "ar": "حسن"
       },
       "gender": "m",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
@@ -52,6 +60,12 @@
           "rev": 3,
           "at": "2026-11-26T12:41:48.018Z",
           "action": "mark"
+        },
+        {
+          "issue": null,
+          "rev": 67,
+          "at": "2026-11-29T06:53:51.659Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -64,12 +78,19 @@
         "ar": "عالم"
       },
       "gender": "m",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 67,
+          "at": "2026-11-29T06:53:51.659Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -79,12 +100,19 @@
         "ar": "أحمد"
       },
       "gender": "m",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 67,
+          "at": "2026-11-29T06:53:51.659Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -97,12 +125,19 @@
         "ar": "بيبي"
       },
       "gender": "f",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 67,
+          "at": "2026-11-29T06:53:51.659Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -112,12 +147,19 @@
         "ar": "عائشة"
       },
       "gender": "f",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 67,
+          "at": "2026-11-29T06:53:51.659Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -127,12 +169,19 @@
         "ar": "مريم"
       },
       "gender": "f",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 67,
+          "at": "2026-11-29T06:53:51.659Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -142,12 +191,19 @@
         "ar": "علي"
       },
       "gender": "m",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 67,
+          "at": "2026-11-29T06:53:51.659Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -160,12 +216,19 @@
         "ar": "فتة"
       },
       "gender": "f",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 67,
+          "at": "2026-11-29T06:53:51.659Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -932,12 +995,19 @@
         "ar": "الحوَتي"
       },
       "gender": "m",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 67,
+          "at": "2026-11-29T06:53:51.659Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -995,6 +1065,7 @@
         "ar": "زيني"
       },
       "gender": "m",
+      "deceased": true,
       "privacy": "year",
       "tags": [
         "needs-info"
@@ -1005,6 +1076,12 @@
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 67,
+          "at": "2026-11-29T06:53:51.659Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -1014,12 +1091,19 @@
         "ar": "فايزة"
       },
       "gender": "f",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 67,
+          "at": "2026-11-29T06:53:51.659Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -1259,6 +1343,7 @@
         "ar": "محمود"
       },
       "gender": "m",
+      "deceased": true,
       "privacy": "year",
       "spouseOrder": [
         "ua3cyinn",
@@ -1273,6 +1358,12 @@
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 67,
+          "at": "2026-11-29T06:53:51.659Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -1337,12 +1428,19 @@
         "ar": "مراد"
       },
       "gender": "f",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 67,
+          "at": "2026-11-29T06:53:51.659Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -1352,12 +1450,19 @@
         "ar": "عائشة"
       },
       "gender": "f",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 67,
+          "at": "2026-11-29T06:53:51.659Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -1370,12 +1475,19 @@
         "ar": "محمد حافظ"
       },
       "gender": "f",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 67,
+          "at": "2026-11-29T06:53:51.659Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -1385,12 +1497,19 @@
         "ar": "حسين"
       },
       "gender": "m",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 67,
+          "at": "2026-11-29T06:53:51.659Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -1400,6 +1519,7 @@
         "ar": "إبراهيم"
       },
       "gender": "m",
+      "deceased": true,
       "privacy": "year",
       "tags": [
         "needs-info"
@@ -1410,6 +1530,12 @@
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 67,
+          "at": "2026-11-29T06:53:51.659Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -1434,12 +1560,19 @@
         "ar": "عبداللطيف"
       },
       "gender": "m",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 67,
+          "at": "2026-11-29T06:53:51.659Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -1449,12 +1582,19 @@
         "ar": "عبدالرحمن"
       },
       "gender": "m",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 67,
+          "at": "2026-11-29T06:53:51.659Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -1479,12 +1619,19 @@
         "ar": "بثينة"
       },
       "gender": "f",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 67,
+          "at": "2026-11-29T06:53:51.659Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -1494,12 +1641,19 @@
         "ar": "عاصم"
       },
       "gender": "m",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 67,
+          "at": "2026-11-29T06:53:51.659Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -1509,6 +1663,7 @@
         "ar": "محمد علي"
       },
       "gender": "m",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
@@ -1520,6 +1675,12 @@
           "issue": null,
           "rev": 49,
           "at": "2026-11-28T20:36:04.408Z",
+          "action": "edit-person"
+        },
+        {
+          "issue": null,
+          "rev": 67,
+          "at": "2026-11-29T06:53:51.659Z",
           "action": "edit-person"
         }
       ]
@@ -1533,12 +1694,19 @@
         "ar": "الشربيني"
       },
       "gender": "m",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 67,
+          "at": "2026-11-29T06:53:51.659Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -1548,12 +1716,19 @@
         "ar": "إسماعيل"
       },
       "gender": "m",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 67,
+          "at": "2026-11-29T06:53:51.659Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -1566,12 +1741,19 @@
         "ar": "ميمي"
       },
       "gender": "f",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 67,
+          "at": "2026-11-29T06:53:51.659Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -1581,12 +1763,19 @@
         "ar": "سميرة"
       },
       "gender": "f",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 67,
+          "at": "2026-11-29T06:53:51.659Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -1596,12 +1785,19 @@
         "ar": "السيد"
       },
       "gender": "m",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 67,
+          "at": "2026-11-29T06:53:51.659Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -1611,12 +1807,19 @@
         "ar": "سلوى"
       },
       "gender": "f",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 67,
+          "at": "2026-11-29T06:53:51.659Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -1627,6 +1830,7 @@
         "ar": "عالم"
       },
       "gender": "m",
+      "deceased": true,
       "privacy": "year",
       "tags": [
         "needs-info"
@@ -1637,6 +1841,12 @@
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 67,
+          "at": "2026-11-29T06:53:51.659Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -1646,12 +1856,19 @@
         "ar": "غازي"
       },
       "gender": "m",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 67,
+          "at": "2026-11-29T06:53:51.659Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -1661,18 +1878,26 @@
         "ar": "نزيهة"
       },
       "gender": "f",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 67,
+          "at": "2026-11-29T06:53:51.659Z",
+          "action": "edit-person"
         }
       ]
     },
     "pr28tfgu": {
       "id": "pr28tfgu",
       "nameStatus": "unknown",
+      "deceased": true,
       "privacy": "year",
       "tags": [
         "needs-info"
@@ -1683,6 +1908,12 @@
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 67,
+          "at": "2026-11-29T06:53:51.659Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -1695,12 +1926,19 @@
         "ar": "الريس"
       },
       "gender": "m",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 67,
+          "at": "2026-11-29T06:53:51.659Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -1710,12 +1948,19 @@
         "ar": "هشام"
       },
       "gender": "m",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 67,
+          "at": "2026-11-29T06:53:51.659Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -1725,12 +1970,19 @@
         "ar": "ياسر"
       },
       "gender": "m",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 67,
+          "at": "2026-11-29T06:53:51.659Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -1773,12 +2025,19 @@
         "ar": "عبداللطيف"
       },
       "gender": "f",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 67,
+          "at": "2026-11-29T06:53:51.659Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -2161,12 +2420,19 @@
         "ar": "زقزوق"
       },
       "gender": "f",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 67,
+          "at": "2026-11-29T06:53:51.659Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -2735,12 +3001,19 @@
         "ar": "أحمد جودت"
       },
       "gender": "f",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 67,
+          "at": "2026-11-29T06:53:51.659Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -2810,12 +3083,19 @@
         "ar": "زبيدة"
       },
       "gender": "f",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 67,
+          "at": "2026-11-29T06:53:51.659Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -2873,12 +3153,19 @@
         "ar": "محمد عاشور"
       },
       "gender": "f",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 67,
+          "at": "2026-11-29T06:53:51.659Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -2951,12 +3238,19 @@
         "ar": "حسن شمس"
       },
       "gender": "m",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 67,
+          "at": "2026-11-29T06:53:51.659Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -3209,12 +3503,19 @@
         "ar": "حسن شمس"
       },
       "gender": "f",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 67,
+          "at": "2026-11-29T06:53:51.659Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -3453,6 +3754,7 @@
         "ar": "عبدالزراق"
       },
       "gender": "m",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
@@ -3460,6 +3762,12 @@
           "rev": 13,
           "at": "2026-11-26T16:36:36.053Z",
           "action": "add-person"
+        },
+        {
+          "issue": null,
+          "rev": 67,
+          "at": "2026-11-29T06:53:51.659Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -3472,6 +3780,7 @@
         "ar": "الفواز"
       },
       "gender": "m",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
@@ -3484,6 +3793,12 @@
           "issue": null,
           "rev": 15,
           "at": "2026-11-26T16:37:47.171Z",
+          "action": "edit-person"
+        },
+        {
+          "issue": null,
+          "rev": 67,
+          "at": "2026-11-29T06:53:51.659Z",
           "action": "edit-person"
         }
       ]
