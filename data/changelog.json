@@ -2,6 +2,45 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "t5ig5yujd4",
+      "hash": "",
+      "commit": "",
+      "rev": 69,
+      "at": "2026-11-29T07:01:11.974Z",
+      "title": "Add “Hisham” as brother of Zulfa Ahmad Sidqi Al-Rayyis (same father and mother; deceased)",
+      "summary": {
+        "en": [
+          "Add “Hisham” as brother of Zulfa Ahmad Sidqi Al-Rayyis (same father and mother; deceased)"
+        ],
+        "ar": [
+          "إضافة «هشام» شقيقاً لـ زلفى أحمد صدقي الريس (متوفى)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "p7dwhrqs"
+      ],
+      "touched": {
+        "people": [
+          "p7dwhrqs"
+        ],
+        "unions": [
+          "uhw46i34"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new72": "p7dwhrqs",
+        "newu73": "uhw46i34"
+      }
+    },
+    {
+      "issue": null,
       "proposalId": "xdgfv2hajv",
       "hash": "",
       "commit": "",

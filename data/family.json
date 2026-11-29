@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 68,
-    "updatedAt": "2026-11-29T07:00:54.080Z"
+    "revision": 69,
+    "updatedAt": "2026-11-29T07:01:11.974Z"
   },
   "people": {
     "pg8caja6": {
@@ -4889,6 +4889,22 @@
           "action": "add-person"
         }
       ]
+    },
+    "p7dwhrqs": {
+      "id": "p7dwhrqs",
+      "name": {
+        "ar": "هشام"
+      },
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 69,
+          "at": "2026-11-29T07:01:11.974Z",
+          "action": "add-person"
+        }
+      ]
     }
   },
   "unions": {
@@ -5696,7 +5712,8 @@
       ],
       "children": [
         "petlxraf",
-        "pn4e1y6a"
+        "pn4e1y6a",
+        "p7dwhrqs"
       ]
     },
     "u343x6sc": {
