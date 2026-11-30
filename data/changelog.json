@@ -2,6 +2,39 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "1dvi7o46sk",
+      "hash": "",
+      "commit": "",
+      "rev": 81,
+      "at": "2026-11-30T21:34:29.781Z",
+      "title": "Edit Sukaina Hassan Hussein Mansour: Arabic name: “سَكِينة”; English name: “Sakinah”",
+      "summary": {
+        "en": [
+          "Edit Sukaina Hassan Hussein Mansour: Arabic name: “سَكِينة”; English name: “Sakinah”"
+        ],
+        "ar": [
+          "تعديل بيانات سُكَينة حسن حسين منصور: الاسم بالعربية: «سَكِينة»؛ الاسم بالإنجليزية: «Sakinah»"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pglc330m"
+      ],
+      "touched": {
+        "people": [
+          "pglc330m"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "r2f70tsmm3",
       "hash": "99ad884d39a95f4686b682c49056397a3c77f4754bb93db96520692e882cc3bc",
       "commit": "",
