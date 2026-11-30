@@ -1793,20 +1793,29 @@ function openViewer(lay, title, { at = null, opener = null } = {}) {
     apply();
   });
 
-  const close = () => {
+  let closed = false;
+  const close = ({ leaving = false } = {}) => {
+    if (closed) return;
+    closed = true;
     closePop();
     try { dlg.close(); } catch { /* ignore */ }
     dlg.remove();
     document.body.classList.remove('modal-open');
     removeEventListener('resize', onResize);
-    if (opener && opener.isConnected) opener.focus({ preventScroll: true });
+    removeEventListener('hashchange', onRoute);
+    // (leaving the home page: the focus belongs to the page now shown, not to the «تكبير» button left behind)
+    if (!leaving && opener && opener.isConnected) opener.focus({ preventScroll: true });
   };
   const onResize = () => { fit(); apply(); };
+  // Following a link from the viewer — «فتح الصفحة الشخصية», «عرض في الشجرة المفصّلة», «فتح الشجرة المفصّلة» — or the
+  // browser's back button changes the page: the viewer closes with it, so the page opened is in front at once.
+  const onRoute = () => close({ leaving: true });
   dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
   document.body.appendChild(dlg);
   document.body.classList.add('modal-open');
   dlg.showModal();
   addEventListener('resize', onResize);
+  addEventListener('hashchange', onRoute);
   fit();
   if (at) {
     // Opened by tapping a spot: zoom so names are comfortably readable, centred on that spot.

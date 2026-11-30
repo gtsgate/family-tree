@@ -840,6 +840,7 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
   const named = fams.filter((f) => !hasCrown(f));
   // --- desktop ---
   let context = await newContext(browser, { lang: 'ar', width: 1280, height: 800 });
+  await serveBaseConfig(context); // (nothing hidden: the keeper's live home settings are not what this flow checks)
   let page = await context.newPage();
   let problems = watch(page);
   await load(page, '#/');
@@ -938,6 +939,7 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
   await context.close();
   // --- phone ---
   context = await newContext(browser, { lang: 'ar', width: 360, height: 740 });
+  await serveBaseConfig(context);
   page = await context.newPage();
   problems = watch(page);
   await load(page, '#/');
@@ -963,6 +965,24 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
   check(await page.locator('dialog.ht-viewer').count() === 0, W, 'phone: second Esc does not close the viewer');
   const over = await overflowAt(page);
   check(!over, W, `phone: horizontal overflow after the viewer — ${over}`);
+  // Following a link from the viewer's popover opens that page IN FRONT: the viewer closes by itself.
+  for (const [label, route] of [['فتح الصفحة الشخصية', '#/p/'], ['عرض في الشجرة المفصّلة', '#/tree/']]) {
+    await load(page, '#/');
+    await page.waitForSelector('.ht-tree.is-selected .ht-svg');
+    await page.locator('.ht-tree.is-selected .ht-svg').scrollIntoViewIfNeeded();
+    await page.locator('.ht-tree.is-selected .ht-svg').click();
+    await page.waitForSelector('dialog.ht-viewer[open]', { timeout: 3000 });
+    await page.waitForTimeout(200);
+    await page.locator('dialog.ht-viewer .ht-tag').first().click();
+    await page.waitForSelector('dialog.ht-viewer .ht-pop', { timeout: 3000 });
+    await page.locator('dialog.ht-viewer .ht-pop a', { hasText: label }).click();
+    await page.waitForTimeout(500);
+    const hash = await page.evaluate(() => location.hash);
+    check(hash.startsWith(route), W, `phone: «${label}» in the viewer went to ${hash}`);
+    check(await page.locator('dialog.ht-viewer').count() === 0, W, `phone: the viewer stays in front after «${label}»`);
+    check(!(await page.evaluate(() => document.body.classList.contains('modal-open'))), W, `phone: the page stays locked (modal-open) after «${label}»`);
+    if (route === '#/p/') check(await page.locator('.person-hero').count() === 1 && await page.locator('.person-hero').isVisible(), W, 'phone: the person page is not shown after «فتح الصفحة الشخصية»');
+  }
   problemsOf(W, problems);
   await context.close();
 });
@@ -1143,6 +1163,16 @@ const BASE_CONFIG = (() => { const { home: _home, ...rest } = JSON.parse(fs.read
  * in the fake repository — in owner mode the page re-reads "home" from the repository head (js/owner.js catchUpHome)
  * and every home commit patches that copy, so seeding it with the live file would bring the keeper's settings back.
  */
+/**
+ * The page loads BASE_CONFIG instead of the live config.json: the keeper's own home settings (the trees and lines they
+ * hid, their order) change whenever they use «تخصيص الصفحة الرئيسية» and must not change what a flow checks.
+ */
+async function serveBaseConfig(context) {
+  const baseText = `${JSON.stringify(BASE_CONFIG, null, 2)}\n`;
+  await context.route((url) => url.hostname === 'localhost' && url.pathname.endsWith('/config.json'),
+    (route) => route.fulfill({ status: 200, contentType: 'application/json; charset=utf-8', body: baseText }));
+}
+
 async function fakeGitHubFor(context) {
   const baseText = `${JSON.stringify(BASE_CONFIG, null, 2)}\n`;
   await context.route((url) => url.hostname === 'localhost' && url.pathname.endsWith('/config.json'),
