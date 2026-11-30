@@ -2,6 +2,75 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "t9ut2pln3s",
+      "hash": "",
+      "commit": "",
+      "rev": 78,
+      "at": "2026-11-30T20:28:23.271Z",
+      "title": "6 new people — family of Awatif Ali Alam",
+      "summary": {
+        "en": [
+          "Add “Hassan” as son of Awatif Ali Alam and Hassan Metwally",
+          "Add “Hadeel” as daughter of Awatif Ali Alam and Hassan Metwally",
+          "Add “Hussam” as son of Awatif Ali Alam and Hassan Metwally (b. 1987)",
+          "Add “Hiba” as daughter of Awatif Ali Alam and Hassan Metwally",
+          "Add “Muhammad” as son of Awatif Ali Alam and Hassan Metwally",
+          "Add “Hala” as daughter of Awatif Ali Alam and Hassan Metwally"
+        ],
+        "ar": [
+          "إضافة «حسن» ابناً لـ عواطف علي عالم وحسن متولي",
+          "إضافة «هديل» ابنةً لـ عواطف علي عالم وحسن متولي",
+          "إضافة «حسام» ابناً لـ عواطف علي عالم وحسن متولي (م 1987)",
+          "إضافة «هبة» ابنةً لـ عواطف علي عالم وحسن متولي",
+          "إضافة «محمد» ابناً لـ عواطف علي عالم وحسن متولي",
+          "إضافة «هلا» ابنةً لـ عواطف علي عالم وحسن متولي"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pgso758w",
+        "p0axao6q",
+        "pevrctki",
+        "pin2blch",
+        "p4pyecuc",
+        "pv0pu6ev"
+      ],
+      "touched": {
+        "people": [
+          "pgso758w",
+          "p0axao6q",
+          "pevrctki",
+          "pin2blch",
+          "p4pyecuc",
+          "pv0pu6ev"
+        ],
+        "unions": [
+          "uwkmppo4"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new76": "pgso758w",
+        "new78": "p0axao6q",
+        "new80": "pevrctki",
+        "new82": "pin2blch",
+        "new84": "p4pyecuc",
+        "new86": "pv0pu6ev",
+        "newu77": "uwkmppo4",
+        "newu79": "uwkmppo4",
+        "newu81": "uwkmppo4",
+        "newu83": "uwkmppo4",
+        "newu85": "uwkmppo4",
+        "newu87": "uwkmppo4"
+      }
+    },
+    {
+      "issue": null,
       "proposalId": "rnqelj21lm",
       "hash": "",
       "commit": "",

@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 77,
-    "updatedAt": "2026-11-30T20:16:33.036Z"
+    "revision": 78,
+    "updatedAt": "2026-11-30T20:28:23.271Z"
   },
   "people": {
     "pg8caja6": {
@@ -5594,6 +5594,107 @@
           "action": "add-person"
         }
       ]
+    },
+    "pgso758w": {
+      "id": "pgso758w",
+      "name": {
+        "ar": "حسن"
+      },
+      "gender": "m",
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 78,
+          "at": "2026-11-30T20:28:23.271Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "p0axao6q": {
+      "id": "p0axao6q",
+      "name": {
+        "ar": "هديل"
+      },
+      "gender": "f",
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 78,
+          "at": "2026-11-30T20:28:23.271Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pevrctki": {
+      "id": "pevrctki",
+      "name": {
+        "ar": "حسام",
+        "en": "Hussam"
+      },
+      "gender": "m",
+      "birth": {
+        "date": "1987"
+      },
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 78,
+          "at": "2026-11-30T20:28:23.271Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pin2blch": {
+      "id": "pin2blch",
+      "name": {
+        "ar": "هبة",
+        "en": "Hiba"
+      },
+      "gender": "f",
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 78,
+          "at": "2026-11-30T20:28:23.271Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "p4pyecuc": {
+      "id": "p4pyecuc",
+      "name": {
+        "ar": "محمد"
+      },
+      "gender": "m",
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 78,
+          "at": "2026-11-30T20:28:23.271Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pv0pu6ev": {
+      "id": "pv0pu6ev",
+      "name": {
+        "ar": "هلا"
+      },
+      "gender": "f",
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 78,
+          "at": "2026-11-30T20:28:23.271Z",
+          "action": "add-person"
+        }
+      ]
     }
   },
   "unions": {
@@ -5855,6 +5956,14 @@
       "partners": [
         "pft9jssl",
         "piyurdzk"
+      ],
+      "children": [
+        "pgso758w",
+        "p0axao6q",
+        "pevrctki",
+        "pin2blch",
+        "p4pyecuc",
+        "pv0pu6ev"
       ],
       "status": "married"
     },
