@@ -44,7 +44,7 @@ family-tree/
   css/  base.css tree.css person.css forms.css pages.css home-tree.css flows.css owner.css
   js/
     core/                      # PURE logic (no DOM/fetch). Browser AND Node ES modules.
-      schema.js dates.js names.js graph.js ops.js codec.js describe.js kinship.js messages.js lineage.js milk.js
+      schema.js dates.js names.js graph.js ops.js codec.js describe.js kinship.js messages.js lineage.js milk.js rel-chart.js
     i18n.js dom.js store.js app.js ui.js submit.js owner.js (owner mode: GitHub API, save queue) owner-ui.js
     views/   home.js home-tree.js home-customise.js tree.js person.js search.js wizard.js draft.js me.js relationship.js changes.js about.js admin.js preview.js
     forms/   person-form.js dialogs.js picker.js
@@ -724,7 +724,7 @@ trigger and sends a test e-mail; `stopRelay()` removes the trigger; `doGet` → 
 | `#/add-family?near=<pid>` | wizard | §7.7 |
 | `#/draft` | draft | review & send (§5, §7.3) |
 | `#/me` | me | who I am, my sent proposals & status, my close family, tasks near me |
-| `#/relationship/:a?/:b?` | relationship | "How are we related?" with path visualization |
+| `#/relationship/:a?/:b?` | relationship | "How are we related?" with the path drawn like the tree (rel-chart.js: one row per generation, the common ancestor on top, a marriage as a side step, milk / kafala dashed and labelled, a child of only one of a couple labelled «من زواج آخر», half-siblings' shared parent labelled «إخوة لأب / لأم», «الجدّ المشترك» on blood paths only, a long path folded in the middle; the steps with their role words in a screen-reader list) |
 | `#/changes` | changes | changelog |
 | `#/about` | about | how it works, privacy ("to hide yourself message {owner}"), deletion policy, public-data notice |
 | `#/admin` | admin | §7.8 (top: owner mode sign-in, §5.1) |

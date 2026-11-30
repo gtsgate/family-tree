@@ -123,13 +123,14 @@ export function bi(obj, l = current) {
 /** Localized integer/number formatting honouring the Arabic-digits setting. */
 export function fmtNumber(n) {
   if (typeof n !== 'number' || !Number.isFinite(n)) return String(n);
-  const locale = current === 'ar' ? (useArabicDigits ? 'ar' : 'ar-u-nu-latn') : 'en';
+  // ('ar' alone now formats with Latin digits in current ICU: the Arabic-Indic digits are asked for explicitly)
+  const locale = current === 'ar' ? (useArabicDigits ? 'ar-u-nu-arab' : 'ar-u-nu-latn') : 'en';
   try { return new Intl.NumberFormat(locale).format(n); } catch { return String(n); }
 }
 
 /** Locale string for Intl APIs in the current language. */
 export function intlLocale() {
-  return current === 'ar' ? (useArabicDigits ? 'ar' : 'ar-u-nu-latn') : 'en-GB';
+  return current === 'ar' ? (useArabicDigits ? 'ar-u-nu-arab' : 'ar-u-nu-latn') : 'en-GB';
 }
 
 applyToDocument();
