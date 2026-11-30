@@ -2,6 +2,39 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "qj09zcpd38",
+      "hash": "",
+      "commit": "",
+      "rev": 79,
+      "at": "2026-11-30T20:28:35.032Z",
+      "title": "Edit Hassan Metwally: Arabic name: “أحمد”",
+      "summary": {
+        "en": [
+          "Edit Hassan Metwally: Arabic name: “أحمد”"
+        ],
+        "ar": [
+          "تعديل بيانات حسن متولي: الاسم بالعربية: «أحمد»"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "piyurdzk"
+      ],
+      "touched": {
+        "people": [
+          "piyurdzk"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "t9ut2pln3s",
       "hash": "",
       "commit": "",
