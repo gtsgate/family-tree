@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 80,
-    "updatedAt": "2026-11-30T21:16:24.235Z"
+    "revision": 81,
+    "updatedAt": "2026-11-30T21:34:29.781Z"
   },
   "people": {
     "pg8caja6": {
@@ -2647,7 +2647,8 @@
     "pglc330m": {
       "id": "pglc330m",
       "name": {
-        "ar": "سُكَينة"
+        "ar": "سَكِينة",
+        "en": "Sakinah"
       },
       "surname": {
         "ar": "حسن حسين منصور"
@@ -2668,6 +2669,12 @@
           "issue": null,
           "rev": 58,
           "at": "2026-11-28T21:05:43.480Z",
+          "action": "edit-person"
+        },
+        {
+          "issue": null,
+          "rev": 81,
+          "at": "2026-11-30T21:34:29.781Z",
           "action": "edit-person"
         }
       ]

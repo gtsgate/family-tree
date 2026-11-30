@@ -60,8 +60,8 @@
 // Wood: ONE tapered branch from each father to a knot at the near side of his bunch, then a limb (a son with a family
 // of his own) or a twig (a leaf) to each child; a wife's short stalk comes from her husband; thickness follows the
 // subtree's weight.
-// Phones (≤700px): a switch shows one family at a time; tapping the tree opens a full-screen viewer (pan, pinch,
-// zoom buttons). Wider screens: tapping a leaf or tag opens a small popover (profile / show in the detailed tree).
+// Phones (≤700px): a switch shows one family at a time. Everywhere, tapping a leaf or tag opens a small popover right
+// there (profile / show in the detailed tree) — no zooming in; «تكبير» opens a full-screen viewer (pan, pinch, zoom buttons).
 import { h, icon, bdi } from '../dom.js';
 import { t, register, lang as currentLang, bi, fmtNumber } from '../i18n.js';
 import { store } from '../store.js';
@@ -73,7 +73,7 @@ register({
   en: {
     'ht.sectionTitle': 'The family trees',
     'ht.lead': 'Each family grows from its founding grandfather: his sons and grandsons are the branches and leaves. Mothers, wives and daughters can be added as coloured leaves.',
-    'ht.hintTap': 'Tap a tree to enlarge it.',
+    'ht.hintTap': 'Tap a name for details; “Enlarge” makes the tree bigger.',
     'ht.hintClick': 'Select a name for details.',
     'ht.treeOf': '{family} tree',
     'ht.show': 'Show on the trees',
@@ -111,7 +111,7 @@ register({
   ar: {
     'ht.sectionTitle': 'أشجار العائلة',
     'ht.lead': 'تنمو كل عائلة من جدّها المؤسّس، فأبناؤه وأحفاده هم أغصانها وأوراقها. ويمكن إضافة الأمهات والزوجات والبنات أوراقاً ملوّنة.',
-    'ht.hintTap': 'النقر على الشجرة يكبّرها.',
+    'ht.hintTap': 'النقر على أي اسم يعرض التفاصيل، وزرّ «تكبير» يكبّر الشجرة.',
     'ht.hintClick': 'النقر على أي اسم يعرض التفاصيل.',
     'ht.treeOf': 'شجرة {family}',
     'ht.show': 'الإظهار في الشجرة',
@@ -2015,17 +2015,9 @@ export function abstractTree(graph, { lang: l = currentLang(), home = store.conf
       h('div', { class: 'ht-tree-foot' },
         enlarge,
         h('a', { class: 'btn btn-sm btn-ghost', href: `#/tree/${encodeURIComponent(fam.head.id)}` }, icon('tree', { size: 16 }), h('span', null, t('ht.detailed')))));
-      // Interaction: phones open the viewer at the tapped spot; wider screens open the popover.
+      // Interaction, on phones as on wider screens: a tap on a name opens its popover right there (no zooming in);
+      // «تكبير» opens the full-screen viewer.
       svg.addEventListener('click', (e) => {
-        if (narrow()) {
-          let at = null;
-          try {
-            const m = svg.getScreenCTM()?.inverse();
-            if (m) { const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(m); at = [q.x, q.y]; }
-          } catch { at = null; }
-          openViewer(lay, title, { at, opener: enlarge });
-          return;
-        }
         const el = e.target.closest('[data-k]');
         if (!el) { closePop(); return; }
         openPop(stage, el, itemOf(lay, el), fam);

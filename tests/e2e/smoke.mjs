@@ -953,7 +953,22 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
   }
   const svg = page.locator('.ht-tree.is-selected .ht-svg');
   await svg.scrollIntoViewIfNeeded();
-  await svg.click();
+  // A tap on a name opens its popover right there — no full-screen viewer, no zooming in.
+  await page.locator('.ht-tree.is-selected .ht-tag').first().click();
+  await page.waitForSelector('.ht-tree.is-selected .ht-pop', { timeout: 3000 });
+  check(await page.locator('dialog.ht-viewer').count() === 0, W, 'phone: a tap on a name opened the viewer');
+  await shot(page, 'home-trees-3a-phone-tap');
+  await page.locator('.ht-tree.is-selected .ht-pop a', { hasText: 'فتح الصفحة الشخصية' }).click();
+  await page.waitForTimeout(400);
+  check((await page.evaluate(() => location.hash)).startsWith('#/p/') && await page.locator('.person-hero').count() === 1, W, 'phone: «فتح الصفحة الشخصية» from a tapped name does not open the page');
+  await load(page, '#/');
+  await page.locator('.ht-tree.is-selected .ht-svg').scrollIntoViewIfNeeded();
+  // a tap on the sky (no name): nothing opens
+  await svg.click({ position: { x: 6, y: 6 } });
+  await page.waitForTimeout(200);
+  check(await page.locator('dialog.ht-viewer').count() === 0 && await page.locator('.ht-pop').count() === 0, W, 'phone: a tap on the sky opened something');
+  // «تكبير» opens the viewer
+  await page.locator('.ht-tree.is-selected .ht-enlarge').click();
   await page.waitForSelector('dialog.ht-viewer[open]', { timeout: 3000 });
   await page.waitForTimeout(200);
   await page.locator('dialog.ht-viewer .ht-tag').first().click();
@@ -969,8 +984,8 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
   for (const [label, route] of [['فتح الصفحة الشخصية', '#/p/'], ['عرض في الشجرة المفصّلة', '#/tree/']]) {
     await load(page, '#/');
     await page.waitForSelector('.ht-tree.is-selected .ht-svg');
-    await page.locator('.ht-tree.is-selected .ht-svg').scrollIntoViewIfNeeded();
-    await page.locator('.ht-tree.is-selected .ht-svg').click();
+    await page.locator('.ht-tree.is-selected .ht-enlarge').scrollIntoViewIfNeeded();
+    await page.locator('.ht-tree.is-selected .ht-enlarge').click();
     await page.waitForSelector('dialog.ht-viewer[open]', { timeout: 3000 });
     await page.waitForTimeout(200);
     await page.locator('dialog.ht-viewer .ht-tag').first().click();
