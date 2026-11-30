@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 76,
-    "updatedAt": "2026-11-29T13:47:42.884Z"
+    "revision": 77,
+    "updatedAt": "2026-11-30T20:16:33.036Z"
   },
   "people": {
     "pg8caja6": {
@@ -238,12 +238,19 @@
         "ar": "محمد"
       },
       "gender": "m",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 77,
+          "at": "2026-11-30T20:16:33.036Z",
+          "action": "edit-person"
         }
       ]
     },
