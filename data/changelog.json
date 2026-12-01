@@ -2,6 +2,45 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "848kdy23fk",
+      "hash": "",
+      "commit": "",
+      "rev": 85,
+      "at": "2026-12-01T10:47:40.439Z",
+      "title": "Add “Layal” as daughter of Adel Hassan Alam",
+      "summary": {
+        "en": [
+          "Add “Layal” as daughter of Adel Hassan Alam"
+        ],
+        "ar": [
+          "إضافة «ليال» ابنةً لـ عادل حسن عالم"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "ptrgbur2"
+      ],
+      "touched": {
+        "people": [
+          "ptrgbur2"
+        ],
+        "unions": [
+          "uddfgwyf"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new88": "ptrgbur2",
+        "newu89": "uddfgwyf"
+      }
+    },
+    {
+      "issue": null,
       "proposalId": "mmtnqjduo8",
       "hash": "3deb99f9df26a08de859c9e64127fc2ac528be0285bd3697acef3f9b22bbc1c8",
       "commit": "",

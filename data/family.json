@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 84,
-    "updatedAt": "2026-12-01T10:46:34.254Z"
+    "revision": 85,
+    "updatedAt": "2026-12-01T10:47:40.439Z"
   },
   "people": {
     "pg8caja6": {
@@ -5927,6 +5927,23 @@
           "action": "add-person"
         }
       ]
+    },
+    "ptrgbur2": {
+      "id": "ptrgbur2",
+      "name": {
+        "ar": "ليال",
+        "en": "Layal"
+      },
+      "gender": "f",
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 85,
+          "at": "2026-12-01T10:47:40.439Z",
+          "action": "add-person"
+        }
+      ]
     }
   },
   "unions": {
@@ -7396,7 +7413,8 @@
         "pljmnoca"
       ],
       "children": [
-        "pulz3gof"
+        "pulz3gof",
+        "ptrgbur2"
       ]
     },
     "u79flg07": {
