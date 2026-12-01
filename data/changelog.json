@@ -2,6 +2,39 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "03x5i4yb36",
+      "hash": "10f971aa54f373688327aa610ddd4f13532da249c58b319ac67d04982fa48771",
+      "commit": "",
+      "rev": 92,
+      "at": "2026-12-01T21:13:49.395Z",
+      "title": "Edit Ali Essam Alam: birth-date privacy: full date",
+      "summary": {
+        "en": [
+          "Edit Ali Essam Alam: birth-date privacy: full date"
+        ],
+        "ar": [
+          "تعديل بيانات علي عصام عالم: خصوصية تاريخ الميلاد: التاريخ كاملاً"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pgrp61y2"
+      ],
+      "touched": {
+        "people": [
+          "pgrp61y2"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "apply"
+    },
+    {
+      "issue": null,
       "proposalId": "z766yqpyj6",
       "hash": "",
       "commit": "",
