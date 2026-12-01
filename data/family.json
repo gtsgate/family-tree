@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 90,
-    "updatedAt": "2026-12-01T13:05:20.754Z"
+    "revision": 91,
+    "updatedAt": "2026-12-01T13:05:30.757Z"
   },
   "people": {
     "pg8caja6": {
@@ -549,12 +549,19 @@
         "ar": "أبوغلية"
       },
       "gender": "m",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 91,
+          "at": "2026-12-01T13:05:30.757Z",
+          "action": "edit-person"
         }
       ]
     },
