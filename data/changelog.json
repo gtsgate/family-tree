@@ -2,6 +2,39 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "tpyci4nt63",
+      "hash": "",
+      "commit": "",
+      "rev": 93,
+      "at": "2026-12-01T21:14:54.051Z",
+      "title": "Edit Ali Essam Alam: date of birth: Oct 1987",
+      "summary": {
+        "en": [
+          "Edit Ali Essam Alam: date of birth: Oct 1987"
+        ],
+        "ar": [
+          "تعديل بيانات علي عصام عالم: تاريخ الميلاد: أكتوبر 1987"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pgrp61y2"
+      ],
+      "touched": {
+        "people": [
+          "pgrp61y2"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "03x5i4yb36",
       "hash": "10f971aa54f373688327aa610ddd4f13532da249c58b319ac67d04982fa48771",
       "commit": "",

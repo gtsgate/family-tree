@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 92,
-    "updatedAt": "2026-12-01T21:13:49.395Z"
+    "revision": 93,
+    "updatedAt": "2026-12-01T21:14:54.051Z"
   },
   "people": {
     "pg8caja6": {
@@ -3598,6 +3598,9 @@
         "ar": "أبو دان"
       },
       "gender": "m",
+      "birth": {
+        "date": "1987-10"
+      },
       "history": [
         {
           "issue": null,
@@ -3609,6 +3612,12 @@
           "issue": null,
           "rev": 92,
           "at": "2026-12-01T21:13:49.395Z",
+          "action": "edit-person"
+        },
+        {
+          "issue": null,
+          "rev": 93,
+          "at": "2026-12-01T21:14:54.051Z",
           "action": "edit-person"
         }
       ]
