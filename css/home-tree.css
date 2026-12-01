@@ -356,7 +356,7 @@
 .ht-canopy { fill: var(--ht-canopy); opacity: .62; }
 .ht-bark-a { stop-color: var(--ht-bark-dark); }
 .ht-bark-b { stop-color: var(--ht-bark-light); }
-.ht-branch { fill: var(--ht-bark); }
+.ht-branch, .ht-knot { fill: var(--ht-bark); }
 .ht-twig { fill: var(--ht-twig); }
 .ht-barkline { fill: none; stroke: var(--ht-bark-dark); stroke-width: 1.5; stroke-linecap: round; opacity: .4; }
 

@@ -3,7 +3,8 @@
 // joining two families, the home-page settings, and the layout guarantees: leaves and name tags never overlap (real
 // data with every option, and a synthetic family of 300 men); each generation has its own look; the children of one
 // father grow together as one bunch, in birth order, further out than him, with nobody else inside their band; a wife
-// sits beside her husband, not among his children.
+// sits beside her husband, not among his children; no branch or twig of one father passes over another family (the
+// wood check of ./home-tree-wood.mjs, on the real data and on 32 seeded synthetic families).
 //
 // The keeper keeps adding families (those of people who married in), so nothing here depends on how many families
 // the real data has: assertions about آل عالم / آل محمود use the first two families; the invariants hold for every one.
@@ -17,6 +18,7 @@ import { buildGraph } from '../js/core/graph.js';
 import { personName } from '../js/core/names.js';
 import { familyTrees, familyBridges, layoutFamily, genClass, genHue, genOrdinal, tagSize, treeGenerations, homeView, homeHidden, bridgeKey, bridgeHiddenBy, bridgeShownBy, bridgeToggle, treeHiddenBy, canHideTree, canHideBridge, hasCrown, LEAF_CATS, homeOrder, orderFamilies, homeOrderFor, idleKeeps, treeOrderSig, rememberedFamily, isSpecialOrderItem } from '../js/views/home-tree.js';
 import { patchHome, homeDiff } from '../js/owner.js';
+import { woodReport, strictReport, foldReport, piecesOf, shapeOf, pipOf } from './home-tree-wood.mjs';
 
 const raw = JSON.parse(readFileSync(fileURLToPath(new URL('../data/family.json', import.meta.url)), 'utf8'));
 const G = buildGraph(normalizeData(raw));
@@ -665,7 +667,10 @@ function checkBunches(fam, lay, rtl, where) {
   for (const b of lay.bunches) {
     const f = b.father || fathers[0];
     assert.equal(b.kids, f.children, `${where}: a bunch is not exactly one father's children`);
-    assert.deepEqual(b.members, b.kids.flatMap((k) => [k, ...(k.wives || [])]), where);
+    // (each man's wives right beside him, on one side: before him for a son with a family of his own in the first half
+    // of a bunch with a knot — away from its middle, so the limb from the knot passes none of them — else after him)
+    const n = b.kids.length;
+    assert.deepEqual(b.members, b.kids.flatMap((k, i) => (b.father && k.kind === 'tag' && i < (n - 1) / 2 ? [...(k.wives || []).slice().reverse(), k] : [k, ...(k.wives || [])])), where);
     assert.equal(b.depth, (b.father ? b.father.depth : 0) + 1, where);
     for (const m of b.members) assert.equal(m.bunch, lay.bunches.indexOf(b), where);
     if (b.father) assert.notEqual(b.father.bunch, lay.bunches.indexOf(b), `${where}: a father sits in his sons' bunch`);
@@ -748,22 +753,32 @@ describe('generations and bunches of brothers', () => {
       }
     }
   });
-  test('the trees stay about the size they were before the bunches (phones fit a tree to their width)', () => {
-    // The sizes of آل عالم / آل محمود before generations and bunches (this file's text widths), while the families are
-    // as they were then (their counts): the width at most 20% more, the height at most 30% more — a guard against a
-    // much bigger tree. (The browser, with the real text widths, is measured by hand: see docs/SPEC.md §7.2.)
-    const before = {
-      'آل عالم 20/33': { ar: [[395, 422], [626, 490]], en: [[435, 456], [679, 526]] },
-      'آل محمود 28/45': { ar: [[448, 418], [676, 559]], en: [[520, 466], [753, 594]] },
+  test('the trees stay legible on a phone: no bigger than now, and the cost of the wood rules bounded', () => {
+    // A phone fits a tree to its width — or, a tree much taller than wide, to the height its card allows (412-px
+    // screen: 394 × 666 px): the scale a tree is shown at, min(394 / w, 666 / h), is what a reader sees. The sizes of
+    // آل عالم / آل محمود (this file's text widths) while the families are as they are now (their counts):
+    //  • now — with every wood rule: a guard against any further loss, 3%;
+    //  • before — when wood could pass over another family and twigs under their brothers: the wood rules cost up to
+    //    22% of the scale here (they cost room: a knot further in, so that every twig is free) — a known cost, measured
+    //    in the browser too (docs/SPEC.md §7.2).
+    const now = {
+      'آل عالم 21/33': { ar: [[325, 640], [618, 1060]], en: [[411, 734], [711, 1097]] },
+      'آل محمود 28/45': { ar: [[556, 531], [943, 857]], en: [[611, 617], [1011, 980]] },
     };
+    const before = {
+      'آل عالم 21/33': { ar: [[360, 467], [554, 598]], en: [[418, 515], [664, 661]] },
+      'آل محمود 28/45': { ar: [[486, 422], [771, 666]], en: [[545, 469], [842, 748]] },
+    };
+    const scale = (w, h) => Math.min(394 / w, 666 / h);
     for (const [k, show] of [[0, {}], [1, ALL]]) {
       for (const fam of familyTrees(G, show).slice(0, 2)) {
-        const ref = before[`${fam.family.ar} ${fam.stats.men}/${fam.stats.women}`];
-        if (!ref) continue; // the family has changed since: nothing to compare with
+        const key = `${fam.family.ar} ${fam.stats.men}/${fam.stats.women}`;
+        if (!now[key]) continue; // the family has changed since: nothing to compare with
         for (const [lang, rtl] of [['ar', true], ['en', false]]) {
           const { w, h } = layoutFamily(fam, { rtl, lang }).bbox;
-          const [w0, h0] = ref[lang][k];
-          assert.ok(w <= w0 * 1.2 && h <= h0 * 1.3, `${fam.family.ar} (${lang}, ${k ? 'all' : 'men'}): ${Math.round(w)}×${Math.round(h)}, before ${w0}×${h0}`);
+          const where = `${fam.family.ar} (${lang}, ${k ? 'all' : 'men'}): ${Math.round(w)}×${Math.round(h)}`;
+          assert.ok(scale(w, h) >= scale(...now[key][lang][k]) * 0.97, `${where}, now ${now[key][lang][k].join('×')}`);
+          assert.ok(scale(w, h) >= scale(...before[key][lang][k]) * 0.78, `${where}, before the wood rules ${before[key][lang][k].join('×')}`);
         }
       }
     }
@@ -805,5 +820,240 @@ describe('generations and bunches of brothers', () => {
     const [fam] = familyTrees(synthGraph(families['wives and daughters']), { wives: true });
     const lonely = fam.items.find((it) => it.wives && !it.children);
     assert.equal(lonely?.kind, 'leaf');
+  });
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// The wood: no branch or twig of one father passes over another family
+
+/** A seeded synthetic family: random sizes, 1–8 children, 1–5 generations, some daughters, some second wives. */
+function seededFamily(seed) {
+  let s = seed * 7919 + 17;
+  const rnd = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
+  const MEN_ = ['أحمد', 'محمد', 'علي', 'حسن', 'عبدالرحمن', 'خالد', 'يوسف', 'إبراهيم', 'عمر', 'طارق', 'فيصل', 'عبدالله', 'عماد الدين', 'سامي'];
+  const WOMEN = ['فاطمة', 'مريم', 'زينب', 'نورة', 'سارة', 'هند', 'أمل', 'هيفاء', 'سلوى'];
+  const people = {};
+  const unions = {};
+  let n = 0;
+  let men = 0;
+  const person = (ar, gender) => { const id = `p${String(++n).padStart(7, '0')}`; people[id] = { id, name: { ar }, gender }; if (gender === 'm') men++; return id; };
+  const gens = 1 + Math.floor(rnd() * 5);
+  const cap = 20 + Math.floor(rnd() * 90);
+  const grow = (d) => {
+    const id = person(MEN_[Math.floor(rnd() * MEN_.length)], 'm');
+    const kids = [];
+    if (d <= gens && (d === 1 || rnd() < 0.62) && men < cap) {
+      const k = 1 + Math.floor(rnd() * 8);
+      for (let i = 0; i < k && men < cap; i++) kids.push(rnd() < 0.3 ? person(WOMEN[Math.floor(rnd() * WOMEN.length)], 'f') : grow(d + 1));
+      if (!kids.some((c) => people[c].gender === 'm')) kids.push(grow(d + 1));
+    }
+    const wives = kids.length ? 1 + (rnd() < 0.2 ? 1 : 0) : (rnd() < 0.25 ? 1 : 0);
+    for (let w = 0; w < wives; w++) {
+      const uid = `u${String(++n).padStart(7, '0')}`;
+      unions[uid] = { id: uid, partners: [id, person(WOMEN[Math.floor(rnd() * WOMEN.length)], 'f')], children: w === 0 ? kids : [], status: 'married' };
+    }
+    return id;
+  };
+  const root = grow(0);
+  return buildGraph(normalizeData({ schema: raw.schema, meta: { ...raw.meta, rootPersonId: root }, people, unions }));
+}
+const OPTION_SETS = [['men', {}], ['daughters', { daughters: true }], ['wives', { wives: true }], ['both', ALL]];
+
+/** The wood rules of a laid-out tree (and the shape of its wood); `where` names it in the messages. */
+function checkWood(lay, where) {
+  const pieces = piecesOf(lay);
+  // every piece of wood carries its centre line, width, kind, bunch and ends; one branch per father, one piece to each child
+  for (const p of pieces) {
+    assert.ok(p.c.length === 4 && p.c.every((q) => q.every(Number.isFinite)) && p.w0 > 0 && p.w1 > 0, `${where}: a piece without its centre line`);
+    assert.ok(['branch', 'limb', 'twig', 'stalk', 'side'].includes(p.kind), where);
+  }
+  lay.bunches.forEach((b, i) => {
+    if (b.father) assert.equal(pieces.filter((p) => p.kind === 'branch' && p.bunch === i).length, 1, `${where}: ${b.father.text} has not one branch`);
+    for (const k of b.kids) {
+      const to = pieces.filter((p) => p.to === k && (p.kind === 'twig' || p.kind === 'limb'));
+      assert.equal(to.length, 1, `${where}: ${k.text} has not one twig`);
+      // a child's twig starts at his father's knot (the sons of the top man: at the fork)
+      if (b.father) assert.deepEqual(to[0].c[0].map(Math.round), b.knot.map(Math.round), `${where}: ${k.text}'s twig does not start at his father's knot`);
+    }
+  });
+  const r = { ...woodReport(lay), ...strictReport(lay) };
+  for (const k of WOOD_RULES) assert.deepEqual(r[k], [], `${where}: ${k}`);
+}
+/** Every rule of the wood (see ./home-tree-wood.mjs): r1–r4 between families, r5–r8 as a reader reads a twig. */
+const WOOD_RULES = ['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'r8'];
+/** The names of the rules a layout breaks. */
+const woodBroken = (lay) => { const r = { ...woodReport(lay), ...strictReport(lay) }; return WOOD_RULES.filter((k) => r[k].length); };
+
+describe('the wood: no branch or twig of one father passes over another family', () => {
+  test('real data, every family × men / «البنات» / «الأمهات والزوجات» / both × Arabic and English: every rule (r1–r8)', () => {
+    for (const [lang, rtl] of [['ar', true], ['en', false]]) {
+      for (const [opt, show] of OPTION_SETS) {
+        for (const fam of familyTrees(G, show).filter(hasCrown)) {
+          const lay = layoutFamily(fam, { rtl, lang });
+          checkWood(lay, `${fam.family.ar} (${lang}, ${opt})`);
+          // (and the wood is drawn whole: no piece folds back on itself, a notch at a knot)
+          assert.deepEqual(foldReport(lay), [], `${fam.family.ar} (${lang}, ${opt}): folds`);
+        }
+      }
+    }
+  });
+  test('the keeper\'s case: آل عالم with «البنات», Arabic — هيام hangs from محمد, and ابراهيم\'s branch passes over none of his family', () => {
+    const fam = familyTrees(G, { daughters: true })[0];
+    const lay = layoutFamily(fam, { rtl: true, lang: 'ar' });
+    const of = (name, depth) => lay.bunches.find((b) => b.father && personName(b.father.p, 'ar') === name && b.father.depth === depth);
+    const ibrahim = of('ابراهيم', 2);
+    const muhammad = of('محمد', 2);
+    assert.ok(ibrahim && muhammad, 'the bunches of ابراهيم and محمد (sons of أحمد)');
+    assert.ok(names(muhammad.kids).includes('هيام'));
+    const hiyam = muhammad.kids.find((k) => personName(k.p, 'ar') === 'هيام');
+    const pieces = piecesOf(lay);
+    // her twig comes from محمد's knot
+    const twig = pieces.find((p) => p.to === hiyam);
+    assert.equal(twig.from, muhammad.father);
+    assert.deepEqual(twig.c[0].map(Math.round), muhammad.knot.map(Math.round));
+    // nothing of ابراهيم's wood passes over her, or over any of محمد's children or their band
+    const r = woodReport(lay);
+    assert.deepEqual(r.r1.filter((m) => m.includes('ابراهيم')), []);
+    assert.deepEqual(r.r2.filter((m) => m.includes('ابراهيم')), []);
+    // the two brothers' bunches side by side round the crown, in their fathers' order, not one behind the other
+    const ang = (x, y) => Math.atan2((x - lay.crown.center[0]) / lay.crown.kx, -(y - lay.crown.center[1]));
+    const iv = (b) => { const a = [...b.pts, ...b.members.map((m) => [m.x, m.y])].map(([x, y]) => ang(x, y)); return [Math.min(...a), Math.max(...a)]; };
+    const [I, M] = [iv(ibrahim), iv(muhammad)];
+    assert.ok(I[1] < M[0] || M[1] < I[0], `nested: ${I} / ${M}`);
+    assert.equal(ang(ibrahim.father.x, ibrahim.father.y) > ang(muhammad.father.x, muhammad.father.y), I[0] > M[0]);
+    checkWood(lay, 'آل عالم (ar, daughters)');
+  });
+  test('the check is not blind: a branch moved over another family is caught', () => {
+    const fam = familyTrees(G, { daughters: true })[0];
+    const lay = layoutFamily(fam, { rtl: true, lang: 'ar' });
+    const muhammad = lay.bunches.find((b) => b.father && personName(b.father.p, 'ar') === 'محمد' && b.father.depth === 2);
+    const other = lay.bunches.find((b) => b.father && b !== muhammad && b.depth === muhammad.depth);
+    const branch = lay.wood.find((p) => p.kind === 'branch' && p.from === other.father);
+    // the branch of another father, bent to end on محمد's first child
+    const k = muhammad.kids[0];
+    const end = k.kind === 'tag' ? [k.x, k.y] : k.base;
+    branch.c = [branch.c[0], branch.c[1], end, end];
+    const r = woodReport(lay);
+    assert.ok(r.r1.some((m) => m.includes(k.text)), JSON.stringify(r.r1));
+    // and a leaf's drawn outline is where the leaf is
+    const leaf = lay.items.find((it) => it.kind === 'leaf');
+    const xs = shapeOf(leaf).map((q) => q[0]);
+    assert.ok(Math.min(...xs) <= leaf.x && leaf.x <= Math.max(...xs));
+  });
+  test('the stricter reading rules are not blind either: a twig under a brother, a knot on a pip, twigs leaving a knot back to back', () => {
+    const fam = familyTrees(G, {})[1];
+    const lay = layoutFamily(fam, { rtl: true, lang: 'ar' });
+    const jamil = lay.bunches.find((b) => b.father && personName(b.father.p, 'ar') === 'جميل');
+    const leaves = jamil.kids.filter((k) => k.kind === 'leaf');
+    const [a, b] = [leaves[0], leaves[leaves.length - 1]];
+    const twig = lay.twigs.find((p) => p.to === a);
+    // a twig bent to run through a brother's leaf
+    twig.c = [twig.c[0], [b.x, b.y], [b.x, b.y], [b.x, b.y]];
+    assert.ok(strictReport(lay).r5.some((m) => m.includes(b.text)));
+    // a knot moved onto a child's pip
+    const lay2 = layoutFamily(fam, { rtl: true, lang: 'ar' });
+    const j2 = lay2.bunches.find((x) => x.father && personName(x.father.p, 'ar') === 'جميل');
+    const pip = pipOf(j2.kids.find((k) => k.kind === 'leaf'));
+    j2.knot = [pip.x + 1, pip.y];
+    assert.ok(strictReport(lay2).r6.length > 0);
+    // a twig leaving the knot straight back the way the branch came
+    const lay3 = layoutFamily(fam, { rtl: true, lang: 'ar' });
+    const j3 = lay3.bunches.find((x) => x.father && personName(x.father.p, 'ar') === 'جميل');
+    const br = lay3.wood.find((p) => p.kind === 'branch' && p.from === j3.father);
+    const t3 = lay3.twigs.find((p) => p.from === j3.father);
+    t3.c = [t3.c[0], [t3.c[0][0] + (br.c[2][0] - t3.c[0][0]) * 0.5, t3.c[0][1] + (br.c[2][1] - t3.c[0][1]) * 0.5], t3.c[2], t3.c[3]];
+    assert.ok(strictReport(lay3).r7.length > 0);
+  });
+  test('the cases the readers misread: every child hangs from his own father\'s knot, under none of his brothers and sisters', () => {
+    // (آل محمود: جميل's sons ثامر, حازم, محمد, مازن read as hanging from a brother; حسين, رجاء and رزان from their brother
+    // عبدالعزيز's pip, which sat on عبداللطيف's knot; فايزة from فوزية, her brother إبراهيم's wife; the wives of
+    // عبدالعزيز and of جميل from one another. آل عالم: لجين from her brother محمد, her twig and his leaving حسن's knot
+    // back to back.) Every one of the 16 layouts, by name.
+    const named = (lay, ar) => lay.items.filter((it) => personName(it.p, 'ar') === ar);
+    for (const [lang, rtl] of [['ar', true], ['en', false]]) {
+      for (const [opt, show] of OPTION_SETS) {
+        const [alam, mahmoud] = familyTrees(G, show);
+        for (const [fam, fathers] of [[mahmoud, ['جميل', 'عبداللطيف', 'محمد علي']], [alam, ['حسن', 'أحمد', 'علي']]]) {
+          const lay = layoutFamily(fam, { rtl, lang });
+          const where = `${fam.family.ar} (${lang}, ${opt})`;
+          const r = strictReport(lay);
+          for (const F of fathers) {
+            const bs = lay.bunches.filter((b) => (b.father ? personName(b.father.p, 'ar') === F : personName(fam.top, 'ar') === F));
+            for (const b of bs) {
+              for (const k of b.kids) {
+                const t = lay.wood.concat(lay.twigs).find((p) => p.to === k && (p.kind === 'twig' || p.kind === 'limb'));
+                assert.deepEqual(r.r5.filter((m) => m.startsWith(`${t.kind} ${b.father ? b.father.text : 'fork'}→${k.text} `)), [], `${where}: ${k.text}`);
+              }
+              if (b.father) assert.deepEqual(r.r6.filter((m) => m.includes(`${b.father.text}'s`)), [], where);
+            }
+          }
+          // a wife's stalk passes under no other wife, and no one else's wood under her
+          for (const w of lay.items.filter((it) => it.cat === 'wife' && !it.side)) assert.deepEqual(r.r5.filter((m) => m.endsWith(` ${w.text}`)), [], `${where}: ${w.text}`);
+          for (const x of [...named(lay, 'فوزية'), ...named(lay, 'عبدالعزيز')]) assert.deepEqual(r.r5.filter((m) => m.endsWith(` ${x.text}`)), [], `${where}: ${x.text}`);
+          assert.deepEqual(r.r7, [], where);
+        }
+      }
+    }
+  });
+  test('a family that needs a long search stays bounded: the wood is tested a bounded number of times (layout time)', () => {
+    // (a lopsided family — one son with 8 sons of 6 sons each — and a binary tree 6 deep: crowded crowns whose bunches
+    // do not all find a spot keeping every rule; the search gives up within its budget, so the page never freezes)
+    const lopsided = ['سالم', [man(0, Array.from({ length: 8 }, (_, i) => man(i, Array.from({ length: 6 }, (_, j) => man(j))))), man(1)]];
+    const bin = (d) => (d === 0 ? man(0) : man(d, [bin(d - 1), bin(d - 1)]));
+    for (const [label, spec, cap] of [['lopsided', lopsided, 75000], ['binary 6', ['سالم', [bin(6), bin(1)]], 50000]]) {
+      for (const show of [{}, ALL]) {
+        const [fam] = familyTrees(synthGraph(spec), show);
+        const t0 = Date.now();
+        const lay = layoutFamily(fam, { rtl: true, lang: 'ar' });
+        assert.ok(lay.tests <= cap, `${label}: ${lay.tests} pieces of wood tested`);
+        assert.ok(Date.now() - t0 < 6000, `${label}: ${Date.now() - t0} ms`);
+        assert.deepEqual(overlaps(lay), [], label);
+      }
+    }
+  });
+  test('32 seeded synthetic families (1–8 children, 1–5 generations, daughters and wives), both directions: every rule, but for the KNOWN layouts', () => {
+    // The first 32 seeds whose family has a crown; each with men only (Arabic) and with every option (both directions).
+    // Every layout keeps its leaves and tags apart; the bunches' rules (checkBunches) and the wood's (r1–r8) hold but in
+    // KNOWN: the layouts where some bunch found no spot keeping every wood rule within its search (the layout then takes
+    // a spot where the wood keeps clear of the other families, else the cheapest one; see settle) — none on the real
+    // trees. An open issue, listed with the rules each breaks: crowded crowns (52–217 leaves and tags), mostly with
+    // every option on. A layout that becomes clean fails this test too: take it off the list.
+    // (with every option, Arabic too when GFT_SLOW=1 — the slowest third)
+    const SLOW = !!process.env.GFT_SLOW;
+    const KNOWN = Object.fromEntries(Object.entries({
+      '2 ar all': 'r5', '2 en all': 'r1 r2 r4 r5', '4 ar all': 'r1 r2 r4 r5', '4 en all': 'r1 r2 r4 r5',
+      '6 ar men': 'r1 r2 r4 r5 r7', '6 ar all': 'r1 r2 r5 r7 bunches', '6 en all': 'r1 r5 r7', '8 en all': 'r5',
+      '13 ar men': 'r5', '13 en all': 'r1 r2 r5 r7', '16 en all': 'r1 r5 r7', '23 ar all': 'r5',
+      '28 en all': 'r1 r4 r5 r6', '31 ar all': 'r1 r3 r5 r7', '31 en all': 'r1 r3 r4 r5 r6 r7',
+      '34 ar men': 'r1 r2 r4 r5 r6', '34 ar all': 'r1 r2 r3 r5', '34 en all': 'r1 r2 r5', '35 ar all': 'r5',
+      '38 ar all': 'r1 r5 r7', '38 en all': 'r1 r4 r5 r6 r7', '42 ar all': 'r5', '44 ar all': 'r3 r5',
+      '44 en all': 'r1 r2 r5', '45 ar men': 'r1 r2 r4 r5 r6 r7', '45 en all': 'r1 r2 r5 r7', '59 ar men': 'r1 r2 r5',
+      '59 ar all': 'r1 r2 r3 r4 r5 r6 r7', '59 en all': 'r1 r5 r7', '62 ar men': 'r1 r2 r4 r5',
+      '62 ar all': 'r1 r2 r4 r5 r7', '62 en all': 'r1 r2 r4 r5',
+    }).filter(([k]) => SLOW || !k.endsWith('ar all')));
+    const families = new Set();
+    const broken = {};
+    let laid = 0;
+    for (let seed = 1; families.size < 32; seed++) {
+      const g = seededFamily(seed);
+      for (const [opt, show, langs] of [['men', {}, [['ar', true]]], ['all', ALL, [...(SLOW ? [['ar', true]] : []), ['en', false]]]]) {
+        const [fam] = familyTrees(g, show);
+        if (!fam || !hasCrown(fam)) continue;
+        families.add(seed);
+        for (const [lang, rtl] of langs) {
+          const where = `${seed} ${lang} ${opt}`;
+          const lay = layoutFamily(fam, { rtl, lang });
+          laid++;
+          assert.deepEqual(overlaps(lay), [], `synthetic ${where}`);
+          const bad = woodBroken(lay);
+          // (the bunches' rules — bands 8 apart, a wife nearest her husband… — are waived last, in the same layouts)
+          try { checkBunches(fam, lay, rtl, `synthetic ${where}`); } catch { bad.push('bunches'); }
+          if (bad.length) broken[where] = bad.join(' ');
+          else checkWood(lay, `synthetic ${where}`);
+        }
+      }
+    }
+    assert.ok(laid >= 64, `${laid} layouts`);
+    assert.deepEqual(broken, KNOWN);
   });
 });

@@ -41,7 +41,7 @@ import { describeProposal } from '../../js/core/describe.js';
 import { lineageName, displayName, autoKunya, personName, setFamilyTitleOverrides, familyName } from '../../js/core/names.js';
 import { transliterate } from '../../js/core/translit.js';
 import { createFakeGitHub, FAKE_TOKEN } from '../fake-github-api.mjs';
-import { familyTrees, familyBridges, hasCrown } from '../../js/views/home-tree.js';
+import { familyTrees, familyBridges, hasCrown, homeHidden, treeHiddenBy } from '../../js/views/home-tree.js';
 
 const require = createRequire(import.meta.url);
 let chromium;
@@ -832,10 +832,57 @@ const OVERLAPS = () => {
   return out;
 };
 
+/**
+ * In-page check: whatever a twig passes under, a reader takes it to hang from — so no drawn piece of wood (a branch, a
+ * limb, a twig, a wife's stalk, a trunk man's shoot) passes over or under any leaf, pip or name tag but the two items it
+ * joins ([data-from] / [data-to]: its father, its child; a husband, his wife), whether of another family, a brother, a
+ * sister or a co-wife; and no knot (.ht-knot, where a father's twigs fork) sits on any of them. Every wood path is
+ * sampled along its outline (getPointAtLength), every knot round its rim, and each point is tested against the drawn
+ * shapes (isPointInFill, in each shape's own coordinates). → per tree: the offending "piece → item" pairs.
+ */
+const WOOD_CROSSINGS = () => {
+  const out = [];
+  for (const svg of document.querySelectorAll('.ht-tree .ht-svg')) {
+    const shapes = [];
+    for (const g of svg.querySelectorAll('.ht-leaf, .ht-tag')) {
+      const k = g.getAttribute('data-k');
+      const name = g.querySelector('title')?.textContent;
+      for (const shape of g.querySelectorAll('.ht-leaf-shape, .ht-tag-bg, .ht-pip')) {
+        shapes.push({ k, name: shape.classList.contains('ht-pip') ? `${name}'s pip` : name, shape, inv: shape.getScreenCTM().inverse(), r: shape.getBoundingClientRect() });
+      }
+    }
+    const bad = new Set();
+    const test = (p, ends, what) => {
+      for (const it of shapes) {
+        if (ends.includes(it.k)) continue;
+        if (p.x < it.r.left || p.x > it.r.right || p.y < it.r.top || p.y > it.r.bottom) continue;
+        const q = p.matrixTransform(it.inv);
+        if (it.shape.isPointInFill(new DOMPoint(q.x, q.y))) bad.add(`${what} → ${it.name}`);
+      }
+    };
+    for (const path of svg.querySelectorAll('.ht-wood path[data-b]')) {
+      const ends = [path.getAttribute('data-from'), path.getAttribute('data-to')];
+      const what = `${path.getAttribute('class')} of bunch ${path.getAttribute('data-b')}`;
+      const m = path.getScreenCTM();
+      const len = path.getTotalLength();
+      for (let l = 0; l <= len; l += 1.5) test(path.getPointAtLength(l).matrixTransform(m), ends, what); // (screen)
+    }
+    for (const knot of svg.querySelectorAll('.ht-knot')) {
+      const m = knot.getScreenCTM();
+      const [cx, cy, r] = ['cx', 'cy', 'r'].map((a) => Number(knot.getAttribute(a)));
+      for (let a = 0; a < 16; a++) test(new DOMPoint(cx + r * Math.cos(a * Math.PI / 8), cy + r * Math.sin(a * Math.PI / 8)).matrixTransform(m), [], `the knot of bunch ${knot.getAttribute('data-b')}`);
+    }
+    out.push([...bad]);
+  }
+  return out;
+};
+
 flow('home family trees: options, popover, keyboard, viewer, other families (ar 1280px + 360px)', async (browser) => {
   const W = 'home-trees';
   // Only families with a crown are drawn; the others (a single line of men) are named under the trees.
-  const fams = familyTrees(G, {});
+  // (the site's config.json is served as it is: the families the keeper hid are shown to nobody)
+  const hiddenHome = homeHidden(JSON.parse(fs.readFileSync(path.join(SITE, 'config.json'), 'utf8')).home);
+  const fams = familyTrees(G, {}).filter((f) => !treeHiddenBy(f, hiddenHome).length);
   const branches = fams.filter(hasCrown).map((f) => ({ person: f.head, family: f.family }));
   const named = fams.filter((f) => !hasCrown(f));
   // --- desktop ---
@@ -893,6 +940,27 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
     await page.locator('.ht-others').scrollIntoViewIfNeeded();
     await shot(page, 'home-trees-0-other-families');
   }
+  // No piece of wood passes under anyone but its own two ends, with each of the 4 option sets (men only, here).
+  const woodClear = async (label) => {
+    await page.waitForTimeout(1200); // (the wood has grown)
+    const crossings = await page.evaluate(WOOD_CROSSINGS);
+    check(crossings.length >= 2, W, `${label}: the trees are not drawn`);
+    check(crossings.every((c) => c.length === 0), W, `wood over someone it does not join (${label}): ${JSON.stringify(crossings)}`);
+  };
+  await woodClear('men only');
+  // Every piece of wood names its bunch and its ends; every band its bunch; every trunk shoot its man; the roots are roots.
+  const owned = await page.evaluate(() => [...document.querySelectorAll('.ht-tree .ht-svg')].map((svg) => ({
+    wood: svg.querySelectorAll('.ht-wood path[data-b]').length,
+    unnamed: svg.querySelectorAll('.ht-wood path:not([data-b]):not(.ht-root):not(.ht-trunk):not(.ht-barkline)').length,
+    bands: svg.querySelectorAll('.ht-band').length,
+    bandsOwned: svg.querySelectorAll('.ht-band[data-b]').length,
+    knots: svg.querySelectorAll('.ht-knot[data-b]').length,
+    roots: svg.querySelectorAll('.ht-root').length,
+  })));
+  check(owned.every((o) => o.wood > 5 && o.unnamed === 0 && o.bands === o.bandsOwned && o.bands > 0 && o.knots === o.bands && o.roots === 4), W, `wood / bands / knots / roots without their owners: ${JSON.stringify(owned)}`);
+  // (each tree says how many of its bunches found no spot keeping every wood rule: the drawn wood is checked above)
+  const waived = await page.$$eval('.ht-tree .ht-svg', (svgs) => svgs.map((x) => x.getAttribute('data-waived')));
+  check(waived.length >= 2 && waived.every((x) => /^\d+$/.test(x || '')), W, `data-waived: ${JSON.stringify(waived)}`);
   // Options: daughters on → rose leaves, remembered across a reload; off again.
   await page.locator('.ht-chip[data-cat="daughters"]').click();
   await page.waitForTimeout(150);
@@ -902,13 +970,18 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
   check(await page.locator('.ht-chip[data-cat="daughters"]').getAttribute('aria-pressed') === 'true', W, 'daughters option lost after reload');
   check(await page.locator('.ht-leaf.ht-c-daughter').count() > 0, W, 'daughter leaves lost after reload');
   check(await page.locator('.ht-chip[data-cat="mothers"], .ht-chip[data-cat="others"]').count() === 0, W, 'separate mothers / others options are back');
+  await woodClear('«البنات»');
   await page.locator('.ht-chip[data-cat="wives"]').click();
   await page.waitForTimeout(150);
   check(await page.locator('.ht-leaf.ht-c-mother').count() > 0, W, 'mothers & wives leaves missing');
   const overlaps = await page.evaluate(OVERLAPS);
   check(overlaps.every((n) => n === 0), W, `overlapping leaves/tags with every option on: ${overlaps.join(', ')}`);
+  await woodClear('both options');
+  check(await page.locator('.ht-wood path[data-side]').count() > 0, W, 'the trunk shoots do not name their man');
   await shot(page, 'home-trees-1-all-options');
-  for (const c of ['daughters', 'wives']) await page.locator(`.ht-chip[data-cat="${c}"]`).click();
+  await page.locator('.ht-chip[data-cat="daughters"]').click();
+  await woodClear('«الأمهات والزوجات»');
+  await page.locator('.ht-chip[data-cat="wives"]').click();
   check(await page.locator('.ht-leaf:not(.ht-c-man)').count() === 0, W, 'options do not switch off');
   // Popover by pointer.
   const tag = page.locator('.ht-tree').first().locator('.ht-tag').first();
