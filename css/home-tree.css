@@ -61,12 +61,12 @@
      text on it), band = the soft band behind a bunch of brothers. */
   --ht-gen1-line: #a87a12; --ht-gen1-fill: #fff3d2; --ht-gen1-band: #f0c24f;
   --ht-gen2-line: #0f7d74; --ht-gen2-fill: #daf3ef; --ht-gen2-band: #49c2b2;
-  --ht-gen3-line: #c2410c; --ht-gen3-fill: #ffe6da; --ht-gen3-band: #f48352;
+  --ht-gen3-line: #e2530f; --ht-gen3-fill: #ffe6da; --ht-gen3-band: #ff8a4c;
   --ht-gen4-line: #4c5fc4; --ht-gen4-fill: #e5e9ff; --ht-gen4-band: #8a9bf0;
   --ht-gen5-line: #5d8a12; --ht-gen5-fill: #edf6d6; --ht-gen5-band: #aed650;
   --ht-gen6-line: #b53a6e; --ht-gen6-fill: #fde2ee; --ht-gen6-band: #ea82ae;
   --ht-band-opacity: .34;
-  --ht-rim-opacity: .5;
+  --ht-rim-opacity: .7;
 }
 :root[data-theme="dark"] {
   --ht-sky-1: #0b1520;
@@ -124,7 +124,7 @@
   --ht-gen5-line: #b9df63; --ht-gen5-fill: #2d381d; --ht-gen5-band: #dcf3a6;
   --ht-gen6-line: #f290b9; --ht-gen6-fill: #3d2232; --ht-gen6-band: #ffc2db;
   --ht-band-opacity: .24;
-  --ht-rim-opacity: .55;
+  --ht-rim-opacity: .75;
 }
 
 /* ---- Section ------------------------------------------------------------- */
@@ -164,7 +164,7 @@
 }
 
 /* ---- Trees ---------------------------------------------------------------- */
-.ht-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5) var(--s4); }
+.ht-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5) var(--s4); align-items: start; }
 @media (min-width: 980px) {
   .ht-grid.ht-n2:not(.ht-stack) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ht-grid.ht-n3:not(.ht-stack) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -235,7 +235,8 @@
 .ht-gens-item { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .ht-gen-dot {
   flex: none; inline-size: 11px; block-size: 11px; border-radius: 50%;
-  background: color-mix(in srgb, var(--gen-band) 70%, var(--gen-fill)); box-shadow: inset 0 0 0 1.6px var(--gen-line);
+  /* (drawn as the tags are — a ring in the generation's colour round its light fill: a gold fill is a wife's pill) */
+  background: var(--gen-fill); box-shadow: inset 0 0 0 2.4px var(--gen-line);
 }
 .ht-viewer-bar .ht-gens { flex: 1 1 100%; justify-content: flex-start; margin: 0; order: 3; }
 .ht-stage { position: relative; direction: ltr; margin-block-start: auto; padding-block-start: var(--s2); }
@@ -358,6 +359,8 @@
 .ht-bark-b { stop-color: var(--ht-bark-light); }
 .ht-branch, .ht-knot { fill: var(--ht-bark); }
 .ht-twig { fill: var(--ht-twig); }
+.ht-twig.is-fork { stroke: var(--ht-bark-light); stroke-width: 1; paint-order: stroke; stroke-linejoin: round; }
+.ht-twin-stem { fill: none; stroke: var(--ht-twig); stroke-width: 1.3; stroke-linecap: round; }
 .ht-barkline { fill: none; stroke: var(--ht-bark-dark); stroke-width: 1.5; stroke-linecap: round; opacity: .4; }
 
 .ht-s1.ht-c-man { stop-color: var(--ht-man-1); }
@@ -411,6 +414,11 @@ pattern[id$="-hatch"] .ht-pat { fill: var(--ht-other-hatch); }
 .ht-pip { fill: var(--gen-line); stroke: var(--ht-tag-bg); stroke-width: .9; pointer-events: none; }
 .ht-tag-shadow { fill: var(--ht-tag-shadow); }
 .ht-tag-text { fill: var(--ht-tag-ink); pointer-events: none; }
+/* A man and his wives as one unit: each wife a pill (or, with one wife, the other half of his capsule) in the wives'
+   gold, bordered in their generation's colour like him, a small ring where she is joined to him */
+.ht-pill .ht-tag-bg { fill: var(--ht-mother-1); }
+.ht-pill .ht-tag-text { fill: var(--ht-mother-ink); }
+.ht-joint { fill: var(--ht-tag-bg); stroke: var(--gen-line); stroke-width: 1.5; pointer-events: none; }
 
 .ht-trunk-name text {
   fill: var(--ht-trunk-ink);
@@ -427,6 +435,8 @@ pattern[id$="-hatch"] .ht-pat { fill: var(--ht-other-hatch); }
 .ht-item.is-draft .ht-leaf-shape { stroke: var(--pending); stroke-width: 1.8; stroke-dasharray: 3.2 2.2; }
 .ht-item.is-sent .ht-leaf-shape { stroke: var(--sent); stroke-width: 1.8; stroke-dasharray: 3.2 2.2; }
 .ht-item.is-draft .ht-tag-bg, .ht-item.is-sent .ht-tag-bg { stroke-dasharray: 3.2 2.2; }
+.ht-pill.is-draft .ht-tag-bg { stroke: var(--pending); }
+.ht-pill.is-sent .ht-tag-bg { stroke: var(--sent); }
 /* «is-me»: a bright ring with a glow around the tag or leaf — never one of the generation colours */
 .ht-me-ring { fill: none; stroke: var(--ht-me-ring); stroke-width: 2.6; filter: drop-shadow(0 0 1.2px var(--ht-me-glow)) drop-shadow(0 0 3px var(--ht-me-glow)); pointer-events: none; }
 
@@ -440,7 +450,7 @@ pattern[id$="-hatch"] .ht-pat { fill: var(--ht-other-hatch); }
 .ht-trunk-name:focus-visible text { fill: var(--ht-me); }
 @media (hover: hover) {
   .ht-leaf:hover .ht-leaf-shape { filter: brightness(1.1) saturate(1.1); }
-  .ht-tag:hover .ht-tag-bg { stroke-width: calc(var(--gen-sw) + .9); }
+  .ht-tag:hover .ht-tag-bg, .ht-pill:hover .ht-tag-bg { stroke-width: calc(var(--gen-sw) + .9); }
 }
 @media (max-width: 700px) { .ht-stage .ht-svg { cursor: zoom-in; } }
 

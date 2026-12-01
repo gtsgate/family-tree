@@ -807,7 +807,10 @@ flow('e-mail relay: failed send shows the other ways; "Send to {owner}" → sent
 const OVERLAPS = () => {
   const out = [];
   for (const svg of document.querySelectorAll('.ht-tree .ht-svg')) {
-    const boxes = [...svg.querySelectorAll('.ht-leaf, .ht-tag')].map((g) => {
+    const items = [...svg.querySelectorAll('.ht-leaf, .ht-tag, .ht-pill')];
+    // (a man and the wives fused to him are one unit: their shapes share an edge, or one stem, by design)
+    const unit = items.map((g) => g.getAttribute('data-unit'));
+    const boxes = items.map((g) => {
       const shape = g.querySelector('.ht-leaf-shape, .ht-tag-bg');
       const b = shape.getBBox();
       const leaf = g.classList.contains('ht-leaf');
@@ -826,7 +829,7 @@ const OVERLAPS = () => {
       return Math.max(...a) <= Math.min(...c) + 0.01 || Math.max(...c) <= Math.min(...a) + 0.01;
     });
     let n = 0;
-    for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) if (!apart(boxes[i], boxes[j])) n++;
+    for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) if (!(unit[i] && unit[i] === unit[j]) && !apart(boxes[i], boxes[j])) n++;
     out.push(n);
   }
   return out;
@@ -844,17 +847,19 @@ const WOOD_CROSSINGS = () => {
   const out = [];
   for (const svg of document.querySelectorAll('.ht-tree .ht-svg')) {
     const shapes = [];
-    for (const g of svg.querySelectorAll('.ht-leaf, .ht-tag')) {
+    for (const g of svg.querySelectorAll('.ht-leaf, .ht-tag, .ht-pill')) {
       const k = g.getAttribute('data-k');
+      const unit = g.getAttribute('data-unit');
       const name = g.querySelector('title')?.textContent;
       for (const shape of g.querySelectorAll('.ht-leaf-shape, .ht-tag-bg, .ht-pip')) {
-        shapes.push({ k, name: shape.classList.contains('ht-pip') ? `${name}'s pip` : name, shape, inv: shape.getScreenCTM().inverse(), r: shape.getBoundingClientRect() });
+        shapes.push({ k, unit, name: shape.classList.contains('ht-pip') ? `${name}'s pip` : name, shape, inv: shape.getScreenCTM().inverse(), r: shape.getBoundingClientRect() });
       }
     }
     const bad = new Set();
     const test = (p, ends, what) => {
       for (const it of shapes) {
-        if (ends.includes(it.k)) continue;
+        // (a piece into a man ends under the unit he and his wives make: their pills, or the leaf sharing his stem)
+        if (ends.includes(it.k) || (it.unit && it.unit !== it.k && ends[1] === it.unit)) continue;
         if (p.x < it.r.left || p.x > it.r.right || p.y < it.r.top || p.y > it.r.bottom) continue;
         const q = p.matrixTransform(it.inv);
         if (it.shape.isPointInFill(new DOMPoint(q.x, q.y))) bad.add(`${what} → ${it.name}`);
@@ -981,8 +986,47 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
   await shot(page, 'home-trees-1-all-options');
   await page.locator('.ht-chip[data-cat="daughters"]').click();
   await woodClear('«الأمهات والزوجات»');
+  // A man and his wives are one unit: عصام and زلفى (آل عالم) one capsule — his half and hers touching, each its own
+  // target («زوجة …»); a man with two wives (جميل, آل محمود) a bigger tag with two wife pills stuck to it, and each wife's
+  // children's wood starting at her (a branch named after her pill).
+  const couples = await page.evaluate(() => {
+    const trees = [...document.querySelectorAll('.ht-tree .ht-svg')];
+    const unitOf = (svg, name) => {
+      const man = [...svg.querySelectorAll('.ht-tag')].find((g) => g.querySelector('.ht-tag-text').textContent === name);
+      if (!man) return null;
+      const k = man.getAttribute('data-k');
+      const wives = [...svg.querySelectorAll(`.ht-pill[data-unit="${k}"]`)];
+      const box = (g) => g.querySelector('.ht-tag-bg').getBoundingClientRect();
+      const m = box(man);
+      return {
+        k, h: m.height, wives: wives.map((w) => {
+          const b = box(w);
+          const gap = Math.max(b.left - m.right, m.left - b.right, b.top - m.bottom, m.top - b.bottom);
+          // (read after him: to his left in Arabic, or below him when the capsule stands upright)
+          const after = (b.left + b.right) / 2 < (m.left + m.right) / 2 - 1 || b.top >= m.bottom - 1.5;
+          return { name: w.querySelector('.ht-tag-text').textContent, k: w.getAttribute('data-k'), gap, after, label: w.getAttribute('aria-label'), tab: w.getAttribute('tabindex'), branches: svg.querySelectorAll(`.ht-wood path.ht-branch[data-from="${w.getAttribute('data-k')}"]`).length };
+        }),
+        tags: [...svg.querySelectorAll('.ht-tag.ht-gen-1')].map((g) => g.querySelector('.ht-tag-bg').getBoundingClientRect().height),
+      };
+    };
+    return { essam: trees[0] ? unitOf(trees[0], 'عصام') : null, jamil: trees[1] ? unitOf(trees[1], 'جميل') : null };
+  });
+  const z = couples.essam?.wives?.[0];
+  // (زلفى: his former wife — «طليقة عصام» — and read after him, never before)
+  check(couples.essam && couples.essam.wives.length === 1 && z.name === 'زلفى' && Math.abs(z.gap) < 1.5 && /طليقة عصام/.test(z.label || '') && z.tab === '0' && z.branches >= 1 && z.after, W, `the couple capsule عصام / زلفى: ${JSON.stringify(couples.essam)}`);
+  const jw = couples.jamil?.wives || [];
+  check(couples.jamil && jw.length === 2 && !jw[0].after && jw[1].after && jw.every((w) => Math.abs(w.gap) < 1.5 && w.branches >= 1 && /زوجة/.test(w.label || ''))
+    && couples.jamil.h > Math.min(...couples.jamil.tags.filter((x) => Math.abs(x - couples.jamil.h) > 0.5)), W, `the two-wife unit of جميل: ${JSON.stringify(couples.jamil)}`);
+  await shot(page, 'home-trees-1b-couples');
   await page.locator('.ht-chip[data-cat="wives"]').click();
   check(await page.locator('.ht-leaf:not(.ht-c-man)').count() === 0, W, 'options do not switch off');
+  // The same drawn-wood check in English (the trees are laid out again, with other names), both options on.
+  await page.evaluate(() => { localStorage.setItem('gft.lang', 'en'); localStorage.setItem('gft.hometree.wives', '1'); localStorage.setItem('gft.hometree.daughters', '1'); });
+  await load(page, '#/');
+  await woodClear('English, both options');
+  await page.evaluate(() => { localStorage.setItem('gft.lang', 'ar'); localStorage.setItem('gft.hometree.wives', '0'); localStorage.setItem('gft.hometree.daughters', '0'); });
+  await load(page, '#/');
+  check(await page.locator('.ht-leaf:not(.ht-c-man)').count() === 0 && (await page.locator('.ht-name').first().innerText()).includes('شجرة'), W, 'back to Arabic, men only');
   // Popover by pointer.
   const tag = page.locator('.ht-tree').first().locator('.ht-tag').first();
   await tag.click();

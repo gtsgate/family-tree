@@ -49,21 +49,32 @@
 // settle, with their wives, at the free spot nearest to the fork inside their own sector. Then, generation by
 // generation, all the children one father has on the tree are placed as ONE bunch: side by side in birth order on one
 // arc around the crown centre (two staggered rows for a large family, when clearly more compact), as close together as
-// their sizes allow, centred as near the father's direction as his sector allows, further out than him. Each man and
-// his wives are one unit: she sits close beside him and every other man keeps clearly further from her than he is (by
-// the gap between their shapes; a man of his generation by their centres too). Each bunch settles at the cheapest free
+// their sizes allow, centred as near the father's direction as his sector allows, further out than him. With
+// «الأمهات والزوجات», each man and his wives are ONE fused unit (see unite), always read in order: one wife — a capsule in
+// two halves, his ALWAYS on the side read first, hers in the wives' gold after it (upright, his half on top, low on the
+// side of the crown where hers would face the trunk); several — his tag bigger, each wife a pill stuck to its edge by the
+// order of the marriages (the first on the side read first, the second on the other, then above and below; upright low
+// on a side: the first above him, the second below); a married man without children — his leaf and hers a short Y.
+// His children are grouped by their mother: one bunch per union, its branch starting in her pill and never passing
+// under him or a co-wife (the children of no drawn mother: from his tag). Each bunch settles at the cheapest free
 // spot (oriented-box collision tests on spatial grids): the cost is how far it moved out and sideways, plus each son
 // who would sit nearer an uncle than his father, plus how much it widens or heightens the tree (phones fit a tree to
 // their width: in a tree of up to 110 leaves and tags widening costs far more than growing taller) or hangs it under
 // the hill; a soft band behind it is reserved too, with 8 units of clear sky between the bands of two fathers — so
 // leaves and tags never overlap each other or the trunk, no one else sits inside or between a set of brothers, and
 // cousins never read as brothers. Every layout starts afresh (a second one, once the fonts arrive, is the same).
-// Wood: ONE tapered branch from each father to a knot at the near side of his bunch (a round joint as wide as the
+// The search visits the candidate spots best first: by their least possible cost, each packed only once a cheap estimate
+// of how much it grows the tree says it can still win, its wood tested only when no other can beat it. A layout is
+// kept while nothing it depends on changes (layoutCached), and phones lay out the trees they do not show yet later.
+// Wood: ONE tapered branch from each father (or mother) to a knot at the near side of his bunch (a round joint as wide as the
 // branch), then a limb (a son with a family of his own) or a twig (a leaf) to each child, fanning out from the knot —
 // each within 70° of the way the branch arrives there (two twigs leaving a knot back to back would read as one line
 // through it) — to a point just inside its child and then into him; the sons of the top man grow from the fork up the
-// middle and then straight out, each in his own direction; a wife's short stalk comes from her husband (a son with a
-// family of his own has his wives on his side away from the knot); thickness follows the subtree's weight.
+// middle and then straight out, each in his own direction — a twig keeping clear of his brothers' limbs where it can (a
+// leaf low beside the trunk or beside the crotch: from the trunk's side at its own height, or its top corner, never up
+// through the crotch); thickness follows the subtree's weight. A piece into a man ends under the unit he and his wives make;
+// the way out of each mother's pill is kept free; no bunch hangs under the hill (a tree wide for its height is laid out
+// again on a taller trunk, whose crown has room down the sides: the one a phone shows bigger is kept).
 //   Whatever a twig passes under, a reader takes it to hang from («هيام» must never seem to hang from «ابراهيم», nor
 // «ثامر» from his brother «حازم»): the very curves that will be drawn are tested while a bunch looks for its spot (as
 // chains of thin oriented boxes, their width and a margin; each twig, limb and stalk tries a few ways in, and the knot
@@ -77,7 +88,7 @@
 // of the top man each in their own sector, at the radius where they fit in it. The sectors of a man's sons are drawn
 // again where his bunch grew, fanning out from the brothers only as much as their families need. The search is
 // bounded (a number of tested pieces and of candidate spots per bunch, fewer once the whole tree has used its share; a
-// tree of more than 110 leaves and tags searches more coarsely and briefly, a very big one very briefly): a bunch that finds no such spot (never on the real trees) takes one where its twigs may pass by its own
+// tree of more than 110 leaves and tags searches more coarsely and briefly, a very big one very briefly): a bunch that finds no such spot (a few on the real trees with the options) takes one where its twigs may pass by its own
 // brothers' and sisters' leaves but every other rule holds, else one outside its room, else the cheapest spot that keeps
 // the other rules; a small tree in that case is laid out again with two other ways of drawing the sectors. The layout
 // returns each piece's centre line (c: the Bézier's control points, w0 → w1: its width), its kind, its bunch and its
@@ -116,6 +127,9 @@ register({
     'ht.fit': 'Fit to screen',
     'ht.viewerHint': 'Drag to move · pinch or use the buttons to zoom · tap a name for details',
     'ht.role.wife': 'Wife of {name}',
+    'ht.role.wifeOf': 'wife of {name}',
+    'ht.role.exWife': 'Former wife of {name}',
+    'ht.role.exWifeOf': 'former wife of {name}',
     'ht.role.husband': 'Husband of {name}',
     'ht.role.founder': 'Founding grandfather',
     'ht.bridge': '{a} and {b} meet through the marriage of {husband} and {wife}.',
@@ -154,6 +168,9 @@ register({
     'ht.fit': 'ملاءمة الشاشة',
     'ht.viewerHint': 'السحب للتحريك · القرص بإصبعين أو الأزرار للتكبير · النقر على اسم لعرض التفاصيل',
     'ht.role.wife': 'زوجة {name}',
+    'ht.role.wifeOf': 'زوجة {name}',
+    'ht.role.exWife': 'طليقة {name}',
+    'ht.role.exWifeOf': 'طليقة {name}',
     'ht.role.husband': 'زوج {name}',
     'ht.role.founder': 'الجدّ المؤسّس',
     'ht.bridge': 'يلتقي {a} و{b} بزواج {husband} و{wife}.',
@@ -307,16 +324,18 @@ function buildFamily(graph, fam, show, maleLine) {
     const kids = [];
     const wives = [];
     const used = new Set();
-    const childItems = (c) => {
+    // (mother: the drawn wife the child was born to — with «الأمهات والزوجات» on; else null)
+    const childItems = (c, mother = null) => {
       if (!c || used.has(c.id) || c.id === skip) return;
       used.add(c.id);
       if (c.gender === 'm') {
         const sub = familyOf(c);
         const it = sub.kids.length ? { kind: 'tag', p: c, cat: 'man', rel: J, children: sub.kids } : { kind: 'leaf', p: c, cat: 'man', rel: J };
         if (sub.wives.length) it.wives = sub.wives;
+        it.mother = mother;
         kids.push(it);
       } else if (c.gender === 'f' && show.daughters) {
-        kids.push({ kind: 'leaf', p: c, cat: 'daughter', rel: J });
+        kids.push({ kind: 'leaf', p: c, cat: 'daughter', rel: J, mother });
       } // a child with no gender recorded yet (a nameless placeholder) is not drawn
     };
     const isMan = J.gender !== 'f';
@@ -324,11 +343,15 @@ function buildFamily(graph, fam, show, maleLine) {
       const partner = (u.partners || []).map((id) => graph.person(id)).find((q) => q && q.id !== J.id) || null;
       // Mothers and wives are one option and one colour; a divorced wife with no children from that marriage is
       // left out (she is no longer part of this family's tree).
+      let wife = null;
       if (isMan && partner && partner.gender !== 'm' && show.wives && !leftTheFamily(graph, u)) {
-        wives.push({ kind: 'leaf', p: partner, cat: 'wife', rel: J });
+        // (a divorced mother stays on the tree — her children's branch grows from her — named as his former wife)
+        wife = { kind: 'leaf', p: partner, cat: 'wife', rel: J, divorced: u.status === 'divorced' };
+        wives.push(wife);
       }
-      for (const c of graph.childrenOfUnion(u.id) || []) childItems(c);
+      for (const c of graph.childrenOfUnion(u.id) || []) childItems(c, wife);
     }
+    // (children whose mother is not recorded, or not drawn)
     for (const c of graph.children(J.id) || []) childItems(c);
     return { kids, wives };
   };
@@ -356,6 +379,41 @@ function buildFamily(graph, fam, show, maleLine) {
   const top = familyOf(fam.top);
   if (top.wives.length) fam.side.push({ person: fam.top, index: chain.length - 1, items: top.wives });
   fam.items = top.kids;
+  fuseCouples(fam.items);
+}
+
+/**
+ * In the crown, a man and his wives are ONE unit: a man with children of his own (a name tag) carries each wife as a
+ * pill fused to his tag (kind 'pill'); a married man with none (a leaf) shares his stem with his wife's leaf (a twin
+ * leaf). Every wife is marked `fused` (her husband). His children are grouped by their mother, in the order of the
+ * places of the mothers' pills round him (the first wife on the side read first, the children of no drawn mother at
+ * his own tag, the second wife on the other side, any further one above or below him): each group is one bunch.
+ */
+export const wifeSlot = (i) => (i === 0 ? 0 : i === 1 ? 2 : 1); // (0: the side read first, 2: the other side, 1: his middle)
+function fuseCouples(items) {
+  for (const it of items) {
+    for (const w of it.wives || []) {
+      w.fused = it;
+      if (it.kind === 'tag') w.kind = 'pill';
+      else w.twin = true;
+    }
+    if (it.children) {
+      const pos = (c) => { const i = (it.wives || []).indexOf(c.mother); return i < 0 ? 1 : wifeSlot(i); };
+      it.children = it.children.map((c, i) => ({ c, i, k: pos(c) })).sort((a, b) => a.k - b.k || a.i - b.i).map((x) => x.c);
+      fuseCouples(it.children);
+    }
+  }
+}
+
+/** A man's children grouped by their mother (see fuseCouples): [{mother: wife item | null, kids}], in order. */
+export function motherGroups(it) {
+  const out = [];
+  for (const c of it.lorder || it.children || []) {
+    const m = c.mother && (it.wives || []).includes(c.mother) ? c.mother : null;
+    const last = out[out.length - 1];
+    if (last && last.mother === m) last.kids.push(c); else out.push({ mother: m, kids: [c] });
+  }
+  return out;
 }
 
 /**
@@ -627,6 +685,12 @@ const TAG_FS = 12.5;
 const TRUNK_FS = 16;
 const TRUNK_FS2 = 12.5;
 const GAP = 5;
+const TWIN = 24 * DEG; // (a married man's leaf and his wife's, a short Y from one fork: each this far off their middle)
+const TWIN_STEM = 11; // (… each on its own short stem from the fork: their names stay clear of each other)
+// The viewBox: the drawing's own bounds (leaves, tags, bands, wood, the trunk's roots) and PAD around them (a focus or
+// «is-me» ring), the ground GROUND units below the foot of the trunk.
+const PAD = 8;
+const GROUND = 22;
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const r1 = (n) => Math.round(n * 10) / 10;
@@ -651,34 +715,47 @@ function textWidth(text, size, weight = 700) {
   return String(text).length * size * 0.58;
 }
 
-/** Oriented box (centre, size, angle) with its corners/axes/bbox for SAT tests. */
-function obb(cx, cy, w, hh, ang = 0) {
-  const c = Math.cos(ang);
-  const s = Math.sin(ang);
-  const hx = w / 2;
-  const hy = hh / 2;
-  const ex = Math.abs(hx * c) + Math.abs(hy * s);
-  const ey = Math.abs(hx * s) + Math.abs(hy * c);
-  const pts = [[cx - hx * c + hy * s, cy - hx * s - hy * c], [cx + hx * c + hy * s, cy + hx * s - hy * c], [cx + hx * c - hy * s, cy + hx * s + hy * c], [cx - hx * c - hy * s, cy - hx * s + hy * c]];
-  return { pts, axes: [[c, s], [-s, c]], minX: cx - ex, maxX: cx + ex, minY: cy - ey, maxY: cy + ey, cx, cy, hx, hy };
+/** Oriented box (centre, size, angle) with its bbox for SAT tests (its corners and axes on demand). */
+class Box {
+  constructor(cx, cy, w, hh, ang) {
+    const c = Math.cos(ang);
+    const s = Math.sin(ang);
+    const hx = w / 2;
+    const hy = hh / 2;
+    const ex = Math.abs(hx * c) + Math.abs(hy * s);
+    const ey = Math.abs(hx * s) + Math.abs(hy * c);
+    this.cx = cx; this.cy = cy; this.hx = hx; this.hy = hy; this.c = c; this.s = s;
+    this.minX = cx - ex; this.maxX = cx + ex; this.minY = cy - ey; this.maxY = cy + ey;
+    this.p = null;
+  }
+  get pts() {
+    const { cx, cy, hx, hy, c, s } = this;
+    return (this.p ||= [[cx - hx * c + hy * s, cy - hx * s - hy * c], [cx + hx * c + hy * s, cy + hx * s - hy * c], [cx + hx * c - hy * s, cy + hx * s + hy * c], [cx - hx * c - hy * s, cy - hx * s + hy * c]]);
+  }
+  get axes() { return [[this.c, this.s], [-this.s, this.c]]; }
 }
+const obb = (cx, cy, w, hh, ang = 0) => new Box(cx, cy, w, hh, ang);
 /** The distance from a point to an oriented box (0 inside). */
 function pointGap(p, b) {
   const dx = p[0] - b.cx;
   const dy = p[1] - b.cy;
-  const u = Math.abs(dx * b.axes[0][0] + dy * b.axes[0][1]) - b.hx;
-  const v = Math.abs(dx * b.axes[1][0] + dy * b.axes[1][1]) - b.hy;
+  const u = Math.abs(dx * b.c + dy * b.s) - b.hx;
+  const v = Math.abs(-dx * b.s + dy * b.c) - b.hy;
   return Math.hypot(Math.max(0, u), Math.max(0, v));
 }
+/** Do two oriented boxes overlap (touching does not count)? Separating axes: the four edge normals. */
 function collide(a, b) {
   if (a.maxX <= b.minX || b.maxX <= a.minX || a.maxY <= b.minY || b.maxY <= a.minY) return false;
-  for (let k = 0; k < 4; k++) {
-    const ax = k < 2 ? a.axes[k] : b.axes[k - 2];
-    let amin = Infinity; let amax = -Infinity; let bmin = Infinity; let bmax = -Infinity;
-    for (const p of a.pts) { const d = p[0] * ax[0] + p[1] * ax[1]; if (d < amin) amin = d; if (d > amax) amax = d; }
-    for (const p of b.pts) { const d = p[0] * ax[0] + p[1] * ax[1]; if (d < bmin) bmin = d; if (d > bmax) bmax = d; }
-    if (amax <= bmin || bmax <= amin) return false;
-  }
+  const tx = b.cx - a.cx;
+  const ty = b.cy - a.cy;
+  // (a's axes: (c, s), (−s, c); b's likewise)
+  const ac = a.c; const as = a.s; const bc = b.c; const bs = b.s;
+  const cc = Math.abs(ac * bc + as * bs); // |a.u · b.u| = |a.v · b.v|
+  const cs = Math.abs(ac * bs - as * bc); // |a.u · b.v| = |a.v · b.u|
+  if (Math.abs(tx * ac + ty * as) >= a.hx + b.hx * cc + b.hy * cs) return false;
+  if (Math.abs(-tx * as + ty * ac) >= a.hy + b.hx * cs + b.hy * cc) return false;
+  if (Math.abs(tx * bc + ty * bs) >= b.hx + a.hx * cc + a.hy * cs) return false;
+  if (Math.abs(-tx * bs + ty * bc) >= b.hy + a.hx * cs + a.hy * cc) return false;
   return true;
 }
 class Grid {
@@ -707,6 +784,37 @@ class Grid {
   }
 }
 
+/** A binary min-heap of values by numeric keys (ties: first in, first out). */
+class Heap {
+  constructor() { this.k = []; this.v = []; this.s = []; this.n = 0; }
+  get size() { return this.k.length; }
+  peekKey() { return this.k[0]; }
+  clear() { this.k.length = 0; this.v.length = 0; this.s.length = 0; }
+  less(i, j) { return this.k[i] < this.k[j] || (this.k[i] === this.k[j] && this.s[i] < this.s[j]); }
+  swap(i, j) { for (const a of [this.k, this.v, this.s]) { const t = a[i]; a[i] = a[j]; a[j] = t; } }
+  push(key, val) {
+    let i = this.k.length;
+    this.k.push(key); this.v.push(val); this.s.push(this.n++);
+    while (i > 0) { const p = (i - 1) >> 1; if (!this.less(i, p)) break; this.swap(i, p); i = p; }
+  }
+  pop() {
+    const top = this.v[0];
+    const last = this.k.length - 1;
+    this.swap(0, last);
+    this.k.pop(); this.v.pop(); this.s.pop();
+    for (let i = 0; ;) {
+      const a = 2 * i + 1;
+      const b = a + 1;
+      let m = i;
+      if (a < this.k.length && this.less(a, m)) m = a;
+      if (b < this.k.length && this.less(b, m)) m = b;
+      if (m === i) break;
+      this.swap(i, m); i = m;
+    }
+    return top;
+  }
+}
+
 /** Points (objects with x, y) on a spatial hash, to find the ones near a spot quickly. */
 class PointGrid {
   constructor(size = 64) { this.size = size; this.cells = new Map(); }
@@ -722,6 +830,20 @@ class PointGrid {
     }
     return false;
   }
+}
+/** The distance from a point to a polyline. */
+function lineGap(p, pts) {
+  if (pts.length === 1) return Math.hypot(p[0] - pts[0][0], p[1] - pts[0][1]);
+  let best = Infinity;
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1];
+    const b = pts[i];
+    const dx = b[0] - a[0];
+    const dy = b[1] - a[1];
+    const t = clamp(((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+    best = Math.min(best, Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy));
+  }
+  return best;
 }
 /** A lower bound of the distance between two boxes: how far apart their bounding boxes are. */
 const boxSep = (a, b) => Math.max(0, a.minX - b.maxX, b.minX - a.maxX, a.minY - b.maxY, b.minY - a.maxY);
@@ -775,13 +897,23 @@ export function layoutFamily(fam, opts) {
   // only if some bunch found no spot where its wood keeps every rule — the first layout with no such bunch wins (the
   // fewest, else). A big tree (more than RETRY_MAX leaves and tags), or one whose search was long, keeps the first.
   let best = null;
+  let spent = 0; // (the pieces of wood tested by all the layouts so far: a long search is not repeated)
   for (let v = 0; v < 3; v++) {
     const lay = layoutOnce(fam, opts, v);
+    spent += lay.tests;
     if (!best || lay.waived < best.lay.waived) {
       // (the items carry their places: those of the best layout are kept, to be put back if a later one is worse)
       best = { lay, v, places: lay.items.map((it) => ({ ...it })) };
     }
-    if (!best.lay.waived || lay.items.length > RETRY_MAX || lay.tests > RETRY_WORK) break;
+    if (!best.lay.waived || lay.items.length > RETRY_MAX || spent > RETRY_WORK) break;
+  }
+  // A phone fits a tree to its width or to the height of its card (PHONE: 394 × 666 px): a tree that is wide for its
+  // height is laid out once more on a taller trunk — its crown then has room to grow down the sides (never under the
+  // hill), so it needs less width — and the one shown bigger on a phone is kept (a tree of up to 110 leaves and tags).
+  const slack = (lay) => lay.bbox.w * PHONE[1] / PHONE[0] - lay.bbox.h;
+  if (best.lay.hillBlocks && slack(best.lay) > 40 && spent <= RETRY_WORK * 1.5 && best.lay.items.length <= 110) {
+    const lay = layoutOnce(fam, opts, best.v, Math.min(80, Math.round(slack(best.lay) * 0.6)));
+    if (lay.waived <= best.lay.waived && phoneScale(lay.bbox) > phoneScale(best.lay.bbox) * 1.005) best = { lay, v: best.v, places: lay.items.map((it) => ({ ...it })) };
   }
   for (const [i, it] of best.lay.items.entries()) {
     for (const k of Object.keys(it)) if (!(k in best.places[i])) delete it[k];
@@ -789,9 +921,12 @@ export function layoutFamily(fam, opts) {
   }
   return best.lay;
 }
+const PHONE = [394, 666];
+/** The scale a phone shows a tree of these bounds at (a 412-px screen: its card is 394 × 666 px at most). */
+const phoneScale = (b) => Math.min(PHONE[0] / b.w, PHONE[1] / b.h);
 const RETRY_MAX = 40;
 const RETRY_WORK = 60000; // (a layout that has tested this many pieces of wood is not tried again: a retry would be slow)
-function layoutOnce(fam, { rtl, lang: l }, variant) {
+function layoutOnce(fam, { rtl, lang: l }, variant, extra = 0) {
   const all = [];
   const sizeOne = (it) => {
     it.text = leafName(it.p, l);
@@ -800,27 +935,152 @@ function layoutOnce(fam, { rtl, lang: l }, variant) {
       it.fs = fs;
       it.w = textWidth(it.text, fs) + 22;
       it.h = h;
+      it.corners = null;
     } else {
       it.L = clamp(textWidth(it.text, LEAF_FS) + 26, 40, 104);
       it.H = clamp(9 + it.L * 0.17, 17, 25);
     }
   };
+  /**
+   * A man and his wives as one unit (see fuseCouples). A name tag with one wife: one capsule in two halves sharing a
+   * straight edge — his ALWAYS on the side read first (the right in Arabic), hers (in the wives' gold, a little smaller
+   * type) after it: a wife's name read before her husband's would read as her own name and her father's («خديجة أحمد»).
+   * Low on the side of the crown where her half would face the trunk (and she has children, whose branch must grow
+   * outwards), the capsule stands upright instead: his half on top, hers below — read first in either language.
+   * With several wives: his tag taller and rounder (flat sides), each wife a smaller pill stuck to its edge, by the order
+   * of the marriages alone (the same whatever the options): the first on the side read first, the second on the other
+   * side, the third above him, the fourth below, the next ones beside those (side by side, the earlier marriage on the
+   * side read first). A leaf with a wife: a short Y — the two leaves on two short stems from one fork (see uniteLeaves).
+   * → on the man: arrs, his unit's arrangements [side by side, upright (one wife only)] — each {uw × uh: its box,
+   * centred at ucx, ucy from his own centre; mw: his half's width; corners: his tag's; wives: [{dx, dy, w, corners, joint}]}.
+   */
+  const first = rtl ? 1 : -1; // (the side read first: the right in Arabic)
+  const unite = (it) => {
+    const ws = it.wives || [];
+    it.arrs = null;
+    it.arr = null;
+    if (!ws.length || it.kind !== 'tag') {
+      if (ws.length) uniteLeaves(it, ws);
+      return;
+    }
+    const n = ws.length;
+    if (n === 1) {
+      // (the halves of a capsule: a little less padding on the edge they share)
+      it.w -= 5;
+      ws[0].fs = it.fs - 1.5;
+      ws[0].w = textWidth(ws[0].text, ws[0].fs) + 14;
+      ws[0].h = it.h;
+    } else {
+      it.fs += 1;
+      it.h += 8;
+      it.w = textWidth(it.text, it.fs) + 30;
+      for (const w of ws) {
+        w.fs = Math.max(10, it.fs - 3);
+        w.h = Math.round(tagSize(it.depth).h * 0.8);
+        w.w = textWidth(w.text, w.fs) + 16;
+      }
+    }
+    const side = (s0) => (s0 > 0 ? 'R' : 'L');
+    // (the pills above / below him lie side by side along his edge, 2 units apart: his tag at least as wide as each row)
+    const ROW_GAP = 2;
+    const rowW = (slots, sl) => ws.reduce((t, w, i) => t + (slots[i] === sl ? w.w + ROW_GAP : 0), 0) - ROW_GAP;
+    const H = it.h;
+    const rr = n === 1 ? H / 2 : Math.min(11, H / 2);
+    /** Its box (from his centre). */
+    const box = (a) => {
+      let x0 = -a.mw / 2; let x1 = a.mw / 2; let y0 = -H / 2; let y1 = H / 2;
+      a.wives.forEach((p, i) => { const w = ws[i]; x0 = Math.min(x0, p.dx - p.w / 2); x1 = Math.max(x1, p.dx + p.w / 2); y0 = Math.min(y0, p.dy - w.h / 2); y1 = Math.max(y1, p.dy + w.h / 2); });
+      return { ...a, uw: x1 - x0, uh: y1 - y0, ucx: (x0 + x1) / 2, ucy: (y0 + y1) / 2 };
+    };
+    /** One arrangement: slots[i] = the place of wife i — 'R' / 'L' (his side), 'T' / 'B' (above / below him). */
+    const arrange = (slots, upright = false) => {
+      const W = n > 1 ? Math.max(it.w, rowW(slots, 'T'), rowW(slots, 'B')) : it.w;
+      const cursor = { T: first * rowW(slots, 'T') / 2, B: first * rowW(slots, 'B') / 2 };
+      const wives = ws.map((w, i) => {
+        const sl = slots[i];
+        const r = w.h / 2;
+        if (sl === 'R' || sl === 'L') {
+          const sd = sl === 'R' ? 1 : -1;
+          return { dx: sd * (W + w.w) / 2, dy: 0, w: w.w, corners: sd > 0 ? [0, r, r, 0] : [r, 0, 0, r], joint: [sd * W / 2, 0], slot: sl };
+        }
+        const up = sl === 'T' ? -1 : 1;
+        // (from the side read first: the earlier marriage first)
+        const off = cursor[sl] - first * w.w / 2;
+        cursor[sl] -= first * (w.w + ROW_GAP);
+        return { dx: off, dy: up * (H + w.h) / 2, w: w.w, corners: up < 0 ? [r, r, 0, 0] : [0, 0, r, r], joint: [off, up * H / 2], slot: sl };
+      });
+      const corners = n === 1 ? (slots[0] === 'R' ? [rr, 0, 0, rr] : [0, rr, rr, 0]) : [rr, rr, rr, rr];
+      return box({ mw: W, corners, wives, upright });
+    };
+    // As read: the first wife on the side read first, the second on the other side, then above and below him.
+    const read = n === 1 ? [side(-first)] : ws.map((w, i) => (i === 0 ? side(first) : i === 1 ? side(-first) : i % 2 === 0 ? 'T' : 'B'));
+    it.arrs = { read: arrange(read) };
+    if (n === 1) {
+      // upright: his half on top, hers below, one width
+      const W = Math.max(it.w + 5, ws[0].w + 6);
+      const r = H / 2;
+      const up = box({ mw: W, corners: [r, r, 0, 0], wives: [{ dx: 0, dy: H, w: W, corners: [0, 0, r, r], joint: [0, H / 2], slot: 'B' }], upright: true });
+      it.arrs.R = up; it.arrs.L = up;
+    } else {
+      // upright (low on a side of the crown): the first wife above him, the second below, the next on his outer side,
+      // then on his inner side, then above and below — read from the top down, the first marriage still first
+      const seq = (out) => [out ? 'T' : 'T', 'B', out, out === 'R' ? 'L' : 'R'];
+      for (const out of ['R', 'L']) it.arrs[out] = arrange(ws.map((w, i) => (i < 4 ? seq(out)[i] : i % 2 === 0 ? 'T' : 'B')), true);
+    }
+  };
+  /**
+   * The arrangement of a man's unit at angle th of the crown (see unite): as read, unless low on a side of the crown,
+   * where a wife on his inner side (towards the trunk) has children — her branch would have to pass him: upright.
+   */
+  const SIDE_ARR = 50 * DEG;
+  const arrOf = (m, th) => {
+    if (!m.arrs) return null;
+    const a = m.arrs.read;
+    if (Math.abs(th) <= SIDE_ARR) return a;
+    const inner = th > 0 ? 'L' : 'R';
+    const blocked = a.wives.some((p, i) => p.slot === inner && m.children?.some((c) => c.mother === m.wives[i]));
+    return blocked ? m.arrs[th > 0 ? 'R' : 'L'] : a;
+  };
+  /** Twin leaves from one stem: the angle of his leaf and of each wife's from the unit's axis; its length and breadth. */
+  const uniteLeaves = (it, ws) => {
+    const leaves = [it, ...ws];
+    const n = leaves.length;
+    leaves.forEach((x, i) => { x.splay = (n - 1 - 2 * i) * TWIN; });
+    // (the unit's box holds each leaf's own reserved box)
+    let u0 = 0; let u1 = 0; let v0 = 0; let v1 = 0;
+    for (const x of leaves) {
+      const bw = x.L * 0.94 + 3; const bh = x.H * 0.86 + 3;
+      const c = Math.cos(x.splay); const sn = Math.sin(x.splay);
+      const m = TWIN_STEM + x.L / 2;
+      for (const [u, v] of [[m - bw / 2, -bh / 2], [m + bw / 2, -bh / 2], [m + bw / 2, bh / 2], [m - bw / 2, bh / 2]]) {
+        const pu = u * c - v * sn; const pv = u * sn + v * c;
+        u0 = Math.min(u0, pu); u1 = Math.max(u1, pu); v0 = Math.min(v0, pv); v1 = Math.max(v1, pv);
+      }
+    }
+    it.uL = u1 - u0; it.uH = v1 - v0; it.uu = (u0 + u1) / 2; it.uv = (v0 + v1) / 2;
+  };
   // Generations: depth 1 = the sons (and daughters) of the man at the top of the trunk; a wife is her husband's.
   // (a family laid out again — the fonts arrived — starts afresh: nothing of the previous layout is read back)
-  const STATE = ['th', 'slot', 'need', 'x', 'y', 'box', 'bunch', 'nearHusband', 'axis', 'ang', 'base', 'side', 'stemFrom', 'inDir', 'done', 'iv', 'seat', 'pip'];
+  const STATE = ['th', 'slot', 'need', 'x', 'y', 'box', 'bunch', 'nearHusband', 'axis', 'ang', 'base', 'side', 'stemFrom', 'inDir', 'done', 'iv', 'seat', 'pip', 'parent', 'lorder', 'arr', 'arrs', 'dx', 'dy', 'joint', 'corners', 'ubox', 'fork'];
   const fresh = (it) => { for (const k of STATE) delete it[k]; };
-  const prep = (it, d) => {
+  const prep = (it, d, parent) => {
     fresh(it);
     it.depth = d;
+    it.parent = parent;
     sizeOne(it);
     all.push(it);
-    for (const w of it.wives || []) { fresh(w); w.depth = d; w.weight = 1; w.spouseOf = it; sizeOne(w); all.push(w); }
-    for (const c of it.children || []) prep(c, d + 1);
+    for (const w of it.wives || []) { fresh(w); w.depth = d; sizeOne(w); all.push(w); }
+    unite(it);
+    for (const c of it.children || []) prep(c, d + 1, it);
   };
-  for (const it of fam.items) prep(it, 1);
+  for (const it of fam.items) prep(it, 1, null);
 
-  // Weights (for branch thickness): items in the subtree (wives included).
-  const weigh = (it) => { it.weight = 1 + (it.wives || []).length + (it.children || []).reduce((s, c) => s + weigh(c), 0); return it.weight; };
+  // Weights (for branch thickness): items in the subtree (wives included); a wife's: her own children's.
+  const weigh = (it) => {
+    it.weight = 1 + (it.wives || []).length + (it.children || []).reduce((s, c) => s + weigh(c), 0);
+    for (const w of it.wives || []) w.weight = 1 + (it.children || []).filter((c) => c.mother === w).reduce((s, c) => s + c.weight, 0);
+    return it.weight;
+  };
   const total = fam.items.reduce((s, c) => s + weigh(c), 0) || 1;
 
   // Trunk names (the top of the trunk first): long ones wrap at a space. The trunk is sized by the tree and
@@ -865,14 +1125,14 @@ function layoutOnce(fam, { rtl, lang: l }, variant) {
   const minR1 = trunkW * 0.5 + 46;
   let R1 = minR1;
   const ring = (k) => R1 + (k - 1) * RING_STEP;
+  // (a man's own footprint is his unit's: his wives are fused to him)
   const footAt = (it, th) => (it.kind === 'tag'
-    ? it.w * Math.abs(Math.cos(th)) + it.h * Math.abs(Math.sin(th))
-    : leafFoot(it.L, it.H, th));
+    ? (arrOf(it, th)?.uw ?? it.w) * Math.abs(Math.cos(th)) + (arrOf(it, th)?.uh ?? it.h) * Math.abs(Math.sin(th))
+    : leafFoot(it.uL ?? it.L, it.uH ?? it.H, th));
   const needOf = (it, k) => {
     const r = ring(k);
     const th = it.th ?? 0;
     let own = footAt(it, th) + GAP;
-    for (const w of it.wives || []) own += footAt(w, th) + GAP;
     own /= r * arcScale(th);
     let sum = 0;
     for (const c of it.children || []) sum += needOf(c, k + 1);
@@ -890,7 +1150,7 @@ function layoutOnce(fam, { rtl, lang: l }, variant) {
       c.slot = [lo, hi];
       c.th = (lo + hi) / 2;
       pos = rtl ? lo : hi;
-      if (c.children) assign(c.children, lo, hi);
+      if (c.children) assign(c.lorder || c.children, lo, hi);
     }
   };
   if (fam.items.length) {
@@ -912,14 +1172,14 @@ function layoutOnce(fam, { rtl, lang: l }, variant) {
 
   // The crown is sized by the area of its foliage and centred a little above the fork, so it sits on the
   // trunk like a ball.
-  const area = all.reduce((s, it) => s + (it.kind === 'tag' ? (it.w + 8) * (it.h + 8) : (it.L + 4) * (it.H + 6)), 0);
+  const area = all.reduce((s, it) => s + (it.kind !== 'leaf' ? (it.w + 8) * (it.h + 8) : (it.L + 4) * (it.H + 6)), 0);
   const crownR = Math.sqrt(area / 0.62 / FAN) + minR1 * 0.5;
   const lift = fam.items.length ? clamp(crownR * 0.22, 20, 700) : 0;
   const O = [0, -lift];
   const at = (r, th) => [KX * r * Math.sin(th), -lift - r * Math.cos(th)];
   const polar = (x, y) => [Math.hypot((x - O[0]) / KX, y - O[1]), Math.atan2((x - O[0]) / KX, -(y - O[1]))];
   const nameRows = names.reduce((s, n) => s + n.lines.length, 0);
-  const trunkH = Math.round(clamp(Math.max(38 + nameRows * 20 + 34, crownR * 0.4), 90, 220));
+  const trunkH = Math.round(clamp(Math.max(38 + nameRows * 20 + 34, crownR * 0.4), 90, 220)) + extra;
 
   // Bunches, generation by generation: all the children a father has on the tree (and the wives of each, right
   // beside him) are placed side by side in birth order on an arc around the crown centre — one row, or two
@@ -941,9 +1201,10 @@ function layoutOnce(fam, { rtl, lang: l }, variant) {
     const sc = arcScale(th);
     const t = [KX * Math.cos(th) / sc, Math.sin(th) / sc]; // along the arc (θ increasing)
     const u = [Math.sin(th) / sc, -KX * Math.cos(th) / sc]; // outwards
-    if (m.kind === 'tag') {
-      const bw = m.w + 6;
-      const bh = m.h + 6;
+    if (m.kind !== 'leaf') {
+      const a = arrOf(m, th);
+      const bw = (a?.uw ?? m.w) + 6;
+      const bh = (a?.uh ?? m.h) + 6;
       return { axis: null, ang: 0, tang: bw * Math.abs(t[0]) + bh * Math.abs(t[1]), rad: bw * Math.abs(u[0]) + bh * Math.abs(u[1]) };
     }
     // A leaf points away from the crown (left / right, tilted up ≤30°, down ≤14°); near the top of the crown, away
@@ -952,10 +1213,49 @@ function layoutOnce(fam, { rtl, lang: l }, variant) {
     const elev = clamp(Math.PI / 2 - Math.abs(th), -14 * DEG, 30 * DEG);
     const axis = [side * Math.cos(elev), -Math.sin(elev)];
     const nrm = [-axis[1], axis[0]];
-    const bw = m.L * 0.94 + 3;
-    const bh = m.H * 0.86 + 3;
+    const [bw, bh] = leafBox(m);
     const dot = (a, b) => Math.abs(a[0] * b[0] + a[1] * b[1]);
     return { axis, ang: Math.atan2(axis[1], axis[0]), tang: bw * dot(axis, t) + bh * dot(nrm, t), rad: bw * dot(axis, u) + bh * dot(nrm, u) };
+  };
+  /** The reserved box of a leaf (or of twin leaves, see unite) along and across its axis. */
+  const leafBox = (m) => (m.uL ? [m.uL, m.uH] : [m.L * 0.94 + 3, m.H * 0.86 + 3]);
+  /**
+   * The member m placed with its unit's centre at (x, y) (orientation q from orient): its own centre, its stem (a
+   * leaf), the unit's box, and its parts — himself and each wife fused to him — each with its own centre, box, axis.
+   */
+  const placeUnit = (m, x, y, q, th) => {
+    if (m.kind === 'tag') {
+      const a = arrOf(m, th);
+      if (!a) { const box = obb(x, y, m.w + 6, m.h + 6); return { x, y, box, base: null, arr: null, parts: [{ it: m, x, y, box, pip: null }] }; }
+      const mx = x - a.ucx;
+      const my = y - a.ucy;
+      const box = obb(x, y, a.uw + 6, a.uh + 6);
+      const parts = [{ it: m, x: mx, y: my, box: obb(mx, my, a.mw + 6, m.h + 6), pip: null }];
+      m.wives.forEach((w, i) => { const p = a.wives[i]; parts.push({ it: w, x: mx + p.dx, y: my + p.dy, box: obb(mx + p.dx, my + p.dy, p.w + 6, w.h + 6), pip: null, at: p }); });
+      return { x: mx, y: my, box, base: null, arr: a, parts };
+    }
+    const [bw, bh] = leafBox(m);
+    const ax = q.axis;
+    const nrm = [-ax[1], ax[0]];
+    const box = obb(x, y, bw, bh, q.ang);
+    if (!m.uL) {
+      const base = [x - ax[0] * m.L / 2, y - ax[1] * m.L / 2];
+      const pip = pipBox(x, y, ax, m.L);
+      return { x, y, box, base, parts: [{ it: m, x, y, box, axis: ax, ang: q.ang, base, pip }] };
+    }
+    // (twin leaves: a short Y — one fork, where the twig ends, and a short stem from it to each leaf; his leaf the upper one)
+    const f = nrm[1] > 0 ? -1 : 1;
+    const fork = [x - ax[0] * m.uu - nrm[0] * f * m.uv, y - ax[1] * m.uu - nrm[1] * f * m.uv];
+    const parts = [m, ...m.wives].map((it) => {
+      const a = f * it.splay;
+      const axis = [ax[0] * Math.cos(a) + nrm[0] * Math.sin(a), ax[1] * Math.cos(a) + nrm[1] * Math.sin(a)];
+      const base = along(fork, axis, TWIN_STEM);
+      const cx = base[0] + axis[0] * it.L / 2;
+      const cy = base[1] + axis[1] * it.L / 2;
+      const ang = Math.atan2(axis[1], axis[0]);
+      return { it, x: cx, y: cy, box: obb(cx, cy, it.L * 0.94 + 3, it.H * 0.86 + 3, ang), axis, ang, base, fork, pip: it === m ? pipBox(cx, cy, axis, it.L) : null };
+    });
+    return { x: parts[0].x, y: parts[0].y, box, base: fork, parts };
   };
   /** The pip of a leaf (the dot in its generation's colour where its twig meets it; see treeSvg) as a box, its margin included. */
   const pipBox = (x, y, axis, L) => obb(x - axis[0] * (L / 2 - 1.2), y - axis[1] * (L / 2 - 1.2), PIP * 2, PIP * 2);
@@ -1051,8 +1351,8 @@ function layoutOnce(fam, { rtl, lang: l }, variant) {
       const rr = r + (row[i] ? rowGap : 0);
       const [x, y] = at(rr, ths[i]);
       const q = o[i];
-      const box = m.kind === 'tag' ? obb(x, y, m.w + 6, m.h + 6) : obb(x, y, m.L * 0.94 + 3, m.H * 0.86 + 3, q.ang);
-      return { m, x, y, r: rr, th: ths[i], box, pip: m.kind === 'tag' ? null : pipBox(x, y, q.axis, m.L), axis: q.axis, ang: q.ang, tang: q.tang, rad: q.rad };
+      const u = placeUnit(m, x, y, q, ths[i]);
+      return { m, x: u.x, y: u.y, r: rr, th: ths[i], box: u.box, base: u.base, arr: u.arr, parts: u.parts, pip: u.parts[0].pip, axis: q.axis, ang: q.ang, tang: q.tang, rad: q.rad };
     });
     ok = true;
     for (let i = 0; i < n; i++) {
@@ -1073,7 +1373,7 @@ function layoutOnce(fam, { rtl, lang: l }, variant) {
     // Half-width: a little more than the thickest member's own thickness (a pill's height, a leaf's breadth), plus
     // half the distance between the rows; the band runs across the members' middles like the tie of a bouquet.
     let th = 0;
-    pk.spots.forEach((q, i) => { th = Math.max(th, members[i].kind === 'tag' ? members[i].h : members[i].H); });
+    pk.spots.forEach((q, i) => { th = Math.max(th, members[i].kind === 'tag' ? (q.arr?.uh ?? members[i].h) : members[i].H); });
     const bandR = th / 2 + 5 + (pk.rows === 2 ? pk.rowLen / 2 : 0);
     const rc = pk.r + (pk.rows === 2 ? pk.rowGap / 2 : 0);
     const q0 = pk.spots[0];
@@ -1100,15 +1400,15 @@ function layoutOnce(fam, { rtl, lang: l }, variant) {
   };
   // Wood, tested while the bunches are placed and drawn afterwards (the very same curves): from each father ONE branch
   // to a knot at the near side of his bunch, then a limb (a son with a family of his own) or a twig (a leaf) from the
-  // knot — from the fork, for the sons of the man at the top of the trunk — to each child; a wife's short stalk comes
-  // from her husband. Thickness follows the weight of the subtree.
+  // knot — from the fork, for the sons of the man at the top of the trunk — to each child; a mother's children's branch
+  // starts in her pill. Thickness follows the weight of the subtree.
   const wMax = trunkW * 0.46;
   const wMin = 2.2;
   const widthOf = (weight) => wMin + (wMax - wMin) * Math.sqrt((weight || 1) / total);
   const unit = (a, b) => { const dx = b[0] - a[0]; const dy = b[1] - a[1]; const d = Math.hypot(dx, dy) || 1; return [dx / d, dy / d]; };
   const along = (p, d, k) => [p[0] + d[0] * k, p[1] + d[1] * k];
   /** Where a member's wood ends: a tag's centre, a leaf's stem. */
-  const endOf = (m, q) => (m.kind === 'tag' ? [q.x, q.y] : [q.x - q.axis[0] * m.L / 2, q.y - q.axis[1] * m.L / 2]);
+  const endOf = (m, q) => (m.kind !== 'leaf' ? [q.x, q.y] : q.base || [q.x - q.axis[0] * m.L / 2, q.y - q.axis[1] * m.L / 2]);
   /** Straight out from the crown centre, at a point (the direction in which r grows on the crown's ellipse). */
   const outOf = (p) => { const th = polar(p[0], p[1])[1]; return unit([0, 0], [KX * Math.sin(th), -Math.cos(th)]); };
   /** The branch from a father to the knot of his bunch: it leaves him in the direction his own limb arrived in (bend
@@ -1132,15 +1432,52 @@ function layoutOnce(fam, { rtl, lang: l }, variant) {
   const limbWidth = (weight, m) => Math.min(widthOf(weight) * 0.85, widthOf(m.weight) * 0.9);
   /** The width of a father's branch where it reaches his knot. */
   const endWidth = (father, weight) => Math.min(widthOf(father.weight), widthOf(weight) * 1.05);
-  const branchOf = (father, K, weight, bend, dK) => {
-    const S = [father.x, father.y];
+  /**
+   * Where the branch to a bunch starts: at its father's tag — or, for a mother's children, in her own pill (her half of
+   * a capsule, or her pill beside her husband's tag).
+   */
+  const startOf = (o) => {
+    if (!o.fused) return [o.x, o.y];
+    // (in her pill, towards its edge where her branch leaves it: see outerOf)
+    const d = outerOf([o.x, o.y], o.dx, o.dy);
+    const kx = Math.max(0, o.w / 2 - o.h / 2);
+    const ky = Math.max(0, o.h / 2 - 4);
+    const k = Math.min(Math.abs(d[0]) > 1e-6 ? kx / Math.abs(d[0]) : Infinity, Math.abs(d[1]) > 1e-6 ? ky / Math.abs(d[1]) : Infinity);
+    return [o.x + d[0] * k, o.y + d[1] * k];
+  };
+  /**
+   * The first way out of a mother's pill (dx, dy: where she sits from her husband): between straight out of the crown
+   * and away from him — or, where away from him is towards the trunk (her pill on his inner side), out of her pill's
+   * edge that faces outwards (its top, when level), never back past him.
+   */
+  const outerOf = (S, dx, dy) => {
+    const out = outOf(S);
+    const away = unit([0, 0], [dx, dy]);
+    if (out[0] * away[0] + out[1] * away[1] > -0.25) return unit([0, 0], [out[0] + away[0] * 0.6, out[1] + away[1] * 0.6]);
+    let p = [-away[1], away[0]];
+    const pd = p[0] * out[0] + p[1] * out[1];
+    if (pd < -0.05 || (Math.abs(pd) <= 0.05 && p[1] > 0)) p = [-p[0], -p[1]];
+    return p;
+  };
+  const BENDS = 5;
+  /** The way a branch leaves its father (see branchOf); from a mother's pill also straight up and straight down. */
+  const branchStart = (father, K, bend) => {
+    const S = startOf(father);
     const ch = unit(S, K);
-    let dS = bend < 3 ? [father.inDir || outOf(S), outOf(S), ch][bend] : turnTo(ch, [-ch[1] * (bend === 3 ? 1 : -1), ch[0] * (bend === 3 ? 1 : -1)], 75 * DEG);
+    const d0 = father.fused ? outerOf([father.x, father.y], father.dx, father.dy) : father.inDir || outOf(S);
+    let dS = bend >= BENDS ? [0, bend === BENDS ? -1 : 1] : bend < 3 ? [d0, outOf(S), ch][bend] : turnTo(ch, [-ch[1] * (bend === 3 ? 1 : -1), ch[0] * (bend === 3 ? 1 : -1)], 75 * DEG);
     // (never leaving him away from the knot: the tapered outline would fold back on itself)
     const lean = dS[0] * ch[0] + dS[1] * ch[1];
     if (lean < 0.4) dS = unit([0, 0], [dS[0] + ch[0] * (0.4 - lean) * 2.5, dS[1] + ch[1] * (0.4 - lean) * 2.5]);
+    return dS;
+  };
+  const branchOf = (father, K, weight, bend, dK) => {
+    const S = startOf(father);
+    const dS = branchStart(father, K, bend);
     const dist = Math.hypot(K[0] - S[0], K[1] - S[1]);
-    return { c: [S, along(S, dS, dist * 0.4), along(K, dK, -dist * 0.35), K], w0: widthOf(father.weight) * 0.9, w1: endWidth(father, weight), kind: 'branch', from: father, to: null, depth: father.depth + 0.5, fan: dK };
+    // (out of a couple's joint or a wife's pill: first well clear of the capsule, then on to the knot)
+    const lead = father.fused ? Math.max(dist * 0.4, Math.min(dist * 0.55, 20)) : dist * 0.4;
+    return { c: [S, along(S, dS, lead), along(K, dK, -dist * 0.35), K], w0: widthOf(father.weight) * 0.9, w1: endWidth(father, weight), kind: 'branch', from: father, to: null, depth: father.depth + 0.5, fan: dK };
   };
   /** Turn the unit direction d towards t by at most maxA (radians). */
   const turnTo = (d, t, maxA) => {
@@ -1156,13 +1493,17 @@ function layoutOnce(fam, { rtl, lang: l }, variant) {
    * which it rises into him — a tag's centre, a leaf's stem: so it runs along the near side of the bunch, under none of
    * the brothers. → [E (its end), P2 (that point)]
    */
-  const AIMS = [0, 35 * DEG, -35 * DEG, 65 * DEG, -65 * DEG]; // (straight in first; then slanting, if a brother is in the way)
+  // (straight in first; then slanting, if a brother is in the way; into a man with wives fused to him, also straight up
+  // or down into his own half — so as to pass under no wife's pill)
+  const AIMS = [0, 35 * DEG, -35 * DEG, 65 * DEG, -65 * DEG];
+  const AIMS_FUSED = ['up', 0, 35 * DEG, -35 * DEG, 65 * DEG, -65 * DEG, 'down']; // (up into his own half first)
+  const aimsOf = (m) => (m.arrs ? AIMS_FUSED : AIMS).length;
   const aimOf = (m, q, S, v = 0, reach = 10) => {
     const E = endOf(m, q);
     const dist = Math.hypot(E[0] - S[0], E[1] - S[1]);
     const o = outOf(E);
-    const a = AIMS[v];
-    const d = [o[0] * Math.cos(a) - o[1] * Math.sin(a), o[0] * Math.sin(a) + o[1] * Math.cos(a)];
+    const a = (m.arrs ? AIMS_FUSED : AIMS)[v];
+    const d = typeof a === 'string' ? [0, a === 'up' ? -1 : 1] : [o[0] * Math.cos(a) - o[1] * Math.sin(a), o[0] * Math.sin(a) + o[1] * Math.cos(a)];
     return [E, along(E, d, -Math.min(dist * 0.4, m.kind === 'tag' ? m.h / 2 + 8 : reach)), d];
   };
   /**
@@ -1179,17 +1520,39 @@ function layoutOnce(fam, { rtl, lang: l }, variant) {
     /** The first of the ways in (v) whose piece passes the test. */
     const pick = (make, n) => {
       for (let v = 0; v < (fit ? n : 1); v++) { const pc = make(v); if (!fit || fit(pc)) return pc; }
+      // (a son of the top man whose twig finds no way keeping clear of his brothers' limbs: one crossing them)
+      if (fit && !father && apartOn) {
+        apartOn = false;
+        try { for (let v = 0; v < n; v++) { const pc = make(v); if (fit(pc)) return pc; } } finally { apartOn = true; }
+      }
       return null;
     };
     for (const m of members) {
       if (m.spouseOf) continue;
       const q = at2.get(m);
       let E = endOf(m, q);
-      const S = father ? K : [clamp(q.x / Math.max(crownR, 1), -1, 1) * trunkW * 0.18, 24];
+      let S = father ? K : [clamp(q.x / Math.max(crownR, 1), -1, 1) * trunkW * 0.18, 24];
+      const S0 = S;
+      // (a leaf of the first generation low beside the trunk — level with the fork or below it: its twig leaves the trunk
+      // on its own side, at its own height, like a side shoot — its own way in, along no brother's limb)
+      // (… or a little higher, beside the crotch: from the trunk's side or its top corner, never up through the crotch)
+      const lowLeaf = !father && m.kind === 'leaf' && E[1] > -lift * 0.6;
       const dist = Math.hypot(E[0] - S[0], E[1] - S[1]);
-      const piece = (v) => {
+      const piece = (v0) => {
+        let v = v0;
         let P1;
         let P2;
+        S = S0;
+        if (lowLeaf && v < 3) {
+          const sd = Math.sign(E[0]) || 1;
+          // (from the trunk's side at the leaf's own height — or from its top corner, above the trunk men's own shoots)
+          S = v === 2 ? [sd * trunkW * 0.36, 5] : [sd * trunkW * 0.42, clamp(E[1] + 8, 10, trunkH * 0.45)];
+          const d = Math.hypot(E[0] - S[0], E[1] - S[1]);
+          P1 = along(S, unit([0, 0], [sd, [-0.25, -0.6, -0.35][v]]), d * 0.4);
+          P2 = along(E, outOf(E), -Math.min(d * 0.3, 10));
+          return { c: [S, P1, P2, E], w0: 3.2, w1: 1.1, kind: 'twig', from: null, to: m, depth: m.depth };
+        }
+        if (lowLeaf) v -= 3;
         if (father) {
           // (from the knot, within the fan, towards a point just inside the child; then up into him — so a twig runs
           // along the near side of the bunch, under none of the brothers, and every twig reads as leaving the knot)
@@ -1204,8 +1567,10 @@ function layoutOnce(fam, { rtl, lang: l }, variant) {
           // man grow apart like the ribs of a fan, each in his own sector, and none crosses another)
           // (or, if a brother or a sister is in the way, turning out sooner or later)
           const [rE, thE] = polar(E[0], E[1]);
-          P1 = [S[0] * 0.3, -lift * [0.85, 0.85, 0.85, 0.5][v]];
-          P2 = at(Math.min(rE * [0.5, 0.3, 0.7, 0.5][v], minR1 * [0.6, 0.4, 0.9, 0.6][v]), thE);
+          if (m.arrs) v = [4, 5, 0, 1, 2, 3][v]; // (into a man with wives: up into his own half first)
+          P1 = [S[0] * 0.3, -lift * [0.85, 0.85, 0.85, 0.5, 0.85, 0.5][v]];
+          // (… or up into him from right below his own half: past the wives fused to him)
+          P2 = v < 4 ? at(Math.min(rE * [0.5, 0.3, 0.7, 0.5][v], minR1 * [0.6, 0.4, 0.9, 0.6][v]), thE) : [E[0], E[1] + m.h / 2 + [24, 12][v - 4]];
         }
         if (m.kind === 'tag') {
           const w = widthOf(m.weight);
@@ -1213,33 +1578,9 @@ function layoutOnce(fam, { rtl, lang: l }, variant) {
         }
         return { c: [S, P1, P2, E], w0: father ? clamp(widthOf(weight) * 0.45, 1.8, 4.5) : clamp(wMax * 0.3, 2.4, 6), w1: 1.1, kind: 'twig', from: father, to: m, depth: m.depth };
       };
-      const pc = pick(piece, father ? AIMS.length : 4);
+      const pc = pick(piece, father ? aimsOf(m) : (m.arrs ? 6 : 4) + (lowLeaf ? 3 : 0));
       if (!pc) return null;
       out.push(pc);
-      for (const w of m.wives || []) {
-        // (from her husband — out of his pill on her side, or from his stem — to just inside her stem, then into it)
-        const S2 = endOf(m, q);
-        const qw = at2.get(w);
-        const E2 = endOf(w, qw);
-        const d2 = Math.hypot(E2[0] - S2[0], E2[1] - S2[1]);
-        // (out of his pill towards her, or — past another wife beside him — out of the end of his pill on her side)
-        const stalk = (v) => {
-          const P2 = aimOf(w, qw, S2, v % AIMS.length, v < AIMS.length ? 10 : 16)[1];
-          const to = unit(S2, P2);
-          let P1;
-          if (m.kind !== 'tag') {
-            // (from his stem: towards her, or first further in — inside the stems of his other wives)
-            P1 = v < AIMS.length ? along(S2, unit([0, 0], [to[0] - q.axis[0], to[1] - q.axis[1]]), Math.min(d2 * 0.35, 8))
-              : along(S2, outOf(S2), v < AIMS.length * 2 ? -12 : -20);
-          } else if (v < AIMS.length) P1 = along(S2, to, Math.min(d2 * 0.4, m.w / 2));
-          else if (v < AIMS.length * 2) P1 = along(S2, outOf(S2), -Math.max(m.h / 2 + 8, ...m.wives.map((x) => x.L / 2 + 18))); // (out of his inner side, inside his wives' stems)
-          else P1 = [S2[0] + Math.sign(E2[0] - S2[0]) * (m.w / 2 - m.h / 4), S2[1]];
-          return { c: [S2, P1, P2, E2], w0: 2.4, w1: 1.1, kind: 'stalk', from: m, to: w, depth: w.depth };
-        };
-        const st = pick(stalk, AIMS.length * 3);
-        if (!st) return null;
-        out.push(st);
-      }
     }
     return out;
   };
@@ -1273,6 +1614,8 @@ function layoutOnce(fam, { rtl, lang: l }, variant) {
     return out;
   };
   const inTrunk = (b) => b.cy > 2 && Math.abs(b.cx) < trunkW * 0.55; // (the wood of the fork grows out of the trunk)
+  /** The core of the fork: the middle above the trunk where the sons of the top man all rise together. */
+  const inCore = (b) => b.cy > -lift * 0.95 && Math.abs(b.cx) < trunkW * 0.42;
   /** Is the point p (with a half-width hw) right at the item it shares with another piece (where both are joined)? */
   const atItem = (p, hw, it) => !!it?.box && pointGap(p, it.box) < hw + (it.kind === 'tag' ? 2 : 4);
   /**
@@ -1289,7 +1632,7 @@ function layoutOnce(fam, { rtl, lang: l }, variant) {
     // Deeper, while some child lies too far to the side to be reached within the fan of twigs (a wide bunch) or the
     // knot and its wood do not fit (fits(K) → the wood, or null), as long as it stays well beyond the father:
     // → {K, wood} (wood: null without fits), or null (none such).
-    const rF = polar(father.x, father.y)[0];
+    const rF = polar(...startOf(father))[0];
     let fanned = null;
     let tries = 0;
     for (let i = 0; i < 24 && tries < (BIG ? 2 : 10); i++, D += 5, K = at(r - D / radScale(th), th)) {
@@ -1306,7 +1649,15 @@ function layoutOnce(fam, { rtl, lang: l }, variant) {
     }
     return fits ? null : { K: fanned || at(r - (pk.radIn + 8) / radScale(th), th), wood: null };
   };
+  let apartOn = true; // (see woodFits: the twigs of the top man's sons keep clear of each other's limbs, if they can)
   const woodGrid = new Grid(48); // the wood placed so far (corridors), each box knowing its bunch and its end items
+  const coneGrid = new Grid(48); // the rooms kept in front of the first generation's units for their bunches
+  /** The room kept in front of a mother of the first generation (at S, her branch's way out d, her pill's edge at t0). */
+  const coneOf = (S, d, t0) => {
+    const out = [];
+    for (let t = t0 + 10; t < t0 + 60; t += 15) { const c = along(S, d, t + 7); out.push(obb(c[0], c[1], 16, 24 + (t - t0) * 0.7, Math.atan2(d[1], d[0]))); }
+    return out;
+  };
   const bandWide = new Grid(48); // the bands as drawn
   const pipGrid = new Grid(48); // the leaves' pips placed so far
   let looseSibs = false; // (a bunch that found no spot keeping every rule: the leaves of its own brothers and sisters are not tested)
@@ -1323,11 +1674,25 @@ function layoutOnce(fam, { rtl, lang: l }, variant) {
     // (once per candidate: its pieces are tested one by one)
     let all = spots.mates;
     if (!all) {
-      all = members.map((m, i) => [m, spots[i].box, spots[i].pip]);
+      all = spots.flatMap((q) => q.parts.map((pt) => [pt.it, pt.box, pt.pip]));
+      // (the way out of a mother's pill — where her children's branch will start — is kept free of other wood)
+      for (const q of spots) {
+        if (!q.arr) continue;
+        for (const pt of q.parts) {
+          if (!pt.at || !q.m.children?.some((c) => c.mother === pt.it)) continue;
+          const w = pt.it;
+          const W = startOf({ x: pt.x, y: pt.y, w: pt.at.w, h: w.h, dx: pt.at.dx, dy: pt.at.dy, fused: q.m });
+          const d = outerOf([pt.x, pt.y], pt.at.dx, pt.at.dy);
+          const len = Math.abs(d[0]) * pt.at.w / 2 + Math.abs(d[1]) * w.h / 2 + 12 - Math.hypot(W[0] - pt.x, W[1] - pt.y);
+          const c = along(W, d, len / 2);
+          all.push([w, obb(c[0], c[1], len, 14, Math.atan2(d[1], d[0])), null]);
+        }
+      }
       for (const m of seated[own] || []) all.push([m, m.box, m.pip]);
       spots.mates = all;
     }
     for (const pc of pieces) {
+      if (pc.kind !== 'twig' && folds(pc)) return false;
       // (only the members near the piece can meet it: those near the hull of its control points)
       let x0 = Infinity; let x1 = -Infinity; let y0 = Infinity; let y1 = -Infinity;
       for (const c of pc.c) { x0 = Math.min(x0, c[0]); x1 = Math.max(x1, c[0]); y0 = Math.min(y0, c[1]); y1 = Math.max(y1, c[1]); }
@@ -1335,18 +1700,28 @@ function layoutOnce(fam, { rtl, lang: l }, variant) {
       const sibs = all.filter(([m, box]) => m !== pc.from && m !== pc.to && box.maxX + reach > x0 && box.minX - reach < x1 && box.maxY + reach > y0 && box.minY - reach < y1);
       const F = pc.kind === 'branch' ? pc.from : null;
       const fB = F && F.bunch !== undefined ? bunches[F.bunch] : null;
-      const fBox = fB ? obb(F.x, F.y, F.w, F.h) : null;
+      // (beside him: beside his whole unit, for a mother's branch — her pill is one end of it)
+      const fBox = fB ? (F.fused?.ubox || obb(F.x, F.y, F.w, F.h)) : null;
       const from = pc.from;
       const to = pc.to;
-      const end = (o) => !!o.who && (o.who === from || o.who === to);
+      // (a piece into a man ends under the unit he and his wives make: it may pass under their pills there)
+      const end = (o) => !!o.who && (o.who === from || o.who === to || (!!to && o.who.fused === to));
       const skipGrid = (o) => o.trunk || o.band !== undefined || end(o) || (own >= 0 && o.who?.seat === own);
       let p = null;
       let hw = 0;
-      const skipBand = (o) => o.band === own || (fB && o.band === F.bunch && pointGap(p, fBox) < fB.bandR + 6 + hw);
-      const skipWood = (o) => o.own === wOwn || (o.stubOf && (o.stubOf.done || o.stubOf === from))
+      const skipBand = (o) => o.band === own || (fB && o.band === F.bunch && pointGap(p, fBox) < (F.fused ? fB.bandR * 2 + 6 : fB.bandR + 6 + hw));
+      // (the sons of the top man: one owner — they all grow from the fork, up its middle — but outside that core, a twig
+      // to one of them never runs along or across another's limb or twig: it would seem to grow from him)
+      const son = !from && pc.kind !== 'side' ? to : null;
+      const apart = (o) => apartOn && son && o.son && o.son !== son && (pc.kind === 'twig' || o.twig) && !inCore(o) && !inCore({ cx: p[0], cy: p[1] });
+      const skipWood = (o) => (o.own === wOwn && !apart(o)) || (o.stubOf && (o.stubOf.done || o.stubOf === from))
         || (from && o.ends.includes(from) && (atItem(p, hw, from) || atItem([o.cx, o.cy], o.hw, from)))
         || (to && o.ends.includes(to) && (atItem(p, hw, to) || atItem([o.cx, o.cy], o.hw, to)));
-      const pill = from?.kind === 'tag' ? obb(from.x, from.y, from.w - 2, from.h - 2) : null;
+      // (under the tag or pill it starts from: hidden)
+      const pill = from && from.kind !== 'leaf' ? obb(from.x, from.y, from.w - 2, from.h - 2) : null;
+      const inPill = from?.kind === 'pill' ? obb(from.x, from.y, from.w - 1, from.h - 1) : null;
+      // (… but never under her husband: a mother's branch leaves her pill, not his tag)
+      const hisBox = inPill && from.fused?.x !== undefined ? obb(from.fused.x, from.fused.y, from.fused.w, from.fused.h) : null;
       // (the corridor box by box, each tested as it is made: most pieces that fail, fail early)
       const n = corridorN(pc);
       let q0 = pc.c[0];
@@ -1356,17 +1731,31 @@ function layoutOnce(fam, { rtl, lang: l }, variant) {
         if (inTrunk(s)) continue;
         p = [s.cx, s.cy];
         if (pill && s.pts.every((c) => pointGap(c, pill) === 0)) continue; // (under his own pill: hidden)
+        // (from a wife's pill: its middle under her pill — hidden, as long as it keeps off her husband's tag)
+        if (inPill && pointGap(p, inPill) === 0 && !(hisBox && collide(s, hisBox))) continue;
         hw = s.hw - s.hx;
-        if (grid.hits(s, skipGrid) || bandWide.hits(s, skipBand) || pipGrid.hits(s, end)) return false;
+        if (grid.hits(s, skipGrid)) return false;
+        if (bandWide.hits(s, skipBand)) return false;
+        if (pipGrid.hits(s, end)) return false;
         hw = s.hw;
         if (woodGrid.hits(s, skipWood)) return false;
         for (const [m, box, pip] of sibs) {
           if (looseSibs && m.kind === 'leaf' && !m.spouseOf) continue;
+          if (to && m.fused === to) continue;
           if (collide(s, box) || (pip && collide(s, pip))) return false;
         }
       }
     }
     return true;
+  };
+  /** Does a mother's branch pass under her husband or a co-wife (outside her own pill)? */
+  const underUnit = (pc) => {
+    const F = pc.from;
+    const H = F?.fused;
+    if (!H || H.x === undefined) return false;
+    const others = [H, ...H.wives.filter((w) => w !== F && w.fused === H && w.kind === 'pill')].map((X) => obb(X.x, X.y, X.w, X.h));
+    const own = obb(F.x, F.y, F.w, F.h);
+    return corridorOf(pc).some((s) => !(pointGap([s.cx, s.cy], own) === 0) && others.some((b) => collide(s, b)));
   };
   /** Is a knot clear of every item and pip (its own bunch's included)? Its round end stays off them. */
   const knotFits = (K, father, weight, spots) => {
@@ -1380,8 +1769,10 @@ function layoutOnce(fam, { rtl, lang: l }, variant) {
   const keepWood = (pieces, own, wOwn = own) => {
     for (const pc of pieces) {
       pc.bunch = own;
-      const ends = [pc.from, pc.to].filter(Boolean);
-      for (const s of corridorOf(pc)) { s.own = wOwn; s.ends = ends; woodGrid.add(s); }
+      // (a piece into a man ends under the unit he and his wives make: their pills are its ends too)
+      const ends = [pc.from, pc.to, ...(pc.to?.wives || []).filter((w) => w.fused === pc.to)].filter(Boolean);
+      const son = !pc.from && pc.kind !== 'side' ? pc.to : null;
+      for (const s of corridorOf(pc)) { s.own = wOwn; s.ends = ends; s.son = son; s.twig = pc.kind === 'twig'; woodGrid.add(s); }
       if (pc.kind === 'limb') pc.to.inDir = pc.dE;
       woodPieces.push(pc);
     }
@@ -1396,9 +1787,21 @@ function layoutOnce(fam, { rtl, lang: l }, variant) {
     for (const q of pk.spots) {
       if (q.y > -8 && Math.abs(q.x) < trunkW) return false; // keep clear of the trunk top
       const m = q.m;
-      const far = m.kind === 'tag' ? obb(q.x, q.y, m.w + 6 + BUNCH_AIR, m.h + 6 + BUNCH_AIR) : obb(q.x, q.y, m.L * 0.94 + 3 + BUNCH_AIR, m.H * 0.86 + 3 + BUNCH_AIR, q.ang);
+      const b = q.box;
+      const far = obb(b.cx, b.cy, b.hx * 2 + BUNCH_AIR, b.hy * 2 + BUNCH_AIR, Math.atan2(b.s, b.c));
       if (grid.hits(far)) return false;
-      if (woodGrid.hits(q.box, (o) => o.stubOf && (o.stubOf.done || o.stubOf === father))) return false; // (no wood of another father passes under it, nor in front of a father still to be followed by his children)
+      if (woodGrid.hits(q.box, (o) => o.stubOf && (o.stubOf.done || o.stubOf === father))) return false;
+      if (strict && coneGrid.hits(q.box, (o) => o.stubOf.done || o.stubOf === father)) return false;
+      // (… and the room in front of a mother of the first generation is free of everyone else, from the start)
+      if (strict && q.arr) {
+        for (const pt of q.parts) {
+          if (!pt.at || !q.m.children?.some((c) => c.mother === pt.it)) continue;
+          const S = startOf({ x: pt.x, y: pt.y, w: pt.at.w, h: pt.it.h, dx: pt.at.dx, dy: pt.at.dy, fused: q.m });
+          const d = outerOf([pt.x, pt.y], pt.at.dx, pt.at.dy);
+          const t0 = Math.abs(d[0]) * pt.at.w / 2 + Math.abs(d[1]) * pt.it.h / 2;
+          if (coneOf(S, d, t0).some((b) => grid.hits(b) || coneGrid.hits(b, (o) => o.stubOf.done) || pk.spots.some((q2) => q2 !== q && collide(b, q2.box)))) return false;
+        }
+      } // (no wood of another father passes under it, nor in front of a father still to be followed by his children)
     }
     // A wife's nearest man is her husband — by the gap between their shapes and by their centres — so that nobody
     // reads her as the wife of a brother-in-law, of a son or of a neighbour (and no child is nearer to her than he is).
@@ -1435,6 +1838,7 @@ function layoutOnce(fam, { rtl, lang: l }, variant) {
   const bunches = [];
   let waived = 0; // (bunches placed with the wood's rules waived: none on the real trees)
   let tests = 0; // (how many pieces of wood were tested, in all)
+  let hillBlocks = 0; // (how many candidate spots were turned down for hanging under the hill)
   const bunchOf = new Map(); // father → his children's bunch
   /**
    * A bunch should read as its father's: a son who would sit nearer to one of his uncles (his father's brothers, the
@@ -1448,7 +1852,8 @@ function layoutOnce(fam, { rtl, lang: l }, variant) {
   const SMALL = 110;
   const MID = all.length > SMALL;
   const BIG = all.length > 250;
-  const GROW_X = MID ? 1.2 : 10; // (cost per tree unit the tree grows wider / taller)
+  // (what growing the tree costs, per tree unit it grows wider / taller — or hangs lower: phones fit a tree to its width)
+  const GROW_X = MID ? 1.2 : 10;
   const GROW_Y = MID ? 0.6 : 0.3;
   const TWO_ROWS = 24; // (two rows read less easily than one: they must save at least this much)
   const R_STEP = MID ? 10 : 7; // the scan: outwards by R_STEP, sideways by A_STEP (tree units), sideways costs A_COST per unit
@@ -1460,11 +1865,22 @@ function layoutOnce(fam, { rtl, lang: l }, variant) {
   // (the wood is tested piece by piece: a bunch stops looking for a spot that keeps every rule after WOOD_WORK tests or
   // PACKS candidates — and, once the whole tree has used LAYOUT_WORK, after a tenth of that — and takes the best one
   // found so far, if any)
-  const WOOD_WORK = BIG ? 150 : MID ? 6000 : 25000;
-  const LAYOUT_WORK = MID ? 20000 : 40000;
+  const WOOD_WORK = BIG ? 150 : MID ? 6000 : 10000;
+  const LAYOUT_WORK = MID ? 20000 : 25000;
   const PACKS = BIG ? 300 : MID ? 2500 : 6000;
-  const LOOK = 0; // (how far out a son's own bunch will grow, when weighing how much a bunch widens the tree)
-  const ext = { minX: -trunkW, maxX: trunkW, minY: 0 }; // the tree drawn so far
+  const ext = { minX: -trunkW * 1.6, maxX: trunkW * 1.6, minY: 0, maxY: trunkH + GROUND }; // the tree drawn so far (its bounds, as the viewBox)
+  /** What it costs to grow the tree drawn so far to these bounds. */
+  const growBox = (x0, x1, y0, y1) => {
+    const nx0 = Math.min(ext.minX, x0);
+    const nx1 = Math.max(ext.maxX, x1);
+    const ny0 = Math.min(ext.minY, y0);
+    const ny1 = Math.max(ext.maxY, y1);
+    const dx = ext.minX - nx0 + nx1 - ext.maxX;
+    const dy = ext.minY - ny0 + ny1 - ext.maxY;
+    if (!dx && !dy) return 0;
+    return dx * GROW_X + dy * GROW_Y;
+  };
+  const grow = (b) => { ext.minX = Math.min(ext.minX, b.minX); ext.maxX = Math.max(ext.maxX, b.maxX); ext.minY = Math.min(ext.minY, b.minY); ext.maxY = Math.max(ext.maxY, b.maxY); };
   const strayCost = (pk, father) => {
     if (!father || father.bunch === undefined) return 0;
     const uncles = bunches[father.bunch].members.filter((u) => u !== father && u.cat === 'man');
@@ -1484,7 +1900,29 @@ function layoutOnce(fam, { rtl, lang: l }, variant) {
    * of the first generation with his wives), place them there and reserve their boxes (and the band behind a bunch).
    *   lo…hi: the angular room; rMin: the nearest radius; thT: the preferred angle; father: null for the first generation.
    */
-  const settle = (members, { father, lo, hi, rMin, thT, banded, own, weight }) => {
+  /**
+   * Is this way out of a father (dS) free just past his pill (by what is placed already)? A short straight stub, tested
+   * like his branch — once per direction while his bunch is placed (exitsOf: reset when he is placed).
+   */
+  let exits = { of: null, map: null };
+  const exitOf = (father, own, dS, reach = 10) => {
+    if (exits.of !== father) exits = { of: father, map: new Map() };
+    const key = Math.round(Math.atan2(dS[1], dS[0]) / (3 * DEG)) * 100 + reach;
+    let v = exits.map.get(key);
+    if (v === undefined) {
+      const S = startOf(father);
+      const [hw2, hh2] = [father.w / 2, father.h / 2];
+      const e = Math.min(hw2 / (Math.abs(dS[0]) || 1e-9), hh2 / (Math.abs(dS[1]) || 1e-9)) + reach;
+      const w0 = widthOf(father.weight) * 0.9;
+      v = woodFits([{ c: [S, along(S, dS, e / 3), along(S, dS, e * 2 / 3), along(S, dS, e)], w0, w1: w0, kind: 'branch', from: father, to: null }], own, [], []);
+      exits.map.set(key, v);
+    }
+    return v;
+  };
+  const settle = (members, { father, man = father, lo: lo0, hi: hi0, wide = null, rMin, thT, banded, own, weight }) => {
+    let lo = lo0;
+    let hi = hi0;
+    let far = false;
     /** The angles the candidate covers (its members' boxes, its band) lie inside lo…hi. */
     const inRoom = (pk, band, banded) => {
       for (const q of pk.spots) for (const c of q.box.pts) { const a = polar(c[0], c[1])[1]; if (a < lo || a > hi) return false; }
@@ -1498,20 +1936,20 @@ function layoutOnce(fam, { rtl, lang: l }, variant) {
     // A bunch never wraps round the crown: further out until it is no wider than ~125° (it may overflow its sector).
     const maxSpan = banded ? 2.2 : hi - lo + 0.3;
     /** How much a candidate widens or heightens the tree drawn so far (phones fit the tree to their width). */
-    const growth = (pk, band) => {
+    const growth = (pk, band, strict = true) => {
       let x0 = Infinity; let x1 = -Infinity; let y0 = Infinity; let y1 = -Infinity;
+      for (const q of pk.spots) { x0 = Math.min(x0, q.box.minX); x1 = Math.max(x1, q.box.maxX); y0 = Math.min(y0, q.box.minY); y1 = Math.max(y1, q.box.maxY); }
+      const e = banded ? band.bandR + 1.6 : 0;
+      // (… never under the hill: a bunch there reads as roots, and hides in the grass — but as a last resort; nor a man
+      // with children of his own so low that their bunch, further out, would be)
+      let low = 0;
+      if (y1 + e > trunkH - 2) { if (strict) { hillBlocks++; return Infinity; } low += (y1 + e - trunkH + 2) * 40; }
       for (const q of pk.spots) {
-        x0 = Math.min(x0, q.box.minX); x1 = Math.max(x1, q.box.maxX); y0 = Math.min(y0, q.box.minY); y1 = Math.max(y1, q.box.maxY);
-        // (a son with a family of his own: his children's bunch will grow further out, in his direction)
-        if (q.m.children?.length) {
-          const p = along([q.x, q.y], outOf([q.x, q.y]), LOOK);
-          x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]);
-        }
+        if (!q.m.children?.length) continue;
+        const p = along([q.x, q.y], outOf([q.x, q.y]), RING_STEP * 1.5);
+        low += Math.max(0, p[1] - (trunkH - 30)) * 10;
       }
-      const e = banded ? band.bandR : 0;
-      // (… and a bunch under the hill reads as roots: it costs as much as growing the tree that much wider)
-      return (Math.max(0, x1 + e - ext.maxX) + Math.max(0, ext.minX - x0 + e)) * GROW_X + Math.max(0, ext.minY - y0 + e) * GROW_Y
-        + Math.max(0, y1 + e - (trunkH - 6)) * GROW_X;
+      return growBox(x0 - e, x1 + e, y0 - e, y1 + e) + low;
     };
     // The cost of a candidate: how far it moved out and sideways from where it would best sit, plus the sons who would
     // read as an uncle's (strayCost), plus how much it grows the tree (a crown that grows round, not sideways).
@@ -1519,22 +1957,51 @@ function layoutOnce(fam, { rtl, lang: l }, variant) {
     let packs = 0; // (the candidates packed by the wood's search: it gives up after PACKS)
     const budget = () => (tests > LAYOUT_WORK ? WOOD_WORK / (looseSibs ? 10 : 20) : WOOD_WORK / (looseSibs ? 2 : 1));
     const search = (rows, bound = Infinity, strict = true, wooded = true) => { // (bound: a cost to beat — another packing's best)
+      // Best first: the candidate spots are visited in the order of their least possible cost (how far out and sideways
+      // they are), each packed and tested for its members and band (cheap) as it comes; the wood — the costly test — is
+      // tested only for the cheapest candidate that no later one can beat, so the first whose wood fits is the best.
       let best = null;
       let warm = null;
       const limit = () => (best ? best.cost : bound);
       const gaps = bound === Infinity ? [GAP_B, GAP_B + 4, GAP_B + 8, GAP_B + 12] : [GAP_B];
       for (const gap of gaps) {
         if (best) break;
-        let spanR = null; // span × r (≈ constant along the scan)
-        // (further out, where a spot is rarely the best, the scan grows coarser)
         // (the scan starts where the bunch is narrow enough for its room: nearer in, it cannot fit between its
         // neighbours — the rooms were sized for rings one generation apart, further out than the nearest spots)
-        spanR = pack(members, rMin, clamp(thT, lo, hi), rows, gap).span * rMin;
+        const pk0 = pack(members, rMin, clamp(thT, lo, hi), rows, gap);
+        const spanR = pk0.span * rMin; // span × r (≈ constant along the scan)
+        // (the least a candidate can grow the tree: its arc of centres, a little slimmer than the bunch will be)
+        const rIn = pk0.radIn * 0.8;
+        const rOut = pk0.rowGap * radScale(thT) + pk0.radAll * 0.8;
+        const home = father && father.bunch !== undefined && !bunches[father.bunch].bare ? bunches[father.bunch] : null;
+        const crossesHome = (r, th) => {
+          if (!home) return false;
+          const K = at(r - (rIn + 8) / radScale(th), th);
+          const S = startOf(father);
+          const d = Math.hypot(K[0] - S[0], K[1] - S[1]);
+          for (let t = 0.2; t < 0.95; t += 0.15) {
+            if (d * t < Math.max(father.w, father.h) / 2 + home.bandR + 6) continue;
+            if (lineGap([S[0] + (K[0] - S[0]) * t, S[1] + (K[1] - S[1]) * t], home.pts) < home.bandR) return true;
+          }
+          return false;
+        };
+        const estimate = (r, th) => {
+          const h = spanR / r / 2 * 0.95;
+          let x0 = Infinity; let x1 = -Infinity; let y0 = Infinity; let y1 = -Infinity;
+          for (const a of (th - h < 0 && th + h > 0 ? [th - h, th, th + h, 0] : [th - h, th, th + h])) {
+            const [x, y] = at(r, a);
+            const o = outOf([x, y]);
+            for (const d of [-rIn, rOut]) { const px = x + o[0] * d; const py = y + o[1] * d; x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py); }
+          }
+          return growBox(x0, x1, y0, y1);
+        };
         const r0 = wooded && strict && !looseRoom ? Math.max(rMin, Math.min(rMin + 2000, spanR / Math.max(0.02, hi - lo) * 0.98)) : rMin;
         // (the reach and the room's bound are those of the wood's search only: a spot that keeps the other rules may be
         // looked for further out, and may overflow its room)
-        const reach = strict ? (wooded ? REACH_S : 400) : 900;
-        for (let r = r0; r < r0 + reach && r - rMin < limit() && !(wooded && (work > budget() || packs > PACKS)); r += R_STEP * (1 + (r - r0) / 120)) {
+        const reach = strict ? (wooded ? (far ? 1200 : REACH_S) : 400) : 900;
+        const rings = [];
+        // (further out, where a spot is rarely the best, the scan grows coarser)
+        for (let r = r0; r < r0 + reach; r += R_STEP * (1 + (r - r0) / 120)) {
           if (spanR / r > maxSpan && r < r0 + reach - 20) continue;
           const half = spanR / r / 2;
           let cLo = lo + half;
@@ -1545,61 +2012,99 @@ function layoutOnce(fam, { rtl, lang: l }, variant) {
           }
           const t0 = clamp(thT, cLo, cHi);
           const step = A_STEP * (1 + (r - rMin) / 120) / r;
-          const n = Math.ceil(Math.max(t0 - cLo, cHi - t0) / step);
-          for (let j = 0; j <= n; j++) {
-            const cost = (r - rMin) + (Math.abs(t0 - thT) + j * step) * r * A_COST + (rows === 2 ? TWO_ROWS : 0);
-            if (cost >= limit()) break;
-            if (j * step * r > SIDEWAYS) break;
-            let clean = false;
-            for (const sg of j ? [1, -1] : [1]) {
-              const th = t0 + sg * j * step;
-              if (th < cLo - 1e-9 || th > cHi + 1e-9) continue;
-              if (wooded && ++packs > PACKS) break;
-              const pk = pack(members, r, th, rows, gap, warm);
-              warm = pk;
-              if (!pk.ok) continue;
-              if (!membersFit(pk, strict, father)) continue;
-              const band = bandOf(pk, members);
-              if (!bandFits(band, !banded || !strict, banded, father)) continue;
-              // the bunch stays in its room, between its father's brothers' bunches (rule: no nesting)
-              if (wooded && !looseRoom && !inRoom(pk, band, banded)) continue;
-              // (a spot that would cost more than the best one found so far is not worth testing the wood of)
-              const total = cost + strayCost(pk, father) + growth(pk, band);
-              if (total >= limit()) continue;
-              // the wood: the branch, the knot, the twigs — over nobody else, crossing no other father's wood
-              // (the knot: between the father and his children — further out than him — under nobody, beyond his brothers' band)
-              // (the twigs, each the first way in that keeps clear, then the branch — or another way out of the father's
-              // tag; a knot further in, if they do not fit)
-              const fit = (pc) => { work++; tests++; return woodFits([pc], own, members, pk.spots); };
-              const woodAt = (K) => {
-                if (!knotFits(K, father, weight, pk.spots)) return null;
-                // (the branch first — one piece, and the one most often in the way — then the twigs)
-                const dK = fanOf(K, pk.spots);
-                let b = null;
-                for (let k = 0; k < 5 && !b; k++) { const c = branchOf(father, K, weight, k, dK); if (fit(c)) b = c; }
-                if (!b) return null;
-                const w = woodOf(father, K, members, pk.spots, weight, 0, fit);
-                return w ? [b, ...w.slice(1)] : null;
-              };
-              let knot = null;
-              let wd;
-              if (banded) {
-                const kn = knotOf(pk, r, th, members, weight, father, wooded ? woodAt : null);
-                if (!kn) continue;
-                knot = kn.K;
-                wd = kn.wood || woodOf(father, knot, members, pk.spots, weight);
-              } else {
-                wd = woodOf(father, null, members, pk.spots, weight, 0, wooded ? fit : null);
-                if (!wd) continue;
-              }
-              best = { cost: total, pk, band, thc: th, r, knot, wood: wd };
-              if (total === cost) { clean = true; break; }
+          const n = Math.min(Math.ceil(Math.max(t0 - cLo, cHi - t0) / step), Math.floor(SIDEWAYS / (step * r)));
+          rings.push({ r, cLo, cHi, t0, step, n, base: (r - rMin) + Math.abs(t0 - thT) * r * A_COST + (rows === 2 ? TWO_ROWS : 0) });
+        }
+        const todo = new Heap(); // (candidates still to pack, by their least possible cost)
+        rings.forEach((g, k) => todo.push(g.base, { k, j: 0 }));
+        const ready = new Heap(); // (packed candidates whose members and band fit, by their cost)
+        const out = () => wooded && (work > budget() || packs > PACKS);
+        for (;;) {
+          const next = todo.size ? todo.peekKey() : Infinity;
+          while (ready.size && ready.peekKey() <= next && !best) {
+            const total = ready.peekKey();
+            const c = ready.pop();
+            if (total >= limit() || out()) { ready.clear(); break; }
+            best = woodFor(c, total, wooded);
+          }
+          if (best || !todo.size || next >= limit() || out()) break;
+          const key = todo.peekKey();
+          const { k, j, sg: sg1, cost: c1 } = todo.pop();
+          const g = rings[k];
+          const cost = c1 ?? key;
+          if (sg1 === undefined && j < g.n) todo.push(g.base + (j + 1) * g.step * g.r * A_COST, { k, j: j + 1 });
+          for (const sg of sg1 !== undefined ? [sg1] : j ? [1, -1] : [1]) {
+            const th = g.t0 + sg * j * g.step;
+            if (th < g.cLo - 1e-9 || th > g.cHi + 1e-9) continue;
+            if (sg1 === undefined) {
+              // (a spot whose branch would have to cross the father's own brothers' band, away from him, is hopeless)
+              if (crossesHome(g.r, th)) continue;
+              // (packed only once no candidate can cost less than the least this one can: its estimate)
+              const lb = cost + estimate(g.r, th);
+              if (lb > cost + 0.5) { if (lb < limit()) todo.push(lb, { k, j, sg, cost }); continue; }
             }
-            if (clean) break;
+            if (wooded && ++packs > PACKS) break;
+            const pk = pack(members, g.r, th, rows, gap, warm);
+            warm = pk;
+            if (!pk.ok) continue;
+            if (!membersFit(pk, strict, father)) continue;
+            const band = bandOf(pk, members);
+            if (!bandFits(band, !banded || !strict, banded, father)) continue;
+            // the bunch stays in its room, between its father's brothers' bunches (rule: no nesting)
+            if (wooded && !looseRoom && !inRoom(pk, band, banded)) continue;
+            const total = cost + strayCost(pk, man) + growth(pk, band, strict);
+            if (total < limit()) ready.push(total, { pk, band, th, r: g.r });
           }
         }
       }
       return best;
+    };
+    /**
+     * The wood of a candidate (the branch, the knot, the twigs — over nobody else, crossing no other father's wood; the
+     * knot between the father and his children — further out than him — under nobody, beyond his brothers' band) →
+     * the candidate as chosen, or null if its wood does not fit. Not wooded: the wood is not tested.
+     */
+    const exitFree = (dS) => exitOf(father, own, dS);
+    const woodFor = ({ pk, band, th, r }, total, wooded) => {
+      // (the twigs, each the first way in that keeps clear, then the branch — or another way out of the father's tag;
+      // a knot further in, if they do not fit)
+      const fit = (pc) => { work++; tests++; return woodFits([pc], own, members, pk.spots); };
+      const woodAt = (K) => {
+        // (each knot tried counts as a test: a candidate whose every way out of the father is taken is not free to try)
+        work++; tests++;
+        if (!knotFits(K, father, weight, pk.spots)) return null;
+        // (the branch first — one piece, and the one most often in the way — then the twigs)
+        const dK = fanOf(K, pk.spots);
+        let b = null;
+        for (let k = 0; k < (father.fused ? BENDS + 2 : BENDS) && !b; k++) {
+          if (!exitFree(branchStart(father, K, k))) continue; // (that way out of him is taken, wherever the knot)
+          const c = branchOf(father, K, weight, k, dK);
+          if (fit(c)) b = c;
+        }
+        if (!b) return null;
+        const w = woodOf(father, K, members, pk.spots, weight, 0, fit);
+        return w ? [b, ...w.slice(1)] : null;
+      };
+      let knot = null;
+      let wd;
+      if (banded) {
+        const kn = knotOf(pk, r, th, members, weight, father, wooded ? woodAt : null);
+        if (!kn) return null;
+        knot = kn.K;
+        wd = kn.wood || woodOf(father, knot, members, pk.spots, weight);
+        // (the wood not tested — a last resort: still, a mother's branch must be able to leave her own pill, passing
+        // under neither her husband nor a co-wife)
+        if (!kn.wood && father.fused) {
+          let b = null;
+          for (let k = 0; k < BENDS + 2 && !b; k++) { const c = branchOf(father, knot, weight, k, fanOf(knot, pk.spots)); if (!underUnit(c)) b = c; }
+          if (!b) return null;
+          wd[0] = b;
+        }
+      } else {
+        wd = woodOf(father, null, members, pk.spots, weight, 0, wooded ? fit : null);
+        if (!wd) return null;
+      }
+      return { cost: total, pk, band, thc: th, r, knot, wood: wd };
     };
     let best = null;
     for (const rows of rowsToTry) best = search(rows, best ? best.cost : Infinity) || best;
@@ -1612,16 +2117,42 @@ function layoutOnce(fam, { rtl, lang: l }, variant) {
       // keeps its place, a twig of his passing by a brother or a sister; then the wood's rules waived: the cheapest spot
       // that keeps the others)
       waived++;
+      // (a crowded crown where many bunches found none: only the briefest fallbacks, the layout must stay quick)
+      const brief = BIG || waived > 6 || tests > LAYOUT_WORK;
       if (!BIG) {
+        // (first: the strict rules anywhere round the crown — out of its room, the bunches of brothers keeping their order)
+        if (banded && wide) {
+          work = 0; packs = 0;
+          [lo, hi] = wide;
+          best = search(1, Infinity);
+          lo = lo0; hi = hi0;
+        }
         work = 0; packs = 0;
         looseSibs = true;
-        for (const rows of rowsToTry) best = search(rows, best ? best.cost : Infinity) || best;
-        // (… then out of its room too, keeping clear of every other family)
+        if (!best && !brief) for (const rows of rowsToTry) best = search(rows, best ? best.cost : Infinity) || best;
+        // (… then out of its room too, keeping clear of every other family; then anywhere round the crown)
         work = 0; packs = 0;
         looseRoom = true;
-        if (!best) best = search(1, Infinity);
+        if (!best && !brief) best = search(1, Infinity);
+        if (!best && banded && !brief) {
+          work = 0; packs = 0;
+          lo = -FAN - 0.2; hi = FAN + 0.2;
+          looseSibs = false;
+          best = search(1, Infinity);
+          lo = lo0; hi = hi0;
+        }
         looseSibs = false;
         looseRoom = false;
+      }
+      // (still none: every rule kept, anywhere round the crown however far out — the tree grows, but no wood passes over
+      // anyone; only if even that fails, the cheapest spot that keeps the other rules)
+      if (!best && !brief) {
+        work = 0; packs = 0;
+        far = true;
+        if (banded) [lo, hi] = [-FAN - 0.3, FAN + 0.3];
+        best = search(1, Infinity);
+        far = false;
+        lo = lo0; hi = hi0;
       }
       if (!best) for (const rows of rowsToTry) best = search(rows, best ? best.cost : Infinity, true, false) || best;
       if (!best) best = search(1, Infinity, false, false);
@@ -1637,56 +2168,84 @@ function layoutOnce(fam, { rtl, lang: l }, variant) {
     const { pk, band } = best;
     if (!best.wood) {
       best.knot = banded ? knotOf(pk, best.r, best.thc, members, weight, father).K : null;
-      best.wood = woodOf(father, best.knot, members, pk.spots, weight);
+      // (even here, a mother's branch leaves her own pill: the first way out of it that passes under neither her husband
+      // nor a co-wife, if there is one)
+      const unitFree = (pc) => pc.kind !== 'branch' || !underUnit(pc);
+      best.wood = (father?.fused && woodOf(father, best.knot, members, pk.spots, weight, 0, unitFree)) || woodOf(father, best.knot, members, pk.spots, weight);
+      if (father?.fused && best.wood[0] && underUnit(best.wood[0])) {
+        for (let k = 1; k < BENDS + 2; k++) { const c = branchOf(father, best.knot, weight, k, best.wood[0].fan); if (!underUnit(c)) { best.wood[0] = c; break; } }
+      }
     }
     members.forEach((m, i) => {
       const q = pk.spots[i];
-      Object.assign(m, { x: q.x, y: q.y, axis: q.axis, ang: q.ang });
-      m.box = q.box;
-      if (m.kind === 'leaf') m.base = [m.x - m.axis[0] * m.L / 2, m.y - m.axis[1] * m.L / 2];
-      q.box.who = m;
-      m.seat = own;
-      m.pip = q.pip;
-      if (q.pip) { q.pip.who = m; pipGrid.add(q.pip); }
-      (seated[own] ||= []).push(m);
-      grid.add(q.box);
+      // (each part of the unit: himself and every wife fused to him — her own box, so that her children's branch may
+      // leave her pill and no one else's)
+      m.arr = q.arr || null;
+      if (q.arr) Object.assign(m, { corners: q.arr.corners, w: q.arr.mw });
+      for (const pt of q.parts) {
+        const it = pt.it;
+        Object.assign(it, { x: pt.x, y: pt.y, axis: pt.axis || null, ang: pt.ang || 0, box: pt.box, seat: own, pip: pt.pip });
+        if (pt.at) Object.assign(it, { dx: pt.at.dx, dy: pt.at.dy, w: pt.at.w, corners: pt.at.corners, joint: pt.at.joint });
+        it.base = it.kind === 'leaf' ? pt.base : null;
+        it.fork = pt.fork || null; // (twin leaves: the fork of their short Y, where the twig ends)
+        pt.box.who = it;
+        if (pt.pip) { pt.pip.who = it; pipGrid.add(pt.pip); }
+        (seated[own] ||= []).push(it);
+        grid.add(pt.box);
+      }
+      m.ubox = q.box;
+      // (his children, group by group, in the order of where their mothers sit round him — see unite: the sectors of
+      // his children are drawn in that order)
+      if (m.arr && m.children?.length) {
+        const gs = motherGroups(m);
+        const ang = (g) => polar(...startOf(g.mother || m))[1];
+        gs.sort((a, b) => (rtl ? ang(b) - ang(a) : ang(a) - ang(b)));
+        m.lorder = gs.flatMap((g) => g.kids);
+      }
     });
     keepWood(best.wood, own);
     if (father) father.done = true; // (his stub, below, is no longer needed)
-    // In front of each man who will have a bunch of his own, a stub of his branch-to-be is kept free: no one placed
-    // in the meantime sits (or grows wood) right where his children's branch must go.
+    // In front of each man (or mother) who will have a bunch of his own, a stub of the branch-to-be is kept free: no one
+    // placed in the meantime sits (or grows wood) right where the children's branch must go.
     for (const m of members) {
       if (m.kind !== 'tag' || !m.children?.length) continue;
-      const d = outOf([m.x, m.y]);
-      const t0 = Math.abs(d[0]) * m.w / 2 + Math.abs(d[1]) * m.h / 2;
-      const hw = widthOf(m.weight) / 2 + CORRIDOR;
-      for (let t = t0; t < t0 + 30; t += 10) {
-        const c = along([m.x, m.y], d, t + 5);
-        woodGrid.add(Object.assign(obb(c[0], c[1], 12, hw * 2, Math.atan2(d[1], d[0])), { stubOf: m, own: -3, ends: [], hw }));
+      for (const g of motherGroups(m)) {
+        const o = g.mother || m;
+        const S = startOf(o);
+        const d = o.fused ? outerOf([o.x, o.y], o.dx, o.dy) : outOf(S);
+        const t0 = Math.abs(d[0]) * o.w / 2 + Math.abs(d[1]) * o.h / 2;
+        const hw = widthOf(o.weight) / 2 + CORRIDOR;
+        for (let t = t0; t < t0 + 30; t += 10) {
+          const c = along(S, d, t + 5);
+          woodGrid.add(Object.assign(obb(c[0], c[1], 12, hw * 2, Math.atan2(d[1], d[0])), { stubOf: o, own: -3, ends: [], hw }));
+        }
+        // (round the fork, where the first generation's units crowd: a wider room in front of each — no brother of his
+        // sits there, so that his children's bunch can grow from it)
+        if (m.arrs && o.fused) for (const b of coneOf(S, d, t0)) coneGrid.add(Object.assign(b, { stubOf: o }));
       }
     }
     // How close each wife is to her husband: every other man keeps clearly further from her than that.
     for (const m of members) {
       if (m.spouseOf) { m.nearHusband = boxGap(m.box, m.spouseOf.box); wivesPlaced.add({ x: m.x, y: m.y, box: m.box, depth: m.depth, spouseOf: m.spouseOf, near: nearOf(m, m.spouseOf) }); } else kinPlaced.add({ x: m.x, y: m.y, box: m.box, m });
     }
-    for (const q of pk.spots) { ext.minX = Math.min(ext.minX, q.box.minX); ext.maxX = Math.max(ext.maxX, q.box.maxX); ext.minY = Math.min(ext.minY, q.box.minY); }
+    for (const q of pk.spots) grow(q.box);
     if (banded) {
       for (const b of band.boxes) { b.band = own; grid.add(b); }
       for (const b of band.clear) bandGrid.add(b);
       for (const b of band.wide) { b.band = own; bandWide.add(b); }
-      for (const [x, y] of band.pts) { ext.minX = Math.min(ext.minX, x - band.bandR); ext.maxX = Math.max(ext.maxX, x + band.bandR); ext.minY = Math.min(ext.minY, y - band.bandR); }
+      const e = band.bandR + 1.6;
+      for (const [x, y] of band.pts) grow({ minX: x - e, maxX: x + e, minY: y - e, maxY: y + e });
     }
     return best;
   };
-  const placeBunch = (father, kids) => {
-    // (each man with his wives beside him; in a bunch with a knot, a son with a family of his own has them on his side
-    // away from its middle — the limb from the knot then never passes his wives)
-    const members = kids.flatMap((k, i) => (father && k.kind === 'tag' && i < (kids.length - 1) / 2 ? [...(k.wives || []).slice().reverse(), k] : [k, ...(k.wives || [])]));
+  const placeBunch = (father, kids, mother = null) => {
+    // (each man with his wives fused to him: one member)
+    const members = kids;
     const depth = kids[0].depth;
     const weight = kids.reduce((s, k) => s + k.weight, 0);
     if (!father) {
       // The sons of the man at the top of the trunk: the fork already groups them (no band). Each, with his wives
-      // beside him, settles at the free spot nearest to the fork inside his own sector (in birth order around the
+      // fused to him, settles at the free spot nearest to the fork inside his own sector (in birth order around the
       // crown); the names with families of their own first, the middle of the crown first.
       const order = kids.slice().sort((a, b) => (a.kind === 'tag' ? 0 : 1) - (b.kind === 'tag' ? 0 : 1) || Math.abs(a.th) - Math.abs(b.th));
       for (const k of order) {
@@ -1701,44 +2260,67 @@ function layoutOnce(fam, { rtl, lang: l }, variant) {
         }
         // (each in his own sector — at the radius where he fits in it — so no one sits behind a brother, whose limb
         // would then pass under him)
-        const best = settle([k, ...(k.wives || [])], { father: null, lo: room[0], hi: room[1], rMin: minR1, thT: k.th, banded: false, own: bunches.length, weight });
+        const best = settle([k], { father: null, lo: room[0], hi: room[1], rMin: minR1, thT: k.th, banded: false, own: bunches.length, weight });
         const angs = best.pk.spots.flatMap((q) => q.box.pts).map(([x, y]) => polar(x, y)[1]);
         k.iv = [Math.min(...angs), Math.max(...angs)];
       }
-      for (const m of members) m.bunch = bunches.length;
-      bunches.push({ depth, father, kids, members, pts: [], rows: 1, bandR: 0, bare: true, knot: [0, 8], weight });
+      for (const m of members) { m.bunch = bunches.length; for (const w of m.wives || []) w.bunch = bunches.length; }
+      bunches.push({ depth, father, mother: null, origin: null, kids, members, pts: [], rows: 1, bandR: 0, bare: true, knot: [0, 8], weight });
       reSector(kids, [-FAN, FAN]);
       return;
     }
-    const [rF, thF] = polar(father.x, father.y);
+    // (the branch starts at the mother's pill — or at the father's own tag, for the children of no drawn mother)
+    const o = mother || father;
+    const [rF, thF] = polar(...startOf(o));
     // The room: his sector (a little more), never reaching into the bunch of a brother placed before him nor into the
     // sector of one still to come — so the bunches of brothers keep their fathers' order round the crown, side by
-    // side, and none is ever nested behind another (its branch would have to pass over it).
+    // side, and none is ever nested behind another (its branch would have to pass over it). The bunches of his own
+    // children by different mothers are kept apart the same way, each in the sectors of its own children.
     // (a side with no such brother: up to the edge of his own father's sector)
-    const up = bunches[father.bunch].father;
+    const up = father.parent;
+    const span = (list) => [Math.min(...list.map((k) => k.slot[0])), Math.max(...list.map((k) => k.slot[1]))];
+    const mine = span(kids);
     let lo = Math.min(father.slot[0], up ? up.slot[0] : -FAN) - 0.06;
     let hi = Math.max(father.slot[1], up ? up.slot[1] : FAN) + 0.06;
-    for (const B of bunches[father.bunch].kids) {
+    // (and, if no spot keeps every rule in it, a wider room: up to the bunches already placed — round a brother still to
+    // come, in his order; see settle)
+    const wide = [-FAN - 0.2, FAN + 0.2];
+    for (const B of up ? up.children : fam.items) {
       if (B === father || !B.children?.length) continue;
-      const done = bunchOf.get(B);
-      if (B.slot[1] <= father.slot[0] + 1e-9) lo = Math.max(lo, done ? done.iv[1] + 0.012 : B.slot[1]);
-      else hi = Math.min(hi, done ? done.iv[0] - 0.012 : B.slot[0]);
+      const done = bunchOf.get(B) || [];
+      const left = B.slot[1] <= father.slot[0] + 1e-9;
+      if (left) lo = Math.max(lo, done.length ? Math.max(...done.map((d) => d.iv[1])) + 0.012 : B.slot[1]);
+      else hi = Math.min(hi, done.length ? Math.min(...done.map((d) => d.iv[0])) - 0.012 : B.slot[0]);
+      const a = done.length ? (left ? Math.max(...done.map((d) => d.iv[1])) + 0.012 : Math.min(...done.map((d) => d.iv[0])) - 0.012) : polar(B.x, B.y)[1];
+      if (left) wide[0] = Math.max(wide[0], a); else wide[1] = Math.min(wide[1], a);
+    }
+    for (const G of motherGroups(father)) {
+      if (G.kids[0] === kids[0]) continue;
+      const gs = span(G.kids);
+      const d = (bunchOf.get(father) || []).find((x) => x.kids[0] === G.kids[0]);
+      if (gs[1] <= mine[0] + 1e-9) lo = Math.max(lo, d ? d.iv[1] + 0.012 : gs[1]);
+      else hi = Math.min(hi, d ? d.iv[0] - 0.012 : gs[0]);
+      if (d) { if (gs[1] <= mine[0] + 1e-9) wide[0] = Math.max(wide[0], d.iv[1] + 0.012); else wide[1] = Math.min(wide[1], d.iv[0] - 0.012); }
     }
     const memRad = Math.max(...members.map((m) => orient(m, thF, thF).rad / 2));
-    const fRad = orient(father, thF, thF).rad / 2;
-    const rMin = rF + Math.max(RING_STEP * 0.6, (fRad + memRad) * 0.65) / radScale(thF);
-    // As near his direction as his room allows.
-    const best = settle(members, { father, lo, hi, rMin, thT: thF, banded: true, own: bunches.length, weight });
+    const fRad = orient(o, thF, thF).rad / 2;
+    // (… and far enough for the knot to lie between him and the inner side of the bunch: a wide unit — a man and his
+    // wives — low on the crown reaches far in and out)
+    const rMin = rF + Math.max(RING_STEP * 0.6, (fRad + memRad) * 0.65, memRad + 8 + 14 + endWidth(o, weight) / 2) / radScale(thF);
+    // As near the direction of where the branch starts as his room allows (from a mother's pill: the way out of it).
+    const thT = o.fused ? clamp(polar(...along(startOf(o), outerOf([o.x, o.y], o.dx, o.dy), RING_STEP * 1.5))[1], lo, hi) : thF;
+    const best = settle(members, { father: o, man: father, lo, hi, wide: wide[1] - wide[0] > hi - lo + 0.02 ? wide : null, rMin, thT, banded: true, own: bunches.length, weight });
     const { pk, band, knot } = best;
-    for (const m of members) m.bunch = bunches.length;
+    for (const m of members) { m.bunch = bunches.length; for (const w of m.wives || []) w.bunch = bunches.length; }
     // (the angles it covers, from the crown centre)
     const angs = [...pk.spots.flatMap((q) => q.box.pts), ...band.pts].map(([x, y]) => polar(x, y)[1]);
-    const b = { depth, father, kids, members, pts: band.pts, rows: pk.rows, bandR: band.bandR, knot, knotR: endWidth(father, weight) / 2, weight, iv: [Math.min(...angs), Math.max(...angs)] };
+    const b = { depth, father, mother, origin: o, kids, members, pts: band.pts, rows: pk.rows, bandR: band.bandR, knot, knotR: endWidth(o, weight) / 2, weight, iv: [Math.min(...angs), Math.max(...angs)] };
     bunches.push(b);
-    bunchOf.set(father, b);
-    // His sons' sectors are drawn again where his bunch actually grew: within his own sector and the angles his bunch
+    if (!bunchOf.has(father)) bunchOf.set(father, []);
+    bunchOf.get(father).push(b);
+    // His sons' sectors are drawn again where his bunch actually grew: within its own sectors and the angles his bunch
     // took (first way), or within all the room his bunch had (second), or right around his bunch (third).
-    const near = [Math.max(lo, Math.min(father.slot[0], b.iv[0])), Math.min(hi, Math.max(father.slot[1], b.iv[1]))];
+    const near = [Math.max(lo, Math.min(mine[0], b.iv[0])), Math.min(hi, Math.max(mine[1], b.iv[1]))];
     reSector(kids, [near, [Math.max(lo, -FAN), Math.min(hi, FAN)], [Math.max(lo, -FAN, b.iv[0] - 0.15), Math.min(hi, FAN, b.iv[1] + 0.15)]][variant]);
   };
   /**
@@ -1776,7 +2358,7 @@ function layoutOnce(fam, { rtl, lang: l }, variant) {
       const hi = i < n - 1 ? (x[i] + w[i] / 2 + x[i + 1] - w[i + 1] / 2) / 2 : a1;
       p.k.slot = [lo, hi];
       p.k.th = clamp(p.a, lo, hi);
-      if (p.k.children) assign(p.k.children, lo, hi);
+      if (p.k.children) assign(p.k.lorder || p.k.children, lo, hi);
     });
   };
   // Side shoots on the trunk for the trunk men's own leaves (an ancestor's daughters and wives, the top man's wives),
@@ -1791,6 +2373,7 @@ function layoutOnce(fam, { rtl, lang: l }, variant) {
   // above its name — that is the place of the man above him — nor into the ground. The man at the top of the trunk
   // first, then each ancestor down the trunk, so every man's shoots keep the places beside his own name.)
   const DY0 = [0, 10, 20, 30, 40, 50, 60];
+  const DY1 = Array.from({ length: 40 }, (_, i) => i * 8);
   const placeSide = () => fam.side.slice().sort((a, b) => b.index - a.index).forEach((sh) => {
     const row = names.length - 1 - sh.index;
     sh.items.forEach((it, j) => {
@@ -1799,28 +2382,33 @@ function layoutOnce(fam, { rtl, lang: l }, variant) {
       const side = (j % 2 ? -1 : 1) * (rtl ? 1 : -1);
       const y0 = lineY(row);
       let spot = null;
-      for (let dx = 0; dx <= 1200 && !spot; dx += 6) {
-        for (const dy of DY0) {
+      // (its box: the leaf as drawn — its outline is a little taller than a crown leaf's reserved box — so two shoots
+      // never touch; if no spot keeps the wood's rules within reach, one that keeps every leaf apart: nobody is left out)
+      // (first beside its name or a little below; then anywhere further down the trunk, above the hill; only then a spot
+      // whose stalk may cross another's)
+      for (let pass = 0; pass < 3 && !spot; pass++) for (let dx = 0; dx <= 1200 && !spot; dx += 6) {
+        for (const dy of pass ? DY1 : DY0) {
           const x = side * (trunkW / 2 + it.L / 2 + 10 + dx);
           const y = y0 + dy;
           if (dy && y > trunkH - 12) break;
           const axis = [side * Math.cos(12 * DEG), -Math.sin(12 * DEG)];
-          const box = obb(x, y, it.L * 0.94 + 3, it.H * 0.86 + 3, Math.atan2(axis[1], axis[0]));
+          const box = obb(x, y, it.L * 0.96 + 3, it.H * 1.06 + 2, Math.atan2(axis[1], axis[0]));
           if (grid.hits(box) || woodGrid.hits(box, (o) => o.stubOf)) continue;
           const base = [x - axis[0] * it.L / 2, y - axis[1] * it.L / 2];
           const S = [side * trunkW * 0.42, y0];
           const dS = [Math.sign(base[0] - S[0]), -0.3];
           const dist = Math.hypot(base[0] - S[0], base[1] - S[1]);
           const stalk = { c: [S, along(S, dS, dist * 0.4), along(base, axis, -dist * 0.3), base], w0: 3.2, w1: 1.1, kind: 'side', from: null, to: it, depth: 1 };
-          if (!woodFits([stalk], -1, [], [], -10 - sh.index)) continue;
+          if (pass < 2 && !woodFits([stalk], -1, [], [], -10 - sh.index)) continue;
           spot = { x, y, axis, box, stalk };
           break;
         }
       }
       if (!spot) return; // (never: there is always room further out)
       spot.box.who = it;
+      it.box = spot.box;
       grid.add(spot.box);
-      ext.minX = Math.min(ext.minX, spot.box.minX); ext.maxX = Math.max(ext.maxX, spot.box.maxX);
+      grow(spot.box);
       Object.assign(it, { x: spot.x, y: spot.y, axis: spot.axis, ang: Math.atan2(spot.axis[1], spot.axis[0]), depth: 0, side: true, sideOf: sh.index });
       it.base = [it.x - it.axis[0] * it.L / 2, it.y - it.axis[1] * it.L / 2];
       it.stemFrom = [side * trunkW * 0.42, y0];
@@ -1833,9 +2421,12 @@ function layoutOnce(fam, { rtl, lang: l }, variant) {
   placeSide();
   while (level.length) {
     const next = [];
-    for (const [father, kids] of level) {
-      placeBunch(father, kids);
-      for (const k of kids) if (k.children && k.children.length) next.push([k, k.children]);
+    for (const [father, kids, mother] of level) {
+      placeBunch(father, kids, mother);
+      // (a man's children by the wives above and below him first: their bunches must grow between those of the wives
+      // beside him — placed first, they take the middle, and the others grow beside them in order)
+      const mid = (g) => (g.mother && Math.abs(g.mother.dy) > Math.abs(g.mother.dx) ? 0 : 1);
+      for (const k of kids) if (k.children && k.children.length) for (const g of motherGroups(k).sort((a, b) => mid(a) - mid(b))) next.push([k, g.kids, g.mother]);
     }
     level = next;
   }
@@ -1876,18 +2467,55 @@ function layoutOnce(fam, { rtl, lang: l }, variant) {
   ];
 
 
-  // Bounds.
-  let minX = -tw2 * 3.2; let maxX = tw2 * 3.2; let minY = 0; let maxY = H + 34;
+  // Bounds: the drawing's own (each tag's pill, each leaf's box, each band with its rim, the wood, the roots), PAD around it.
+  let minX = -tw2 * 3.2; let maxX = tw2 * 3.2; let minY = 0; let maxY = H + GROUND;
+  const take = (x0, x1, y0, y1) => { minX = Math.min(minX, x0); maxX = Math.max(maxX, x1); minY = Math.min(minY, y0); maxY = Math.max(maxY, y1); };
+  // (a leaf by its drawn outline, whatever its kind — a crown leaf, a twin, a side shoot — and its stroke)
   for (const it of [...all, ...sideLeaves]) {
-    const ext = it.kind === 'tag' ? Math.max(it.w, it.h) / 2 + 4 : it.L / 2 + 6;
-    minX = Math.min(minX, it.x - ext); maxX = Math.max(maxX, it.x + ext); minY = Math.min(minY, it.y - ext); maxY = Math.max(maxY, it.y + ext + 8);
+    if (it.x === undefined) continue;
+    if (it.kind !== 'leaf') { take(it.x - it.w / 2 - 1, it.x + it.w / 2 + 1, it.y - it.h / 2 - 1, it.y + it.h / 2 + 1); continue; }
+    const [ax, ay] = it.axis;
+    for (const [u, v] of leafOutline(it.L, it.H)) { const x = it.base[0] + u * ax - v * ay; const y = it.base[1] + u * ay + v * ax; take(x - 1, x + 1, y - 1, y + 1); }
   }
   for (const b of bunches) {
-    for (const [x, y] of b.pts) { minX = Math.min(minX, x - b.bandR); maxX = Math.max(maxX, x + b.bandR); minY = Math.min(minY, y - b.bandR); }
+    const e = b.bandR + 1.6;
+    for (const [x, y] of b.pts) take(x - e, x + e, y - e, y + e);
   }
-  const pad = 14;
-  const bbox = { x: minX - pad, y: minY - pad, w: maxX - minX + pad * 2, h: maxY - minY + pad };
-  return { fam, items: [...all, ...sideLeaves], bunches, wood, twigs, trunk, roots, bark, names, trunkW, trunkH, crownR, bbox, crown: { center: O, kx: KX }, waived, tests };
+  for (const pc of woodPieces) {
+    for (let i = 0; i <= 8; i++) { const [x, y] = bez(pc.c, i / 8); const e = Math.max(pc.w0, pc.w1) / 2; take(x - e, x + e, y - e, y + e); }
+  }
+  const bbox = { x: minX - PAD, y: minY - PAD, w: maxX - minX + PAD * 2, h: maxY - minY + PAD };
+  return { fam, items: [...all, ...sideLeaves], bunches, wood, twigs, trunk, roots, bark, names, trunkW, trunkH, crownR, bbox, crown: { center: O, kx: KX }, waived, tests, hillBlocks };
+}
+
+/**
+ * Does a tapered piece's outline double back on itself (its curve turning more sharply than its half-width — a notch
+ * or a spike where the drawn wood folds)? The outline of taper(), each side's steps against the centre line's.
+ */
+function folds(pc, min = 2.5) {
+  const [p0, p1, p2, p3] = pc.c;
+  let prev = null;
+  for (let i = 0; i <= 12; i++) {
+    const tt = i / 12;
+    const mt = 1 - tt;
+    const x = mt * mt * mt * p0[0] + 3 * mt * mt * tt * p1[0] + 3 * mt * tt * tt * p2[0] + tt * tt * tt * p3[0];
+    const y = mt * mt * mt * p0[1] + 3 * mt * mt * tt * p1[1] + 3 * mt * tt * tt * p2[1] + tt * tt * tt * p3[1];
+    let dx = 3 * mt * mt * (p1[0] - p0[0]) + 6 * mt * tt * (p2[0] - p1[0]) + 3 * tt * tt * (p3[0] - p2[0]);
+    let dy = 3 * mt * mt * (p1[1] - p0[1]) + 6 * mt * tt * (p2[1] - p1[1]) + 3 * tt * tt * (p3[1] - p2[1]);
+    const len = Math.hypot(dx, dy) || 1;
+    dx /= len; dy /= len;
+    const hw = (pc.w0 + (pc.w1 - pc.w0) * tt) / 2;
+    const cur = { x, y, l: [x - dy * hw, y + dx * hw], r: [x + dy * hw, y - dx * hw] };
+    if (prev) {
+      const c = [x - prev.x, y - prev.y];
+      for (const k of ['l', 'r']) {
+        const e = [cur[k][0] - prev[k][0], cur[k][1] - prev[k][1]];
+        if (c[0] * e[0] + c[1] * e[1] < 0 && Math.hypot(e[0], e[1]) >= min) return true;
+      }
+    }
+    prev = cur;
+  }
+  return false;
 }
 
 /** Tapered stroke along a cubic Bézier, as a filled outline. */
@@ -1912,6 +2540,27 @@ function taper(p0, p1, p2, p3, w0, w1, steps = 12) {
   return `M${left.join('L')}L${right.reverse().join('L')}Z`;
 }
 
+/** A leaf's outline as points (stem at 0,0, tip at L,0): the curve of leafPath. */
+function leafOutline(L, H) {
+  const w = H * 0.68;
+  const c = [[0, 0], [L * 0.1, -w], [L * 0.58, -w * 1.02], [L, 0]];
+  const out = [];
+  for (let i = 0; i <= 12; i++) {
+    const t = i / 12; const m = 1 - t;
+    const u = m * m * m * c[0][0] + 3 * m * m * t * c[1][0] + 3 * m * t * t * c[2][0] + t * t * t * c[3][0];
+    const v = m * m * m * c[0][1] + 3 * m * m * t * c[1][1] + 3 * m * t * t * c[2][1] + t * t * t * c[3][1];
+    out.push([u, v], [u, -v]);
+  }
+  return out;
+}
+/** A rounded rectangle centred at (0, dy), each corner with its own radius (tl, tr, br, bl; 0: square). */
+function roundRect(w, h, [tl, tr, br, bl], dy = 0) {
+  const x0 = -w / 2; const x1 = w / 2; const y0 = -h / 2 + dy; const y1 = h / 2 + dy;
+  return [`M${r1(x0 + tl)} ${r1(y0)}H${r1(x1 - tr)}`, tr ? `A${r1(tr)} ${r1(tr)} 0 0 1 ${r1(x1)} ${r1(y0 + tr)}` : '',
+    `V${r1(y1 - br)}`, br ? `A${r1(br)} ${r1(br)} 0 0 1 ${r1(x1 - br)} ${r1(y1)}` : '',
+    `H${r1(x0 + bl)}`, bl ? `A${r1(bl)} ${r1(bl)} 0 0 1 ${r1(x0)} ${r1(y1 - bl)}` : '',
+    `V${r1(y0 + tl)}`, tl ? `A${r1(tl)} ${r1(tl)} 0 0 1 ${r1(x0 + tl)} ${r1(y0)}` : '', 'Z'].join('');
+}
 /** Leaf outline from its stem (0,0) to its tip (L,0); ovate, widest a little before the middle. */
 function leafPath(L, H) {
   const w = H * 0.68;
@@ -1942,7 +2591,8 @@ function treeSvg(lay, { focusAll = false, animate = false, label = '' } = {}) {
     width: r1(bbox.w), height: r1(bbox.h),
     preserveAspectRatio: 'xMidYMax meet',
     role: 'group', 'aria-label': label || null, focusable: 'false',
-    // (how many bunches found no spot keeping every wood rule within their search — 0 on the real trees: tests read it)
+    // (how many bunches found no spot keeping every wood rule within their search — a few on the real trees with the
+    // options, whose wood is still checked whole: tests read it)
     'data-waived': lay.waived ?? 0,
   });
   const grads = ['man', 'wife', 'daughter'].map((c) => sv('linearGradient', { id: `${id}-g-${c}`, x1: 0, y1: 0, x2: 0, y2: 1 },
@@ -1968,7 +2618,8 @@ function treeSvg(lay, { focusAll = false, animate = false, label = '' } = {}) {
     const canopy = sv('g', { class: 'ht-canopy', 'aria-hidden': 'true', filter: `url(#${id}-soft)` });
     for (const it of lay.items) {
       if (it.side) continue;
-      const rr = it.kind === 'tag' ? 34 : 26 + it.L * 0.34;
+      if (it.kind === 'pill') continue;
+      const rr = it.kind === 'tag' ? 34 + (it.arr ? it.arr.uw / 4 : 0) : 26 + it.L * 0.34;
       canopy.appendChild(sv('circle', { cx: r1(it.x), cy: r1(it.y), r: r1(rr) }));
     }
     svg.appendChild(canopy);
@@ -2007,37 +2658,50 @@ function treeSvg(lay, { focusAll = false, animate = false, label = '' } = {}) {
   for (const b of lay.wood.slice().sort((a, c) => a.depth - c.depth)) wood.appendChild(sv('path', woodAttrs(b, 'ht-branch')));
   // Each knot is a round joint as wide as the branch that ends there: the twigs visibly fork from it.
   lay.bunches?.forEach((b, i) => { if (b.father && b.knot) wood.appendChild(sv('circle', { class: 'ht-knot', cx: r1(b.knot[0]), cy: r1(b.knot[1]), r: r1(b.knotR * 1.08), 'data-b': i })); });
-  for (const b of lay.twigs) wood.appendChild(sv('path', woodAttrs(b, 'ht-twig')));
+  // (the twigs of the top man's sons leave the trunk: a light casing keeps them readable on the bark)
+  for (const b of lay.twigs) wood.appendChild(sv('path', woodAttrs(b, b.kind === 'twig' && !b.from ? 'ht-twig is-fork' : 'ht-twig')));
   svg.appendChild(wood);
 
   const leaves = sv('g', { class: 'ht-leaves' });
+  const leafEls = new Map();
   const tags = sv('g', { class: 'ht-tags' });
   lay.items.forEach((it, k) => {
     const kind = store.isCreated(it.p.id) ? (store.pendingKind(it.p.id) || 'draft') : null;
     const me = store.me === it.p.id;
     const gen = genClass(it.depth);
-    const cls = ['ht-item', it.kind === 'tag' ? 'ht-tag' : 'ht-leaf', CAT_CLASS[it.cat], gen, kind ? `is-${kind}` : '', me ? 'is-me' : ''].filter(Boolean).join(' ');
-    const focusable = it.kind === 'tag' || focusAll;
+    // (a wife fused to her husband's tag is a target of her own: a pill, focusable like his tag)
+    const pill = it.kind === 'pill';
+    const cls = ['ht-item', it.kind === 'tag' ? 'ht-tag' : pill ? 'ht-pill' : 'ht-leaf', CAT_CLASS[it.cat], gen, it.fused ? 'is-fused' : '', kind ? `is-${kind}` : '', me ? 'is-me' : ''].filter(Boolean).join(' ');
+    const focusable = it.kind !== 'leaf' || focusAll;
     const common = {
       class: cls,
       'data-k': k,
       'data-b': it.side ? -1 : it.bunch,
+      // (the unit a man and his wives make: the man's data-k, on him and on each wife fused to him)
+      'data-unit': it.fused ? kOf.get(it.fused) : it.wives?.some((w) => w.fused === it) ? k : null,
       tabindex: focusable ? 0 : null,
       role: focusable ? 'button' : null,
       'aria-label': focusable ? ariaOf(it) : null,
       'aria-haspopup': focusable ? 'dialog' : null,
       'aria-hidden': focusable ? null : 'true',
     };
-    if (it.kind === 'tag') {
+    if (it.kind === 'tag' || pill) {
+      const cr = it.corners;
+      const shape = (g, cls2, dy = 0) => (cr
+        ? sv('path', { class: cls2, d: roundRect(it.w + 2 * g, it.h + 2 * g, cr.map((r) => (r ? r + g : 0)), dy) })
+        : sv('rect', { class: cls2, x: r1(-it.w / 2 - g), y: r1(-it.h / 2 - g + dy), width: r1(it.w + 2 * g), height: r1(it.h + 2 * g), rx: r1(it.h / 2 + g) }));
+      // (where she is joined to him: a small ring on the edge they share — none for a former wife)
+      const ring = pill && it.joint && !it.divorced ? sv('circle', { class: 'ht-joint', cx: r1(it.joint[0] - it.dx), cy: r1(it.joint[1] - it.dy), r: 3.3, 'aria-hidden': 'true' }) : null;
       const g = sv('g', { ...common, transform: `translate(${r1(it.x)} ${r1(it.y)})` },
         sv('title', null, nameOf(it.p)),
         // «is-me»: a bright double ring around the pill (never one of the generation colours)
-        me ? sv('rect', { class: 'ht-me-ring', x: r1(-it.w / 2 - 3), y: r1(-it.h / 2 - 3), width: r1(it.w + 6), height: r1(it.h + 6), rx: r1(it.h / 2 + 3) }) : null,
+        me ? shape(3, 'ht-me-ring') : null,
         // keyboard focus: a dashed ring outside the pill (its border keeps the generation's colour)
-        sv('rect', { class: 'ht-focus-ring', x: r1(-it.w / 2 - (me ? 6.5 : 4)), y: r1(-it.h / 2 - (me ? 6.5 : 4)), width: r1(it.w + (me ? 13 : 8)), height: r1(it.h + (me ? 13 : 8)), rx: r1(it.h / 2 + (me ? 6.5 : 4)) }),
-        sv('rect', { class: 'ht-tag-shadow', x: r1(-it.w / 2), y: r1(-it.h / 2 + 1.6), width: r1(it.w), height: r1(it.h), rx: r1(it.h / 2) }),
-        sv('rect', { class: 'ht-tag-bg', x: r1(-it.w / 2), y: r1(-it.h / 2), width: r1(it.w), height: r1(it.h), rx: r1(it.h / 2) }),
-        sv('text', { class: 'ht-tag-text', x: 0, y: 0, dy: '0.34em', 'text-anchor': 'middle', 'font-size': it.fs || TAG_FS }, it.text));
+        shape(me ? 6.5 : 4, 'ht-focus-ring'),
+        shape(0, 'ht-tag-shadow', 1.6),
+        shape(0, 'ht-tag-bg'),
+        sv('text', { class: 'ht-tag-text', x: 0, y: 0, dy: '0.34em', 'text-anchor': 'middle', 'font-size': r1(it.fs || TAG_FS) }, it.text),
+        ring);
       tags.appendChild(g);
       return;
     }
@@ -2049,6 +2713,8 @@ function treeSvg(lay, { focusAll = false, animate = false, label = '' } = {}) {
     const shape = leafPath(L, it.H);
     const inner = sv('g', { class: 'ht-leaf-in', style: `--d:${it.depth || 1}` },
       sv('title', null, nameOf(it.p)),
+      // (twin leaves: the short stem from the fork of their Y)
+      it.fork ? sv('path', { class: 'ht-twin-stem', d: `M${-TWIN_STEM} 0H1` }) : null,
       me ? sv('path', { class: 'ht-me-ring', d: shape, transform: `translate(${r1(-L * 0.06)} 0) scale(1.12 1.45)` }) : null,
       sv('path', { class: 'ht-leaf-shape', d: shape, fill: `url(#${id}-g-${it.cat})` }),
       it.cat === 'daughter' ? sv('path', { class: 'ht-leaf-inline', d: shape, transform: `translate(${r1(L * 0.09)} 0) scale(0.84 0.74)` }) : null,
@@ -2058,8 +2724,12 @@ function treeSvg(lay, { focusAll = false, animate = false, label = '' } = {}) {
         transform: flip ? `rotate(180 ${r1(tx)} 0)` : null,
       }, it.text),
       // the leaf's generation: a pip in its colour where it meets its twig (the trunk's own leaves have none)
-      it.depth >= 1 ? sv('circle', { class: 'ht-pip', cx: 1.2, cy: 0, r: 2.7 }) : null);
-    leaves.appendChild(sv('g', { ...common, transform: `translate(${r1(it.base[0])} ${r1(it.base[1])}) rotate(${r1(deg)})` }, inner));
+      it.depth >= 1 && !it.twin ? sv('circle', { class: 'ht-pip', cx: 1.2, cy: 0, r: 2.7 }) : null);
+    const g = sv('g', { ...common, transform: `translate(${r1(it.base[0])} ${r1(it.base[1])}) rotate(${r1(deg)})` }, inner);
+    // (twin leaves: his drawn over hers, so that where they come close his name and pip stay whole)
+    const his = it.twin && it.fused ? leafEls.get(it.fused) : null;
+    if (his) leaves.insertBefore(g, his); else leaves.appendChild(g);
+    leafEls.set(it, g);
   });
   svg.appendChild(leaves);
   svg.appendChild(tags);
@@ -2083,7 +2753,9 @@ function treeSvg(lay, { focusAll = false, animate = false, label = '' } = {}) {
 /** «عصام، الجيل الثاني، ١٩٧٠–» / "Essam, 2nd generation, 1970–": the generation is heard, not only seen. */
 function ariaOf(it) {
   const sep = currentLang() === 'ar' ? '، ' : ', ';
-  return [nameOf(it.p), it.depth >= 1 ? genName(it.depth, currentLang()) : '', yearsOf(it.p)].filter(Boolean).join(sep);
+  // (a wife fused to her husband: «زوجة …» / "wife of …")
+  const wife = it.fused ? t(it.divorced ? 'ht.role.exWifeOf' : 'ht.role.wifeOf', { name: nameOf(it.fused.p) }) : '';
+  return [nameOf(it.p), it.depth >= 1 ? genName(it.depth, currentLang()) : '', wife, yearsOf(it.p)].filter(Boolean).join(sep);
 }
 
 const AR_ORDINALS = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر'];
@@ -2150,7 +2822,7 @@ function openPop(host, anchor, item, fam, { focus = false } = {}) {
   const y = yearsOf(p);
   let role = '';
   if (item.founder) role = t('ht.role.founder');
-  else if (item.cat === 'wife' && personName(p, currentLang())) role = t('ht.role.wife', { name: lineageOf(item.rel, { depth: 2 }) });
+  else if (item.cat === 'wife' && personName(p, currentLang())) role = t(item.divorced ? 'ht.role.exWife' : 'ht.role.wife', { name: lineageOf(item.rel, { depth: 2 }) });
   else if (item.husband) role = t('ht.role.husband', { name: lineageOf(item.rel, { depth: 2 }) });
   if (item.depth >= 1) role = [role, genName(item.depth, currentLang())].filter(Boolean).join(' · ');
   const bs = badges(p);
@@ -2366,6 +3038,25 @@ function openViewer(lay, title, { at = null, opener = null } = {}) {
 // The section
 
 let grownOnce = false;
+
+/**
+ * Layouts kept while nothing they depend on changes: the same family (its people, by identity — a new graph after an
+ * edit starts afresh), the same items (the options), the language and the fonts (the width of a sample text).
+ */
+const layouts = new WeakMap(); // head person → Map(key → layout)
+function layoutCached(fam, opts) {
+  const sig = (items) => items.map((it) => `${it.p.id}:${it.kind}:${it.cat}:${it.text ?? ''}${it.wives ? `[${it.wives.map((w) => w.p.id).join(',')}]` : ''}${it.children ? `(${sig(it.children)})` : ''}`).join(';');
+  const key = [opts.lang, opts.rtl, fontStack(), textWidth('محمد Ali 0', 13).toFixed(2), fam.chain.map((p) => p.id).join(','), sig(fam.items), fam.side.map((sh) => sh.items.map((it) => it.p.id).join(',')).join('|')].join('\u0001');
+  let m = layouts.get(fam.head);
+  if (!m) layouts.set(fam.head, (m = new Map()));
+  let lay = m.get(key);
+  if (!lay) {
+    lay = layoutFamily(fam, opts);
+    if (m.size > 12) m.clear();
+    m.set(key, lay);
+  }
+  return lay;
+}
 const narrow = () => { try { return matchMedia('(max-width: 700px)').matches; } catch { return false; } };
 
 /**
@@ -2493,6 +3184,7 @@ export function abstractTree(graph, { lang: l = currentLang(), home = store.conf
 
   function select(id) {
     selected = id;
+    fillOne(id);
     writePref('family', id);
     writePref('familyOrder', orderSig);
     closePop();
@@ -2509,59 +3201,92 @@ export function abstractTree(graph, { lang: l = currentLang(), home = store.conf
     try { vw = grid.isConnected ? grid.clientWidth : Math.min(innerWidth || 1280, 1120) - 64; } catch { /* keep */ }
     const cols = fams.length > 1 && vw >= 940 ? Math.min(fams.length, 3) : 1;
     const col = (vw - (cols - 1) * 16) / cols;
-    const cramped = cols > 1 && lays.some((x) => col / x.bbox.w < 0.62);
+    const cramped = cols > 1 && lays.some((x) => x && col / x.bbox.w < 0.62);
     grid.classList.toggle('ht-stack', cramped);
   }
 
+  // One tree's card (its layout done): the banner, the drawing, «تكبير» and the link to the detailed tree.
+  function frameOf(fam, lay, { animate, leavesOnly }) {
+    const title = famTitle(fam);
+    const svg = treeSvg(lay, { animate, label: title });
+    if (leavesOnly) svg.classList.add('ht-fade');
+    const stage = h('div', { class: 'ht-stage' }, svg);
+    const enlarge = h('button', {
+      type: 'button', class: 'btn btn-sm ht-enlarge',
+      attrs: { 'aria-label': t('ht.enlargeTree', { tree: title }) },
+      on: { click: (e) => openViewer(lay, title, { opener: e.currentTarget }) },
+    }, icon('zoomIn', { size: 16 }), h('span', null, t('ht.enlarge')));
+    const frame = h('article', {
+      class: ['ht-tree', fam.head.id === selected ? 'is-selected' : ''],
+      dataset: { head: fam.head.id },
+      attrs: { 'aria-labelledby': `ht-t-${fam.index}` },
+    },
+    h('div', { class: 'ht-frame ht-sky' },
+      h('header', { class: 'ht-banner' },
+        h('h3', { id: `ht-t-${fam.index}`, class: 'ht-name' }, title),
+        h('p', { class: 'ht-count' }, t('ht.counts', { men: plural('ht.men', fam.stats.men), women: plural('ht.women', fam.stats.women) })),
+        genKey(lay, l)),
+      stage),
+    h('div', { class: 'ht-tree-foot' },
+      enlarge,
+      h('a', { class: 'btn btn-sm btn-ghost', href: `#/tree/${encodeURIComponent(fam.head.id)}` }, icon('tree', { size: 16 }), h('span', null, t('ht.detailed')))));
+    // Interaction, on phones as on wider screens: a tap on a name opens its popover right there (no zooming in);
+    // «تكبير» opens the full-screen viewer.
+    svg.addEventListener('click', (e) => {
+      const el = e.target.closest('[data-k]');
+      if (!el) { closePop(); return; }
+      openPop(stage, el, itemOf(lay, el), fam);
+    });
+    svg.addEventListener('keydown', (e) => {
+      const el = e.target.closest?.('[data-k]');
+      if (!el || (e.key !== 'Enter' && e.key !== ' ')) return;
+      e.preventDefault();
+      openPop(stage, el, itemOf(lay, el), fam, { focus: true });
+    });
+    return frame;
+  }
+
+  // Phones show one tree at a time: the others are laid out when first shown, or when the browser is idle.
+  let pending = new Map(); // head id → () => fills its card
+  let idle = null;
+  const fillOne = (id) => { const fill = pending.get(id); if (fill) { pending.delete(id); fill(); } };
+  const fillIdle = () => {
+    idle = null;
+    const [id] = pending.keys();
+    if (id === undefined) return;
+    fillOne(id);
+    if (pending.size) idle = later(fillIdle);
+  };
+  const later = (fn) => { try { return typeof requestIdleCallback === 'function' ? { i: requestIdleCallback(fn, { timeout: 2500 }) } : { t: setTimeout(fn, 400) }; } catch { return null; } };
+  const cancelIdle = () => { try { if (idle?.i) cancelIdleCallback(idle.i); if (idle?.t) clearTimeout(idle.t); } catch { /* ignore */ } idle = null; };
+  disposers.push(cancelIdle);
+
   function draw({ leavesOnly = false } = {}) {
     closePop();
+    cancelIdle();
     const animate = !grownOnce;
     grownOnce = true;
     grid.replaceChildren();
+    pending = new Map();
     const lines = [];
-    lays = fams.map((fam) => layoutFamily(fam, { rtl, lang: l }));
+    const lazy = narrow() && fams.length > 1;
+    lays = fams.map((fam) => (lazy && fam.head.id !== selected ? null : layoutCached(fam, { rtl, lang: l })));
     arrange();
     for (const [fi, fam] of fams.entries()) {
-      const lay = lays[fi];
-      const title = famTitle(fam);
-      const svg = treeSvg(lay, { animate, label: title });
-      if (leavesOnly) svg.classList.add('ht-fade');
-      const stage = h('div', { class: 'ht-stage' }, svg);
-      const enlarge = h('button', {
-        type: 'button', class: 'btn btn-sm ht-enlarge',
-        attrs: { 'aria-label': t('ht.enlargeTree', { tree: title }) },
-        on: { click: (e) => openViewer(lay, title, { opener: e.currentTarget }) },
-      }, icon('zoomIn', { size: 16 }), h('span', null, t('ht.enlarge')));
-      const frame = h('article', {
-        class: ['ht-tree', fam.head.id === selected ? 'is-selected' : ''],
-        dataset: { head: fam.head.id },
-        attrs: { 'aria-labelledby': `ht-t-${fam.index}` },
-      },
-      h('div', { class: 'ht-frame ht-sky' },
-        h('header', { class: 'ht-banner' },
-          h('h3', { id: `ht-t-${fam.index}`, class: 'ht-name' }, title),
-          h('p', { class: 'ht-count' }, t('ht.counts', { men: plural('ht.men', fam.stats.men), women: plural('ht.women', fam.stats.women) })),
-          genKey(lay, l)),
-        stage),
-      h('div', { class: 'ht-tree-foot' },
-        enlarge,
-        h('a', { class: 'btn btn-sm btn-ghost', href: `#/tree/${encodeURIComponent(fam.head.id)}` }, icon('tree', { size: 16 }), h('span', null, t('ht.detailed')))));
-      // Interaction, on phones as on wider screens: a tap on a name opens its popover right there (no zooming in);
-      // «تكبير» opens the full-screen viewer.
-      svg.addEventListener('click', (e) => {
-        const el = e.target.closest('[data-k]');
-        if (!el) { closePop(); return; }
-        openPop(stage, el, itemOf(lay, el), fam);
-      });
-      svg.addEventListener('keydown', (e) => {
-        const el = e.target.closest?.('[data-k]');
-        if (!el || (e.key !== 'Enter' && e.key !== ' ')) return;
-        e.preventDefault();
-        openPop(stage, el, itemOf(lay, el), fam, { focus: true });
-      });
-      grid.appendChild(frame);
+      if (lays[fi]) grid.appendChild(frameOf(fam, lays[fi], { animate, leavesOnly }));
+      else {
+        // (a card to come: the same article, empty until its family is shown)
+        const hold = h('article', { class: 'ht-tree is-pending', dataset: { head: fam.head.id }, attrs: { 'aria-busy': 'true' } });
+        grid.appendChild(hold);
+        pending.set(fam.head.id, () => {
+          lays[fi] = layoutCached(fam, { rtl, lang: l });
+          const frame = frameOf(fam, lays[fi], { animate: false, leavesOnly: false });
+          frame.classList.toggle('is-selected', fam.head.id === selected);
+          if (hold.isConnected) hold.replaceWith(frame);
+        });
+      }
       lines.push(t('ht.summary', {
-        tree: title,
+        tree: famTitle(fam),
         generations: plural('ht.gens', fam.stats.gens),
         men: plural('ht.men', fam.stats.men),
         women: plural('ht.women', fam.stats.women),
@@ -2570,6 +3295,7 @@ export function abstractTree(graph, { lang: l = currentLang(), home = store.conf
     }
     summary.replaceChildren(...lines.map((x) => h('p', null, x)));
     hint.textContent = narrow() ? t('ht.hintTap') : t('ht.hintClick');
+    if (pending.size) idle = later(fillIdle);
   }
 
   draw();
@@ -2601,7 +3327,7 @@ export function abstractTree(graph, { lang: l = currentLang(), home = store.conf
   // Phone ↔ wide: the hint and the click behaviour follow the width.
   try {
     const mq = matchMedia('(max-width: 700px)');
-    const onMq = () => { closePop(); hint.textContent = mq.matches ? t('ht.hintTap') : t('ht.hintClick'); };
+    const onMq = () => { closePop(); hint.textContent = mq.matches ? t('ht.hintTap') : t('ht.hintClick'); if (!mq.matches) for (const id of [...pending.keys()]) fillOne(id); };
     mq.addEventListener('change', onMq);
     disposers.push(() => mq.removeEventListener('change', onMq));
   } catch { /* ignore */ }
