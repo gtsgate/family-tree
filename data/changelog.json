@@ -2,6 +2,39 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "xao67z2rjf",
+      "hash": "",
+      "commit": "",
+      "rev": 90,
+      "at": "2026-12-01T13:05:20.754Z",
+      "title": "Edit Fatima Ahmad Alam: living or deceased: deceased",
+      "summary": {
+        "en": [
+          "Edit Fatima Ahmad Alam: living or deceased: deceased"
+        ],
+        "ar": [
+          "تعديل بيانات فاطمة أحمد عالم: الحياة أو الوفاة: متوفاة"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pfsqn9o0"
+      ],
+      "touched": {
+        "people": [
+          "pfsqn9o0"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "orwt555l3d",
       "hash": "",
       "commit": "",

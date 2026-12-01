@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 89,
-    "updatedAt": "2026-12-01T10:49:26.471Z"
+    "revision": 90,
+    "updatedAt": "2026-12-01T13:05:20.754Z"
   },
   "people": {
     "pg8caja6": {
@@ -275,12 +275,19 @@
         "ar": "فاطمة"
       },
       "gender": "f",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 90,
+          "at": "2026-12-01T13:05:20.754Z",
+          "action": "edit-person"
         }
       ]
     },
