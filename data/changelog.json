@@ -2,6 +2,308 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "orwt555l3d",
+      "hash": "",
+      "commit": "",
+      "rev": 89,
+      "at": "2026-12-01T10:49:26.471Z",
+      "title": "Edit Layal Adel Alam: Arabic name: “حسن”; English name: (cleared); gender: male; date of birth: 2026",
+      "summary": {
+        "en": [
+          "Edit Layal Adel Alam: Arabic name: “حسن”; English name: (cleared); gender: male; date of birth: 2026"
+        ],
+        "ar": [
+          "تعديل بيانات ليال عادل عالم: الاسم بالعربية: «حسن»؛ الاسم بالإنجليزية: (تُمسح القيمة)؛ الجنس: ذكر؛ تاريخ الميلاد: 2026"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "ptrgbur2"
+      ],
+      "touched": {
+        "people": [
+          "ptrgbur2"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "flnwa6kmt6",
+      "hash": "",
+      "commit": "",
+      "rev": 88,
+      "at": "2026-12-01T10:49:06.845Z",
+      "title": "Edit Hassan Adel Alam: Arabic name: “ليال”; English name: “Layal”; gender: female; date of birth: (…",
+      "summary": {
+        "en": [
+          "Edit Hassan Adel Alam: Arabic name: “ليال”; English name: “Layal”; gender: female; date of birth: (cleared)"
+        ],
+        "ar": [
+          "تعديل بيانات حسن عادل عالم: الاسم بالعربية: «ليال»؛ الاسم بالإنجليزية: «Layal»؛ الجنس: أنثى؛ تاريخ الميلاد: (تُمسح القيمة)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pulz3gof"
+      ],
+      "touched": {
+        "people": [
+          "pulz3gof"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "k8wn5qi3hw",
+      "hash": "",
+      "commit": "",
+      "rev": 87,
+      "at": "2026-12-01T10:48:17.876Z",
+      "title": "Edit Hassan Adel Alam: approximate date of birth: exact",
+      "summary": {
+        "en": [
+          "Edit Hassan Adel Alam: approximate date of birth: exact"
+        ],
+        "ar": [
+          "تعديل بيانات حسن عادل عالم: تقريب تاريخ الميلاد: دقيق"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pulz3gof"
+      ],
+      "touched": {
+        "people": [
+          "pulz3gof"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "155ybtgfhu",
+      "hash": "",
+      "commit": "",
+      "rev": 86,
+      "at": "2026-12-01T10:48:07.848Z",
+      "title": "Edit Hassan Adel Alam: approximate date of birth: approximate",
+      "summary": {
+        "en": [
+          "Edit Hassan Adel Alam: approximate date of birth: approximate"
+        ],
+        "ar": [
+          "تعديل بيانات حسن عادل عالم: تقريب تاريخ الميلاد: تقريبي"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pulz3gof"
+      ],
+      "touched": {
+        "people": [
+          "pulz3gof"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "848kdy23fk",
+      "hash": "",
+      "commit": "",
+      "rev": 85,
+      "at": "2026-12-01T10:47:40.439Z",
+      "title": "Add “Layal” as daughter of Adel Hassan Alam",
+      "summary": {
+        "en": [
+          "Add “Layal” as daughter of Adel Hassan Alam"
+        ],
+        "ar": [
+          "إضافة «ليال» ابنةً لـ عادل حسن عالم"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "ptrgbur2"
+      ],
+      "touched": {
+        "people": [
+          "ptrgbur2"
+        ],
+        "unions": [
+          "uddfgwyf"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new88": "ptrgbur2",
+        "newu89": "uddfgwyf"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "mmtnqjduo8",
+      "hash": "3deb99f9df26a08de859c9e64127fc2ac528be0285bd3697acef3f9b22bbc1c8",
+      "commit": "",
+      "rev": 84,
+      "at": "2026-12-01T10:46:34.254Z",
+      "title": "Edit Lujain Hassan Alam: English name: “Lojain”",
+      "summary": {
+        "en": [
+          "Edit Lujain Hassan Alam: English name: “Lojain”"
+        ],
+        "ar": [
+          "تعديل بيانات لجين حسن عالم: الاسم بالإنجليزية: «Lojain»"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pmdxehsr"
+      ],
+      "touched": {
+        "people": [
+          "pmdxehsr"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "apply"
+    },
+    {
+      "issue": null,
+      "proposalId": "j65m5wuqnb",
+      "hash": "8580086e7735c6237d14049c87c84694a76d8ac2f17ac90102217a0848882551",
+      "commit": "",
+      "rev": 83,
+      "at": "2026-12-01T10:46:06.638Z",
+      "title": "Add “Mohammed Al-Zowawi”, “Faisal Al-Zowawi” and “Linah” to the family of Lujain Hassan Alam",
+      "summary": {
+        "en": [
+          "Add “Mohammed Al-Zowawi” as husband of Lujain Hassan Alam (b. 1982)",
+          "Add “Faisal Al-Zowawi” as son of Lujain Hassan Alam and “Mohammed Al-Zowawi” (b. 2020)",
+          "Add “Linah” as daughter of Lujain Hassan Alam and “Mohammed Al-Zowawi” (b. 2022)"
+        ],
+        "ar": [
+          "إضافة «محمد الزواوي» زوجاً لـ لجين حسن عالم (م 1982)",
+          "إضافة «فيصل الزواوي» ابناً لـ لجين حسن عالم و«محمد الزواوي» (م 2020)",
+          "إضافة «لينة» ابنةً لـ لجين حسن عالم و«محمد الزواوي» (م 2022)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pgwcl9rj",
+        "p5pjlqfn",
+        "pna4vkai"
+      ],
+      "touched": {
+        "people": [
+          "pgwcl9rj",
+          "p5pjlqfn",
+          "pna4vkai"
+        ],
+        "unions": [
+          "uv0m92tk"
+        ]
+      },
+      "destructive": false,
+      "action": "apply"
+    },
+    {
+      "issue": null,
+      "proposalId": "dkuyshdeg4",
+      "hash": "8d2c37ea9f454e6cdc487e75c5011acef6b0fff910a330386153a363e1efa8c2",
+      "commit": "",
+      "rev": 82,
+      "at": "2026-12-01T08:38:25.306Z",
+      "title": "4 new people, 2 new links, 2 corrections — family of Alyaa Essam Alam",
+      "summary": {
+        "en": [
+          "Add “Firas” as husband of Alyaa Essam Alam",
+          "Add “Hashim Bakhsh” as son of Alyaa Essam Alam and “Firas” (b. 2022)",
+          "Add “Rakan” as son of Alyaa Essam Alam and “Firas” (b. 2024)",
+          "Add “Haya” as daughter of Alyaa Essam Alam and “Firas” (b. 2026)",
+          "Edit “Firas”: Arabic family name: “بخش”; date of birth: 1989",
+          "Edit “Firas”: date of birth: 1990",
+          "Record “Rakan” as milk son of Reema Adnan Al-Fawaz",
+          "Record “Rakan” as milk son of Ali Essam Alam"
+        ],
+        "ar": [
+          "إضافة «فراس» زوجاً لـ علياء عصام عالم",
+          "إضافة «هاشم بخش» ابناً لـ علياء عصام عالم و«فراس» (م 2022)",
+          "إضافة «ركان» ابناً لـ علياء عصام عالم و«فراس» (م 2024)",
+          "إضافة «هيا» ابنةً لـ علياء عصام عالم و«فراس» (م 2026)",
+          "تعديل بيانات «فراس»: اسم العائلة بالعربية: «بخش»؛ تاريخ الميلاد: 1989",
+          "تعديل بيانات «فراس»: تاريخ الميلاد: 1990",
+          "تسجيل «ركان» ابناً لـ ريما عدنان الفواز من الرضاع",
+          "تسجيل «ركان» ابناً لـ علي عصام عالم من الرضاع"
+        ]
+      },
+      "submitter": {
+        "name": "Aliaa Alam",
+        "relation": "Doughtier  for essam"
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pnrrvhh9",
+        "punb28mp",
+        "pqob81d4",
+        "p3h7brfs"
+      ],
+      "touched": {
+        "people": [
+          "pnrrvhh9",
+          "punb28mp",
+          "pqob81d4",
+          "p3h7brfs"
+        ],
+        "unions": [
+          "uztr8w9u"
+        ]
+      },
+      "destructive": false,
+      "action": "apply"
+    },
+    {
+      "issue": null,
       "proposalId": "1dvi7o46sk",
       "hash": "",
       "commit": "",

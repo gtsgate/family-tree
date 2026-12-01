@@ -11,5 +11,45 @@
     },
     "at": "2026-11-30T21:16:24.235Z",
     "rev": 80
+  },
+  "8d2c37ea9f454e6cdc487e75c5011acef6b0fff910a330386153a363e1efa8c2": {
+    "issue": null,
+    "proposalId": "dkuyshdeg4",
+    "commit": "",
+    "idMap": {
+      "new9": "pnrrvhh9",
+      "new11": "punb28mp",
+      "new13": "pqob81d4",
+      "new15": "p3h7brfs",
+      "newu10": "uztr8w9u",
+      "newu12": "uztr8w9u",
+      "newu14": "uztr8w9u",
+      "newu16": "uztr8w9u"
+    },
+    "at": "2026-12-01T08:38:25.306Z",
+    "rev": 82
+  },
+  "8580086e7735c6237d14049c87c84694a76d8ac2f17ac90102217a0848882551": {
+    "issue": null,
+    "proposalId": "j65m5wuqnb",
+    "commit": "",
+    "idMap": {
+      "new1": "pgwcl9rj",
+      "new3": "p5pjlqfn",
+      "new5": "pna4vkai",
+      "newu2": "uv0m92tk",
+      "newu4": "uv0m92tk",
+      "newu6": "uv0m92tk"
+    },
+    "at": "2026-12-01T10:46:06.638Z",
+    "rev": 83
+  },
+  "3deb99f9df26a08de859c9e64127fc2ac528be0285bd3697acef3f9b22bbc1c8": {
+    "issue": null,
+    "proposalId": "mmtnqjduo8",
+    "commit": "",
+    "idMap": {},
+    "at": "2026-12-01T10:46:34.254Z",
+    "rev": 84
   }
 }
