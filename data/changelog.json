@@ -2,6 +2,39 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "155ybtgfhu",
+      "hash": "",
+      "commit": "",
+      "rev": 86,
+      "at": "2026-12-01T10:48:07.848Z",
+      "title": "Edit Hassan Adel Alam: approximate date of birth: approximate",
+      "summary": {
+        "en": [
+          "Edit Hassan Adel Alam: approximate date of birth: approximate"
+        ],
+        "ar": [
+          "تعديل بيانات حسن عادل عالم: تقريب تاريخ الميلاد: تقريبي"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pulz3gof"
+      ],
+      "touched": {
+        "people": [
+          "pulz3gof"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "848kdy23fk",
       "hash": "",
       "commit": "",
