@@ -2,6 +2,39 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "flnwa6kmt6",
+      "hash": "",
+      "commit": "",
+      "rev": 88,
+      "at": "2026-12-01T10:49:06.845Z",
+      "title": "Edit Hassan Adel Alam: Arabic name: “ليال”; English name: “Layal”; gender: female; date of birth: (…",
+      "summary": {
+        "en": [
+          "Edit Hassan Adel Alam: Arabic name: “ليال”; English name: “Layal”; gender: female; date of birth: (cleared)"
+        ],
+        "ar": [
+          "تعديل بيانات حسن عادل عالم: الاسم بالعربية: «ليال»؛ الاسم بالإنجليزية: «Layal»؛ الجنس: أنثى؛ تاريخ الميلاد: (تُمسح القيمة)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pulz3gof"
+      ],
+      "touched": {
+        "people": [
+          "pulz3gof"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "k8wn5qi3hw",
       "hash": "",
       "commit": "",

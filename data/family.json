@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 87,
-    "updatedAt": "2026-12-01T10:48:17.876Z"
+    "revision": 88,
+    "updatedAt": "2026-12-01T10:49:06.845Z"
   },
   "people": {
     "pg8caja6": {
@@ -5599,12 +5599,10 @@
     "pulz3gof": {
       "id": "pulz3gof",
       "name": {
-        "ar": "حسن"
+        "ar": "ليال",
+        "en": "Layal"
       },
-      "gender": "m",
-      "birth": {
-        "date": "2026"
-      },
+      "gender": "f",
       "privacy": "year",
       "history": [
         {
@@ -5623,6 +5621,12 @@
           "issue": null,
           "rev": 87,
           "at": "2026-12-01T10:48:17.876Z",
+          "action": "edit-person"
+        },
+        {
+          "issue": null,
+          "rev": 88,
+          "at": "2026-12-01T10:49:06.845Z",
           "action": "edit-person"
         }
       ]
