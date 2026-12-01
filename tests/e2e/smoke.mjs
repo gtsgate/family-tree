@@ -41,7 +41,7 @@ import { describeProposal } from '../../js/core/describe.js';
 import { lineageName, displayName, autoKunya, personName, setFamilyTitleOverrides, familyName } from '../../js/core/names.js';
 import { transliterate } from '../../js/core/translit.js';
 import { createFakeGitHub, FAKE_TOKEN } from '../fake-github-api.mjs';
-import { familyTrees, familyBridges, hasCrown, homeHidden, treeHiddenBy } from '../../js/views/home-tree.js';
+import { familyTrees, familyBridges, hasCrown } from '../../js/views/home-tree.js';
 
 const require = createRequire(import.meta.url);
 let chromium;
@@ -880,9 +880,8 @@ const WOOD_CROSSINGS = () => {
 flow('home family trees: options, popover, keyboard, viewer, other families (ar 1280px + 360px)', async (browser) => {
   const W = 'home-trees';
   // Only families with a crown are drawn; the others (a single line of men) are named under the trees.
-  // (the site's config.json is served as it is: the families the keeper hid are shown to nobody)
-  const hiddenHome = homeHidden(JSON.parse(fs.readFileSync(path.join(SITE, 'config.json'), 'utf8')).home);
-  const fams = familyTrees(G, {}).filter((f) => !treeHiddenBy(f, hiddenHome).length);
+  // (the page is served BASE_CONFIG — serveBaseConfig — so the keeper's own hidden trees do not change what is checked)
+  const fams = familyTrees(G, {});
   const branches = fams.filter(hasCrown).map((f) => ({ person: f.head, family: f.family }));
   const named = fams.filter((f) => !hasCrown(f));
   // --- desktop ---
