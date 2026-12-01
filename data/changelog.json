@@ -2,6 +2,61 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "dkuyshdeg4",
+      "hash": "8d2c37ea9f454e6cdc487e75c5011acef6b0fff910a330386153a363e1efa8c2",
+      "commit": "",
+      "rev": 82,
+      "at": "2026-12-01T08:38:25.306Z",
+      "title": "4 new people, 2 new links, 2 corrections — family of Alyaa Essam Alam",
+      "summary": {
+        "en": [
+          "Add “Firas” as husband of Alyaa Essam Alam",
+          "Add “Hashim Bakhsh” as son of Alyaa Essam Alam and “Firas” (b. 2022)",
+          "Add “Rakan” as son of Alyaa Essam Alam and “Firas” (b. 2024)",
+          "Add “Haya” as daughter of Alyaa Essam Alam and “Firas” (b. 2026)",
+          "Edit “Firas”: Arabic family name: “بخش”; date of birth: 1989",
+          "Edit “Firas”: date of birth: 1990",
+          "Record “Rakan” as milk son of Reema Adnan Al-Fawaz",
+          "Record “Rakan” as milk son of Ali Essam Alam"
+        ],
+        "ar": [
+          "إضافة «فراس» زوجاً لـ علياء عصام عالم",
+          "إضافة «هاشم بخش» ابناً لـ علياء عصام عالم و«فراس» (م 2022)",
+          "إضافة «ركان» ابناً لـ علياء عصام عالم و«فراس» (م 2024)",
+          "إضافة «هيا» ابنةً لـ علياء عصام عالم و«فراس» (م 2026)",
+          "تعديل بيانات «فراس»: اسم العائلة بالعربية: «بخش»؛ تاريخ الميلاد: 1989",
+          "تعديل بيانات «فراس»: تاريخ الميلاد: 1990",
+          "تسجيل «ركان» ابناً لـ ريما عدنان الفواز من الرضاع",
+          "تسجيل «ركان» ابناً لـ علي عصام عالم من الرضاع"
+        ]
+      },
+      "submitter": {
+        "name": "Aliaa Alam",
+        "relation": "Doughtier  for essam"
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pnrrvhh9",
+        "punb28mp",
+        "pqob81d4",
+        "p3h7brfs"
+      ],
+      "touched": {
+        "people": [
+          "pnrrvhh9",
+          "punb28mp",
+          "pqob81d4",
+          "p3h7brfs"
+        ],
+        "unions": [
+          "uztr8w9u"
+        ]
+      },
+      "destructive": false,
+      "action": "apply"
+    },
+    {
+      "issue": null,
       "proposalId": "1dvi7o46sk",
       "hash": "",
       "commit": "",

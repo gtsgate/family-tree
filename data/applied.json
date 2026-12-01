@@ -11,5 +11,22 @@
     },
     "at": "2026-11-30T21:16:24.235Z",
     "rev": 80
+  },
+  "8d2c37ea9f454e6cdc487e75c5011acef6b0fff910a330386153a363e1efa8c2": {
+    "issue": null,
+    "proposalId": "dkuyshdeg4",
+    "commit": "",
+    "idMap": {
+      "new9": "pnrrvhh9",
+      "new11": "punb28mp",
+      "new13": "pqob81d4",
+      "new15": "p3h7brfs",
+      "newu10": "uztr8w9u",
+      "newu12": "uztr8w9u",
+      "newu14": "uztr8w9u",
+      "newu16": "uztr8w9u"
+    },
+    "at": "2026-12-01T08:38:25.306Z",
+    "rev": 82
   }
 }

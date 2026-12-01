@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 81,
-    "updatedAt": "2026-11-30T21:34:29.781Z"
+    "revision": 82,
+    "updatedAt": "2026-12-01T08:38:25.306Z"
   },
   "people": {
     "pg8caja6": {
@@ -5744,6 +5744,111 @@
           "action": "add-person"
         }
       ]
+    },
+    "pnrrvhh9": {
+      "id": "pnrrvhh9",
+      "name": {
+        "ar": "فراس"
+      },
+      "surname": {
+        "ar": "بخش"
+      },
+      "gender": "m",
+      "birth": {
+        "date": "1990"
+      },
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 82,
+          "at": "2026-12-01T08:38:25.306Z",
+          "action": "add-person"
+        },
+        {
+          "issue": null,
+          "rev": 82,
+          "at": "2026-12-01T08:38:25.306Z",
+          "action": "edit-person"
+        }
+      ]
+    },
+    "punb28mp": {
+      "id": "punb28mp",
+      "name": {
+        "ar": "هاشم"
+      },
+      "surname": {
+        "ar": "بخش"
+      },
+      "gender": "m",
+      "birth": {
+        "date": "2022"
+      },
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 82,
+          "at": "2026-12-01T08:38:25.306Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pqob81d4": {
+      "id": "pqob81d4",
+      "name": {
+        "ar": "ركان"
+      },
+      "gender": "m",
+      "birth": {
+        "date": "2024"
+      },
+      "privacy": "year",
+      "ties": [
+        {
+          "type": "milk-child-of",
+          "person": "psy6unmh"
+        },
+        {
+          "type": "milk-child-of",
+          "person": "pgrp61y2"
+        }
+      ],
+      "history": [
+        {
+          "issue": null,
+          "rev": 82,
+          "at": "2026-12-01T08:38:25.306Z",
+          "action": "add-person"
+        },
+        {
+          "issue": null,
+          "rev": 82,
+          "at": "2026-12-01T08:38:25.306Z",
+          "action": "add-tie"
+        }
+      ]
+    },
+    "p3h7brfs": {
+      "id": "p3h7brfs",
+      "name": {
+        "ar": "هيا",
+        "en": "Haya"
+      },
+      "gender": "f",
+      "birth": {
+        "date": "2026"
+      },
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 82,
+          "at": "2026-12-01T08:38:25.306Z",
+          "action": "add-person"
+        }
+      ]
     }
   },
   "unions": {
@@ -7224,6 +7329,19 @@
       ],
       "children": [
         "p3ggdsuf"
+      ],
+      "status": "married"
+    },
+    "uztr8w9u": {
+      "id": "uztr8w9u",
+      "partners": [
+        "pcs3v65e",
+        "pnrrvhh9"
+      ],
+      "children": [
+        "punb28mp",
+        "pqob81d4",
+        "p3h7brfs"
       ],
       "status": "married"
     }
