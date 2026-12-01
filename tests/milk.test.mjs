@@ -279,14 +279,17 @@ describe('relativeBatchOps kind "milk" (the add-child path) builds the same ties
 
 describe('the real data: خالد العقيل, milk son of علي عصام عالم and ريما عدنان الفواز', () => {
   const real = buildGraph(normalizeData(JSON.parse(readFileSync(fileURLToPath(new URL('../data/family.json', import.meta.url)), 'utf8'))));
-  test('one recorded bond, the pair; her four children are his milk brothers and sisters', () => {
+  test('his bond with the pair; her children and her other milk children are his milk brothers and sisters', () => {
+    // (data-driven: the keeper may record more nursings by ريما — e.g. ركان — and more children)
     const rows = milkRows(real, 'psy6unmh');
-    assert.equal(rows.length, 1);
-    assert.equal(rows[0].child.name.ar, 'خالد');
-    assert.equal(rows[0].father?.id, 'pgrp61y2');
-    assert.deepEqual(milkRemovalOps(real, rows[0], 'other').map((o) => o.person), ['psy6unmh', 'pgrp61y2']);
-    assert.deepEqual(milkSiblingsAfter(real, { mother: 'psy6unmh', father: 'pgrp61y2', child: rows[0].child.id }).map((p) => p.name.ar).sort(),
-      ['ألين', 'الريان', 'جمان', 'دان'].sort());
+    const row = rows.find((r) => r.child.id === 'pwz3ejta');
+    assert.ok(row, 'خالد is among ريما\'s milk children');
+    assert.equal(row.child.name.ar, 'خالد');
+    assert.equal(row.father?.id, 'pgrp61y2');
+    assert.deepEqual(milkRemovalOps(real, row, 'other').map((o) => o.person), ['psy6unmh', 'pgrp61y2']);
+    const expected = [...(real.children('psy6unmh') || []), ...rows.filter((r) => r !== row).map((r) => r.child)].map((p) => p.name.ar);
+    assert.ok(['ألين', 'الريان', 'جمان', 'دان'].every((n) => expected.includes(n)));
+    assert.deepEqual(milkSiblingsAfter(real, { mother: 'psy6unmh', father: 'pgrp61y2', child: row.child.id }).map((p) => p.name.ar).sort(), expected.sort());
     assert.deepEqual(husbandsOf(real, 'psy6unmh').map((x) => x.person.id), ['pgrp61y2']);
   });
 });

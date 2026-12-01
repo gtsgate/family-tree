@@ -68,7 +68,7 @@ const remoteData = () => normalizeData(JSON.parse(gh.file('data/family.json')));
 const remoteChangelog = () => JSON.parse(gh.file('data/changelog.json'));
 const remoteApplied = () => JSON.parse(gh.file('data/applied.json'));
 const byName = (data, name) => Object.values(data.people).find((p) => p.name?.ar === name) || null;
-const NEW_NAMES = ['نوفل', 'غيث', 'سلمى', 'حفيد', 'نادر', 'مهيار', 'فراس', 'فارس', 'وضاح', 'تميم', 'قصي', 'ريم', 'زيد'];
+const NEW_NAMES = ['نوفل', 'غيث', 'سلمى', 'حفيد', 'نادر', 'مهيار', 'يزن', 'فارس', 'وضاح', 'تميم', 'قصي', 'ريم', 'زيد'];
 for (const n of NEW_NAMES) assert.equal(byName(DATA, n), null, `test name ${n} is already in the data`);
 
 /** Fresh fake GitHub + fresh store/owner state; signed in unless told otherwise. */
@@ -293,7 +293,7 @@ describe('owner: direct edits', () => {
 
   test('network failure → kept in the draft; "Save all to the tree" then commits it', async () => {
     gh.failNext(() => true, { network: true });
-    store.addOps([childOp('فراس')]);
+    store.addOps([childOp('يزن')]);
     await owner.idle();
     assert.equal(owner.active(), true, 'still signed in');
     assert.equal(store.draft.ops.length, 1);
@@ -303,7 +303,7 @@ describe('owner: direct edits', () => {
     const res = await owner.saveDraft();
     assert.equal(res.ok, true);
     assert.equal(store.draft.ops.length, 0);
-    assert.ok(byName(remoteData(), 'فراس'));
+    assert.ok(byName(remoteData(), 'يزن'));
     assert.equal(remoteChangelog().entries[0].action, 'owner-edit');
   });
 
