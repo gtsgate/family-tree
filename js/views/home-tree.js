@@ -2554,6 +2554,7 @@ function leafOutline(L, H) {
   return out;
 }
 /** A rounded rectangle centred at (0, dy), each corner with its own radius (tl, tr, br, bl; 0: square). */
+const EX_GAP = 6; // the gap between a man's tag and the pill of his former wife (tree units)
 function roundRect(w, h, [tl, tr, br, bl], dy = 0) {
   const x0 = -w / 2; const x1 = w / 2; const y0 = -h / 2 + dy; const y1 = h / 2 + dy;
   return [`M${r1(x0 + tl)} ${r1(y0)}H${r1(x1 - tr)}`, tr ? `A${r1(tr)} ${r1(tr)} 0 0 1 ${r1(x1)} ${r1(y0 + tr)}` : '',
@@ -2687,9 +2688,18 @@ function treeSvg(lay, { focusAll = false, animate = false, label = '' } = {}) {
     };
     if (it.kind === 'tag' || pill) {
       const cr = it.corners;
+      // A former wife (divorced): a small gap where her pill meets his tag, instead of the ring of a marriage that goes
+      // on — her pill draws back from the edge they share (the unit keeps its size: nothing else moves).
+      let W = it.w; let Hh = it.h; let ox = 0; let oy = 0;
+      if (pill && it.joint && it.divorced) {
+        const jx = it.joint[0] - it.dx;
+        const jy = it.joint[1] - it.dy;
+        if (Math.abs(jx) >= Math.abs(jy)) { W -= EX_GAP; ox = -Math.sign(jx) * EX_GAP / 2; } else { Hh -= EX_GAP; oy = -Math.sign(jy) * EX_GAP / 2; }
+      }
+      const at0 = ox || oy ? { transform: `translate(${r1(ox)} ${r1(oy)})` } : {};
       const shape = (g, cls2, dy = 0) => (cr
-        ? sv('path', { class: cls2, d: roundRect(it.w + 2 * g, it.h + 2 * g, cr.map((r) => (r ? r + g : 0)), dy) })
-        : sv('rect', { class: cls2, x: r1(-it.w / 2 - g), y: r1(-it.h / 2 - g + dy), width: r1(it.w + 2 * g), height: r1(it.h + 2 * g), rx: r1(it.h / 2 + g) }));
+        ? sv('path', { class: cls2, ...at0, d: roundRect(W + 2 * g, Hh + 2 * g, cr.map((r) => (r ? r + g : 0)), dy) })
+        : sv('rect', { class: cls2, ...at0, x: r1(-W / 2 - g), y: r1(-Hh / 2 - g + dy), width: r1(W + 2 * g), height: r1(Hh + 2 * g), rx: r1(Hh / 2 + g) }));
       // (where she is joined to him: a small ring on the edge they share — none for a former wife)
       const ring = pill && it.joint && !it.divorced ? sv('circle', { class: 'ht-joint', cx: r1(it.joint[0] - it.dx), cy: r1(it.joint[1] - it.dy), r: 3.3, 'aria-hidden': 'true' }) : null;
       const g = sv('g', { ...common, transform: `translate(${r1(it.x)} ${r1(it.y)})` },
@@ -2700,7 +2710,7 @@ function treeSvg(lay, { focusAll = false, animate = false, label = '' } = {}) {
         shape(me ? 6.5 : 4, 'ht-focus-ring'),
         shape(0, 'ht-tag-shadow', 1.6),
         shape(0, 'ht-tag-bg'),
-        sv('text', { class: 'ht-tag-text', x: 0, y: 0, dy: '0.34em', 'text-anchor': 'middle', 'font-size': r1(it.fs || TAG_FS) }, it.text),
+        sv('text', { class: 'ht-tag-text', x: r1(ox), y: r1(oy), dy: '0.34em', 'text-anchor': 'middle', 'font-size': r1(it.fs || TAG_FS) }, it.text),
         ring);
       tags.appendChild(g);
       return;

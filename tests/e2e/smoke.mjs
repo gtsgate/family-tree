@@ -1004,7 +1004,7 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
           const gap = Math.max(b.left - m.right, m.left - b.right, b.top - m.bottom, m.top - b.bottom);
           // (read after him: to his left in Arabic, or below him when the capsule stands upright)
           const after = (b.left + b.right) / 2 < (m.left + m.right) / 2 - 1 || b.top >= m.bottom - 1.5;
-          return { name: w.querySelector('.ht-tag-text').textContent, k: w.getAttribute('data-k'), gap, after, label: w.getAttribute('aria-label'), tab: w.getAttribute('tabindex'), branches: svg.querySelectorAll(`.ht-wood path.ht-branch[data-from="${w.getAttribute('data-k')}"]`).length };
+          return { name: w.querySelector('.ht-tag-text').textContent, k: w.getAttribute('data-k'), gap, after, ring: !!w.querySelector('.ht-joint'), label: w.getAttribute('aria-label'), tab: w.getAttribute('tabindex'), branches: svg.querySelectorAll(`.ht-wood path.ht-branch[data-from="${w.getAttribute('data-k')}"]`).length };
         }),
         tags: [...svg.querySelectorAll('.ht-tag.ht-gen-1')].map((g) => g.querySelector('.ht-tag-bg').getBoundingClientRect().height),
       };
@@ -1012,8 +1012,8 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
     return { essam: trees[0] ? unitOf(trees[0], 'عصام') : null, jamil: trees[1] ? unitOf(trees[1], 'جميل') : null };
   });
   const z = couples.essam?.wives?.[0];
-  // (زلفى: his former wife — «طليقة عصام» — and read after him, never before)
-  check(couples.essam && couples.essam.wives.length === 1 && z.name === 'زلفى' && Math.abs(z.gap) < 1.5 && /طليقة عصام/.test(z.label || '') && z.tab === '0' && z.branches >= 1 && z.after, W, `the couple capsule عصام / زلفى: ${JSON.stringify(couples.essam)}`);
+  // (زلفى: his former wife — «طليقة عصام»: a small gap between her pill and his tag and no ring — and read after him)
+  check(couples.essam && couples.essam.wives.length === 1 && z.name === 'زلفى' && z.gap > 0.8 && z.gap < 12 && !z.ring && /طليقة عصام/.test(z.label || '') && z.tab === '0' && z.branches >= 1 && z.after, W, `the couple capsule عصام / زلفى: ${JSON.stringify(couples.essam)}`);
   const jw = couples.jamil?.wives || [];
   check(couples.jamil && jw.length === 2 && !jw[0].after && jw[1].after && jw.every((w) => Math.abs(w.gap) < 1.5 && w.branches >= 1 && /زوجة/.test(w.label || ''))
     && couples.jamil.h > Math.min(...couples.jamil.tags.filter((x) => Math.abs(x - couples.jamil.h) > 0.5)), W, `the two-wife unit of جميل: ${JSON.stringify(couples.jamil)}`);
@@ -1075,7 +1075,7 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
   check(await page.locator('dialog.ht-viewer').count() === 0, W, 'phone: a tap on a name opened the viewer');
   await shot(page, 'home-trees-3a-phone-tap');
   await page.locator('.ht-tree.is-selected .ht-pop a', { hasText: 'فتح الصفحة الشخصية' }).click();
-  await page.waitForTimeout(400);
+  await page.waitForSelector('.person-hero', { timeout: 4000 }).catch(() => {});
   check((await page.evaluate(() => location.hash)).startsWith('#/p/') && await page.locator('.person-hero').count() === 1, W, 'phone: «فتح الصفحة الشخصية» from a tapped name does not open the page');
   await load(page, '#/');
   await page.locator('.ht-tree.is-selected .ht-svg').scrollIntoViewIfNeeded();
