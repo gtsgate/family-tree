@@ -28,5 +28,20 @@
     },
     "at": "2026-12-01T08:38:25.306Z",
     "rev": 82
+  },
+  "8580086e7735c6237d14049c87c84694a76d8ac2f17ac90102217a0848882551": {
+    "issue": null,
+    "proposalId": "j65m5wuqnb",
+    "commit": "",
+    "idMap": {
+      "new1": "pgwcl9rj",
+      "new3": "p5pjlqfn",
+      "new5": "pna4vkai",
+      "newu2": "uv0m92tk",
+      "newu4": "uv0m92tk",
+      "newu6": "uv0m92tk"
+    },
+    "at": "2026-12-01T10:46:06.638Z",
+    "rev": 83
   }
 }

@@ -2,6 +2,49 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "j65m5wuqnb",
+      "hash": "8580086e7735c6237d14049c87c84694a76d8ac2f17ac90102217a0848882551",
+      "commit": "",
+      "rev": 83,
+      "at": "2026-12-01T10:46:06.638Z",
+      "title": "Add “Mohammed Al-Zowawi”, “Faisal Al-Zowawi” and “Linah” to the family of Lujain Hassan Alam",
+      "summary": {
+        "en": [
+          "Add “Mohammed Al-Zowawi” as husband of Lujain Hassan Alam (b. 1982)",
+          "Add “Faisal Al-Zowawi” as son of Lujain Hassan Alam and “Mohammed Al-Zowawi” (b. 2020)",
+          "Add “Linah” as daughter of Lujain Hassan Alam and “Mohammed Al-Zowawi” (b. 2022)"
+        ],
+        "ar": [
+          "إضافة «محمد الزواوي» زوجاً لـ لجين حسن عالم (م 1982)",
+          "إضافة «فيصل الزواوي» ابناً لـ لجين حسن عالم و«محمد الزواوي» (م 2020)",
+          "إضافة «لينة» ابنةً لـ لجين حسن عالم و«محمد الزواوي» (م 2022)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pgwcl9rj",
+        "p5pjlqfn",
+        "pna4vkai"
+      ],
+      "touched": {
+        "people": [
+          "pgwcl9rj",
+          "p5pjlqfn",
+          "pna4vkai"
+        ],
+        "unions": [
+          "uv0m92tk"
+        ]
+      },
+      "destructive": false,
+      "action": "apply"
+    },
+    {
+      "issue": null,
       "proposalId": "dkuyshdeg4",
       "hash": "8d2c37ea9f454e6cdc487e75c5011acef6b0fff910a330386153a363e1efa8c2",
       "commit": "",

@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 82,
-    "updatedAt": "2026-12-01T08:38:25.306Z"
+    "revision": 83,
+    "updatedAt": "2026-12-01T10:46:06.638Z"
   },
   "people": {
     "pg8caja6": {
@@ -5849,6 +5849,77 @@
           "action": "add-person"
         }
       ]
+    },
+    "pgwcl9rj": {
+      "id": "pgwcl9rj",
+      "name": {
+        "ar": "محمد",
+        "en": "Mohammed"
+      },
+      "surname": {
+        "ar": "الزواوي",
+        "en": "Al-Zowawi"
+      },
+      "nickname": {
+        "ar": "ابو فيصل"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "birth": {
+        "date": "1982"
+      },
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 83,
+          "at": "2026-12-01T10:46:06.638Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "p5pjlqfn": {
+      "id": "p5pjlqfn",
+      "name": {
+        "ar": "فيصل"
+      },
+      "surname": {
+        "ar": "الزواوي",
+        "en": "Al-Zowawi"
+      },
+      "gender": "m",
+      "birth": {
+        "date": "2020"
+      },
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 83,
+          "at": "2026-12-01T10:46:06.638Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pna4vkai": {
+      "id": "pna4vkai",
+      "name": {
+        "ar": "لينة",
+        "en": "Linah"
+      },
+      "gender": "f",
+      "birth": {
+        "date": "2022"
+      },
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 83,
+          "at": "2026-12-01T10:46:06.638Z",
+          "action": "add-person"
+        }
+      ]
     }
   },
   "unions": {
@@ -7342,6 +7413,18 @@
         "punb28mp",
         "pqob81d4",
         "p3h7brfs"
+      ],
+      "status": "married"
+    },
+    "uv0m92tk": {
+      "id": "uv0m92tk",
+      "partners": [
+        "pmdxehsr",
+        "pgwcl9rj"
+      ],
+      "children": [
+        "p5pjlqfn",
+        "pna4vkai"
       ],
       "status": "married"
     }
