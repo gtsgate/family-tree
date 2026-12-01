@@ -586,8 +586,12 @@
   .rel-change { position: absolute; inset-block-start: 12px; inset-inline-end: 12px; }
 }
 
-.rel-results { display: grid; gap: var(--s5); align-items: start; }
-@media (min-width: 900px) { .rel-results.has-path { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } }
+.rel-results { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); align-items: start; }
+.rel-path { min-inline-size: 0; }
+@media (min-width: 900px) {
+  .rel-results.has-path { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+  .rel-results.has-path.has-wide-path { grid-template-columns: minmax(0, 1fr); } /* three columns or more: the chart below, full width */
+}
 .rel-result {
   position: relative;
   display: flex;
@@ -627,36 +631,131 @@
 .rel-result-none .rel-headline { font-size: 1.2rem; color: var(--ink-2); }
 .rel-reverse { margin: 0; font-size: 1.02rem; }
 .rel-none-hint { margin: 0; max-inline-size: 44ch; }
-.rel-lca { display: flex; flex-direction: column; align-items: center; gap: 6px; padding-block-start: var(--s2); }
 .rel-actions { justify-content: center; margin-block-start: var(--s2); padding-block-start: var(--s4); border-block-start: 1px solid var(--line); align-self: stretch; }
 .rel-actions .icon-whatsapp { color: #1f8f4e; }
 :root[data-theme="dark"] .rel-actions .icon-whatsapp { color: #5fd08f; }
 
 .rel-path-title { font-size: var(--fs-lg); margin-block-end: var(--s1); }
 .rel-path > p { margin-block-end: var(--s4); }
-.rel-chain {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+/* The path drawn like the detailed tree (js/core/rel-chart.js lays it out; the cards and connectors reuse css/tree.css).
+   The chart is an LTR coordinate space mirrored in JS for Arabic; it fits a phone for two lines and scrolls sideways
+   inside its card when an in-law path needs more columns. */
+.rel-path-hint { margin-block-end: var(--s3); }
+.rel-chart-scroll {
+  position: relative;
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin-inline: calc(-1 * var(--s2));
+  padding-inline: var(--s2);
+  padding-block: 2px 6px;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+.rel-chart { position: relative; margin-inline: auto; }
+.rel-chart-lines { overflow: visible; }
+.rel-chart .tree-link { stroke: color-mix(in srgb, var(--ink-3) 85%, transparent); stroke-width: 1.8; }
+.rel-chart .rel-link-tie { stroke: var(--female-ink); stroke-dasharray: 5 4; stroke-linecap: butt; }
+.rel-fold-line { fill: none; stroke: var(--ink-3); stroke-width: 2; stroke-dasharray: 1.5 5; stroke-linecap: round; }
+
+/* Cards: the tree's card as a link to the person's page */
+.rel-card { color: var(--ink); text-decoration: none; }
+.rel-card .tree-in { gap: 8px; padding-inline: 9px 8px; }
+.rel-card .avatar { --size: 34px; flex: none; }
+.rel-card .pname-main { -webkit-line-clamp: 2; font-weight: 700; font-family: var(--font-names); line-height: 1.3; }
+.rel-card .tree-card-years { font-size: .72rem; }
+/* three columns on a phone: a smaller initial (as on the detailed tree's small cards), so the name keeps its room */
+.rel-chart.is-compact .rel-card .tree-in { gap: 5px; padding-inline: 6px 8px; }
+.rel-chart.is-compact .rel-card .avatar { --size: 22px; }
+.rel-chart.is-compact .rel-card .pname-main { font-size: .84rem; overflow-wrap: break-word; }
+.rel-chart.is-compact .rel-card :is(.pname-kunya, .tree-card-years) { font-size: .66rem; }
+.rel-card.is-end { border-color: var(--gold); background: color-mix(in srgb, var(--gold-soft) 75%, var(--surface)); box-shadow: 0 0 0 3px var(--gold-soft), var(--shadow-sm); }
+.rel-card.is-end.is-deceased { background: color-mix(in srgb, var(--gold-soft) 55%, var(--deceased)); }
+.rel-card.is-apex { border-color: var(--gold-line); }
+.rel-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+@media (hover: hover) { .rel-card:hover .pname-main { color: var(--accent); } }
+.rel-apex-tag {
+  position: absolute;
+  inset-block-start: -11px;
+  inset-inline: -14px;
+  inline-size: max-content;
+  max-inline-size: calc(100% + 28px); /* the apex row is empty around the card: the pill may reach into the gaps */
+  margin-inline: auto;
+  overflow: hidden;
+  padding: 0 9px;
+  border: 1px solid var(--gold-line);
+  border-radius: var(--radius-pill);
+  background: var(--gold-soft);
+  color: var(--gold-ink);
+  font-size: .7rem;
+  font-weight: 700;
+  line-height: 1.65;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* «من الرضاع» / «كفالة» on its dashed link */
+.rel-chart-tag {
+  position: absolute;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 8px;
+  border: 1px solid color-mix(in srgb, var(--female-ink) 45%, transparent);
+  border-radius: var(--radius-pill);
+  background: var(--female);
+  color: var(--female-ink);
+  font-size: .7rem;
+  font-weight: 700;
+  line-height: 1.7;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.rel-chart-tag .icon { flex: none; }
+
+/* «من زواج آخر» (a child of only one of the couple beside it) and «إخوة لأب / لأم» (half-siblings): neutral, solid */
+.rel-chart-tag:is(.is-other, .is-half-father, .is-half-mother) {
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+  color: var(--ink-2);
+}
+
+/* A wide chart scrolls: the side with more fades out, and one line says so */
+.rel-chart-scroll.is-scrollable {
+  --fade-s: 32px;
+  --fade-e: 32px;
+  -webkit-mask-image: linear-gradient(var(--fade-dir, to right), transparent 0, #000 var(--fade-s), #000 calc(100% - var(--fade-e)), transparent 100%);
+  mask-image: linear-gradient(var(--fade-dir, to right), transparent 0, #000 var(--fade-s), #000 calc(100% - var(--fade-e)), transparent 100%);
+}
+[dir="rtl"] .rel-chart-scroll { --fade-dir: to left; }
+.rel-chart-scroll.at-start { --fade-s: 0px; }
+.rel-chart-scroll.at-end { --fade-e: 0px; }
+.rel-scroll-hint { display: flex; align-items: center; justify-content: center; gap: 6px; margin: var(--s2) 0 0; }
+.rel-scroll-hint[hidden] { display: none; }
+
+/* A long path: the middle generations folded into one row (centred on the lines that cross it; left / width set in JS) */
+.rel-fold {
+  position: absolute;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
+  gap: 6px;
+  pointer-events: none;
 }
-.rel-chain-step { display: flex; flex-direction: column; align-items: center; max-inline-size: 100%; }
-.rel-chain-step > .chip { box-shadow: var(--shadow-sm); }
-.rel-chain-step:first-child > .chip, .rel-chain-step:last-child > .chip { border-color: var(--gold-line); background: var(--gold-soft); }
-.rel-chain-link { display: flex; flex-direction: column; align-items: center; }
-.rel-chain-line { inline-size: 2px; block-size: 12px; background: linear-gradient(180deg, var(--line-strong), var(--gold-line)); }
-.rel-chain-role {
-  padding: 1px 12px;
+.rel-fold > * { pointer-events: auto; }
+.rel-fold-count {
+  padding: 0 10px;
   border-radius: var(--radius-pill);
-  background: var(--surface-2);
-  border: 1px solid var(--line);
+  background: var(--surface);
   color: var(--ink-2);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  line-height: 1.8;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.7;
 }
+.rel-fold-btn { --btn-bg: var(--surface); box-shadow: var(--shadow-sm); }
+.rel-fold-again { display: flex; justify-content: center; margin-block-start: var(--s2); }
 .rel-waiting {
   display: flex;
   align-items: center;

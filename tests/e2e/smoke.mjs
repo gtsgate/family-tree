@@ -887,6 +887,7 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
   const named = fams.filter((f) => !hasCrown(f));
   // --- desktop ---
   let context = await newContext(browser, { lang: 'ar', width: 1280, height: 800 });
+  await serveBaseConfig(context); // (nothing hidden: the keeper's live home settings are not what this flow checks)
   let page = await context.newPage();
   let problems = watch(page);
   await load(page, '#/');
@@ -1011,6 +1012,7 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
   await context.close();
   // --- phone ---
   context = await newContext(browser, { lang: 'ar', width: 360, height: 740 });
+  await serveBaseConfig(context);
   page = await context.newPage();
   problems = watch(page);
   await load(page, '#/');
@@ -1024,7 +1026,22 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
   }
   const svg = page.locator('.ht-tree.is-selected .ht-svg');
   await svg.scrollIntoViewIfNeeded();
-  await svg.click();
+  // A tap on a name opens its popover right there — no full-screen viewer, no zooming in.
+  await page.locator('.ht-tree.is-selected .ht-tag').first().click();
+  await page.waitForSelector('.ht-tree.is-selected .ht-pop', { timeout: 3000 });
+  check(await page.locator('dialog.ht-viewer').count() === 0, W, 'phone: a tap on a name opened the viewer');
+  await shot(page, 'home-trees-3a-phone-tap');
+  await page.locator('.ht-tree.is-selected .ht-pop a', { hasText: 'فتح الصفحة الشخصية' }).click();
+  await page.waitForTimeout(400);
+  check((await page.evaluate(() => location.hash)).startsWith('#/p/') && await page.locator('.person-hero').count() === 1, W, 'phone: «فتح الصفحة الشخصية» from a tapped name does not open the page');
+  await load(page, '#/');
+  await page.locator('.ht-tree.is-selected .ht-svg').scrollIntoViewIfNeeded();
+  // a tap on the sky (no name): nothing opens
+  await svg.click({ position: { x: 6, y: 6 } });
+  await page.waitForTimeout(200);
+  check(await page.locator('dialog.ht-viewer').count() === 0 && await page.locator('.ht-pop').count() === 0, W, 'phone: a tap on the sky opened something');
+  // «تكبير» opens the viewer
+  await page.locator('.ht-tree.is-selected .ht-enlarge').click();
   await page.waitForSelector('dialog.ht-viewer[open]', { timeout: 3000 });
   await page.waitForTimeout(200);
   await page.locator('dialog.ht-viewer .ht-tag').first().click();
@@ -1036,6 +1053,24 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
   check(await page.locator('dialog.ht-viewer').count() === 0, W, 'phone: second Esc does not close the viewer');
   const over = await overflowAt(page);
   check(!over, W, `phone: horizontal overflow after the viewer — ${over}`);
+  // Following a link from the viewer's popover opens that page IN FRONT: the viewer closes by itself.
+  for (const [label, route] of [['فتح الصفحة الشخصية', '#/p/'], ['عرض في الشجرة المفصّلة', '#/tree/']]) {
+    await load(page, '#/');
+    await page.waitForSelector('.ht-tree.is-selected .ht-svg');
+    await page.locator('.ht-tree.is-selected .ht-enlarge').scrollIntoViewIfNeeded();
+    await page.locator('.ht-tree.is-selected .ht-enlarge').click();
+    await page.waitForSelector('dialog.ht-viewer[open]', { timeout: 3000 });
+    await page.waitForTimeout(200);
+    await page.locator('dialog.ht-viewer .ht-tag').first().click();
+    await page.waitForSelector('dialog.ht-viewer .ht-pop', { timeout: 3000 });
+    await page.locator('dialog.ht-viewer .ht-pop a', { hasText: label }).click();
+    await page.waitForTimeout(500);
+    const hash = await page.evaluate(() => location.hash);
+    check(hash.startsWith(route), W, `phone: «${label}» in the viewer went to ${hash}`);
+    check(await page.locator('dialog.ht-viewer').count() === 0, W, `phone: the viewer stays in front after «${label}»`);
+    check(!(await page.evaluate(() => document.body.classList.contains('modal-open'))), W, `phone: the page stays locked (modal-open) after «${label}»`);
+    if (route === '#/p/') check(await page.locator('.person-hero').count() === 1 && await page.locator('.person-hero').isVisible(), W, 'phone: the person page is not shown after «فتح الصفحة الشخصية»');
+  }
   problemsOf(W, problems);
   await context.close();
 });
@@ -1216,6 +1251,16 @@ const BASE_CONFIG = (() => { const { home: _home, ...rest } = JSON.parse(fs.read
  * in the fake repository — in owner mode the page re-reads "home" from the repository head (js/owner.js catchUpHome)
  * and every home commit patches that copy, so seeding it with the live file would bring the keeper's settings back.
  */
+/**
+ * The page loads BASE_CONFIG instead of the live config.json: the keeper's own home settings (the trees and lines they
+ * hid, their order) change whenever they use «تخصيص الصفحة الرئيسية» and must not change what a flow checks.
+ */
+async function serveBaseConfig(context) {
+  const baseText = `${JSON.stringify(BASE_CONFIG, null, 2)}\n`;
+  await context.route((url) => url.hostname === 'localhost' && url.pathname.endsWith('/config.json'),
+    (route) => route.fulfill({ status: 200, contentType: 'application/json; charset=utf-8', body: baseText }));
+}
+
 async function fakeGitHubFor(context) {
   const baseText = `${JSON.stringify(BASE_CONFIG, null, 2)}\n`;
   await context.route((url) => url.hostname === 'localhost' && url.pathname.endsWith('/config.json'),
@@ -2064,7 +2109,9 @@ flow('milk ties «الرضاع» (owner, ar, 390px + 1280px): from ريما\'s p
   await go(page, `#/relationship/${RAYYAN}/${KHALID}`);
   const head2 = await page.locator('.rel-headline').innerText().catch(() => '');
   check(head2.includes('أخو الريان من الرضاع'), W, `الريان → خالد: ${head2}`);
-  check((await page.locator('.rel-chain').innerText().catch(() => '')).includes('ابن من الرضاع'), W, 'the chain has no «ابن من الرضاع» step');
+  // the chart: a dashed link labelled «من الرضاع»; the step words stay in the screen-reader list
+  check((await page.locator('.rel-steps').textContent().catch(() => '')).includes('ابن من الرضاع'), W, 'the step list has no «ابن من الرضاع» step');
+  check((await page.locator('.rel-chart-tag.is-milk').innerText().catch(() => '')).includes('من الرضاع') && await page.locator('.rel-chart path.rel-link-tie').count() >= 1, W, 'the chart has no dashed «من الرضاع» link');
   await page.locator('.rel-result').evaluate((el) => el.scrollIntoView({ block: 'start' }));
   await page.waitForTimeout(150);
   await shot(page, 'milk-3-relationship');
@@ -2174,6 +2221,151 @@ flow('milk ties «الرضاع» (owner, ar, 390px + 1280px): from ريما\'s p
   await modalClosed(vpage);
   problemsOf(W, vproblems);
   await vctx.close();
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// The relationship chart (#/relationship): the path drawn like the tree — rows by generation, the common ancestor on
+// top, a marriage as a side step, a milk link dashed and labelled, a long path folded in the middle.
+const REL_HAIYAM = 'paullo7y'; // ابنة ابن عمّ والد علي: up 3, down 3
+const REL_ABDALLAH = people.find((p) => p.name?.ar === 'عبدالله' && /طلال/.test(G.father(p.id)?.name?.ar || ''))?.id; // ~34 generations each side
+const REL_ESSAM = 'pmos5c5h'; // the keeper's father
+const REL_NOUF = 'ptiafno2'; // his wife's daughter (the keeper's maternal half-sister)
+const REL_UNCLE_WIFE = 'pdchduqz'; // the keeper's paternal uncle's wife
+const REL_INLAW = people.find((p) => findRelationship(G, ALI_ALAM, p.id).steps.map((s) => s.kind).join() === 'parent,child,spouse')?.id; // brother's wife
+
+flow('relationship chart: rows by generation, A on the right in Arabic, no overlap; milk dashed; the long path folds and expands (ar + en, 390px + 1280px)', async (browser) => {
+  const W = 'relationship';
+  if (!G.person(REL_HAIYAM) || !REL_ABDALLAH || !REL_INLAW || ![REL_ESSAM, REL_NOUF, REL_UNCLE_WIFE, RIMA].every((id) => G.person(id))) { fail(W, 'could not pick the relationship test people'); return; }
+  const haiyam = findRelationship(G, ALI_ALAM, REL_HAIYAM);
+  const long = findRelationship(G, ALI_ALAM, REL_ABDALLAH);
+  for (const lang of ['ar', 'en']) {
+    for (const [width, height] of [[390, 844], [1280, 900]]) {
+      const tag = `${lang}-${width}`;
+      const where = `${W} ${tag}`;
+      const context = await newContext(browser, { lang, width, height, theme: width === 390 ? 'dark' : 'light', storage: { 'gft.me': JSON.stringify(ALI_ALAM) } });
+      const page = await context.newPage();
+      const problems = watch(page);
+      const cards = () => page.$$eval('.rel-chart .rel-card', (els) => els.map((el) => {
+        const r = el.getBoundingClientRect();
+        return { id: el.dataset.pid, row: Number(el.dataset.row), x: r.left, y: r.top, w: r.width, h: r.height, href: el.getAttribute('href'), apex: el.classList.contains('is-apex') };
+      }));
+      const overlaps = (cs) => cs.some((a, i) => cs.some((b, j) => i !== j && a.x < b.x + b.w - 1 && b.x < a.x + a.w - 1 && a.y < b.y + b.h - 1 && b.y < a.y + a.h - 1));
+
+      // (a) the keeper and هيام: an upside-down V, rows by generation
+      await load(page, `#/relationship/${ALI_ALAM}/${REL_HAIYAM}`);
+      await page.waitForSelector('.rel-chart .rel-card', { timeout: 8000 }).catch(() => {});
+      check(await page.locator('.rel-chain').count() === 0, where, 'the old linear chain is still drawn');
+      let cs = await cards();
+      check(cs.length === haiyam.path.length, where, `${cs.length} cards for a path of ${haiyam.path.length}`);
+      const byRow = new Map();
+      for (const c of cs) byRow.set(c.row, [...(byRow.get(c.row) || []), c]);
+      check([...byRow.values()].every((r) => new Set(r.map((c) => Math.round(c.y))).size === 1), where, 'people of the same generation are not on the same line');
+      const rowsY = [...byRow.keys()].sort((a, b) => a - b).map((r) => byRow.get(r)[0].y);
+      check(rowsY.every((y, i) => !i || y > rowsY[i - 1]), where, 'rows do not go down by generation');
+      check(byRow.get(0)?.length === 1 && byRow.get(0)[0].id === haiyam.lca && byRow.get(0)[0].apex, where, 'the common ancestor is not alone in the top row');
+      check(await page.locator('.rel-card.is-apex .rel-apex-tag').innerText().catch(() => '') === (lang === 'ar' ? 'الجدّ المشترك' : 'Common ancestor'), where, 'no «الجدّ المشترك» caption on the apex');
+      const A = cs.find((c) => c.id === ALI_ALAM);
+      const B = cs.find((c) => c.id === REL_HAIYAM);
+      check(A && B && Math.round(A.y) === Math.round(B.y), where, 'A and B (same generation) not on one line');
+      check(A && B && (lang === 'ar' ? A.x > B.x : A.x < B.x), where, `A is not on the ${lang === 'ar' ? 'right' : 'left'}`);
+      check(!overlaps(cs), where, 'cards overlap');
+      check(cs.every((c) => c.href === `#/p/${encodeURIComponent(c.id)}`), where, 'a card is not a link to the person');
+      check(await page.locator('.rel-steps li').count() === haiyam.path.length, where, 'the screen-reader step list is missing steps');
+      check((await page.locator('.rel-steps').textContent()).includes(lang === 'ar' ? 'والد' : 'father'), where, 'the step list lost its role words');
+      check(await page.locator('.rel-chart .tree-link').count() > 0, where, 'no connectors drawn');
+      check(!(await overflowAt(page)), where, `page overflow: ${await overflowAt(page)}`);
+      if (width === 390) {
+        const fits = await page.$eval('.rel-chart-scroll', (el) => el.scrollWidth <= el.clientWidth + 1);
+        check(fits, where, 'two columns do not fit a phone');
+      }
+      await page.locator('.rel-path').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+      await shot(page, `relationship-1-haiyam-${tag}`);
+
+      // (b) an in-law: the brother and his wife side by side, joined by the marriage line with its ring
+      await go(page, `#/relationship/${ALI_ALAM}/${REL_INLAW}`);
+      await page.waitForSelector('.rel-chart .rel-card', { timeout: 8000 }).catch(() => {});
+      cs = await cards();
+      const w = cs.find((c) => c.id === REL_INLAW);
+      const brother = cs.find((c) => c.id === findRelationship(G, ALI_ALAM, REL_INLAW).path[2]);
+      check(w && brother && Math.round(w.y) === Math.round(brother.y), where, 'the brother\'s wife is not on his row');
+      check(await page.locator('.rel-chart .tree-couple').count() === 1 && await page.locator('.rel-chart .tree-knot').count() === 1, where, 'no marriage line with a ring');
+      check(!overlaps(cs) && !(await overflowAt(page)), where, 'in-law chart overlaps or overflows the page');
+      await page.locator('.rel-path').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+      await shot(page, `relationship-2-inlaw-${tag}`);
+
+      // (c) milk: الريان → خالد — a dashed link labelled «من الرضاع» / "milk"
+      await go(page, `#/relationship/${RAYYAN}/${KHALID}`);
+      await page.waitForSelector('.rel-chart .rel-card', { timeout: 8000 }).catch(() => {});
+      check((await page.locator('.rel-chart-tag.is-milk').innerText().catch(() => '')).includes(lang === 'ar' ? 'من الرضاع' : 'milk'), where, 'the milk link has no label');
+      check(await page.locator('.rel-chart path.rel-link-tie').count() >= 1, where, 'the milk link is not dashed');
+      cs = await cards();
+      check(cs.length === 3 && Math.round(cs[0].y) === Math.round(cs[2].y), where, 'milk brothers not on one row');
+      await page.locator('.rel-path').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+      await shot(page, `relationship-3-milk-${tag}`);
+
+      // (d) the long Al-Aqeel path: folded, both sides aligned; «إظهار كل الأجيال» expands in place
+      await go(page, `#/relationship/${ALI_ALAM}/${REL_ABDALLAH}`);
+      await page.waitForSelector('.rel-chart .rel-card', { timeout: 8000 }).catch(() => {});
+      cs = await cards();
+      check(await page.locator('.rel-fold').count() === 1, where, 'the long path is not folded');
+      check(cs.length < 16, where, `${cs.length} cards drawn for a folded path`);
+      const rowsOf = (list) => { const m = new Map(); for (const c of list) m.set(c.row, [...(m.get(c.row) || []), c]); return m; };
+      check([...rowsOf(cs).values()].every((r) => new Set(r.map((c) => Math.round(c.y))).size === 1), where, 'the folded path\'s generations are not aligned');
+      const foldText = await page.locator('.rel-fold-count').innerText().catch(() => '');
+      check(lang === 'ar' ? /جيل/.test(foldText) : /generations/.test(foldText), where, `fold label: ${foldText}`);
+      check(!overlaps(cs) && !(await overflowAt(page)), where, 'long chart overlaps or overflows the page');
+      await page.locator('.rel-fold').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+      await shot(page, `relationship-4-long-folded-${tag}`);
+      await page.locator('.rel-fold-btn').click();
+      await page.waitForTimeout(150);
+      cs = await cards();
+      check(await page.locator('.rel-fold').count() === 0 && cs.length === long.path.length, where, `expanded: ${cs.length} of ${long.path.length} cards`);
+      check(new Set(cs.map((c) => Math.round(c.y))).size === Math.max(...cs.map((c) => c.row)) + 1, where, 'expanded rows not one per generation');
+      check(await page.evaluate(() => !!document.activeElement?.closest('.rel-card')), where, 'focus did not move to the first unfolded card');
+      check(!overlaps(cs), where, 'expanded cards overlap');
+      await shot(page, `relationship-5-long-expanded-${tag}`);
+      // «طيّ الأجيال الوسطى» folds again and keeps the keyboard focus on the fold's button
+      await page.locator('.rel-fold-again button').focus();
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(150);
+      check(await page.locator('.rel-fold').count() === 1, where, 'folding again did not fold');
+      check(await page.evaluate(() => document.activeElement?.classList.contains('rel-fold-btn')), where, 'focus was lost after folding again');
+
+      // (e) a child beside a marriage it was not born of: عصام → نوف (his wife's daughter) — «من زواج آخر»
+      await go(page, `#/relationship/${REL_ESSAM}/${REL_NOUF}`);
+      await page.waitForSelector('.rel-chart .rel-card', { timeout: 8000 }).catch(() => {});
+      check((await page.locator('.rel-chart-tag.is-other').innerText().catch(() => '')).includes(lang === 'ar' ? 'من زواج آخر' : 'other marriage'), where, 'the step-child link has no «من زواج آخر» label');
+      check(await page.locator('.rel-chart .rel-apex-tag').count() === 0, where, 'a «الجدّ المشترك» caption on a step-relation');
+      await page.locator('.rel-path').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+      await shot(page, `relationship-6-stepchild-${tag}`);
+
+      // (f) an in-law path (the keeper → his uncle's wife) names no common ancestor: the peak is not hers
+      await go(page, `#/relationship/${ALI_ALAM}/${REL_UNCLE_WIFE}`);
+      await page.waitForSelector('.rel-chart .rel-card', { timeout: 8000 }).catch(() => {});
+      check(await page.locator('.rel-chart .rel-card').count() > 2 && await page.locator('.rel-chart .rel-apex-tag').count() === 0, where, 'an in-law chart shows «الجدّ المشترك»');
+
+      // (g) four columns (ريما → her husband's uncle's wife): the chart scrolls inside its card, says so, and Tab
+      // brings B's card fully into view
+      await go(page, `#/relationship/${RIMA}/${REL_UNCLE_WIFE}`);
+      await page.waitForSelector('.rel-chart .rel-card', { timeout: 8000 }).catch(() => {});
+      const scrolls = await page.$eval('.rel-chart-scroll', (el) => el.scrollWidth > el.clientWidth + 1);
+      check(await page.locator('.rel-scroll-hint').isVisible() === scrolls, where, `scroll hint shown=${await page.locator('.rel-scroll-hint').isVisible()} while scrolling=${scrolls}`);
+      check(!(await overflowAt(page)), where, 'four-column chart overflows the page');
+      if (scrolls) {
+        await page.locator(`.rel-card[data-pid="${REL_UNCLE_WIFE}"]`).focus();
+        await page.waitForTimeout(100);
+        const seen = await page.$eval(`.rel-card[data-pid="${REL_UNCLE_WIFE}"]`, (el) => {
+          const s = el.closest('.rel-chart-scroll').getBoundingClientRect(); const r = el.getBoundingClientRect();
+          return r.left >= s.left - 1 && r.right <= s.right + 1;
+        });
+        check(seen, where, 'the focused card stays scrolled out of view');
+      }
+      await page.locator('.rel-path').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+      await shot(page, `relationship-7-four-columns-${tag}`);
+      for (const p of problems) fail(where, p);
+      await context.close();
+    }
+  }
 });
 
 async function main() {

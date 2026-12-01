@@ -82,8 +82,8 @@
 // the other rules; a small tree in that case is laid out again with two other ways of drawing the sectors. The layout
 // returns each piece's centre line (c: the Bézier's control points, w0 → w1: its width), its kind, its bunch and its
 // ends, each knot and its radius, so tests can check the wood (tests/home-tree.test.mjs, tests/e2e/smoke.mjs).
-// Phones (≤700px): a switch shows one family at a time; tapping the tree opens a full-screen viewer (pan, pinch,
-// zoom buttons). Wider screens: tapping a leaf or tag opens a small popover (profile / show in the detailed tree).
+// Phones (≤700px): a switch shows one family at a time. Everywhere, tapping a leaf or tag opens a small popover right
+// there (profile / show in the detailed tree) — no zooming in; «تكبير» opens a full-screen viewer (pan, pinch, zoom buttons).
 import { h, icon, bdi } from '../dom.js';
 import { t, register, lang as currentLang, bi, fmtNumber } from '../i18n.js';
 import { store } from '../store.js';
@@ -95,7 +95,7 @@ register({
   en: {
     'ht.sectionTitle': 'The family trees',
     'ht.lead': 'Each family grows from its founding grandfather: his sons and grandsons are the branches and leaves. Mothers, wives and daughters can be added as coloured leaves.',
-    'ht.hintTap': 'Tap a tree to enlarge it.',
+    'ht.hintTap': 'Tap a name for details; “Enlarge” makes the tree bigger.',
     'ht.hintClick': 'Select a name for details.',
     'ht.treeOf': '{family} tree',
     'ht.show': 'Show on the trees',
@@ -133,7 +133,7 @@ register({
   ar: {
     'ht.sectionTitle': 'أشجار العائلة',
     'ht.lead': 'تنمو كل عائلة من جدّها المؤسّس، فأبناؤه وأحفاده هم أغصانها وأوراقها. ويمكن إضافة الأمهات والزوجات والبنات أوراقاً ملوّنة.',
-    'ht.hintTap': 'النقر على الشجرة يكبّرها.',
+    'ht.hintTap': 'النقر على أي اسم يعرض التفاصيل، وزرّ «تكبير» يكبّر الشجرة.',
     'ht.hintClick': 'النقر على أي اسم يعرض التفاصيل.',
     'ht.treeOf': 'شجرة {family}',
     'ht.show': 'الإظهار في الشجرة',
@@ -2324,20 +2324,29 @@ function openViewer(lay, title, { at = null, opener = null } = {}) {
     apply();
   });
 
-  const close = () => {
+  let closed = false;
+  const close = ({ leaving = false } = {}) => {
+    if (closed) return;
+    closed = true;
     closePop();
     try { dlg.close(); } catch { /* ignore */ }
     dlg.remove();
     document.body.classList.remove('modal-open');
     removeEventListener('resize', onResize);
-    if (opener && opener.isConnected) opener.focus({ preventScroll: true });
+    removeEventListener('hashchange', onRoute);
+    // (leaving the home page: the focus belongs to the page now shown, not to the «تكبير» button left behind)
+    if (!leaving && opener && opener.isConnected) opener.focus({ preventScroll: true });
   };
   const onResize = () => { fit(); apply(); };
+  // Following a link from the viewer — «فتح الصفحة الشخصية», «عرض في الشجرة المفصّلة», «فتح الشجرة المفصّلة» — or the
+  // browser's back button changes the page: the viewer closes with it, so the page opened is in front at once.
+  const onRoute = () => close({ leaving: true });
   dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
   document.body.appendChild(dlg);
   document.body.classList.add('modal-open');
   dlg.showModal();
   addEventListener('resize', onResize);
+  addEventListener('hashchange', onRoute);
   fit();
   if (at) {
     // Opened by tapping a spot: zoom so names are comfortably readable, centred on that spot.
@@ -2537,17 +2546,9 @@ export function abstractTree(graph, { lang: l = currentLang(), home = store.conf
       h('div', { class: 'ht-tree-foot' },
         enlarge,
         h('a', { class: 'btn btn-sm btn-ghost', href: `#/tree/${encodeURIComponent(fam.head.id)}` }, icon('tree', { size: 16 }), h('span', null, t('ht.detailed')))));
-      // Interaction: phones open the viewer at the tapped spot; wider screens open the popover.
+      // Interaction, on phones as on wider screens: a tap on a name opens its popover right there (no zooming in);
+      // «تكبير» opens the full-screen viewer.
       svg.addEventListener('click', (e) => {
-        if (narrow()) {
-          let at = null;
-          try {
-            const m = svg.getScreenCTM()?.inverse();
-            if (m) { const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(m); at = [q.x, q.y]; }
-          } catch { at = null; }
-          openViewer(lay, title, { at, opener: enlarge });
-          return;
-        }
         const el = e.target.closest('[data-k]');
         if (!el) { closePop(); return; }
         openPop(stage, el, itemOf(lay, el), fam);
