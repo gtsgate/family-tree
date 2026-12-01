@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 88,
-    "updatedAt": "2026-12-01T10:49:06.845Z"
+    "revision": 89,
+    "updatedAt": "2026-12-01T10:49:26.471Z"
   },
   "people": {
     "pg8caja6": {
@@ -5947,10 +5947,12 @@
     "ptrgbur2": {
       "id": "ptrgbur2",
       "name": {
-        "ar": "ليال",
-        "en": "Layal"
+        "ar": "حسن"
       },
-      "gender": "f",
+      "gender": "m",
+      "birth": {
+        "date": "2026"
+      },
       "privacy": "year",
       "history": [
         {
@@ -5958,6 +5960,12 @@
           "rev": 85,
           "at": "2026-12-01T10:47:40.439Z",
           "action": "add-person"
+        },
+        {
+          "issue": null,
+          "rev": 89,
+          "at": "2026-12-01T10:49:26.471Z",
+          "action": "edit-person"
         }
       ]
     }
