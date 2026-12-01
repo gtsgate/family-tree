@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 83,
-    "updatedAt": "2026-12-01T10:46:06.638Z"
+    "revision": 84,
+    "updatedAt": "2026-12-01T10:46:34.254Z"
   },
   "people": {
     "pg8caja6": {
@@ -4758,7 +4758,8 @@
     "pmdxehsr": {
       "id": "pmdxehsr",
       "name": {
-        "ar": "لجين"
+        "ar": "لجين",
+        "en": "Lojain"
       },
       "gender": "f",
       "birth": {
@@ -4776,6 +4777,12 @@
           "issue": null,
           "rev": 51,
           "at": "2026-11-28T20:42:58.257Z",
+          "action": "edit-person"
+        },
+        {
+          "issue": null,
+          "rev": 84,
+          "at": "2026-12-01T10:46:34.254Z",
           "action": "edit-person"
         }
       ]

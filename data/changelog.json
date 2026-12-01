@@ -2,6 +2,39 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "mmtnqjduo8",
+      "hash": "3deb99f9df26a08de859c9e64127fc2ac528be0285bd3697acef3f9b22bbc1c8",
+      "commit": "",
+      "rev": 84,
+      "at": "2026-12-01T10:46:34.254Z",
+      "title": "Edit Lujain Hassan Alam: English name: “Lojain”",
+      "summary": {
+        "en": [
+          "Edit Lujain Hassan Alam: English name: “Lojain”"
+        ],
+        "ar": [
+          "تعديل بيانات لجين حسن عالم: الاسم بالإنجليزية: «Lojain»"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pmdxehsr"
+      ],
+      "touched": {
+        "people": [
+          "pmdxehsr"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "apply"
+    },
+    {
+      "issue": null,
       "proposalId": "j65m5wuqnb",
       "hash": "8580086e7735c6237d14049c87c84694a76d8ac2f17ac90102217a0848882551",
       "commit": "",
