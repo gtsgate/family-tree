@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 93,
-    "updatedAt": "2026-12-01T21:14:54.051Z"
+    "revision": 94,
+    "updatedAt": "2026-12-02T06:02:45.613Z"
   },
   "people": {
     "pg8caja6": {
@@ -3992,17 +3992,15 @@
     },
     "p9c6efj9": {
       "id": "p9c6efj9",
-      "name": {
-        "ar": "ماجد"
-      },
-      "surname": {
-        "ar": "قعدان"
-      },
-      "nickname": {
-        "ar": "أبو أحمد"
-      },
+      "nameStatus": "withheld",
       "gender": "m",
-      "privacy": "year",
+      "privacy": "hidden",
+      "removed": {
+        "at": "2026-12-02T06:02:45.613Z",
+        "reasonCode": "other",
+        "issue": null,
+        "by": "gtsgate"
+      },
       "history": [
         {
           "issue": null,
@@ -4015,6 +4013,12 @@
           "rev": 26,
           "at": "2026-11-26T17:00:48.331Z",
           "action": "edit-person"
+        },
+        {
+          "issue": null,
+          "rev": 94,
+          "at": "2026-12-02T06:02:45.613Z",
+          "action": "remove-person"
         }
       ]
     },
@@ -6792,7 +6796,14 @@
         "petlxraf",
         "p9c6efj9"
       ],
-      "status": "divorced"
+      "status": "divorced",
+      "removed": {
+        "at": "2026-12-02T06:02:45.613Z",
+        "reasonCode": "other",
+        "issue": null,
+        "by": "gtsgate",
+        "with": "p9c6efj9"
+      }
     },
     "usyw0jc7": {
       "id": "usyw0jc7",

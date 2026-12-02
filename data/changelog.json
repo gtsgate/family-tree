@@ -2,6 +2,39 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "7isfkknuy4",
+      "hash": "",
+      "commit": "",
+      "rev": 94,
+      "at": "2026-12-02T06:02:45.613Z",
+      "title": "Remove Majed Qadan and erase their personal details (reason: other reason)",
+      "summary": {
+        "en": [
+          "Remove Majed Qadan and erase their personal details (reason: other reason)"
+        ],
+        "ar": [
+          "حذف ماجد قعدان مع مسح بياناته الشخصية (السبب: سبب آخر)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [],
+      "touched": {
+        "people": [
+          "p9c6efj9"
+        ],
+        "unions": [
+          "uktgsf2i"
+        ]
+      },
+      "destructive": true,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "tpyci4nt63",
       "hash": "",
       "commit": "",
