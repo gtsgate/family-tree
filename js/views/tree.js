@@ -16,7 +16,7 @@ import { personPicker } from '../forms/picker.js';
 import { t, register, lang, dir as textDir, fmtNumber, bi } from '../i18n.js';
 import { store } from '../store.js';
 import { familyTitleOverride } from '../core/names.js';
-import { nameOf, nameLabel, avatar, badges, yearsOf, lineageOf, emptyState } from '../ui.js';
+import { nameOf, nameLabel, avatar, badges, yearsOf, lineageOf, emptyState, verifiedBy } from '../ui.js';
 
 register({
   en: {
@@ -475,7 +475,7 @@ function personAria(p) {
   const pend = pendingText(p.id);
   if (pend) parts.push(pend);
   if ((p.tags || []).includes('needs-info')) parts.push(t('ui.needsInfo'));
-  if ((p.tags || []).includes('verified')) parts.push(t('ui.verified'));
+  if (verifiedBy(p)) parts.push(t('ui.verified'));
   if (store.me === p.id) parts.push(t('ui.me'));
   if (milkPeople(p).length) parts.push(t('tree.milkBadge'));
   return parts.join(lang() === 'ar' ? '، ' : ', ');

@@ -12,6 +12,7 @@ register({
     'ui.pendingSent': 'Sent — awaiting approval',
     'ui.needsInfo': 'Needs info',
     'ui.verified': 'Verified',
+    'ui.verifiedWith': 'Verified with the tree of {name}',
     'ui.deceased': 'Deceased',
     'ui.me': 'You',
     'ui.photoOf': 'Photo of {name}',
@@ -23,6 +24,7 @@ register({
     'ui.pendingSent': 'أُرسل — بانتظار الموافقة',
     'ui.needsInfo': 'تنقصه معلومات',
     'ui.verified': 'موثّق',
+    'ui.verifiedWith': 'موثّق ضمن شجرة {name}',
     'ui.deceased': 'متوفّى',
     'ui.me': 'أنت',
     'ui.photoOf': 'صورة {name}',
@@ -122,8 +124,37 @@ export function badges(person, { compact = false } = {}) {
   if (kind === 'sent') out.push(h('span', { class: 'badge badge-sent', title: t('ui.pendingSent') }, compact ? '•' : t('ui.pendingSent')));
   if (store.me && store.me === person.id) out.push(h('span', { class: 'badge badge-me' }, t('ui.me')));
   if ((person.tags || []).includes('needs-info')) out.push(h('span', { class: 'badge badge-needs-info', title: person.needsInfo || t('ui.needsInfo') }, compact ? '?' : t('ui.needsInfo')));
-  if ((person.tags || []).includes('verified')) out.push(h('span', { class: 'badge badge-verified', title: t('ui.verified') }, compact ? '✓' : t('ui.verified')));
+  const by = verifiedBy(person);
+  if (by) {
+    const title = by.id === person.id ? t('ui.verified') : t('ui.verifiedWith', { name: nameOf(by) });
+    out.push(h('span', { class: 'badge badge-verified', title }, compact ? '✓' : t('ui.verified')));
+  }
   return out;
+}
+
+// «موثّق» passes down: the keeper's mark on a man covers all his descendants (children of sons and of daughters alike).
+// verifiedBy(p) → the marked person whose tree p is in (p himself first, else his nearest marked ancestor), or null.
+// One walk per data version (the map is rebuilt when store.working changes).
+let verifiedCache = { graph: null, map: null };
+export function verifiedBy(person) {
+  const g = store.working;
+  if (!person || !g) return null;
+  if (verifiedCache.graph !== g) {
+    const map = new Map();
+    const marked = g.people().filter((p) => (p.tags || []).includes('verified'));
+    // nearest mark wins: walk down from each marked person, never past another marked one
+    for (const m of marked) {
+      const stack = [m];
+      while (stack.length) {
+        const p = stack.pop();
+        if (map.has(p.id)) continue;
+        map.set(p.id, m);
+        for (const c of g.children(p.id) || []) if (!(c.tags || []).includes('verified') && !map.has(c.id)) stack.push(c);
+      }
+    }
+    verifiedCache = { graph: g, map };
+  }
+  return verifiedCache.map.get(person.id) || null;
 }
 
 /** Name label: primary-language name with optional other-language name in small text. */
