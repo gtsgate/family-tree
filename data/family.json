@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 94,
-    "updatedAt": "2026-12-02T06:02:45.613Z"
+    "revision": 95,
+    "updatedAt": "2026-12-02T14:58:00.901Z"
   },
   "people": {
     "pg8caja6": {
@@ -907,18 +907,26 @@
     "p5xmpdna": {
       "id": "p5xmpdna",
       "name": {
-        "ar": "حسين"
+        "ar": "حسين",
+        "en": "Hussain"
       },
       "surname": {
         "ar": "أصغر"
       },
       "gender": "m",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 95,
+          "at": "2026-12-02T14:58:00.901Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -927,13 +935,29 @@
       "name": {
         "ar": "خالد"
       },
+      "surname": {
+        "ar": "اصغر"
+      },
+      "nickname": {
+        "ar": "أبو احمد",
+        "en": "Abu Ahmed"
+      },
       "gender": "m",
+      "birth": {
+        "date": "1965"
+      },
       "privacy": "year",
       "history": [
         {
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 95,
+          "at": "2026-12-02T14:58:00.901Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -970,7 +994,13 @@
     "pgza7wp1": {
       "id": "pgza7wp1",
       "name": {
-        "ar": "مصطفى"
+        "ar": "عاطف"
+      },
+      "surname": {
+        "ar": "اصغر"
+      },
+      "nickname": {
+        "ar": "أبو محمد"
       },
       "gender": "m",
       "privacy": "year",
@@ -988,6 +1018,12 @@
           "issue": null,
           "rev": 64,
           "at": "2026-11-29T06:43:33.973Z",
+          "action": "edit-person"
+        },
+        {
+          "issue": null,
+          "rev": 95,
+          "at": "2026-12-02T14:58:00.901Z",
           "action": "edit-person"
         }
       ]
@@ -6000,6 +6036,496 @@
           "action": "edit-person"
         }
       ]
+    },
+    "pzhi3qh9": {
+      "id": "pzhi3qh9",
+      "name": {
+        "ar": "إبتسام",
+        "en": "Ebtisam"
+      },
+      "surname": {
+        "ar": "قطب",
+        "en": "Qutub"
+      },
+      "nickname": {
+        "ar": "أم احمد",
+        "en": "Umm Ahmed"
+      },
+      "gender": "f",
+      "birth": {
+        "date": "1968"
+      },
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 95,
+          "at": "2026-12-02T14:58:00.901Z",
+          "action": "add-person"
+        },
+        {
+          "issue": null,
+          "rev": 95,
+          "at": "2026-12-02T14:58:00.901Z",
+          "action": "edit-person"
+        }
+      ]
+    },
+    "pkbkg6of": {
+      "id": "pkbkg6of",
+      "name": {
+        "ar": "أحمد",
+        "en": "Ahmed"
+      },
+      "surname": {
+        "ar": "اصغر"
+      },
+      "nickname": {
+        "ar": "أبو جوانا",
+        "en": "Abu Joanna"
+      },
+      "gender": "m",
+      "birth": {
+        "date": "1989"
+      },
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 95,
+          "at": "2026-12-02T14:58:00.901Z",
+          "action": "add-person"
+        },
+        {
+          "issue": null,
+          "rev": 95,
+          "at": "2026-12-02T14:58:00.901Z",
+          "action": "edit-person"
+        }
+      ]
+    },
+    "pcgamq63": {
+      "id": "pcgamq63",
+      "name": {
+        "ar": "أيمن"
+      },
+      "surname": {
+        "ar": "اصغر"
+      },
+      "nickname": {
+        "ar": "أبو خالد"
+      },
+      "gender": "m",
+      "birth": {
+        "date": "1990"
+      },
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 95,
+          "at": "2026-12-02T14:58:00.901Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pqufcgvt": {
+      "id": "pqufcgvt",
+      "name": {
+        "ar": "حسين",
+        "en": "Hussain"
+      },
+      "surname": {
+        "ar": "اصغر"
+      },
+      "nickname": {
+        "ar": "أبو أينور",
+        "en": "Abu Aynur"
+      },
+      "gender": "m",
+      "birth": {
+        "date": "1995"
+      },
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 95,
+          "at": "2026-12-02T14:58:00.901Z",
+          "action": "add-person"
+        },
+        {
+          "issue": null,
+          "rev": 95,
+          "at": "2026-12-02T14:58:00.901Z",
+          "action": "edit-person"
+        }
+      ]
+    },
+    "p3eiuhcc": {
+      "id": "p3eiuhcc",
+      "name": {
+        "ar": "إيمان",
+        "en": "Eiman"
+      },
+      "surname": {
+        "ar": "اصغر"
+      },
+      "nickname": {
+        "ar": "أم بدر"
+      },
+      "gender": "f",
+      "birth": {
+        "date": "1998"
+      },
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 95,
+          "at": "2026-12-02T14:58:00.901Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "poa98lgq": {
+      "id": "poa98lgq",
+      "name": {
+        "ar": "آلاء",
+        "en": "Alaa"
+      },
+      "surname": {
+        "ar": "اصغر"
+      },
+      "gender": "f",
+      "birth": {
+        "date": "2002"
+      },
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 95,
+          "at": "2026-12-02T14:58:00.901Z",
+          "action": "add-person"
+        },
+        {
+          "issue": null,
+          "rev": 95,
+          "at": "2026-12-02T14:58:00.901Z",
+          "action": "edit-person"
+        }
+      ]
+    },
+    "p2qstrwk": {
+      "id": "p2qstrwk",
+      "name": {
+        "ar": "جمانه"
+      },
+      "surname": {
+        "ar": "اصغر"
+      },
+      "gender": "f",
+      "birth": {
+        "date": "2006"
+      },
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 95,
+          "at": "2026-12-02T14:58:00.901Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "p6jho41w": {
+      "id": "p6jho41w",
+      "name": {
+        "ar": "عبدالرحيم"
+      },
+      "surname": {
+        "ar": "قطب",
+        "en": "Qutub"
+      },
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 95,
+          "at": "2026-12-02T14:58:00.901Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pzg0fsy0": {
+      "id": "pzg0fsy0",
+      "name": {
+        "ar": "فريدة",
+        "en": "Faridah"
+      },
+      "surname": {
+        "ar": "مندورة",
+        "en": "Manadourah"
+      },
+      "gender": "f",
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 95,
+          "at": "2026-12-02T14:58:00.901Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pyt3fax5": {
+      "id": "pyt3fax5",
+      "name": {
+        "ar": "دارولين",
+        "en": "Daroleen"
+      },
+      "surname": {
+        "ar": "سمكري",
+        "en": "Samkari"
+      },
+      "nickname": {
+        "ar": "أم أينور",
+        "en": "Umm Aynur"
+      },
+      "gender": "f",
+      "birth": {
+        "date": "1994"
+      },
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 95,
+          "at": "2026-12-02T14:58:00.901Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pujtu4xa": {
+      "id": "pujtu4xa",
+      "name": {
+        "ar": "أينور",
+        "en": "Aynur"
+      },
+      "surname": {
+        "ar": "اصغر"
+      },
+      "gender": "f",
+      "birth": {
+        "date": "2020"
+      },
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 95,
+          "at": "2026-12-02T14:58:00.901Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pkda03y9": {
+      "id": "pkda03y9",
+      "name": {
+        "ar": "أروى"
+      },
+      "surname": {
+        "ar": "الغانمي"
+      },
+      "nickname": {
+        "ar": "أم جوانا",
+        "en": "Umm Joanna"
+      },
+      "gender": "f",
+      "birth": {
+        "date": "1990"
+      },
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 95,
+          "at": "2026-12-02T14:58:00.901Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "perqlbve": {
+      "id": "perqlbve",
+      "name": {
+        "ar": "جوانا",
+        "en": "Joanna"
+      },
+      "surname": {
+        "ar": "اصغر"
+      },
+      "gender": "f",
+      "birth": {
+        "date": "2016"
+      },
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 95,
+          "at": "2026-12-02T14:58:00.901Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pv6dxvh3": {
+      "id": "pv6dxvh3",
+      "name": {
+        "ar": "ليليان",
+        "en": "Lilian"
+      },
+      "surname": {
+        "ar": "اصغر"
+      },
+      "gender": "f",
+      "birth": {
+        "date": "2021"
+      },
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 95,
+          "at": "2026-12-02T14:58:00.901Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "p34zom9g": {
+      "id": "p34zom9g",
+      "name": {
+        "ar": "نايا"
+      },
+      "surname": {
+        "ar": "اصغر"
+      },
+      "gender": "f",
+      "birth": {
+        "date": "2025"
+      },
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 95,
+          "at": "2026-12-02T14:58:00.901Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "paebuo9g": {
+      "id": "paebuo9g",
+      "name": {
+        "ar": "علي"
+      },
+      "surname": {
+        "ar": "اصغر"
+      },
+      "nickname": {
+        "ar": "أبو بدر"
+      },
+      "gender": "m",
+      "birth": {
+        "date": "1998"
+      },
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 95,
+          "at": "2026-12-02T14:58:00.901Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pm81r9cx": {
+      "id": "pm81r9cx",
+      "name": {
+        "ar": "بدر"
+      },
+      "surname": {
+        "ar": "اصغر"
+      },
+      "gender": "m",
+      "birth": {
+        "date": "2026"
+      },
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 95,
+          "at": "2026-12-02T14:58:00.901Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pp1z7ydv": {
+      "id": "pp1z7ydv",
+      "name": {
+        "ar": "فاطمة",
+        "en": "Fatimah"
+      },
+      "surname": {
+        "ar": "عزوز",
+        "en": "Azzouz"
+      },
+      "nickname": {
+        "ar": "أم خالد"
+      },
+      "gender": "f",
+      "birth": {
+        "date": "1994"
+      },
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 95,
+          "at": "2026-12-02T14:58:00.901Z",
+          "action": "add-person"
+        },
+        {
+          "issue": null,
+          "rev": 95,
+          "at": "2026-12-02T14:58:00.901Z",
+          "action": "edit-person"
+        }
+      ]
+    },
+    "p4hn1tqt": {
+      "id": "p4hn1tqt",
+      "name": {
+        "ar": "خالد"
+      },
+      "surname": {
+        "ar": "اصغر"
+      },
+      "gender": "m",
+      "birth": {
+        "date": "2022"
+      },
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 95,
+          "at": "2026-12-02T14:58:00.901Z",
+          "action": "add-person"
+        }
+      ]
     }
   },
   "unions": {
@@ -7513,6 +8039,78 @@
       "children": [
         "p5pjlqfn",
         "pna4vkai"
+      ],
+      "status": "married"
+    },
+    "u0ad01xn": {
+      "id": "u0ad01xn",
+      "partners": [
+        "pwcev58r",
+        "pzhi3qh9"
+      ],
+      "children": [
+        "pkbkg6of",
+        "pcgamq63",
+        "pqufcgvt",
+        "p3eiuhcc",
+        "poa98lgq",
+        "p2qstrwk"
+      ],
+      "status": "married"
+    },
+    "u0yqt1tp": {
+      "id": "u0yqt1tp",
+      "partners": [
+        "p6jho41w",
+        "pzg0fsy0"
+      ],
+      "children": [
+        "pzhi3qh9"
+      ]
+    },
+    "um4plu7b": {
+      "id": "um4plu7b",
+      "partners": [
+        "pqufcgvt",
+        "pyt3fax5"
+      ],
+      "children": [
+        "pujtu4xa"
+      ],
+      "status": "married"
+    },
+    "uddhmt3s": {
+      "id": "uddhmt3s",
+      "partners": [
+        "pkbkg6of",
+        "pkda03y9"
+      ],
+      "children": [
+        "perqlbve",
+        "pv6dxvh3",
+        "p34zom9g"
+      ],
+      "status": "married"
+    },
+    "uvsnlhex": {
+      "id": "uvsnlhex",
+      "partners": [
+        "p3eiuhcc",
+        "paebuo9g"
+      ],
+      "children": [
+        "pm81r9cx"
+      ],
+      "status": "married"
+    },
+    "u3z4ubes": {
+      "id": "u3z4ubes",
+      "partners": [
+        "pcgamq63",
+        "pp1z7ydv"
+      ],
+      "children": [
+        "p4hn1tqt"
       ],
       "status": "married"
     }
