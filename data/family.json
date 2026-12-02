@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 95,
-    "updatedAt": "2026-12-02T14:58:00.901Z"
+    "revision": 96,
+    "updatedAt": "2026-12-02T16:54:10.326Z"
   },
   "people": {
     "pg8caja6": {
@@ -3637,6 +3637,7 @@
       "birth": {
         "date": "1987-10"
       },
+      "photo": "photos/pgrp61y2.jpg",
       "history": [
         {
           "issue": null,
@@ -3654,6 +3655,12 @@
           "issue": null,
           "rev": 93,
           "at": "2026-12-01T21:14:54.051Z",
+          "action": "edit-person"
+        },
+        {
+          "issue": null,
+          "rev": 96,
+          "at": "2026-12-02T16:54:10.326Z",
           "action": "edit-person"
         }
       ]

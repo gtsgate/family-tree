@@ -2,6 +2,39 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "p9lsv44fp7",
+      "hash": "",
+      "commit": "",
+      "rev": 96,
+      "at": "2026-12-02T16:54:10.326Z",
+      "title": "Edit Ali Essam Alam: photo: new photo",
+      "summary": {
+        "en": [
+          "Edit Ali Essam Alam: photo: new photo"
+        ],
+        "ar": [
+          "تعديل بيانات علي عصام عالم: الصورة: صورة جديدة"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pgrp61y2"
+      ],
+      "touched": {
+        "people": [
+          "pgrp61y2"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "1jsc7dctqz",
       "hash": "949b285bde6915d3a665a32d000141662f52142f430f2b5479b1eb21c01dbadc",
       "commit": "",
