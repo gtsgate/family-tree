@@ -360,7 +360,6 @@
 .ht-branch, .ht-knot { fill: var(--ht-bark); }
 .ht-twig { fill: var(--ht-twig); }
 .ht-twig.is-fork { stroke: var(--ht-bark-light); stroke-width: 1; paint-order: stroke; stroke-linejoin: round; }
-.ht-twin-stem { fill: none; stroke: var(--ht-twig); stroke-width: 1.3; stroke-linecap: round; }
 .ht-barkline { fill: none; stroke: var(--ht-bark-dark); stroke-width: 1.5; stroke-linecap: round; opacity: .4; }
 
 .ht-s1.ht-c-man { stop-color: var(--ht-man-1); }

@@ -213,28 +213,21 @@ export function checkBunches(fam, lay, rtl, where) {
   }
 }
 
-/** A wife fused to her husband: shapes touching (a shared edge, or one stem), in his bunch, nobody between them. */
+/** A wife fused to her husband: a pill touching his tag (a shared edge), in his bunch, nobody between them. */
 export function checkFused(w, hb, lay, where) {
   assert.equal(w.fused, hb, `${where}: ${w.text} is not fused to her husband`);
   assert.equal(w.bunch, hb.bunch, `${where}: ${w.text} is not in her husband's bunch`);
-  if (hb.kind === 'tag') {
-    assert.equal(w.kind, 'pill', where);
-    // (two rounded rectangles sharing an edge: the gap between their outlines is nil, and they do not overlap)
-    const A = shapeOf(hb);
-    const B = shapeOf(w);
-    const ex = (P) => [Math.min(...P.map((q) => q[0])), Math.max(...P.map((q) => q[0])), Math.min(...P.map((q) => q[1])), Math.max(...P.map((q) => q[1]))];
-    const [a0, a1, b0, b1] = ex(A);
-    const [c0, c1, d0, d1] = ex(B);
-    const gx = Math.max(c0 - a1, a0 - c1);
-    const gy = Math.max(d0 - b1, b0 - d1);
-    assert.ok(Math.max(gx, gy) <= 0.6 && Math.max(gx, gy) >= -0.6, `${where}: ${w.text}'s pill does not touch ${hb.text}'s tag (${gx.toFixed(1)}, ${gy.toFixed(1)})`);
-  } else {
-    assert.equal(w.kind, 'leaf', where);
-    assert.ok(w.twin, where);
-    // (a short Y: one fork, a short stem from it to each leaf)
-    assert.ok(w.fork && hb.fork && Math.hypot(w.fork[0] - hb.fork[0], w.fork[1] - hb.fork[1]) < 0.01, `${where}: ${w.text}'s leaf does not share ${hb.text}'s fork`);
-    for (const x of [w, hb]) assert.ok(Math.abs(Math.hypot(x.base[0] - x.fork[0], x.base[1] - x.fork[1]) - 11) < 0.01, `${where}: ${x.text}'s stem`);
-  }
+  assert.equal(hb.kind, 'tag', where);
+  assert.equal(w.kind, 'pill', where);
+  // (two rounded rectangles sharing an edge: the gap between their outlines is nil, and they do not overlap)
+  const A = shapeOf(hb);
+  const B = shapeOf(w);
+  const ex = (P) => [Math.min(...P.map((q) => q[0])), Math.max(...P.map((q) => q[0])), Math.min(...P.map((q) => q[1])), Math.max(...P.map((q) => q[1]))];
+  const [a0, a1, b0, b1] = ex(A);
+  const [c0, c1, d0, d1] = ex(B);
+  const gx = Math.max(c0 - a1, a0 - c1);
+  const gy = Math.max(d0 - b1, b0 - d1);
+  assert.ok(Math.max(gx, gy) <= 0.6 && Math.max(gx, gy) >= -0.6, `${where}: ${w.text}'s pill does not touch ${hb.text}'s tag (${gx.toFixed(1)}, ${gy.toFixed(1)})`);
   // nobody else between them: no other item's box reaches the segment from his centre to hers
   for (const X of lay.items) {
     if (X === w || X === hb || X.fused === hb) continue;

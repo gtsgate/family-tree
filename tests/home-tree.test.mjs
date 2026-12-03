@@ -101,11 +101,11 @@ describe('familyTrees — real data', () => {
     assert.ok(!famsAll.flatMap(itemsOf).some((it) => it.husband));
     assert.deepEqual(LEAF_CATS, ['wives', 'daughters']);
     // with every option, the men are the same as with none (the options only add leaves); a man is a name tag
-    // iff something hangs from him
+    // iff something hangs from him or a wife is fused to him (a couple is one fused tag, with or without children)
     famsAll.forEach((f, i) => {
       const men = (fam) => itemsOf(fam).filter((it) => it.cat === 'man').map((it) => it.p.id).sort();
       assert.deepEqual(men(f), men(fams[i]), f.family.ar);
-      assert.ok(itemsOf(f).every((it) => (it.kind === 'tag') === (it.cat === 'man' && (it.children || []).length > 0)), f.family.ar);
+      assert.ok(itemsOf(f).every((it) => (it.kind === 'tag') === (it.cat === 'man' && ((it.children || []).length > 0 || (it.wives || []).length > 0))), f.family.ar);
     });
     // only mothers & wives
     for (const f of familyTrees(G, { wives: true })) {
@@ -556,7 +556,8 @@ describe('generations and bunches of brothers', () => {
     // screen: 394 × 666 px): the scale a tree is shown at, min(394 / w, 666 / h), is what a reader sees. The sizes of
     // آل عالم / آل محمود (this file's text widths: the browser's differ — docs/SPEC.md §7.2 has those) while the families
     // are as they are now (their counts), men only and with every option:
-    //  • now — each man and his wives one unit, read in order; a guard against any further loss, 3%;
+    //  • now — each man and his wives one unit (a married man with no children too: one fused tag), read in order; a
+    //    guard against any further loss, 3%;
     //  • HEAD — before the units (each wife a leaf beside her husband): no view may be smaller, but for the KNOWN_GAP
     //    ones — an open issue, with every option on: the units of a man with several wives are wide and crowd the
     //    crown round the fork (a view that catches up fails this test too: take it off the list);
@@ -564,14 +565,14 @@ describe('generations and bunches of brothers', () => {
     //    «at most 5% smaller» (every option) is not met yet in every view (docs/SPEC.md §7.2).
     const now = {
       'آل عالم 21/35': { ar: [[312, 623], [696, 756]], en: [[411, 686], [778, 798]] },
-      'آل محمود 28/45': { ar: [[542, 494], [976, 671]], en: [[572, 585], [1487, 774]] },
+      'آل محمود 28/45': { ar: [[542, 494], [882, 685]], en: [[572, 585], [1203, 739]] },
     };
     const head = {
       'آل عالم 21/35': { ar: [[325, 640], [660, 839]], en: [[411, 734], [715, 981]] },
       'آل محمود 28/45': { ar: [[556, 531], [943, 857]], en: [[611, 617], [1011, 980]] },
     };
     // (now ÷ HEAD, where it is below 1)
-    const KNOWN_GAP = { 'آل عالم ar all': 0.95, 'آل عالم en all': 0.92, 'آل محمود ar all': 0.97, 'آل محمود en all': 0.68 };
+    const KNOWN_GAP = { 'آل عالم ar all': 0.95, 'آل عالم en all': 0.92, 'آل محمود en all': 0.84 };
     const scale = (w, h) => Math.min(394 / w, 666 / h);
     for (const [k, show] of [[0, {}], [1, ALL]]) {
       for (const fam of familyTrees(G, show).slice(0, 2)) {
@@ -622,10 +623,11 @@ describe('generations and bunches of brothers', () => {
         }
       }
     }
-    // a married man with no children is a leaf, his wife beside him (not a tag of his own)
+    // a married man with no children is a name tag like any other married man, his wife's pill fused to it
     const [fam] = familyTrees(synthGraph(families['wives and daughters']), { wives: true });
-    const lonely = fam.items.find((it) => it.wives && !it.children);
-    assert.equal(lonely?.kind, 'leaf');
+    const lonely = fam.items.find((it) => it.wives && !it.children?.length);
+    assert.equal(lonely?.kind, 'tag');
+    assert.ok(lonely.wives.every((w) => w.kind === 'pill' && w.fused === lonely));
   });
 });
 
@@ -834,8 +836,8 @@ describe('a man and his wives as one unit; children grow from their mother', () 
               if (k.mother && b.father.wives?.includes(k.mother)) assert.equal(b.mother, k.mother, `${where}: ${k.text} is not in the bunch of his mother ${k.mother.text}`);
             }
           }
-          // (a married man without children on the tree: his leaf and his wife's share one stem — and he is a leaf)
-          for (const it of lay.items) if (it.fused && it.fused.kind === 'leaf') { assert.ok(it.twin, where); assert.equal(it.fused.kind, 'leaf'); }
+          // (every married man is a name tag — with or without children on the tree — and his wives pills fused to it)
+          for (const it of lay.items) if (it.fused) { assert.equal(it.kind, 'pill', where); assert.equal(it.fused.kind, 'tag', where); }
         }
       }
     }
@@ -899,7 +901,7 @@ describe('a man and his wives as one unit; children grow from their mother', () 
     // (and a twig of hers bent over another family's leaf)
     const lay2 = layoutFamily(fam, { rtl: true, lang: 'ar' });
     const j2 = named(lay2, 'جميل', 1);
-    const b2 = lay2.bunches.find((x) => x.father === j2 && x.mother);
+    const b2 = lay2.bunches.find((x, i) => x.father === j2 && x.mother && lay2.twigs.some((p) => p.bunch === i));
     const other = lay2.items.find((it) => it.kind === 'leaf' && it.cat === 'man' && !it.wives?.length && it.bunch !== lay2.bunches.indexOf(b2) && !it.side);
     const twig = lay2.twigs.find((p) => p.bunch === lay2.bunches.indexOf(b2));
     twig.c = [twig.c[0], [other.x, other.y], [other.x, other.y], [other.x, other.y]];
@@ -957,34 +959,33 @@ describe('a man and his wives as one unit; children grow from their mother', () 
       }
     }
   });
-  test('twin leaves (a married man with no children and his wife): a short Y — neither name, nor his pip, under the other leaf', () => {
-    const inPoly = (q, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > q[1]) !== (P[j][1] > q[1]) && q[0] < (P[j][0] - P[i][0]) * (q[1] - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
-    let twins = 0;
+  test('a married man with no children on the tree (خالد / عهود, عبدالرحيم / نادية, علاء / شهلا): one fused tag like the others — read in order, the wood into him ending in his own half', () => {
+    let couples = 0;
     for (const [lang, rtl] of [['ar', true], ['en', false]]) {
-      for (const fam of familyTrees(G, { wives: true }).filter(hasCrown)) {
+      const fams = familyTrees(G, { wives: true }).filter(hasCrown);
+      for (const fam of fams) {
         const lay = layoutFamily(fam, { rtl, lang });
-        for (const w of lay.items.filter((it) => it.twin)) {
-          const hb = w.fused;
-          twins++;
-          for (const [a, b] of [[hb, w], [w, hb]]) {
-            // (the text: a box along the leaf's axis, as wide as the name at 11 units, half a line high)
-            const tw = a.text.length * 11 * 0.58 * 0.9;
-            const P = shapeOf(b);
-            for (let u = -tw / 2; u <= tw / 2; u += 2) {
-              for (const v of [-3.5, 0, 3.5]) {
-                const c = [a.base[0] + a.axis[0] * (a.L / 2 + u) - a.axis[1] * v, a.base[1] + a.axis[1] * (a.L / 2 + u) + a.axis[0] * v];
-                assert.ok(!inPoly(c, P), `${fam.family.ar} (${lang}): ${a.text}'s name under ${b.text}'s leaf`);
-              }
-            }
-          }
-          const pip = pipOf(hb);
-          assert.ok(pip && !inPoly([pip.x, pip.y], shapeOf(w)), `${fam.family.ar} (${lang}): ${hb.text}'s pip under ${w.text}'s leaf`);
+        const where = `${fam.family.ar} (${lang})`;
+        for (const m of lay.items.filter((it) => it.wives?.length && !it.children?.length)) {
+          couples++;
+          assert.equal(m.kind, 'tag', `${where}: ${m.text}`);
+          for (const w of m.wives) checkFused(w, m, lay, where);
+          const pc = lay.wood.concat(lay.twigs).find((p) => p.to === m);
+          assert.ok(pc && inShape(m, pc.c[3]), `${where}: the wood into ${m.text} ends outside his own half`);
         }
+        checkUnits(lay, rtl, where);
+      }
+      for (const [fi, him, her] of [[1, 'خالد', 'عهود'], [1, 'عبدالرحيم', 'نادية'], [0, 'علاء', 'شهلا']]) {
+        const lay = layoutFamily(fams[fi], { rtl, lang });
+        const h = lay.items.find((it) => personName(it.p, 'ar') === him && it.wives?.length);
+        const w = lay.items.find((it) => personName(it.p, 'ar') === her && it.cat === 'wife');
+        assert.ok(h && w && w.fused === h && h.kind === 'tag' && w.kind === 'pill', `${him} / ${her} (${lang}): one fused unit`);
       }
     }
-    assert.ok(twins >= 6, `${twins} twins`);
+    // (in آل محمود حسين, محمود, عبدالرحيم and خالد; in آل عالم علاء and عماد الدين — in each language)
+    assert.ok(couples >= 12, `${couples} couples`);
   });
-  test('the viewBox holds every drawn shape — leaves (twins, the trunk\'s side shoots), tags, pills; the side shoots never touch each other', () => {
+  test('the viewBox holds every drawn shape — leaves (the trunk\'s side shoots too), tags, pills; the side shoots never touch each other', () => {
     const check = (lay, where) => {
       const b = lay.bbox;
       for (const it of lay.items) {

@@ -988,7 +988,8 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
   await woodClear('«الأمهات والزوجات»');
   // A man and his wives are one unit: عصام and زلفى (آل عالم) one capsule — his half and hers touching, each its own
   // target («زوجة …»); a man with two wives (جميل, آل محمود) a bigger tag with two wife pills stuck to it, and each wife's
-  // children's wood starting at her (a branch named after her pill).
+  // children's wood starting at her (a branch named after her pill); a married man with no children on the tree the
+  // same (خالد and عهود, آل محمود: one capsule, not two leaves).
   const couples = await page.evaluate(() => {
     const trees = [...document.querySelectorAll('.ht-tree .ht-svg')];
     const unitOf = (svg, name) => {
@@ -1009,7 +1010,11 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
         tags: [...svg.querySelectorAll('.ht-tag.ht-gen-1')].map((g) => g.querySelector('.ht-tag-bg').getBoundingClientRect().height),
       };
     };
-    return { essam: trees[0] ? unitOf(trees[0], 'عصام') : null, jamil: trees[1] ? unitOf(trees[1], 'جميل') : null };
+    const leafNamed = (svg, names) => [...svg.querySelectorAll('.ht-leaf .ht-leaf-text')].some((t) => names.includes(t.textContent));
+    return {
+      essam: trees[0] ? unitOf(trees[0], 'عصام') : null, jamil: trees[1] ? unitOf(trees[1], 'جميل') : null,
+      khalid: trees[1] ? { ...unitOf(trees[1], 'خالد'), leaf: leafNamed(trees[1], ['خالد', 'عهود']) } : null,
+    };
   });
   const z = couples.essam?.wives?.[0];
   // (زلفى: his former wife — «طليقة عصام»: a small gap between her pill and his tag and no ring — and read after him)
@@ -1017,6 +1022,8 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
   const jw = couples.jamil?.wives || [];
   check(couples.jamil && jw.length === 2 && !jw[0].after && jw[1].after && jw.every((w) => Math.abs(w.gap) < 1.5 && w.branches >= 1 && /زوجة/.test(w.label || ''))
     && couples.jamil.h > Math.min(...couples.jamil.tags.filter((x) => Math.abs(x - couples.jamil.h) > 0.5)), W, `the two-wife unit of جميل: ${JSON.stringify(couples.jamil)}`);
+  const kw = couples.khalid?.wives?.[0];
+  check(couples.khalid?.k && !couples.khalid.leaf && couples.khalid.wives.length === 1 && kw.name === 'عهود' && Math.abs(kw.gap) < 1.5 && kw.ring && kw.after && /زوجة خالد/.test(kw.label || '') && kw.tab === '0', W, `the couple خالد / عهود (no children on the tree): ${JSON.stringify(couples.khalid)}`);
   await shot(page, 'home-trees-1b-couples');
   await page.locator('.ht-chip[data-cat="wives"]').click();
   check(await page.locator('.ht-leaf:not(.ht-c-man)').count() === 0, W, 'options do not switch off');

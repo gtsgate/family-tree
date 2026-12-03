@@ -123,15 +123,6 @@ export function piecesOf(lay) {
   return pieces;
 }
 
-/**
- * A twig into a married man drawn as a leaf ends at the stem he shares with his wife's leaf (twin leaves): her leaf is
- * where his twig ends, not something it passes. → a test of the samples to skip for item X (null: none).
- */
-const twinAt = (P, X) => {
-  if (!X.twin || !P.to || X.fused !== P.to) return null;
-  const E = P.c ? P.c[3] : null;
-  return E ? (s) => Math.hypot(s.x - E[0], s.y - E[1]) < 7 : null;
-};
 const polar = (lay, x, y) => {
   const [cx, cy] = lay.crown.center;
   const u = (x - cx) / lay.crown.kx;
@@ -160,8 +151,7 @@ export function woodReport(lay, { tol = 0.5 } = {}) {
     P.box = P.s.length ? bboxOf(P.s.map((s) => [s.x, s.y])) : { minX: 0, maxX: -1, minY: 0, maxY: -1 };
     P.hwMax = Math.max(0, ...P.s.map((s) => s.hw));
     P.ends = new Set([P.from, P.to].filter(Boolean));
-    // (a piece into a man ends under the unit he and the wives fused to him make: their pills, or the leaf that shares
-    // his stem, are where it ends)
+    // (a piece into a man ends under the unit he and the wives fused to him make: their pills are where it ends)
     if (P.to) for (const w of P.to.wives || []) if (w.fused === P.to) P.ends.add(w);
     if (P.kind === 'stalk' && P.from) for (const w of P.from.wives || []) P.ends.add(w);
   }
@@ -179,9 +169,7 @@ export function woodReport(lay, { tol = 0.5 } = {}) {
       if (P.kind === 'side' && X.side && P.to && X.sideOf === P.to.sideOf) own = true; // (one trunk man's shoots)
       if (!near(P.box, ibox.get(X), P.hwMax + 1)) continue;
       const sh = shapes.get(X);
-      const twinEnd = twinAt(P, X);
       for (const s of P.s) {
-        if (twinEnd && twinEnd(s)) continue;
         if (polyDist([s.x, s.y], sh) < s.hw - tol) {
           const key = X;
           if (!seen.has(key)) {
@@ -270,7 +258,7 @@ export function woodReport(lay, { tol = 0.5 } = {}) {
 export const countOf = (r) => ({ r1: r.r1.length, r2: r.r2.length, r3: r.r3.length, r4: r.r4.length, own: r.own.length });
 
 /** The pip of a leaf (the dot in its generation's colour where it meets its twig; see treeSvg): centre and radius. */
-export const pipOf = (it) => (it.kind === 'leaf' && it.depth >= 1 && it.base && !it.twin ? { x: it.base[0] + it.axis[0] * 1.2, y: it.base[1] + it.axis[1] * 1.2, r: 2.7 } : null);
+export const pipOf = (it) => (it.kind === 'leaf' && it.depth >= 1 && it.base ? { x: it.base[0] + it.axis[0] * 1.2, y: it.base[1] + it.axis[1] * 1.2, r: 2.7 } : null);
 
 /**
  * The stricter reading rules, on top of woodReport's — whatever a twig passes under, a reader takes it to hang from:
@@ -302,9 +290,7 @@ export function strictReport(lay, { clear = 1.5, knot = 4, fan = 78, tol = 0 } =
       const sh = shapes.get(X);
       const pip = pips.get(X);
       let worst = Infinity;
-      const twinEnd = twinAt(P, X);
       for (const s of P.s) {
-        if (twinEnd && twinEnd(s)) continue;
         let d = polyDist([s.x, s.y], sh);
         d = d < 0 ? -1 : d;
         if (pip) d = Math.min(d, hyp(s.x - pip.x, s.y - pip.y) - pip.r);
