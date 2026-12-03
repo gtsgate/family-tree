@@ -5,13 +5,15 @@
 //
 // Errors (exit code 1): family.json invariants (schema.js validateData), unreadable JSON, wrong ledger shapes,
 // config.json without approvers. Warnings are printed but do not fail (with --strict, a non-canonical family.json
-// formatting fails too). config.json "home" (home-page settings) naming unknown people or non-trees → warnings.
+// formatting fails too). config.json "home" (home-page settings) naming unknown people or non-trees, and
+// "specialTrees" naming unknown people or with a wrong shape → warnings.
 
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { validateData, normalizeData, serializeData } from '../js/core/schema.js';
 import { formatIssue } from '../js/core/messages.js';
 import { buildGraph } from '../js/core/graph.js';
+import { specialTreeWarnings, specialTreeConfigs, specialOrderKey } from '../js/core/special-trees.js';
 import { portalPaths, parseArgs, isMain, CHANGELOG_MAX, PORTAL_DIR } from './lib/context.mjs';
 import { runCli } from './lib/cli.mjs';
 
@@ -27,11 +29,11 @@ function readJson(file, problems, label) {
 }
 
 /**
- * config.json "home" (home-page settings, SPEC §5.1/§6.1): {hiddenTrees: [person ids], hiddenBridges: ["<husbandId>|<wifeId>"],
+ * config.json "home" (home-page settings, SPEC §5.1/§6.1): {hiddenTrees: [person ids, or a special tree's id], hiddenBridges: ["<husbandId>|<wifeId>"],
  * shownBridges: ["<husbandId>|<wifeId>"], order: [founder ids, or special items "<kind>:<name>"]}.
  * Unknown or removed people (a stale entry hides nothing) and wrong shapes → warnings. `data` = raw family.json or undefined.
  */
-export function homeConfigWarnings(home, data, graph = null) {
+export function homeConfigWarnings(home, data, graph = null, specialTrees = undefined) {
   const out = [];
   if (home === undefined) return out;
   if (!home || typeof home !== 'object' || Array.isArray(home)) return ['"home" must be an object {hiddenTrees, hiddenBridges}'];
@@ -61,8 +63,12 @@ export function homeConfigWarnings(home, data, graph = null) {
       }
     }
   } catch { trunks = null; }
+  // (a special tree of config "specialTrees" is hidden by its id — "ahl-al-bayt" — or "tree:<id>")
+  const specialKeys = new Set(specialTreeConfigs({ specialTrees }).flatMap((x) => [x.id, specialOrderKey(x.id)]));
   for (const id of list('hiddenTrees')) {
-    if (!/^p[a-z0-9]{3,24}$/.test(id)) out.push(`"home.hiddenTrees": ${JSON.stringify(id)} is not a person id`);
+    if (specialKeys.has(id)) continue;
+    if (!/^p[a-z0-9]{3,24}$/.test(id) && (/^[a-z][a-z0-9-]{1,40}$/.test(id) || /^[a-z]{2,16}:[a-z0-9-]{1,40}$/.test(id))) out.push(`"home.hiddenTrees": ${JSON.stringify(id)} is not a special tree of "specialTrees" (hides nothing)`);
+    else if (!/^p[a-z0-9]{3,24}$/.test(id)) out.push(`"home.hiddenTrees": ${JSON.stringify(id)} is not a person id`);
     else if (!active(id)) out.push(`"home.hiddenTrees": unknown person ${id} (hides nothing)`);
     else if (trunks && !trunks.has(id)) out.push(`"home.hiddenTrees": ${id} is not the founder of a family tree (hides nothing)`);
   }
@@ -141,7 +147,8 @@ export function validateAll({ portalDir = PORTAL_DIR, file = null, strict = fals
       if (config.relayUrl && !/^https:\/\/[^\s"'<>]+$/.test(String(config.relayUrl).trim())) {
         warnings.push('config.json: "relayUrl" must be the https Web app URL of the e-mail relay (the site ignores it otherwise)');
       }
-      for (const w of homeConfigWarnings(config.home, raw, graph)) warnings.push(`config.json: ${w}`);
+      for (const w of homeConfigWarnings(config.home, raw, graph, config.specialTrees)) warnings.push(`config.json: ${w}`);
+      for (const w of specialTreeWarnings(config.specialTrees, raw, graph)) warnings.push(`config.json: ${w}`);
     }
   }
   return { ok: errors.length === 0, errors, warnings, stats };

@@ -26,6 +26,7 @@ import { applyProposal, opRefs, proposalHash } from './core/ops.js';
 import { normalizeData, serializeData } from './core/schema.js';
 import { buildGraph } from './core/graph.js';
 import { describeProposal } from './core/describe.js';
+import { TREE_ID_RE } from './core/special-trees.js';
 
 export const OWNER_KEY = 'gft.owner.v1';
 /** The home-page settings this device saved last ({home, at}): a reload shows them while GitHub Pages catches up. */
@@ -464,7 +465,8 @@ export async function saveItems(api, items, { config, actor = '', now = () => ne
 // although one of their families is hidden (otherwise such a line is hidden with its family — js/views/home-tree.js
 // homeView). order = the order of the families on the home page (trees, the phone switch, «عائلات أخرى»): the listed
 // ones first, the others after them in their natural order; unknown ids are ignored. An entry may also name a special
-// home-page item ("<kind>:<name>", e.g. a future illustrated «شجرة السادة آل البيت»); nothing uses one yet.
+// home-page item ("<kind>:<name>": "tree:ahl-al-bayt", the illustrated «شجرة السادة آل البيت» of config "specialTrees"),
+// and hiddenTrees a special tree by its id ("ahl-al-bayt").
 
 export const HOME_COMMIT_MESSAGE = 'family-tree: owner home settings\n';
 const HOME_LISTS = {
@@ -475,7 +477,8 @@ const HOME_LISTS = {
 const PID_RE = /^p[a-z0-9]{3,24}$/;
 const SPECIAL_RE = /^[a-z]{2,16}:[a-z0-9-]{1,40}$/;
 const coupleKey = (x) => { const [a, b, ...rest] = x.split('|'); return !rest.length && PID_RE.test(a || '') && PID_RE.test(b || ''); };
-const HOME_ITEM = { hiddenTrees: (x) => PID_RE.test(x), hiddenBridges: coupleKey, shownBridges: coupleKey };
+// (hiddenTrees: a family's founder id, or a special tree's id: TREE_ID_RE)
+const HOME_ITEM = { hiddenTrees: (x) => PID_RE.test(x) || TREE_ID_RE.test(x) || SPECIAL_RE.test(x), hiddenBridges: coupleKey, shownBridges: coupleKey };
 /** An entry of home.order: a family's founder id, or a special home-page item ("<kind>:<name>"). */
 export const homeOrderItem = (x) => typeof x === 'string' && (PID_RE.test(x) || SPECIAL_RE.test(x));
 const strList = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string' && x) : []);

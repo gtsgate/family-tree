@@ -12,10 +12,13 @@
 //
 // The rules (what hides what, the order) are home-tree.js homeView / orderFamilies; this file only edits a copy of
 // "home" with the same functions the page uses, so the panel always says what the page will show. Two things the
-// keeper cannot see are looked after here: the special entries of home.order ("<kind>:<name>") keep their place
-// (homeOrderFor), and a «يلتقي» line switched on only while its family was off leaves no idle shownBridges entry
+// keeper cannot see are looked after here: the special entries of home.order ("<kind>:<name>") the panel does not list
+// keep their place (homeOrderFor), and a «يلتقي» line switched on only while its family was off leaves no idle shownBridges entry
 // behind once the family is on again (idleKeeps) — so a session that changes nothing on the page makes no commit.
 // Signed out meanwhile (e.g. in another tab): «حفظ» keeps the panel open and says so, instead of losing the changes.
+// A special tree (config.json "specialTrees": «شجرة السادة آل البيت») is a row of the trees like the families: its
+// switch writes its id to home.hiddenTrees ("ahl-al-bayt"), its place in the order is "tree:ahl-al-bayt"; the family
+// branch it takes the place of is not listed (home-tree.js absorbInto).
 import { h, icon, bdi } from '../dom.js';
 import { t, register, bi, lang } from '../i18n.js';
 import { store } from '../store.js';
@@ -23,7 +26,7 @@ import { lineageOf, ownerMode } from '../ui.js';
 import { patchHome, homeDiff } from '../owner.js';
 import {
   familyTrees, familyBridges, homeView, homeHidden, homeOrder, treeHiddenBy, bridgeKey, bridgeToggle, bridgeShownBy,
-  canHideTree, canHideBridge, hasCrown, homeOrderFor, idleKeeps, inSentence,
+  canHideTree, canHideBridge, hasCrown, homeOrderFor, idleKeeps, inSentence, homeSpecials, hideKeyOf,
 } from './home-tree.js';
 
 register({
@@ -108,16 +111,19 @@ function switchButton({ labelledby, describedby, on, disabled, onToggle }) {
 /**
  * Open the panel. → Promise<boolean> (true when something was saved).
  */
-export function openHomeCustomise({ graph = store.working, home = store.config?.home, save, opener = null, focusBack = '' } = {}) {
+export function openHomeCustomise({ graph = store.working, home = store.config?.home, config = store.config, save, opener = null, focusBack = '' } = {}) {
   const id = `hc${++seq}`;
   let all = [];
   try { all = familyTrees(graph, {}); } catch { all = []; }
   const bridges = all.length ? familyBridges(graph, all) : [];
+  const specials = homeSpecials(graph, config);
   const orig = isObj(home) ? JSON.parse(JSON.stringify(home)) : undefined;
   let draft = orig;
-  const byHead = new Map(all.map((f) => [f.head.id, f]));
-  const start = homeView(all, bridges, orig);
-  const natural = { drawn: all.filter(hasCrown).map((f) => f.head.id), others: all.filter((f) => !hasCrown(f)).map((f) => f.head.id) };
+  const start = homeView(all, bridges, orig, specials);
+  // Every row of the panel: the special trees (first in the natural order), then the families they do not take the place of.
+  const entries = [...specials, ...all.filter((f) => !f.absorbedBy)];
+  const byHead = new Map(entries.map((f) => [f.head.id, f]));
+  const natural = { drawn: entries.filter(hasCrown).map((f) => f.head.id), others: entries.filter((f) => !hasCrown(f)).map((f) => f.head.id) };
   const name = (f) => bi(f.family);
   const live = h('div', { class: 'sr-only', attrs: { 'aria-live': 'polite' } });
   const origKeeps = homeHidden(orig).shown;
@@ -155,9 +161,9 @@ export function openHomeCustomise({ graph = store.working, home = store.config?.
     const down = h('button', { type: 'button', class: 'btn btn-icon btn-sm btn-ghost hc-down', disabled: !can, attrs: { 'aria-label': t('hc.down', { name: name(f) }) } }, icon('arrowDown', { size: 18 }));
     const sw = switchButton({
       labelledby: nid, describedby: did, on: true, disabled: !can,
-      onToggle: (on) => change(on ? { showTrees: treeHiddenBy(f, homeHidden(draft)) } : { hideTrees: [f.head.id] }),
+      onToggle: (on) => change(on ? { showTrees: treeHiddenBy(f, homeHidden(draft)) } : { hideTrees: [hideKeyOf(f)] }),
     });
-    const row = h('li', { class: 'hc-row', dataset: { head: f.head.id } },
+    const row = h('li', { class: ['hc-row', f.special ? 'hc-special' : ''], dataset: f.special ? { head: f.head.id, special: f.special.id } : { head: f.head.id } },
       handle,
       h('div', { class: 'hc-main' },
         h('span', { id: nid, class: 'hc-name' }, bdi(name(f))),
@@ -180,7 +186,7 @@ export function openHomeCustomise({ graph = store.working, home = store.config?.
   const idsOf = (g) => (lists[g] ? [...lists[g].children].map((li) => li.dataset.head) : []);
   function orderChanged() {
     // The special entries of the order the panel opened with ("<kind>:<name>": not listed here) keep their place.
-    change({ setOrder: homeOrderFor(all, [...idsOf('drawn'), ...idsOf('others')], homeOrder(orig)) });
+    change({ setOrder: homeOrderFor(entries, [...idsOf('drawn'), ...idsOf('others')], homeOrder(orig)) });
   }
   function announce(row) {
     const list = row.parentElement;
@@ -281,7 +287,7 @@ export function openHomeCustomise({ graph = store.working, home = store.config?.
 
   /** Bring every switch, note and arrow up to date with the draft (the rows stay: the focus is kept). */
   function refresh() {
-    const view = homeView(all, bridges, draft);
+    const view = homeView(all, bridges, draft, specials);
     const hiddenFam = new Set(view.hiddenTrees.map((f) => f.head.id));
     for (const g of ['drawn', 'others']) {
       const kids = lists[g] ? [...lists[g].children] : [];

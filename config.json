@@ -39,6 +39,37 @@
     "Essam",
     "أبو علي"
   ],
+  "specialTrees": [
+    {
+      "id": "ahl-al-bayt",
+      "root": "p2on1fpy",
+      "title": {
+        "ar": "شجرة السادة آل البيت",
+        "en": "The Ahl al-Bayt tree"
+      },
+      "short": {
+        "ar": "آل البيت",
+        "en": "Ahl al-Bayt"
+      },
+      "imams": [
+        "pesyxd0p",
+        "pthhtr71",
+        "pv7x45xm",
+        "p4x1ft8n",
+        "pvneurcn",
+        "pjknjm7z",
+        "ptubwvn5",
+        "pt4waren",
+        "p7fylbur",
+        "pxzjtpni",
+        "pt11yva1"
+      ],
+      "lines": [
+        "petlxraf",
+        "p4un24wu"
+      ]
+    }
+  ],
   "home": {
     "hiddenBridges": [
       "pmos5c5h|po3n142y"
@@ -46,7 +77,6 @@
     "hiddenTrees": [
       "p8g4n5jf",
       "psxe8lwh",
-      "p2on1fpy",
       "p6jho41w"
     ],
     "order": [

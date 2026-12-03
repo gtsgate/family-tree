@@ -16,7 +16,7 @@ import { t, register, lang, fmtNumber, bi } from '../i18n.js';
 import { store } from '../store.js';
 import { personChip, ownerName, spinner, nameOf, avatar, whatsappUrl, notifyAdded, ownerMode } from '../ui.js';
 import { ownerCard, saveHomeSetting } from '../owner-ui.js';
-import { familyTrees, familyBridges, homeView, inSentence } from './home-tree.js';
+import { familyTrees, familyBridges, homeView, inSentence, homeSpecials } from './home-tree.js';
 import { openHomeCustomise } from './home-customise.js';
 import { personPicker } from '../forms/picker.js';
 import { buildGraph } from '../core/graph.js';
@@ -748,7 +748,7 @@ function homeCard() {
   try { all = familyTrees(graph, {}); } catch { all = []; }
   const bridges = all.length ? familyBridges(graph, all) : [];
   const home = store.config?.home;
-  const view = homeView(all, bridges, home);
+  const view = homeView(all, bridges, home, homeSpecials(graph, store.config)); // («شجرة السادة آل البيت» among the trees)
   const lines = view.hiddenBridges.filter((b) => !view.withFamily.has(b)); // what the keeper hid (not with a family)
   const nHidden = view.hiddenTrees.length + lines.length;
   const status = nHidden ? t('admin.home.statusHidden', { n: fmtNumber(nHidden) }) : t('admin.home.statusAll');

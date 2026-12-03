@@ -24,8 +24,15 @@
 // (graph.branches(): the family of the root person, then by size). The same order is used for the drawn trees, the
 // phone family switch (its first family is the one shown — a family a device picked on the switch is shown again only
 // until the keeper re-arranges the trees: rememberedFamily) and the names of «عائلات أخرى». Special entries of
-// home.order ("<kind>:<name>", room for the planned illustrated «شجرة السادة آل البيت») are kept in their place by
-// every save of the panel (homeOrderFor).
+// home.order ("<kind>:<name>") name the special trees ("tree:ahl-al-bayt", below); one the panel does not list (a
+// special tree not in the data) is kept in its place by every save of the panel (homeOrderFor).
+//
+// Special trees (config.json "specialTrees": js/core/special-trees.js, drawn by home-special.js): «شجرة السادة آل البيت»
+// is a card like the others — in the order (its "tree:<id>" entry, or its root's id), the phone switch (by its short
+// name), the panel (show / hide / reorder: home.hiddenTrees holds its id "ahl-al-bayt") — with a row of its own on wide
+// screens. Unlisted, it comes first. Its root's own family branch («السادة آل البيت», a single line of men through a
+// daughter) is the special tree on the page: never also named in «عائلات أخرى»; its «يلتقي» lines follow the special
+// tree's switch. The popover, the viewer and the keyboard work as on the other trees (item.role: «الإمام الرابع»).
 //
 // «يلتقي» captions (marriages joining two families), all of those the keeper did not hide (no cap: the panel's
 // switches say exactly what the page shows), in this order: between two drawn families, then a drawn and a listed one,
@@ -100,7 +107,9 @@ import { t, register, lang as currentLang, bi, fmtNumber } from '../i18n.js';
 import { store } from '../store.js';
 import { nameOf, lineageOf, yearsOf, avatar, nameLabel, badges } from '../ui.js';
 import { personName, familyName, familyTitleOverride } from '../core/names.js';
+import { specialTrees as resolveSpecialTrees, specialHideKeys } from '../core/special-trees.js';
 import { openHomeCustomise } from './home-customise.js';
+import { layoutSpecial, specialSvg, imamsCount, specialSummary } from './home-special.js';
 
 register({
   en: {
@@ -477,7 +486,7 @@ export function bridgeShownBy(b, hidden) {
  * has a temporary id until the save lands, and a setting naming that id would hide nothing.
  */
 const savedId = (id) => /^p[a-z0-9]{3,24}$/.test(String(id || ''));
-export const canHideTree = (fam) => savedId(fam?.head?.id);
+export const canHideTree = (fam) => !!fam?.special || savedId(fam?.head?.id);
 export const canHideBridge = (b) => savedId(b?.husband?.id) && savedId(b?.wife?.id);
 
 /**
@@ -495,9 +504,16 @@ export function homeHidden(home) {
  * when an older ancestor is added above the founder later. [] = shown.
  */
 export function treeHiddenBy(fam, hidden) {
-  const ids = [fam.head, ...(fam.chain || [])].map((p) => p && p.id).filter(Boolean);
+  if (fam.absorbedBy) return treeHiddenBy(fam.absorbedBy, hidden);
+  // (a special tree: its own id — "ahl-al-bayt", or "tree:ahl-al-bayt" — never its root's)
+  const ids = fam.special ? specialHideKeys(fam.special) : [fam.head, ...(fam.chain || [])].map((p) => p && p.id).filter(Boolean);
   return [...new Set(ids)].filter((id) => hidden.trees.has(id));
 }
+
+/** What config.home names a tree by: hiddenTrees (hideKeyOf), order (orderKeyOf; orderKeysOf = every key that places it). */
+export const hideKeyOf = (fam) => (fam.special ? fam.special.id : fam.head.id);
+export const orderKeyOf = (fam) => (fam.special ? fam.special.key : fam.head.id);
+const orderKeysOf = (fam) => (fam.special ? [fam.special.key, fam.head.id] : [fam.head, ...(fam.chain || [])].map((p) => p && p.id).filter(Boolean));
 
 /** config.home.order → the keys it lists (absent / malformed = []). */
 export function homeOrder(home) {
@@ -516,7 +532,7 @@ export function orderFamilies(fams, home) {
   if (!pos.size) return fams.slice();
   const rank = (f) => {
     let best = Infinity;
-    for (const p of [f.head, ...(f.chain || [])]) { const i = p && pos.get(p.id); if (i !== undefined && i < best) best = i; }
+    for (const id of orderKeysOf(f)) { const i = pos.get(id); if (i !== undefined && i < best) best = i; }
     return best;
   };
   return fams.map((f, i) => ({ f, r: rank(f), i })).sort((a, b) => (a.r === b.r ? a.i - b.i : a.r - b.r)).map((x) => x.f);
@@ -543,24 +559,26 @@ export const isSpecialOrderItem = (x) => typeof x === 'string' && /^[a-z]{2,16}:
 /**
  * The config.home.order for a list of families as the keeper arranged them (`ids` = head ids, in the panel's order):
  * [] when it is the natural order anyway (nothing to store). Families not saved yet (temporary ids) are left out:
- * they follow the listed ones. `fams` = every family.
- * `prev` = the order saved so far (homeOrder(home)): its special items ("<kind>:<name>", e.g. the planned illustrated
- * «شجرة السادة آل البيت») are not in the panel, so they are carried over at the same place — after as many families as
- * stood before them — whatever the keeper does with the families (a move, «الترتيب الأصلي»).
+ * they follow the listed ones. `fams` = every family, the special trees (homeSpecials) first — written "tree:<id>".
+ * `prev` = the order saved so far (homeOrder(home)): its special items ("<kind>:<name>") the panel does not list (a
+ * special tree not in the data) are carried over at the same place — after as many families as stood before them —
+ * whatever the keeper does with the families (a move, «الترتيب الأصلي»).
  */
 export function homeOrderFor(fams, ids, prev = []) {
   const byId = new Map(fams.map((f) => [f.head.id, f]));
   const listed = ids.map((id) => byId.get(id)).filter(Boolean);
-  const out = listed.filter(canHideTree).map((f) => f.head.id);
-  // Where each special item of `prev` stands: the number of (current, saved) families named before it.
+  const out = listed.filter(canHideTree).map(orderKeyOf);
+  // Where each special item of `prev` the panel does not list stands: the number of (current, saved) families named
+  // before it. (A special tree the panel lists — "tree:ahl-al-bayt" — is placed by the panel like the families.)
   const famOf = new Map();
-  for (const f of listed) if (canHideTree(f)) for (const p of [f.head, ...(f.chain || [])]) if (p && !famOf.has(p.id)) famOf.set(p.id, f);
+  for (const f of listed) if (canHideTree(f)) for (const k of orderKeysOf(f)) if (!famOf.has(k)) famOf.set(k, f);
   const seen = new Set();
   const specials = [];
   for (const x of Array.isArray(prev) ? prev : []) {
-    if (isSpecialOrderItem(x)) { if (!specials.some((s) => s.x === x)) specials.push({ x, at: seen.size }); } else if (famOf.has(x)) seen.add(famOf.get(x));
+    if (famOf.has(x)) seen.add(famOf.get(x));
+    else if (isSpecialOrderItem(x)) { if (!specials.some((s) => s.x === x)) specials.push({ x, at: seen.size }); }
   }
-  const group = (list, crown) => list.filter((f) => hasCrown(f) === crown).map((f) => f.head.id).join(' ');
+  const group = (list, crown) => list.filter((f) => hasCrown(f) === crown).map(orderKeyOf).join(' ');
   // What the page shows is the order inside each group (drawn trees; «عائلات أخرى»): natural in both → no family needs
   // naming — only as many as place the special items (the first families of the natural order: still the natural order).
   const natural = fams.filter((f) => listed.includes(f));
@@ -587,13 +605,16 @@ export function homeOrderFor(fams, ids, prev = []) {
  *     withFamily:   Set of the hiddenBridges hidden only because one of their families is hidden }
  * See the header comment for the rule.
  */
-export function homeView(fams, bridges, home) {
+export function homeView(fams, bridges, home, specials = []) {
   const hidden = homeHidden(home);
-  const ordered = orderFamilies(fams, home);
+  absorbInto(fams, specials);
+  const ordered = orderFamilies([...specials, ...fams.filter((f) => !f.absorbedBy)], home);
   const isHidden = (f) => treeHiddenBy(f, hidden).length > 0;
-  const famHidden = new Set(fams.filter(isHidden).map((f) => f.index));
+  // (a family a special tree absorbs is hidden — for its «يلتقي» lines — exactly when that tree is)
+  const famHidden = new Set([...specials, ...fams].filter(isHidden).map((f) => f.index));
   const trees = ordered.filter((f) => !famHidden.has(f.index));
   const drawn = new Set(trees.filter(hasCrown).map((f) => f.index));
+  for (const f of fams) if (f.absorbedBy && drawn.has(f.absorbedBy.index)) drawn.add(f.index);
   const withFamily = new Set();
   const shown = [];
   const hiddenBridges = [];
@@ -605,6 +626,7 @@ export function homeView(fams, bridges, home) {
   const rank = (b) => 2 - drawn.has(b.from) - drawn.has(b.to);
   const order = new Map(shown.map((b, i) => [b, i]));
   const at = new Map(ordered.map((f, i) => [f.index, i]));
+  for (const f of fams) if (f.absorbedBy) at.set(f.index, at.get(f.absorbedBy.index));
   const lo = (b) => Math.min(at.get(b.from) ?? b.from, at.get(b.to) ?? b.to);
   const hi = (b) => Math.max(at.get(b.from) ?? b.from, at.get(b.to) ?? b.to);
   shown.sort((a, b) => rank(a) - rank(b) || lo(a) - lo(b) || hi(a) - hi(b) || order.get(a) - order.get(b));
@@ -618,6 +640,30 @@ export function homeView(fams, bridges, home) {
     hiddenBridges,
     withFamily,
   };
+}
+
+/**
+ * The special trees of config.json ("specialTrees", js/core/special-trees.js) found in the data, as home-page families:
+ * { index: "s-<id>", head: its root, family: its title, short: its short name, special: the resolved tree, crown: true,
+ *   stats: {imams} } — in config order (homeView places them: home.order, else first).
+ */
+export function homeSpecials(graph, config = store.config) {
+  let list = [];
+  try { list = resolveSpecialTrees(graph, config); } catch { list = []; }
+  return list.map((sp) => ({ index: `s-${sp.id}`, head: sp.root, chain: [], items: [], side: [], family: sp.title, short: sp.short, special: sp, crown: true, stats: { imams: sp.imams.length } }));
+}
+
+/**
+ * Mark the families a special tree takes the place of (`f.absorbedBy` = that tree): its root heads them, or is a man of
+ * their trunk («السادة آل البيت»: the root's own branch, a single line of men through a daughter). treeHiddenBy follows
+ * the special tree for them, so their «يلتقي» lines go with its switch (homeView, bridgeToggle, idleKeeps alike).
+ */
+export function absorbInto(fams, specials = []) {
+  for (const f of fams) {
+    const ids = new Set([f.head, ...(f.chain || [])].map((p) => p && p.id));
+    f.absorbedBy = specials.find((sp) => ids.has(sp.head.id)) || null;
+  }
+  return fams;
 }
 
 /**
@@ -2591,8 +2637,12 @@ function sv(tag, attrs, ...kids) {
 let svgSeq = 0;
 const CAT_CLASS = { man: 'ht-c-man', wife: 'ht-c-mother', daughter: 'ht-c-daughter' }; // wives & mothers: the golden leaf
 
+/** The drawing primitives home-special.js shares (a special tree's layout and SVG; read when it draws, not before). */
+export const htKit = { textWidth, obb, Grid, taper, leafPath, sv, r1, clamp, leafName, plural, DEG, TRUNK_FS, PAD, GROUND };
+
 /** Build the SVG of a laid-out family. focusAll: every leaf is a tab stop (viewer); else tags + trunk names only. */
 function treeSvg(lay, { focusAll = false, animate = false, label = '' } = {}) {
+  if (lay.special) return specialSvg(lay, { focusAll, animate, label }); // (home-special.js)
   const id = `ht${++svgSeq}`;
   const { bbox } = lay;
   const svg = sv('svg', {
@@ -2834,7 +2884,8 @@ function openPop(host, anchor, item, fam, { focus = false } = {}) {
   const lin = lineageOf(p);
   const y = yearsOf(p);
   let role = '';
-  if (item.founder) role = t('ht.role.founder');
+  if (item.role) role = item.role; // (a special tree's: «الإمام الرابع», «ابن علي الهادي» …)
+  else if (item.founder) role = t('ht.role.founder');
   else if (item.cat === 'wife' && personName(p, currentLang())) role = t(item.divorced ? 'ht.role.exWife' : 'ht.role.wife', { name: lineageOf(item.rel, { depth: 2 }) });
   else if (item.husband) role = t('ht.role.husband', { name: lineageOf(item.rel, { depth: 2 }) });
   if (item.depth >= 1) role = [role, genName(item.depth, currentLang())].filter(Boolean).join(' · ');
@@ -2898,7 +2949,7 @@ function openViewer(lay, title, { at = null, opener = null } = {}) {
   const canvas = h('div', { class: 'ht-viewer-canvas' }, svg);
   const surface = h('div', { class: 'ht-viewer-surface ht-sky', attrs: { tabindex: '-1' } }, canvas);
   const zoomBtn = (ic, label, fn) => h('button', { type: 'button', class: 'btn btn-icon btn-sm', attrs: { 'aria-label': label, title: label }, on: { click: fn } }, icon(ic));
-  const dlg = h('dialog', { class: 'ht-viewer', attrs: { 'aria-label': title } },
+  const dlg = h('dialog', { class: ['ht-viewer', lay.special ? 'ht-special' : ''], attrs: { 'aria-label': title } },
     h('header', { class: 'ht-viewer-bar' },
       h('h2', { class: 'ht-viewer-title' }, title),
       genKey(lay, currentLang()),
@@ -3058,6 +3109,7 @@ let grownOnce = false;
  */
 const layouts = new WeakMap(); // head person → Map(key → layout)
 function layoutCached(fam, opts) {
+  if (fam.special) return layoutSpecial(fam, opts); // (home-special.js: a few dozen pieces, no search)
   const sig = (items) => items.map((it) => `${it.p.id}:${it.kind}:${it.cat}:${it.text ?? ''}${it.wives ? `[${it.wives.map((w) => w.p.id).join(',')}]` : ''}${it.children ? `(${sig(it.children)})` : ''}`).join(';');
   const key = [opts.lang, opts.rtl, fontStack(), textWidth('محمد Ali 0', 13).toFixed(2), fam.chain.map((p) => p.id).join(','), sig(fam.items), fam.side.map((sh) => sh.items.map((it) => it.p.id).join(',')).join('|')].join('\u0001');
   let m = layouts.get(fam.head);
@@ -3093,13 +3145,13 @@ function othersRow(others, { lead, l }) {
  * many families / lines are hidden). It opens the panel (home-customise.js); after a save the page re-renders, and the
  * focus comes back to the new button (without scrolling).
  */
-function customiseButton(graph, view, home, owner) {
+function customiseButton(graph, view, home, owner, config) {
   const n = view.hiddenTrees.length + view.hiddenBridges.filter((b) => !view.withFamily.has(b)).length;
   const label = n ? `${t('ht.own.customise')} (${t('ht.own.hiddenCount', { n: fmtNumber(n) })})` : t('ht.own.customise');
   return h('button', {
     type: 'button', class: 'btn btn-sm ht-customise',
     attrs: { 'aria-label': label, 'aria-haspopup': 'dialog' },
-    on: { click: (e) => openHomeCustomise({ graph, home, save: owner.save, opener: e.currentTarget, focusBack: '.home-trees .ht-customise' }) },
+    on: { click: (e) => openHomeCustomise({ graph, home, config, save: owner.save, opener: e.currentTarget, focusBack: '.home-trees .ht-customise' }) },
   }, icon('sliders', { size: 16 }), h('span', { class: 'ht-customise-text' }, t('ht.own.customise')),
   n ? h('span', { class: 'ht-customise-count', attrs: { 'aria-hidden': 'true' } }, t('ht.own.hiddenCount', { n: fmtNumber(n) })) : null);
 }
@@ -3107,7 +3159,7 @@ function customiseButton(graph, view, home, owner) {
 /**
  * The family-trees section of the home page (one illustrated tree per family branch).
  */
-export function abstractTree(graph, { lang: l = currentLang(), home = store.config?.home, owner = null } = {}) {
+export function abstractTree(graph, { lang: l = currentLang(), home = store.config?.home, owner = null, config = store.config } = {}) {
   const rtl = l === 'ar';
   const section = h('section', { class: 'home-trees', attrs: { 'aria-labelledby': 'ht-title' } });
   const disposers = [];
@@ -3115,22 +3167,24 @@ export function abstractTree(graph, { lang: l = currentLang(), home = store.conf
 
   const show = readShow();
   let all = familyTrees(graph, show);
-  if (!all.length) {
+  const specials = homeSpecials(graph, config); // («شجرة السادة آل البيت»: home-special.js)
+  if (!all.length && !specials.length) {
     section.append(
       h('div', { class: 'section-title' }, h('h2', { id: 'ht-title' }, t('ht.sectionTitle'))),
       h('p', { class: 'muted' }, t('ht.empty')));
     return section;
   }
-  const famTitle = (f) => t('ht.treeOf', { family: bi(f.family) });
+  // (a special tree is called by its own title — «شجرة السادة آل البيت», never «شجرة عائلة محمد …»)
+  const famTitle = (f) => (f.special ? bi(f.special.title) : t('ht.treeOf', { family: bi(f.family) }));
   // Trees and «يلتقي» captions the keeper hid from the home page (config.home) are shown to nobody, and the families
   // follow the keeper's order. Only families with a crown are drawn; the others are named in one line under the trees
-  // (see the header comment).
-  const view = homeView(all, familyBridges(graph, all), home);
-  const drawnOrder = view.illustrated.map((f) => f.head.id);
+  // (see the header comment). The special trees are drawn among them, in their place in the order.
+  const view = homeView(all, familyBridges(graph, all), home, specials);
   // The same families, in the same order, from a fresh familyTrees() (the leaf options change the items only).
-  const visible = (list) => drawnOrder.map((id) => list.find((f) => f.head.id === id)).filter(Boolean);
+  const visible = (list) => view.illustrated.map((f) => (f.special ? f : list.find((x) => x.head.id === f.head.id))).filter(Boolean);
   let fams = view.illustrated;
-  const customise = owner ? customiseButton(graph, view, home, owner) : null;
+  const nOrdinary = () => fams.filter((f) => !f.special).length;
+  const customise = owner ? customiseButton(graph, view, home, owner, config) : null;
   const title = h('div', { class: 'section-title' }, h('h2', { id: 'ht-title' }, t('ht.sectionTitle')), customise);
   if (!view.trees.length) {
     // Every family is hidden: nothing of this section — except, for the keeper, the way to show them again.
@@ -3161,7 +3215,8 @@ export function abstractTree(graph, { lang: l = currentLang(), home = store.conf
   let selected = rememberedFamily(readPref('family'), readPref('familyOrder') ?? treeOrderSig(all), orderSig);
   if (!fams.some((f) => f.head.id === selected)) selected = fams[0].head.id;
 
-  const grid = h('div', { class: ['ht-grid', `ht-n${Math.min(fams.length, 3)}`] });
+  // (a special tree has a row of its own on wide screens: the columns are for the family trees)
+  const grid = h('div', { class: ['ht-grid', `ht-n${Math.max(1, Math.min(nOrdinary(), 3))}`] });
   const switcher = fams.length > 1
     ? h('div', { class: 'segmented segmented-block ht-switch', attrs: { role: 'group', 'aria-label': t('ht.families') } },
       fams.map((f) => h('button', {
@@ -3169,7 +3224,7 @@ export function abstractTree(graph, { lang: l = currentLang(), home = store.conf
         dataset: { head: f.head.id },
         attrs: { 'aria-pressed': String(f.head.id === selected) },
         on: { click: () => select(f.head.id) },
-      }, icon('tree', { size: 16 }), h('span', null, bi(f.family)))))
+      }, icon('tree', { size: 16 }), h('span', null, bi(f.short || f.family)))))
     : null;
 
   const chips = h('div', { class: 'ht-legend', attrs: { role: 'group', 'aria-label': t('ht.show') } },
@@ -3212,9 +3267,10 @@ export function abstractTree(graph, { lang: l = currentLang(), home = store.conf
     // Not in the page yet (the first draw): estimate from the window. Reading a layout size here would force a layout
     // of the half-built page, and the browser would clamp the scroll position to it (the keeper thrown to the top).
     try { vw = grid.isConnected ? grid.clientWidth : Math.min(innerWidth || 1280, 1120) - 64; } catch { /* keep */ }
-    const cols = fams.length > 1 && vw >= 940 ? Math.min(fams.length, 3) : 1;
+    const n = nOrdinary();
+    const cols = n > 1 && vw >= 940 ? Math.min(n, 3) : 1;
     const col = (vw - (cols - 1) * 16) / cols;
-    const cramped = cols > 1 && lays.some((x) => x && col / x.bbox.w < 0.62);
+    const cramped = cols > 1 && lays.some((x) => x && !x.special && col / x.bbox.w < 0.62);
     grid.classList.toggle('ht-stack', cramped);
   }
 
@@ -3230,14 +3286,16 @@ export function abstractTree(graph, { lang: l = currentLang(), home = store.conf
       on: { click: (e) => openViewer(lay, title, { opener: e.currentTarget }) },
     }, icon('zoomIn', { size: 16 }), h('span', null, t('ht.enlarge')));
     const frame = h('article', {
-      class: ['ht-tree', fam.head.id === selected ? 'is-selected' : ''],
-      dataset: { head: fam.head.id },
+      class: ['ht-tree', fam.special ? 'ht-special' : '', fam.head.id === selected ? 'is-selected' : ''],
+      dataset: fam.special ? { head: fam.head.id, special: fam.special.id } : { head: fam.head.id },
       attrs: { 'aria-labelledby': `ht-t-${fam.index}` },
     },
     h('div', { class: 'ht-frame ht-sky' },
       h('header', { class: 'ht-banner' },
         h('h3', { id: `ht-t-${fam.index}`, class: 'ht-name' }, title),
-        h('p', { class: 'ht-count' }, t('ht.counts', { men: plural('ht.men', fam.stats.men), women: plural('ht.women', fam.stats.women) })),
+        h('p', { class: 'ht-count' }, fam.special
+          ? imamsCount(fam.stats.imams) // «11 إماماً»
+          : t('ht.counts', { men: plural('ht.men', fam.stats.men), women: plural('ht.women', fam.stats.women) })),
         genKey(lay, l)),
       stage),
     h('div', { class: 'ht-tree-foot' },
@@ -3289,7 +3347,7 @@ export function abstractTree(graph, { lang: l = currentLang(), home = store.conf
       if (lays[fi]) grid.appendChild(frameOf(fam, lays[fi], { animate, leavesOnly }));
       else {
         // (a card to come: the same article, empty until its family is shown)
-        const hold = h('article', { class: 'ht-tree is-pending', dataset: { head: fam.head.id }, attrs: { 'aria-busy': 'true' } });
+        const hold = h('article', { class: ['ht-tree', 'is-pending', fam.special ? 'ht-special' : ''], dataset: { head: fam.head.id }, attrs: { 'aria-busy': 'true' } });
         grid.appendChild(hold);
         pending.set(fam.head.id, () => {
           lays[fi] = layoutCached(fam, { rtl, lang: l });
@@ -3298,13 +3356,13 @@ export function abstractTree(graph, { lang: l = currentLang(), home = store.conf
           if (hold.isConnected) hold.replaceWith(frame);
         });
       }
-      lines.push(t('ht.summary', {
+      lines.push(...(fam.special ? specialSummary(fam.special, famTitle(fam)) : [t('ht.summary', {
         tree: famTitle(fam),
         generations: plural('ht.gens', fam.stats.gens),
         men: plural('ht.men', fam.stats.men),
         women: plural('ht.women', fam.stats.women),
         founder: nameOf(fam.head),
-      }));
+      })]));
     }
     summary.replaceChildren(...lines.map((x) => h('p', null, x)));
     hint.textContent = narrow() ? t('ht.hintTap') : t('ht.hintClick');
