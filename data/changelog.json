@@ -2,6 +2,69 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "serbibdyl4",
+      "hash": "",
+      "commit": "",
+      "rev": 117,
+      "at": "2026-12-04T18:06:01.577Z",
+      "title": "5 new people — family of Wafa Ali Al-Sheekh",
+      "summary": {
+        "en": [
+          "Add “Israa” as daughter of Wafa Ali Al-Sheekh and Hisham Ahmad Sidqi Al-Rayess",
+          "Add “Al-Badr” as son of Wafa Ali Al-Sheekh and Hisham Ahmad Sidqi Al-Rayess",
+          "Add “Al-Baraa” as son of Wafa Ali Al-Sheekh and Hisham Ahmad Sidqi Al-Rayess",
+          "Add “Omar” as son of Wafa Ali Al-Sheekh and Hisham Ahmad Sidqi Al-Rayess",
+          "Add “Salma” as daughter of Wafa Ali Al-Sheekh and Hisham Ahmad Sidqi Al-Rayess"
+        ],
+        "ar": [
+          "إضافة «إسراء» ابنةً لـ وفاء علي الشيخ وهشام أحمد صدقي الريس",
+          "إضافة «البدر» ابناً لـ وفاء علي الشيخ وهشام أحمد صدقي الريس",
+          "إضافة «البراء» ابناً لـ وفاء علي الشيخ وهشام أحمد صدقي الريس",
+          "إضافة «عمر» ابناً لـ وفاء علي الشيخ وهشام أحمد صدقي الريس",
+          "إضافة «سلمى» ابنةً لـ وفاء علي الشيخ وهشام أحمد صدقي الريس"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pkl4lr2q",
+        "pbf7dhvf",
+        "pamvuksb",
+        "pw0fiiqk",
+        "pxi6bnyk"
+      ],
+      "touched": {
+        "people": [
+          "pkl4lr2q",
+          "pbf7dhvf",
+          "pamvuksb",
+          "pw0fiiqk",
+          "pxi6bnyk"
+        ],
+        "unions": [
+          "ue5cyy3m"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new132": "pkl4lr2q",
+        "new134": "pbf7dhvf",
+        "new136": "pamvuksb",
+        "new138": "pw0fiiqk",
+        "new140": "pxi6bnyk",
+        "newu133": "ue5cyy3m",
+        "newu135": "ue5cyy3m",
+        "newu137": "ue5cyy3m",
+        "newu139": "ue5cyy3m",
+        "newu141": "ue5cyy3m"
+      }
+    },
+    {
+      "issue": null,
       "proposalId": "8v8y69ghy9",
       "hash": "",
       "commit": "",

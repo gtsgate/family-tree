@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 116,
-    "updatedAt": "2026-12-04T18:04:38.700Z"
+    "revision": 117,
+    "updatedAt": "2026-12-04T18:06:01.577Z"
   },
   "people": {
     "pg8caja6": {
@@ -7972,6 +7972,86 @@
           "action": "add-person"
         }
       ]
+    },
+    "pkl4lr2q": {
+      "id": "pkl4lr2q",
+      "name": {
+        "ar": "إسراء"
+      },
+      "gender": "f",
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 117,
+          "at": "2026-12-04T18:06:01.577Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pbf7dhvf": {
+      "id": "pbf7dhvf",
+      "name": {
+        "ar": "البدر"
+      },
+      "gender": "m",
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 117,
+          "at": "2026-12-04T18:06:01.577Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pamvuksb": {
+      "id": "pamvuksb",
+      "name": {
+        "ar": "البراء"
+      },
+      "gender": "m",
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 117,
+          "at": "2026-12-04T18:06:01.577Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pw0fiiqk": {
+      "id": "pw0fiiqk",
+      "name": {
+        "ar": "عمر"
+      },
+      "gender": "m",
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 117,
+          "at": "2026-12-04T18:06:01.577Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pxi6bnyk": {
+      "id": "pxi6bnyk",
+      "name": {
+        "ar": "سلمى"
+      },
+      "gender": "f",
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 117,
+          "at": "2026-12-04T18:06:01.577Z",
+          "action": "add-person"
+        }
+      ]
     }
   },
   "unions": {
@@ -9901,6 +9981,13 @@
       "partners": [
         "p7dwhrqs",
         "pifg6xck"
+      ],
+      "children": [
+        "pkl4lr2q",
+        "pbf7dhvf",
+        "pamvuksb",
+        "pw0fiiqk",
+        "pxi6bnyk"
       ],
       "status": "married"
     },
