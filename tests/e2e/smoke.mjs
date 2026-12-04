@@ -12,8 +12,9 @@
 //   send via "copy code" → #/me → simulated approval (new family.json + changelog + applied ledger) → toast;
 //   admin paste → preview → approve-issue URL; home family trees (options, popover, keyboard, viewer, no overlaps;
 //   the generations key, the bands behind each bunch of brothers, a father and his son in different generation
-//   colours; families without a crown named in the «عائلات أخرى» line instead of drawn; «شجرة السادة آل البيت» — the
-//   Imams numbered on their plaques, the two lines' link cards, a plaque's popover on a phone tap, the viewer);
+//   colours; families without a crown named in the «عائلات أخرى» line instead of drawn; «شجرة السادة آل البيت» drawn by
+//   the same engine — every man of its line a name, a fork into two trunks, the blue علي|فاطمة box with every option, the
+//   Imams' numbers, no link cards, its wood checked like the others', a name's popover on a phone tap, the viewer);
 //   owner mode (api.github.com routed to tests/fake-github-api.mjs): sign in, a child added from the person page is
 //   committed at once and shown without a proposal, "Apply now" on a preview; signed out → the proposal flow again;
 //   home-page settings (the «تخصيص الصفحة الرئيسية» panel: drag آل محمود first, hide آل عيد → one commit of
@@ -808,7 +809,7 @@ flow('e-mail relay: failed send shows the other ways; "Send to {owner}" → sent
 /** In-page check: rendered leaves/tags of every home tree never overlap (separating-axis test on their boxes). */
 const OVERLAPS = () => {
   const out = [];
-  for (const svg of document.querySelectorAll('.ht-tree:not(.ht-special) .ht-svg')) {
+  for (const svg of document.querySelectorAll('.ht-tree .ht-svg')) {
     const items = [...svg.querySelectorAll('.ht-leaf, .ht-tag, .ht-pill')];
     // (a man and the wives fused to him are one unit: their shapes share an edge, or one stem, by design)
     const unit = items.map((g) => g.getAttribute('data-unit'));
@@ -847,7 +848,7 @@ const OVERLAPS = () => {
  */
 const WOOD_CROSSINGS = () => {
   const out = [];
-  for (const svg of document.querySelectorAll('.ht-tree:not(.ht-special) .ht-svg')) {
+  for (const svg of document.querySelectorAll('.ht-tree .ht-svg')) {
     const shapes = [];
     for (const g of svg.querySelectorAll('.ht-leaf, .ht-tag, .ht-pill')) {
       const k = g.getAttribute('data-k');
@@ -883,6 +884,36 @@ const WOOD_CROSSINGS = () => {
   }
   return out;
 };
+
+/** In-page: the layout of «شجرة السادة آل البيت» with the page's options → treeReport (tests/home-tree-wood.mjs). */
+const SPECIAL_REPORT = async () => {
+  const mod = await import('/js/views/home-tree.js');
+  const { store } = await import('/js/store.js');
+  const W = await import('/tests/home-tree-wood.mjs');
+  const show = { wives: localStorage.getItem('gft.hometree.wives') === '1', daughters: localStorage.getItem('gft.hometree.daughters') === '1' };
+  const [sp] = mod.homeSpecials(store.working, store.config, show);
+  if (!sp) return null;
+  const rtl = document.documentElement.dir === 'rtl';
+  const r = W.treeReport(mod.layoutFamily(sp, { rtl, lang: rtl ? 'ar' : 'en' }), { rtl });
+  delete r.own;
+  return r;
+};
+
+/** The men of a special tree's line in the data: its root, the husband of each daughter of "through", and every man
+ * descending from her (or from the root) through sons only — each must be drawn as a name, a leaf or a tag. */
+function specialMen(sp) {
+  const men = new Set([sp.root.id]);
+  const starts = [sp.root, ...sp.through];
+  for (const w of sp.through) for (const s of G.spouses(w.id) || []) if (s.person?.gender === 'm' && (G.children(w.id) || []).some((c) => G.father(c.id)?.id === s.person.id)) men.add(s.person.id);
+  const stack = starts.flatMap((p) => (G.children(p.id) || []).filter((c) => c.gender === 'm').map((c) => c.id));
+  while (stack.length) {
+    const id = stack.pop();
+    if (men.has(id)) continue;
+    men.add(id);
+    for (const c of G.children(id) || []) if (c.gender === 'm') stack.push(c.id);
+  }
+  return men;
+}
 
 flow('home family trees: options, popover, keyboard, viewer, other families (ar 1280px + 360px)', async (browser) => {
   const W = 'home-trees';
@@ -956,8 +987,12 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
   const woodClear = async (label) => {
     await page.waitForTimeout(1200); // (the wood has grown)
     const crossings = await page.evaluate(WOOD_CROSSINGS);
-    check(crossings.length >= 2, W, `${label}: the trees are not drawn`);
+    check(crossings.length >= 3, W, `${label}: the trees are not drawn`);
     check(crossings.every((c) => c.length === 0), W, `wood over someone it does not join (${label}): ${JSON.stringify(crossings)}`);
+    // («شجرة السادة آل البيت»: its layout's own reports too — each part's wood rules, and how the trunks of the fork
+    // are put together: nothing of one on another, every name on its trunk, the first-born on the side read first)
+    const report = await page.evaluate(SPECIAL_REPORT);
+    check(report && Object.values(report).every((v) => !v.length), W, `«شجرة السادة آل البيت» (${label}): ${JSON.stringify(report)}`);
   };
   await woodClear('men only');
   // Every piece of wood names its bunch and its ends; every band its bunch; every trunk shoot its man; the roots are roots.
@@ -1065,12 +1100,14 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
   await page.locator('dialog.ht-viewer button[aria-label="تكبير"]').click();
   await page.keyboard.press('Escape');
   check(await page.locator('dialog.ht-viewer').count() === 0, W, 'Esc does not close the viewer');
-  // «شجرة السادة آل البيت»: its own title and count, the Imams' numbers in order on their plaques (Arabic-Indic digits),
-  // one link card per line of config "lines" («إلى زلفى الريس — 28 جيلاً»), nothing overlapping or cut off.
+  // «شجرة السادة آل البيت», drawn by the same engine: its own title and count; every man of its line a name on a trunk,
+  // a leaf or a tag (counted against the data — none grouped, no link cards); a base trunk forking into two trunks; علي
+  // and فاطمة one couple box in the men's blue, whatever the options; the Imams' numbers (Arabic-Indic digits) on their
+  // names; nothing overlapping or cut off.
   if (check(SP, W, 'config.json "specialTrees": no special tree found in the data')) {
     const spTree = page.locator('.ht-tree.ht-special');
     await spTree.scrollIntoViewIfNeeded();
-    const sp = await spTree.evaluate((tree) => {
+    const spOf = () => spTree.evaluate((tree) => {
       const svg = tree.querySelector('.ht-svg');
       const vb = svg.viewBox.baseVal;
       const toView = svg.getCTM().inverse();
@@ -1080,72 +1117,89 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
         return [[b.x, b.y], [b.x + b.width, b.y + b.height]].map(([x, y]) => new DOMPoint(x, y).matrixTransform(m))
           .every((q) => q.x >= vb.x - 0.5 && q.x <= vb.x + vb.width + 0.5 && q.y >= vb.y - 0.5 && q.y <= vb.y + vb.height + 0.5);
       };
-      const plates = [...svg.querySelectorAll('.hs-plaque-bg')].map((r) => r.getBoundingClientRect());
-      let overlaps = 0;
-      for (let i = 0; i < plates.length; i++) {
-        for (let j = i + 1; j < plates.length; j++) {
-          const a = plates[i]; const b = plates[j];
-          if (a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5) overlaps++;
-        }
-      }
+      const halves = [...svg.querySelectorAll('.ht-couple-half')];
+      const fill = (g) => getComputedStyle(g.querySelector('.ht-tag-bg')).fill;
+      const male = getComputedStyle(document.documentElement).getPropertyValue('--male').trim();
+      const probe = document.createElement('i');
+      probe.style.color = male;
+      document.body.append(probe);
+      const blue = getComputedStyle(probe).color;
+      probe.remove();
       return {
         head: tree.dataset.head,
         title: tree.querySelector('.ht-name').textContent,
         count: tree.querySelector('.ht-count').textContent,
-        discs: [...svg.querySelectorAll('.hs-disc text')].map((x) => x.textContent),
-        imams: [...svg.querySelectorAll('[data-k]')].map((g) => g.getAttribute('aria-label')).filter((x) => /^الإمام/.test(x)),
-        links: [...svg.querySelectorAll('.hs-link')].map((g) => g.getAttribute('aria-label')),
-        trunk: svg.querySelector('.ht-trunk-name')?.textContent || '',
-        buttons: [...svg.querySelectorAll('[data-k]')].every((g) => g.getAttribute('role') === 'button' && g.getAttribute('tabindex') === '0' && g.getAttribute('aria-label')),
-        clipped: [...svg.querySelectorAll('.hs-plaque-bg')].filter((r) => !inView(r)).length,
-        plates: plates.length,
-        overlaps,
+        forks: svg.getAttribute('data-forks'),
+        trunks: svg.querySelectorAll('.ht-wood .ht-trunk').length,
+        names: svg.querySelectorAll('.ht-trunk-name').length,
+        trunkNames: [...svg.querySelectorAll('.ht-trunk-name')].map((g) => g.querySelector('title').textContent),
+        menLeaves: svg.querySelectorAll('.ht-leaf.ht-c-man, .ht-tag.ht-c-man').length,
+        halves: halves.map((g) => [g.getAttribute('data-k'), g.querySelector('.ht-tag-text').textContent, fill(g) === blue]),
+        couples: svg.querySelectorAll('.ht-couple').length,
+        nums: [...svg.querySelectorAll('.ht-num text')].map((x) => x.textContent),
+        imams: [...svg.querySelectorAll('[data-k]')].map((g) => g.getAttribute('aria-label') || '').filter((x) => /^الإمام/.test(x)),
+        links: svg.querySelectorAll('.hs-link').length + (/جيلاً/.test(svg.textContent) ? 1 : 0),
+        root: [...svg.querySelectorAll('.ht-trunk-name.is-root text')].map((x) => x.textContent).join(' '),
+        buttons: [...svg.querySelectorAll('.ht-trunk-name, .ht-couple-half, .ht-tag')].every((g) => g.getAttribute('role') === 'button' && g.getAttribute('tabindex') === '0' && g.getAttribute('aria-label')),
+        clipped: [...svg.querySelectorAll('.ht-trunk-name text, .ht-couple-half .ht-tag-bg, .ht-leaf-shape, .ht-tag-bg')].filter((r) => !inView(r)).length,
+        tall: svg.classList.contains('is-tall') && svg.getBoundingClientRect().height > 680,
       };
     });
+    const sp = await spOf();
     const digits = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
     const n = SP.imams.length;
+    const men = specialMen(SP);
     check(sp.head === SP.root.id && sp.title === 'شجرة السادة آل البيت' && sp.count === `${n} إماماً`, W, `special tree card: ${JSON.stringify([sp.head, sp.title, sp.count])}`);
-    check(n === 11 && JSON.stringify(sp.discs) === JSON.stringify(SP.imams.map((x) => digits(x.n))), W, `the Imams' numbers on the plaques: ${sp.discs.join(' ')}`);
-    check(sp.imams.length === n && /^الإمام الأول، علي بن أبي طالب/.test(sp.imams[0]) && sp.imams.some((x) => /^الإمام الرابع، علي السجاد/.test(x)) && /^الإمام الحادي عشر، الحسن العسكري/.test(sp.imams[n - 1]), W, `screen-reader labels of the Imams: ${sp.imams.join(' | ')}`);
-    // (in reading order: each line right after the Imam it leaves — جعفر الصادق (6) before علي الهادي (10))
-    const cardOf = (x) => `إلى ${personName(x.to, 'ar')} ${familyName(G, x.to.id, 'ar')}`;
-    const wantLinks = SP.lines.filter((x) => x.gens > 0).sort((a, b) => a.at.n - b.at.n).map((x) => `${cardOf(x)} — ${x.gens} جيلاً`);
-    check(wantLinks.length === 2 && JSON.stringify(sp.links) === JSON.stringify(wantLinks), W, `link cards ${JSON.stringify(sp.links)} (want ${JSON.stringify(wantLinks)})`);
-    check(sp.trunk.includes('محمد') && sp.trunk.includes('صلى الله عليه') && sp.buttons, W, `the trunk «${sp.trunk}» / every plaque a button`);
-    check(sp.plates >= n + 3 && sp.overlaps === 0 && sp.clipped === 0, W, `special tree: ${sp.overlaps} overlapping plaques, ${sp.clipped} cut off (of ${sp.plates})`);
+    // every man of the line: the trunks' names (فاطمة's row is the couple box), علي's half of it, the men's leaves and tags
+    const drawnMen = sp.names + sp.halves.filter(([k]) => /h$/.test(k)).length + sp.menLeaves;
+    check(men.size === 77 && drawnMen === men.size, W, `the men of «شجرة السادة آل البيت»: ${drawnMen} drawn for ${men.size} in the data (${sp.names} names, ${sp.menLeaves} leaves)`);
+    check(['أحمد صدقي', 'علي العريضي', 'جعفر الزكي', 'موسى الكاظم', 'جعفر الصادق'].every((x) => sp.trunkNames.some((t) => t.startsWith(x))), W, `names on the trunks: ${sp.trunkNames.slice(0, 8).join(' | ')}…`);
+    check(sp.forks === '2' && sp.trunks === 3, W, `the fork into two trunks: data-forks=${sp.forks}, ${sp.trunks} trunk pieces`);
+    check(sp.couples === 1 && sp.halves.length === 2 && sp.halves.every((x) => x[2]) && /علي بن أبي طالب/.test(sp.halves[0][1]) && /فاطمة الزهراء/.test(sp.halves[1][1]), W, `the blue علي | فاطمة box: ${JSON.stringify(sp.halves)}`);
+    check(n === 11 && JSON.stringify([...sp.nums].sort()) === JSON.stringify(SP.imams.map((x) => digits(x.n)).sort()), W, `the Imams' numbers: ${sp.nums.join(' ')}`);
+    check(/^الإمام الأول، علي بن أبي طالب/.test(sp.imams.find((x) => /الأول/.test(x)) || '') && sp.imams.some((x) => /^الإمام الرابع، علي السجاد/.test(x)) && sp.imams.some((x) => /^الإمام العاشر، علي الهادي/.test(x)), W, `screen-reader labels of the Imams: ${sp.imams.join(' | ')}`);
+    check(sp.links === 0, W, 'link cards («إلى … — N جيلاً») are still drawn');
+    check(sp.root.includes('محمد') && sp.root.includes('صلى الله عليه') && sp.buttons, W, `the trunk «${sp.root}» / every name a button`);
+    check(sp.clipped === 0 && sp.tall, W, `special tree: ${sp.clipped} cut off; a tall card: ${sp.tall}`);
     check(await page.locator(`.ht-other[data-head="${SP.root.id}"]`).count() === 0 && !/عائلة محمد/.test(await page.locator('.home-trees').innerText()), W, 'the plain family «السادة آل البيت» is named again under «عائلات أخرى» (or a «عائلة محمد» title)');
     await shot(page, 'home-trees-4-special');
-    // A plaque opens the popover there: «الإمام الرابع», his profile, the detailed tree from the root focused on him.
+    // The blue box stays with every option (علي and فاطمة are not wives' or daughters' leaves).
+    for (const c of ['wives', 'daughters']) await page.locator(`.ht-chip[data-cat="${c}"]`).click();
+    await page.waitForTimeout(300);
+    const both = await spOf();
+    check(both.halves.length === 2 && both.halves.every((x) => x[2]) && both.names === sp.names, W, `with both options: the box ${JSON.stringify(both.halves)}, ${both.names} names`);
+    for (const c of ['wives', 'daughters']) await page.locator(`.ht-chip[data-cat="${c}"]`).click();
+    await page.waitForTimeout(300);
+    // A name opens the popover there: «الإمام الرابع», his profile, the detailed tree from the root focused on him.
     await spTree.locator('[data-k][aria-label^="الإمام الرابع"]').click();
     await page.waitForSelector('.ht-special .ht-pop', { timeout: 3000 });
     const four = SP.imams.find((x) => x.n === 4).p.id;
     const popLinks = await page.locator('.ht-pop a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
     check(/الإمام الرابع/.test(await page.locator('.ht-pop .ht-pop-role').innerText().catch(() => '')) && popLinks.includes(`#/p/${four}`) && popLinks.includes(`#/tree/${SP.root.id}?focus=${four}`), W, `special tree popover: ${popLinks.join(' ')}`);
     await page.keyboard.press('Escape');
-    // A link card too: the person it leads to, «من ذرّية جعفر الزكي، بعد 28 جيلاً».
-    const z = SP.lines[0];
-    await spTree.locator(`.hs-link[aria-label^="${cardOf(z)}"]`).click();
+    // فاطمة's half of the box: «زوجة علي …».
+    await spTree.locator('.ht-couple-half:not([data-k$="h"])').click();
     await page.waitForSelector('.ht-special .ht-pop', { timeout: 3000 });
-    check((await page.locator('.ht-pop .ht-pop-role').innerText().catch(() => '')).includes(`من ذرّية ${personName(z.from, 'ar')}`)
-      && (await page.locator('.ht-pop a').evaluateAll((as) => as.map((a) => a.getAttribute('href')))).includes(`#/tree/${SP.root.id}?focus=${z.to.id}`), W, 'the link card\'s popover');
+    check(/زوجة/.test(await page.locator('.ht-pop .ht-pop-role').innerText().catch(() => '')), W, 'فاطمة\'s popover does not name her as علي\'s wife');
     await page.keyboard.press('Escape');
-    // Keyboard: Enter on a plaque.
-    await spTree.locator('[data-k][aria-label^="الإمام الثاني"]').focus();
+    // Keyboard: Enter on علي's half of the box.
+    await spTree.locator('[data-k][aria-label^="الإمام الأول"]').focus();
     await page.keyboard.press('Enter');
     await page.waitForSelector('.ht-special .ht-pop', { timeout: 3000 });
-    check(await page.evaluate(() => !!document.activeElement?.closest('.ht-pop')), W, 'special tree: Enter does not open the popover with the focus in it');
+    check(await page.evaluate(() => !!document.activeElement?.closest('.ht-pop')) && /الإمام الأول/.test(await page.locator('.ht-pop .ht-pop-role').innerText().catch(() => '')), W, 'special tree: Enter does not open «الإمام الأول»\'s popover with the focus in it');
     await page.keyboard.press('Escape');
-    // «تكبير»: the viewer in the special tree's colours; a link card's «عرض في الشجرة المفصّلة» closes it.
+    // «تكبير»: the viewer in the special tree's colours, every leaf a target there: الحسن العسكري (11) → the detailed tree.
     await spTree.locator('.ht-enlarge').click();
     await page.waitForSelector('dialog.ht-viewer.ht-special[open]', { timeout: 3000 });
     await page.waitForTimeout(200);
-    check(await page.locator('dialog.ht-viewer .hs-disc').count() === n && await page.locator('dialog.ht-viewer .hs-link').count() === 2, W, 'the viewer does not show the special tree');
-    const last = SP.lines[SP.lines.length - 1];
-    await page.locator(`dialog.ht-viewer .hs-link[aria-label^="${cardOf(last)}"]`).click();
+    check(await page.locator('dialog.ht-viewer .ht-num').count() === n && await page.locator('dialog.ht-viewer .ht-trunk-name').count() === sp.names, W, 'the viewer does not show the special tree');
+    await page.locator('dialog.ht-viewer button[aria-label="ملاءمة الشاشة"]').click();
+    const eleven = SP.imams.find((x) => x.n === 11).p.id;
+    await page.locator('dialog.ht-viewer [data-k][aria-label^="الإمام الحادي عشر"]').click();
     await page.waitForSelector('dialog.ht-viewer .ht-pop', { timeout: 3000 });
     await page.locator('dialog.ht-viewer .ht-pop a', { hasText: 'عرض في الشجرة المفصّلة' }).click();
     await page.waitForTimeout(500);
-    check(await page.evaluate(() => location.hash) === `#/tree/${SP.root.id}?focus=${last.to.id}` && await page.locator('dialog.ht-viewer').count() === 0, W, `special viewer: «عرض في الشجرة المفصّلة» → ${await page.evaluate(() => location.hash)}`);
+    check(await page.evaluate(() => location.hash) === `#/tree/${SP.root.id}?focus=${eleven}` && await page.locator('dialog.ht-viewer').count() === 0, W, `special viewer: «عرض في الشجرة المفصّلة» → ${await page.evaluate(() => location.hash)}`);
   }
   problemsOf(W, problems);
   await context.close();
@@ -1211,19 +1265,22 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
     check(!(await page.evaluate(() => document.body.classList.contains('modal-open'))), W, `phone: the page stays locked (modal-open) after «${label}»`);
     if (route === '#/p/') check(await page.locator('.person-hero').count() === 1 && await page.locator('.person-hero').isVisible(), W, 'phone: the person page is not shown after «فتح الصفحة الشخصية»');
   }
-  // «شجرة السادة آل البيت» on the phone: on the family switch (by its short name); a tap on a plaque opens its popover
-  // right there (no viewer, no zooming in); «تكبير» opens the viewer, where a link card opens its popover too.
+  // «شجرة السادة آل البيت» on the phone: on the family switch (by its short name); a tall card, as wide as the screen;
+  // a tap on a name opens its popover right there (no viewer, no zooming in); «تكبير» opens the viewer, at the foot of
+  // the tree, where a name opens its popover too.
   if (SP) {
     await load(page, '#/');
     const btn = page.locator(`.ht-switch button[data-head="${SP.root.id}"]`);
     check(await btn.count() === 1 && (await btn.innerText()).includes('آل البيت'), W, 'phone: the special tree is not on the family switch');
     await btn.click();
     check((await visible())[0] === SP.root.id, W, 'phone: the family switch does not show the special tree');
-    await page.locator('.ht-tree.is-selected .ht-svg').scrollIntoViewIfNeeded();
+    const size = await page.locator('.ht-tree.is-selected .ht-svg').evaluate((svg) => { const r = svg.getBoundingClientRect(); return [r.width, r.height, svg.closest('.ht-frame').getBoundingClientRect().width]; });
+    check(size[1] > 666 && size[0] > size[2] - 24, W, `phone: the special tree is squeezed (${size.map(Math.round).join(' × ')})`);
+    await page.locator('.ht-tree.is-selected [data-k][aria-label^="الإمام السادس"]').scrollIntoViewIfNeeded();
     await page.locator('.ht-tree.is-selected [data-k][aria-label^="الإمام السادس"]').click();
     await page.waitForSelector('.ht-tree.is-selected .ht-pop', { timeout: 3000 });
-    check(await page.locator('dialog.ht-viewer').count() === 0, W, 'phone: a tap on a plaque opened the viewer');
-    check(/الإمام السادس/.test(await page.locator('.ht-pop .ht-pop-role').innerText().catch(() => '')), W, 'phone: the plaque\'s popover does not say «الإمام السادس»');
+    check(await page.locator('dialog.ht-viewer').count() === 0, W, 'phone: a tap on a name opened the viewer');
+    check(/الإمام السادس/.test(await page.locator('.ht-pop .ht-pop-role').innerText().catch(() => '')), W, 'phone: the name\'s popover does not say «الإمام السادس»');
     await page.waitForTimeout(300); // (the popover's fade-in)
     await shot(page, 'home-trees-5-special-phone-tap');
     await page.keyboard.press('Escape');
@@ -1232,7 +1289,10 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
     await page.locator('.ht-tree.is-selected .ht-enlarge').click();
     await page.waitForSelector('dialog.ht-viewer[open]', { timeout: 3000 });
     await page.waitForTimeout(200);
-    await page.locator('dialog.ht-viewer .hs-link').first().click();
+    // (it opens as wide as the screen, at the foot of the tree: the root's name in view)
+    const foot = await page.evaluate(() => { const el = document.querySelector('dialog.ht-viewer .ht-trunk-name.is-root'); const s = document.querySelector('dialog.ht-viewer .ht-viewer-surface').getBoundingClientRect(); const r = el.getBoundingClientRect(); return r.top >= s.top && r.bottom <= s.bottom; });
+    check(foot, W, 'phone: the special tree\'s viewer does not open at the foot of the tree');
+    await page.locator('dialog.ht-viewer [data-k][aria-label^="الإمام الأول"]').click();
     await page.waitForSelector('dialog.ht-viewer .ht-pop', { timeout: 3000 });
     await page.waitForTimeout(300); // (the popover's fade-in)
     await shot(page, 'home-trees-6-special-phone-viewer');

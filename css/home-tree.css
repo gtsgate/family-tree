@@ -68,7 +68,7 @@
   --ht-band-opacity: .34;
   --ht-rim-opacity: .7;
 
-  /* Special trees («شجرة السادة آل البيت», js/views/home-special.js): deep green and gold */
+  /* Special trees («شجرة السادة آل البيت»): deep green and gold — the card, the number discs, the honorific */
   --hs-sky-1: #dfe9dc;
   --hs-sky-2: #eef1e2;
   --hs-sky-3: #f6eed8;
@@ -79,22 +79,8 @@
   --hs-title: #0f4a33;
   --hs-title-2: #5a5236;
   --hs-gold-1: #fbe7a6;
-  --hs-gold-2: #e8c25c;
-  --hs-gold-3: #c99a30;
-  --hs-gold-line: #8d6614;
-  --hs-gold-ink: #1d3a26;
   --hs-disc: #125238;
   --hs-disc-ink: #fbe7a6;
-  --hs-plain: #fffaf0;
-  --hs-plain-line: #b8923f;
-  --hs-plain-ink: #3f2a16;
-  --hs-deco-1: #3d8a5c;
-  --hs-deco-2: #1b5a3b;
-  --hs-deco-rib: rgba(234, 246, 228, .45);
-  --hs-link: #12543a;
-  --hs-link-line: #d1a845;
-  --hs-link-ink: #fdf6e1;
-  --hs-link-sub: #f3d68b;
   --hs-honor: #f8e6b0;
 }
 :root[data-theme="dark"] {
@@ -165,22 +151,8 @@
   --hs-title: #ecd28f;
   --hs-title-2: #c2b894;
   --hs-gold-1: #ecd082;
-  --hs-gold-2: #d2a744;
-  --hs-gold-3: #a9801f;
-  --hs-gold-line: #f3d98f;
-  --hs-gold-ink: #16251a;
   --hs-disc: #0d3d29;
   --hs-disc-ink: #f6dd93;
-  --hs-plain: #1c2a22;
-  --hs-plain-line: #d9b25f;
-  --hs-plain-ink: #f5ecd4;
-  --hs-deco-1: #2f7d50;
-  --hs-deco-2: #154a30;
-  --hs-deco-rib: rgba(214, 240, 210, .35);
-  --hs-link: #0f4330;
-  --hs-link-line: #d9b25f;
-  --hs-link-ink: #fbf2d8;
-  --hs-link-sub: #ecd082;
   --hs-honor: #f3dc9a;
 }
 
@@ -319,7 +291,7 @@
 @media (hover: hover) { .ht-other a:hover { color: var(--accent); } }
 .home-trees.is-names-only .ht-others { justify-content: flex-start; margin-block-start: 0; text-align: start; }
 
-/* ---- Special trees (config.json "specialTrees", js/views/home-special.js): «شجرة السادة آل البيت» ---- */
+/* ---- Special trees (config.json "specialTrees"; drawn by home-tree.js like the others): «شجرة السادة آل البيت» ---- */
 .ht-special {
   --ht-sky-1: var(--hs-sky-1);
   --ht-sky-2: var(--hs-sky-2);
@@ -345,34 +317,22 @@
     radial-gradient(40% 18% at 50% 0%, rgba(217, 178, 95, .12), transparent 70%),
     linear-gradient(180deg, var(--ht-sky-1) 0%, var(--ht-sky-2) 55%, var(--ht-sky-3) 100%);
 }
-.hs-gold-a { stop-color: var(--hs-gold-1); }
-.hs-gold-b { stop-color: var(--hs-gold-2); }
-.hs-gold-c { stop-color: var(--hs-gold-3); }
-.hs-plaque-bg { fill: var(--hs-plain); stroke: var(--hs-plain-line); stroke-width: 1.3; }
-.hs-gold .hs-plaque-bg { stroke: var(--hs-gold-line); stroke-width: 1.1; }
-.hs-plaque .ht-tag-text, .hs-half .ht-tag-text { fill: var(--hs-plain-ink); }
-.hs-gold .ht-tag-text { fill: var(--hs-gold-ink); }
-.hs-disc circle { fill: var(--hs-disc); stroke: color-mix(in srgb, var(--hs-gold-1) 70%, transparent); stroke-width: .9; }
-.hs-disc text { fill: var(--hs-disc-ink); font-weight: 700; pointer-events: none; }
-.hs-couple-sep { fill: var(--hs-gold-ink); opacity: .7; }
-.hs-half-hit { stroke: none; }
-.hs-deco { pointer-events: none; }
-.hs-deco-a { stop-color: var(--hs-deco-1); }
-.hs-deco-b { stop-color: var(--hs-deco-2); }
-.hs-deco-shape { stroke: var(--hs-deco-2); stroke-width: .6; }
-.hs-deco-rib { fill: none; stroke: var(--hs-deco-rib); stroke-width: .8; stroke-linecap: round; }
-.hs-link .hs-plaque-bg { fill: var(--hs-link); stroke: var(--hs-link-line); stroke-width: 1.2; }
-.hs-link-text { fill: var(--hs-link-ink); font-weight: 700; pointer-events: none; }
-.hs-svg text.hs-link-sub { fill: var(--hs-link-sub); font-weight: 600; pointer-events: none; }
-.hs-link-chev { fill: none; stroke: var(--hs-link-sub); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
-.ht-trunk-name text.hs-honor { fill: var(--hs-honor); font-weight: 600; stroke-width: 2.2; }
-.hs-plaque.is-draft .hs-plaque-bg, .hs-plaque.is-sent .hs-plaque-bg { stroke-dasharray: 3.2 2.2; }
-.hs-plaque.is-me .hs-plaque-bg, .hs-half.is-me .hs-half-hit { stroke: var(--ht-me-ring); stroke-width: 2.4; }
-@media (hover: hover) {
-  .hs-plaque:hover .hs-plaque-bg { stroke-width: 2; }
-  .hs-half:hover .hs-half-hit { fill: rgba(255, 255, 255, .24); }
-  .hs-link:hover .hs-plaque-bg { filter: brightness(1.18); }
-}
+/* An Imam's number: a dark disc on his name (trunk names, leaves, the couple box) */
+.ht-num circle { fill: var(--hs-disc); stroke: color-mix(in srgb, var(--hs-gold-1) 70%, transparent); stroke-width: .9; }
+.ht-num text, .ht-trunk-name .ht-num text { fill: var(--hs-disc-ink); font-weight: 700; stroke: none; opacity: 1; pointer-events: none; }
+.ht-trunk-name text.ht-honor { fill: var(--hs-honor); font-weight: 600; stroke-width: 2.2; }
+/* A daughter the line passes through and her husband: one couple box on the trunk, both halves in the men's blue */
+.ht-couple-half { --gen-sw: 1.6; cursor: pointer; }
+.ht-couple-half .ht-tag-bg { fill: var(--male); stroke: var(--male-ink); stroke-width: 1.5; }
+.ht-couple-half .ht-tag-text { fill: var(--male-ink); }
+.ht-couple .ht-joint { fill: var(--male); stroke: var(--male-ink); }
+.ht-couple-half:focus { outline: none; }
+.ht-couple-half:focus-visible .ht-focus-ring { stroke: var(--accent); }
+.ht-couple-half.is-me .ht-tag-bg { stroke: var(--ht-me-ring); stroke-width: 2.4; }
+@media (hover: hover) { .ht-couple-half:hover .ht-tag-bg { stroke-width: 2.4; } }
+/* A tree much taller than wide (long trunks, a fork): scaled by its width — its card as tall as that needs — but
+   never drawn bigger than a little over its own size on a wide screen */
+.ht-svg.is-tall { max-block-size: none; max-inline-size: calc(var(--ht-vbw) * 1.15px); margin-inline: auto; }
 
 /* ---- Owner mode: «تخصيص الصفحة الرئيسية» (only the keeper sees these; js/views/home-customise.js) ---- */
 .ht-customise {

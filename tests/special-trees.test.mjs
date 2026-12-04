@@ -1,8 +1,9 @@
 // Tests for js/core/special-trees.js — «شجرة السادة آل البيت» (config.json "specialTrees"): the Imams in their order
-// with their numbers, the main line and the Imam off it, the two lines leaving the Imams (to زلفى الريس from علي الهادي
-// through جعفر الزكي; to عبدالله العقيل from جعفر الصادق through علي العريضي) with their generation counts — checked
-// against findRelationship — missing or wrong ids left out safely, a 12th Imam working by itself, the config checks;
-// and how the home page treats it (js/views/home-tree.js: homeView, the order and hide keys; owner.js patchHome).
+// with their numbers, the line through the daughter of "through" — and how the general engine of the home trees
+// (js/views/home-tree.js) draws it: one base trunk from the Prophet ﷺ up to جعفر الصادق, then a fork into two big
+// trunks (موسى الكاظم … أحمد صدقي, علي العريضي … عبدالله), every man of the line a name or a leaf (no grouping, no link
+// cards), علي and فاطمة one couple box in the men's colours; the config checks; missing or wrong ids left out safely;
+// a 12th Imam working by itself; and the home page's treatment (homeView, the order and hide keys; owner.js patchHome).
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -10,12 +11,11 @@ import { fileURLToPath } from 'node:url';
 
 import { normalizeData } from '../js/core/schema.js';
 import { buildGraph } from '../js/core/graph.js';
-import { findRelationship } from '../js/core/kinship.js';
-import { specialTreeConfigs, resolveSpecialTree, specialTrees, specialTreeWarnings, specialHideKeys, specialOrderKey, TREE_ID_RE } from '../js/core/special-trees.js';
-import { familyTrees, familyBridges, homeView, homeSpecials, homeOrderFor, treeHiddenBy, homeHidden, hasCrown, hideKeyOf, orderKeyOf } from '../js/views/home-tree.js';
+import { specialTreeConfigs, resolveSpecialTree, specialTrees, specialTreeWarnings, specialHideKeys, specialOrderKey, numberText, TREE_ID_RE } from '../js/core/special-trees.js';
+import { familyTrees, familyBridges, homeView, homeSpecials, homeOrderFor, treeHiddenBy, homeHidden, hasCrown, hideKeyOf, orderKeyOf, layoutFamily, imamNumber, imamRole, trunkLine, forkOf, FORK_MIN, isTall } from '../js/views/home-tree.js';
+import { treeReport } from './home-tree-wood.mjs';
 import { patchHome } from '../js/owner.js';
 import { homeConfigWarnings } from '../scripts/validate-data.mjs';
-import { layoutSpecial, imamNumber, imamRole } from '../js/views/home-special.js';
 
 const read = (f) => JSON.parse(readFileSync(fileURLToPath(new URL(f, import.meta.url)), 'utf8'));
 const raw = read('../data/family.json');
@@ -24,57 +24,57 @@ const G = buildGraph(normalizeData(raw));
 const ENTRY = CONFIG.specialTrees.find((x) => x.id === 'ahl-al-bayt');
 const ROOT = ENTRY.root;
 const IMAMS = ENTRY.imams;
-const ZULFA = 'petlxraf';
+const FATIMA = 'pk7bry62';
+const ALI = 'pesyxd0p';
 const AQEEL = 'p4un24wu';
 const ar = (p) => p?.name?.ar;
 const entry = (over = {}) => ({ ...specialTreeConfigs({ specialTrees: [ENTRY] })[0], ...over });
 
+/** The male line of the tree in the data: the root, the husband of the daughter it passes through, and every man
+ * descending from her through sons only (a daughter's children belong to her husband's family). */
+function maleLine(g = G) {
+  const men = new Set([ROOT, ALI]);
+  const stack = [...(g.children(FATIMA) || [])].filter((c) => c.gender === 'm').map((c) => c.id);
+  while (stack.length) {
+    const id = stack.pop();
+    if (men.has(id)) continue;
+    men.add(id);
+    for (const c of g.children(id) || []) if (c.gender === 'm') stack.push(c.id);
+  }
+  return men;
+}
+/** Everyone the model of a tree draws: its trunks' names (a couple: both), side shoots, crowns — forks included. */
+function drawnOf(fam) {
+  const out = [];
+  const walk = (f) => {
+    for (const p of f.chain) { out.push(p); if (f.husbands?.get(p.id)) out.push(f.husbands.get(p.id)); }
+    for (const s of f.side) for (const it of s.items) out.push(it.p);
+    const crown = (items) => { for (const it of items) { out.push(it.p, ...(it.wives || []).map((w) => w.p)); crown(it.children || []); } };
+    crown(f.items);
+    for (const k of f.forks || []) walk(k);
+  };
+  walk(fam);
+  return out;
+}
+
 describe('special trees — «شجرة السادة آل البيت» on the real data', () => {
   const s = resolveSpecialTree(G, entry());
-  test('every id of the config is in the data; the root is the Prophet ﷺ, with his honorific', () => {
-    for (const id of [ROOT, ...IMAMS, ...ENTRY.lines]) assert.ok(G.person(id), `${id} is not in family.json`);
+  test('every id of the config is in the data; the root is the Prophet ﷺ, with his honorific; the line passes through his daughter', () => {
+    for (const id of [ROOT, ...IMAMS, ...ENTRY.through]) assert.ok(G.person(id), `${id} is not in family.json`);
     assert.equal(ar(G.person(ROOT)), 'محمد');
     assert.equal(G.person(ROOT).nickname.ar, 'صلى الله عليه وآله وسلم');
-    assert.deepEqual(ENTRY.lines, [ZULFA, AQEEL]);
-    assert.equal(ar(G.person(ZULFA)), 'زلفى');
+    assert.deepEqual(ENTRY.through, [FATIMA]);
+    assert.deepEqual(s.through.map(ar), ['فاطمة الزهراء']);
+    assert.ok(G.children(ROOT).some((c) => c.id === FATIMA));
+    assert.equal(ENTRY.lines, undefined, 'no "lines": every member is drawn');
   });
   test('the Imams in their order, numbered by their place in the list; the count is data-driven (11 today)', () => {
     assert.equal(s.imams.length, IMAMS.length);
     assert.equal(s.imams.length, 11);
     assert.deepEqual(s.imams.map((x) => x.n), IMAMS.map((_, i) => i + 1));
     assert.deepEqual(s.imams.map((x) => x.p.id), IMAMS);
+    assert.deepEqual([...s.numbers], IMAMS.map((id, i) => [id, i + 1]));
     assert.deepEqual(s.imams.map((x) => ar(x.p)), ['علي بن أبي طالب', 'الحسن المجتبى', 'الحسين الشهيد', 'علي السجاد', 'محمد الباقر', 'جعفر الصادق', 'موسى الكاظم', 'علي الرضا', 'محمد الجواد', 'علي الهادي', 'الحسن العسكري']);
-  });
-  test('the first Imam with his wife, the root\'s daughter; the main line 1, 3, 4 … 11; الحسن المجتبى (2) a limb of 1', () => {
-    assert.equal(ar(s.first.spouse), 'فاطمة الزهراء');
-    assert.ok(G.children(ROOT).some((c) => c.id === s.first.spouse.id));
-    assert.deepEqual(s.spine.map((n) => n.n), [1, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
-    const two = s.nodes.get(IMAMS[1]);
-    assert.equal(two.parent.n, 1);
-    assert.deepEqual(s.first.kids.map((k) => k.n), [2, 3]);
-    for (const n of s.spine.slice(1)) assert.equal(G.father(n.p.id).id, n.parent.p.id, `Imam ${n.n} hangs from his father`);
-  });
-  test('two lines: to زلفى الريس from علي الهادي (10) through جعفر الزكي — 28 generations; to عبدالله العقيل from جعفر الصادق (6) through علي العريضي — 33', () => {
-    assert.equal(s.lines.length, 2);
-    const [z, q] = s.lines;
-    assert.deepEqual([z.at.n, ar(z.at.p), z.from.id, ar(z.from), z.to.id, z.gens], [10, 'علي الهادي', 'pehbwp5j', 'جعفر الزكي', ZULFA, 28]);
-    assert.deepEqual([q.at.n, ar(q.at.p), ar(q.from), z.to.id === ZULFA && q.to.id, q.gens], [6, 'جعفر الصادق', 'علي العريضي', AQEEL, 33]);
-    // The same as the relationship path from the root: …, the Imam, the first person of the line, …, the person.
-    for (const line of s.lines) {
-      const r = findRelationship(G, ROOT, line.to.id);
-      assert.equal(r.type, 'blood');
-      const i = r.path.indexOf(line.at.p.id);
-      assert.ok(i > 0, 'the Imam is on the path');
-      assert.equal(r.path[i + 1], line.from.id, 'the first person of the line is the Imam\'s son on the path');
-      assert.ok(!IMAMS.includes(line.from.id), 'the first person of the line is not an Imam');
-      assert.ok(r.path.slice(i + 1).every((id) => !IMAMS.includes(id)), 'no Imam below the one the line leaves');
-      assert.equal(r.path.length - 1 - (i + 1), line.gens, 'generations from the first person down');
-      assert.equal(G.descendants(line.from.id).get(line.to.id), line.gens);
-    }
-  });
-  test('a line naming the first person himself has no generations (no card is drawn); the order of "lines" is kept', () => {
-    const t = resolveSpecialTree(G, entry({ lines: [AQEEL, 'pehbwp5j'] }));
-    assert.deepEqual(t.lines.map((x) => [ar(x.from), x.gens]), [['علي العريضي', 33], ['جعفر الزكي', 0]]);
   });
   test('specialTrees(config) → the one tree, with its key; hide keys are its own id (never its root)', () => {
     const list = specialTrees(G, CONFIG);
@@ -90,50 +90,133 @@ describe('special trees — «شجرة السادة آل البيت» on the rea
   });
 });
 
+describe('special trees — drawn by the general rules (home-tree.js buildFamily)', () => {
+  for (const [opt, show] of [['men', {}], ['daughters', { daughters: true }], ['wives', { wives: true }], ['both', { wives: true, daughters: true }]]) {
+    const [sp] = homeSpecials(G, CONFIG, show);
+    test(`${opt}: the base trunk from the Prophet ﷺ through فاطمة up to جعفر الصادق, then a fork into two long trunks, each with its crown`, () => {
+      assert.deepEqual(sp.chain.map(ar), ['محمد', 'فاطمة الزهراء', 'الحسين الشهيد', 'علي السجاد', 'محمد الباقر', 'جعفر الصادق']);
+      assert.equal(sp.husbands.get(FATIMA).id, ALI, 'فاطمة is drawn with علي');
+      assert.deepEqual(sp.side.map((x) => [ar(x.person), x.items.map((it) => `${ar(it.p)}/${it.cat}`)]), [['فاطمة الزهراء', ['الحسن المجتبى/man']]]);
+      assert.deepEqual(sp.items, [], 'no crown at the fork: its trunks carry on');
+      assert.equal(sp.forks.length, 2);
+      const [kazim, uraidhi] = sp.forks;
+      assert.deepEqual([ar(kazim.chain[0]), ar(kazim.top), kazim.chain.length], ['موسى الكاظم', 'أحمد صدقي', 32]);
+      assert.deepEqual(kazim.side.map((x) => [ar(x.person), x.items.map((it) => ar(it.p))]), [['علي الهادي', ['الحسن العسكري']]]);
+      assert.deepEqual(kazim.items.map((it) => ar(it.p)), show.daughters ? ['زلفى', 'طارق', 'هشام'] : ['طارق', 'هشام']);
+      // (زلفى's children are her husband's family's: on آل عالم's tree, not here)
+      assert.ok(kazim.items.every((it) => !it.children?.length));
+      assert.deepEqual([ar(uraidhi.chain[0]), uraidhi.top.id, uraidhi.chain.length], ['علي العريضي', AQEEL, 34]);
+      assert.deepEqual(uraidhi.items.map((it) => ar(it.p)), ['خالد'], 'a line that never branches: its last man is its crown');
+      assert.ok(!kazim.forks && !uraidhi.forks);
+    });
+    test(`${opt}: every man of the line is drawn, once — none grouped, none left out`, () => {
+      const drawn = drawnOf(sp);
+      const men = drawn.filter((p) => p.gender === 'm').map((p) => p.id);
+      assert.equal(new Set(men).size, men.length, 'nobody twice');
+      assert.deepEqual(new Set(men), maleLine());
+      assert.equal(men.length, 77);
+      assert.ok(drawn.some((p) => p.id === FATIMA));
+    });
+  }
+  test('the general rules: a man whose other sons have no children does not end the trunk; a fork needs long lines', () => {
+    const line = trunkLine(G, G.person('ptubwvn5')); // موسى الكاظم
+    assert.equal(line.length, 32);
+    assert.ok(line.some((p) => ar(p) === 'علي الهادي') && !line.some((p) => ar(p) === 'الحسن العسكري'));
+    assert.deepEqual(forkOf(G, G.person('pjknjm7z')).map(ar), ['موسى الكاظم', 'علي العريضي']);
+    assert.equal(forkOf(G, G.person('pxzjtpni')), null, 'علي الهادي: one son with children — no fork');
+    assert.equal(FORK_MIN, 4);
+    // (without "through", the root's own family stops at him: the family trees follow sons)
+    const plain = familyTrees(G, {}).find((f) => f.head.id === ROOT);
+    assert.deepEqual(plain.chain.map(ar), ['محمد']);
+    assert.ok(!plain.forks && !hasCrown(plain));
+  });
+});
+
+describe('special trees — the drawing (home-tree.js layoutFamily, layoutForked)', () => {
+  for (const [l, rtl] of [['ar', true], ['en', false]]) {
+    for (const [opt, show] of [['men', {}], ['both', { wives: true, daughters: true }]]) {
+      test(`${l} ${opt}: a base trunk and two trunks of names, the first-born on the side read first; the wood keeps every rule`, () => {
+        const [sp] = homeSpecials(G, CONFIG, show);
+        const lay = layoutFamily(sp, { rtl, lang: l });
+        assert.equal(lay.parts.length, 3);
+        assert.equal(lay.trunks.length, 3);
+        const [base, a, b] = lay.parts;
+        assert.deepEqual(base.lay.names.map((n) => ar(n.p)), ['جعفر الصادق', 'محمد الباقر', 'علي السجاد', 'الحسين الشهيد', 'فاطمة الزهراء', 'محمد']);
+        assert.equal(lay.names.length, 6 + 32 + 34);
+        // (in Arabic, موسى الكاظم's trunk — the first-born — on the right)
+        const kazim = [a, b].find((x) => x.lay.names.some((n) => ar(n.p) === 'موسى الكاظم'));
+        const other = kazim === a ? b : a;
+        assert.equal(Math.sign(kazim.dx - other.dx), rtl ? 1 : -1);
+        assert.ok(a.dy < -base.lay.trunkH * 0 && b.dy < 0, 'the trunks of the fork rise from the top of the base');
+        // the couple box: علي first (the side read first), both of the line
+        const couple = base.lay.names.find((n) => n.couple);
+        assert.deepEqual(couple.couple.map((x) => x.p.id), [ALI, FATIMA]);
+        assert.equal(Math.sign(couple.couple[0].cx), rtl ? 1 : -1);
+        assert.equal(couple.couple[0].num, 1);
+        // numbers: every Imam's name carries his number — on the trunk, a couple box or a leaf
+        const nums = new Map();
+        for (const n of lay.names) { if (n.num) nums.set(n.p.id, n.num); for (const x of n.couple || []) if (x.num) nums.set(x.p.id, x.num); }
+        for (const it of lay.items) if (sp.numbers.get(it.p.id)) nums.set(it.p.id, sp.numbers.get(it.p.id));
+        assert.deepEqual([...nums.keys()].sort(), [...IMAMS].sort());
+        // the root's honorific under his name
+        const root = base.lay.names[base.lay.names.length - 1];
+        assert.equal(root.sub.join(' '), l === 'ar' ? 'صلى الله عليه وآله وسلم' : 'Peace and blessings be upon him and his family');
+        // no name of a long trunk wraps (two lines would read as two men)
+        for (const pt of lay.parts.slice(1)) assert.ok(pt.lay.names.every((n) => n.lines.length === 1));
+        // the wood: each part's own rules, and how they are put together
+        const r = treeReport(lay, { rtl });
+        for (const [k, v] of Object.entries(r)) if (k !== 'own') assert.deepEqual(v, [], `${k}: ${v.slice(0, 3).join(' · ')}`);
+        assert.ok(isTall(lay), 'a tall tree: its card is scaled by its width');
+      });
+    }
+  }
+  test('numbers: Arabic-Indic digits in Arabic; ordinal roles up to the twelfth, then «الإمام رقم ١٣»', () => {
+    assert.equal(imamNumber(11, 'ar'), '١١');
+    assert.equal(imamNumber(11, 'en'), '11');
+    assert.equal(numberText(7, 'ar'), '٧');
+    assert.equal(imamRole(12).length > 0, true);
+    assert.ok(/13/.test(imamRole(13)));
+  });
+});
+
 describe('special trees — missing and wrong ids are left out safely', () => {
-  test('an Imam missing from the data: the others keep their numbers, the line still finds its Imam', () => {
+  test('an Imam missing from the data: the others keep their numbers', () => {
     const imams = IMAMS.slice();
     imams[3] = 'pnobody00'; // (Imam 4, علي السجاد)
     const s = resolveSpecialTree(G, entry({ imams }));
     assert.equal(s.imams.length, 10);
     assert.deepEqual(s.imams.map((x) => x.n), [1, 2, 3, 5, 6, 7, 8, 9, 10, 11]);
-    assert.equal(s.nodes.get(IMAMS[4]).parent.n, 3, 'محمد الباقر hangs from the nearest Imam among his forefathers');
-    assert.deepEqual(s.lines.map((x) => [x.at.n, x.gens]), [[10, 28], [6, 33]]);
-  });
-  test('fewer Imams listed: a line leaves the nearest one listed, and its first person is the next man down', () => {
-    const s = resolveSpecialTree(G, entry({ imams: IMAMS.slice(0, 9) }));
-    assert.equal(s.imams.length, 9);
-    const z = s.lines[0];
-    assert.deepEqual([z.at.n, ar(z.from), z.gens], [9, 'علي الهادي', 29]);
-  });
-  test('lines naming nobody, an Imam, the root, or the same person twice are left out', () => {
-    const s = resolveSpecialTree(G, entry({ lines: ['pnobody00', IMAMS[5], ROOT, ZULFA, ZULFA, '', 'bad id'] }));
-    assert.deepEqual(s.lines.map((x) => x.to.id), [ZULFA]);
+    assert.equal(s.numbers.get(IMAMS[4]), 5);
   });
   test('a root not in the data → no tree; malformed entries are dropped', () => {
     assert.equal(resolveSpecialTree(G, entry({ root: 'pnobody00' })), null);
     assert.deepEqual(specialTrees(G, { specialTrees: [{ ...ENTRY, root: 'pnobody00' }] }), []);
-    const list = specialTreeConfigs({ specialTrees: [null, 7, { id: 'x y', root: ROOT, title: 'T' }, { id: 'ok-tree', root: 'nope', title: 'T' }, { id: 'no-title', root: ROOT }, { id: 'ok-tree', root: ROOT, title: 'T', imams: 'x', lines: [ZULFA, 3] }, { id: 'ok-tree', root: ROOT, title: 'Again' }] });
-    assert.deepEqual(list, [{ id: 'ok-tree', root: ROOT, title: { ar: 'T', en: 'T' }, short: { ar: 'T', en: 'T' }, imams: [], lines: [ZULFA] }]);
+    const list = specialTreeConfigs({ specialTrees: [null, 7, { id: 'x y', root: ROOT, title: 'T' }, { id: 'ok-tree', root: 'nope', title: 'T' }, { id: 'no-title', root: ROOT }, { id: 'ok-tree', root: ROOT, title: 'T', imams: 'x', through: [FATIMA, 3] }, { id: 'ok-tree', root: ROOT, title: 'Again' }] });
+    assert.deepEqual(list, [{ id: 'ok-tree', root: ROOT, title: { ar: 'T', en: 'T' }, short: { ar: 'T', en: 'T' }, imams: [], through: [FATIMA] }]);
     assert.deepEqual(specialTreeConfigs({}), []);
     assert.deepEqual(specialTreeConfigs(null), []);
-    // (no Imams in the data: the trunk alone, no lines)
-    const bare = resolveSpecialTree(G, entry({ imams: ['pnobody00'] }));
-    assert.deepEqual([bare.imams.length, bare.first, bare.spine.length, bare.lines.length], [0, null, 0, 0]);
+  });
+  test('without "through" the tree is the root alone (the trunk follows sons), still a card', () => {
+    const [sp] = homeSpecials(G, { specialTrees: [{ ...ENTRY, through: [] }] }, {});
+    assert.deepEqual(sp.chain.map(ar), ['محمد']);
+    assert.ok(hasCrown(sp));
+    assert.doesNotThrow(() => layoutFamily(sp, { rtl: true, lang: 'ar' }));
   });
   test('tree ids never read as a person id or a temporary id', () => {
     assert.ok(TREE_ID_RE.test('ahl-al-bayt'));
     for (const x of ['p2on1fpy', 'new3', 'Ahl', 'a', 'tree:ahl-al-bayt']) assert.ok(!TREE_ID_RE.test(x), x);
   });
   test('warnings name what is wrong', () => {
-    const w = specialTreeWarnings([{ ...ENTRY, imams: [...IMAMS.slice(0, 2), 'pnobody00', IMAMS[0]], lines: ['pnobody01', IMAMS[1], ROOT], extra: 1 }, { id: 'ahl-al-bayt', root: ROOT }, 5], raw, G);
+    const w = specialTreeWarnings([{ ...ENTRY, imams: [...IMAMS.slice(0, 2), 'pnobody00', IMAMS[0], 'pg8caja6'], through: ['pnobody01', ALI, 'pgrp61y2'], lines: [], extra: 1 }, { id: 'ahl-al-bayt', root: ROOT }, 5], raw, G);
     const has = (re) => assert.ok(w.some((x) => re.test(x)), `${re} in ${JSON.stringify(w, null, 1)}`);
     has(/extra is not a known setting/);
+    has(/lines is not a known setting/);
     has(/imams\[2\]: unknown person pnobody00/);
     has(/imams\[3\]: pesyxd0p is listed twice/);
-    has(/lines\[0\]: unknown person pnobody01/);
-    has(/lines: pthhtr71 is one of the Imams/);
-    has(/lines: p2on1fpy has no Imam of the list among his forefathers/);
+    has(/imams: pg8caja6 is not on the tree/);
+    has(/through\[0\]: unknown person pnobody01/);
+    has(/through: pesyxd0p is not a woman/);
+    has(/through: pgrp61y2 is not a woman|through: pgrp61y2 does not descend from the root/);
     has(/\[1\]"\.id "ahl-al-bayt" is used twice/);
     has(/\[1\]"\.title must be/);
     has(/\[2\]" must be an object/);
@@ -148,12 +231,15 @@ describe('special trees — a 12th Imam added to the list simply works', () => {
   data.people.ptwelfth1 = { id: 'ptwelfth1', name: { ar: 'الإمام التجريبي' }, gender: 'm', history: [] };
   data.unions.utwelfth1 = { id: 'utwelfth1', partners: [IMAMS[10]], children: ['ptwelfth1'] };
   const g = buildGraph(normalizeData(data));
-  test('numbered 12, on the main line above 11; the lines unchanged', () => {
+  test('numbered 12, drawn with his number', () => {
+    const cfg = { specialTrees: [{ ...ENTRY, imams: [...IMAMS, 'ptwelfth1'] }] };
     const s = resolveSpecialTree(g, entry({ imams: [...IMAMS, 'ptwelfth1'] }));
     assert.equal(s.imams.length, 12);
-    assert.deepEqual(s.spine.map((n) => n.n), [1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
-    assert.equal(s.nodes.get('ptwelfth1').parent.n, 11);
-    assert.deepEqual(s.lines.map((x) => [x.at.n, x.gens]), [[10, 28], [6, 33]]);
+    assert.equal(s.numbers.get('ptwelfth1'), 12);
+    const [sp] = homeSpecials(g, cfg, {});
+    assert.ok(drawnOf(sp).some((p) => p.id === 'ptwelfth1'));
+    const lay = layoutFamily(sp, { rtl: true, lang: 'ar' });
+    assert.ok(lay.items.some((it) => it.p.id === 'ptwelfth1') || lay.names.some((n) => n.p.id === 'ptwelfth1'));
   });
 });
 
@@ -219,36 +305,5 @@ describe('special trees on the home page (home-tree.js)', () => {
   test('owner.js writes its id to home.hiddenTrees (and never a temporary id)', () => {
     assert.deepEqual(patchHome(undefined, { hideTrees: ['ahl-al-bayt', 'new3'] }), { hiddenTrees: ['ahl-al-bayt'] });
     assert.equal(patchHome({ hiddenTrees: ['ahl-al-bayt'] }, { showTrees: ['ahl-al-bayt'] }), undefined);
-  });
-});
-
-describe('special trees — the drawing\'s layout (home-special.js)', () => {
-  const fam = homeSpecials(G, CONFIG)[0];
-  for (const [l, rtl] of [['ar', true], ['en', false]]) {
-    test(`${l}: one plaque per Imam with his number, one card per line, nothing overlapping, all inside the drawing`, () => {
-      const lay = layoutSpecial(fam, { rtl, lang: l });
-      const numbered = lay.items.filter((it) => it.n && (it.kind === 'gold' || it.kind === 'half'));
-      assert.deepEqual(numbered.map((it) => it.n), fam.special.imams.map((x) => x.n), 'in reading / keyboard order');
-      assert.equal(lay.items.filter((it) => it.kind === 'link').length, 2);
-      assert.deepEqual(lay.items.filter((it) => it.kind === 'plain').map((it) => it.p.id), ['po7twz0v', 'pehbwp5j']);
-      assert.equal(lay.items.find((it) => it.kind === 'gold' && it.n === 4).role, imamRole(4)); // («الإمام الرابع» in the page's language)
-      const boxes = lay.items.filter((it) => ['gold', 'couple', 'plain', 'link'].includes(it.kind)).map((it) => [it.x - it.w / 2, it.x + it.w / 2, it.y - it.h / 2, it.y + it.h / 2]);
-      for (let i = 0; i < boxes.length; i++) {
-        const [a0, a1, a2, a3] = boxes[i];
-        assert.ok(a0 >= lay.bbox.x && a1 <= lay.bbox.x + lay.bbox.w && a2 >= lay.bbox.y && a3 <= lay.bbox.y + lay.bbox.h, 'inside the viewBox');
-        for (let j = i + 1; j < boxes.length; j++) {
-          const [b0, b1, b2, b3] = boxes[j];
-          assert.ok(a1 <= b0 || b1 <= a0 || a3 <= b2 || b3 <= a2, `plaques ${i} and ${j} overlap`);
-        }
-      }
-      // the lines grow on the side of their Imam, outwards
-      for (const it of lay.items.filter((x) => x.kind === 'plain')) assert.equal(Math.sign(it.x), rtl ? 1 : -1);
-    });
-  }
-  test('numbers: Arabic-Indic digits in Arabic; ordinal roles up to the twelfth, then «الإمام رقم ١٣»', () => {
-    assert.equal(imamNumber(11, 'ar'), '١١');
-    assert.equal(imamNumber(11, 'en'), '11');
-    assert.equal(imamRole(12).length > 0, true);
-    assert.ok(/13/.test(imamRole(13)));
   });
 });

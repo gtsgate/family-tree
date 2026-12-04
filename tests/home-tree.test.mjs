@@ -855,6 +855,9 @@ describe('a man and his wives as one unit; children grow from their mother', () 
     const s1 = person('محمد', 'm');
     const s2 = person('حسن', 'm');
     unions.u0000001 = { id: 'u0000001', partners: [top, person('مريم', 'f')], children: [a, b], status: 'married' };
+    // (علي has a son too: with only one of the two sons having children, the trunk would go on through أحمد — the
+    // general rule of the trunks — and أحمد would be the top of the trunk, not a man of the crown)
+    unions.u0000004 = { id: 'u0000004', partners: [b], children: [person('سعيد', 'm')], status: 'married' };
     unions.u0000002 = { id: 'u0000002', partners: [a, w], children: [s1], status: 'married' };
     // (حسن: a son of أحمد whose mother is not recorded — a union of his father alone)
     unions.u0000003 = { id: 'u0000003', partners: [a], children: [s2], status: 'married' };
@@ -944,7 +947,10 @@ describe('a man and his wives as one unit; children grow from their mother', () 
       const person = (ar, gender) => { const id = `p${String(++n).padStart(7, '0')}`; people[id] = { id, name: { ar }, gender }; return id; };
       const top = person('سالم', 'm');
       const a = person('عبدالعزيز', 'm');
-      unions.u0000001 = { id: 'u0000001', partners: [top, person('مريم', 'f')], children: [a, person('علي', 'm')], status: 'married' };
+      const ali = person('علي', 'm');
+      unions.u0000001 = { id: 'u0000001', partners: [top, person('مريم', 'f')], children: [a, ali], status: 'married' };
+      // (علي has a son too, so that عبدالعزيز stays a man of the crown — see trunkLine)
+      unions.u0000002 = { id: 'u0000002', partners: [ali], children: [person('سعيد', 'm')], status: 'married' };
       const W = ['سناء', 'سلوى', 'زينب', 'نورة', 'أمل', 'هند'];
       for (let i = 0; i < k; i++) unions[`u100000${i}`] = { id: `u100000${i}`, partners: [a, person(W[i], 'f')], children: [person(`ابن${i}`, 'm')], status: 'married' };
       const g = buildGraph(normalizeData({ schema: raw.schema, meta: { ...raw.meta, rootPersonId: top }, people, unions }));

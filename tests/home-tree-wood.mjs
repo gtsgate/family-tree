@@ -385,3 +385,105 @@ export function foldReport(lay, { min = 3 } = {}) {
   }
   return out;
 }
+
+// ---------------------------------------------------------------------------------------------------------
+// Forked trees (layoutForked: a base trunk, and a trunk of its own for each long line of a fork, each with its crown).
+// Each part is an ordinary layout in its own coordinates (its trunk's axis at x = 0), checked by the reports above;
+// forkReport checks how they are put together:
+//   r10 — an item or a piece of wood of one part on (or within `clear` units of) an item or a piece of wood of another;
+//   r11 — an item or a piece of wood of a part on another part's trunk (the outline drawn: the base's, or another
+//         trunk of the fork from its foot to its top), or a trunk's name outside its own trunk;
+//   r12 — the trunks of a fork out of birth order (the first-born on the side read first: the right in Arabic).
+
+/** The parts of a laid-out tree: [{lay, dx, dy}] — itself (0, 0) unless it is forked. */
+export const partsOf = (lay) => (lay.parts ? lay.parts.map((p) => ({ lay: p.lay, dx: p.dx, dy: p.dy })) : [{ lay, dx: 0, dy: 0 }]);
+
+/** An SVG outline of absolute M / L / C / Q commands (the trunks') as a polygon. */
+export function outlineOf(d) {
+  const toks = d.match(/[MLCQZ]|-?\d*\.?\d+(?:e-?\d+)?/g);
+  const P = [];
+  let cmd = '';
+  let cur = [0, 0];
+  for (let i = 0; i < toks.length;) {
+    if (/[MLCQZ]/.test(toks[i])) { cmd = toks[i++]; if (cmd === 'Z') continue; }
+    const num = () => Number(toks[i++]);
+    if (cmd === 'M' || cmd === 'L') { cur = [num(), num()]; P.push(cur); } else if (cmd === 'C') {
+      const c = [cur, [num(), num()], [num(), num()], [num(), num()]];
+      for (let k = 1; k <= 12; k++) P.push(bez(c, k / 12));
+      cur = c[3];
+    } else if (cmd === 'Q') {
+      const q = [num(), num()]; const e = [num(), num()];
+      for (let k = 1; k <= 12; k++) { const t = k / 12; const m = 1 - t; P.push([m * m * cur[0] + 2 * m * t * q[0] + t * t * e[0], m * m * cur[1] + 2 * m * t * q[1] + t * t * e[1]]); }
+      cur = e;
+    } else i++;
+  }
+  return P;
+}
+
+export function forkReport(lay, { clear = 1.5, rtl = null } = {}) {
+  const out = { r10: [], r11: [], r12: [] };
+  if (!lay.parts) return out;
+  const parts = lay.parts;
+  const move = (P, pt) => P.map(([x, y]) => [x + pt.dx, y + pt.dy]);
+  // every part's shapes (items) and wood (sampled centre lines with their half-width), where they are drawn
+  const shapesOf = (pt) => pt.lay.items.filter((it) => it.x !== undefined || it.base).map((it) => { const P = move(shapeOf(it), pt); return { it, P, box: bboxOf(P) }; });
+  const woodOf = (pt) => [...pt.lay.wood, ...pt.lay.twigs].map((pc) => { const S = []; for (let i = 0; i <= 24; i++) { const [x, y] = bez(pc.c, i / 24); S.push({ x: x + pt.dx, y: y + pt.dy, hw: (pc.w0 + (pc.w1 - pc.w0) * i / 24) / 2 }); } return { pc, S, box: bboxOf(S.map((s) => [s.x, s.y])) }; });
+  const all = parts.map((pt) => ({ pt, shapes: shapesOf(pt), wood: woodOf(pt) }));
+  const name = (it) => it?.text || it?.p?.name?.ar || '?';
+  const hitsShape = (S, X) => S.some((s) => polyDist([s.x, s.y], X.P) <= s.hw + clear);
+  for (let a = 0; a < all.length; a++) {
+    for (let b = a + 1; b < all.length; b++) {
+      const A = all[a]; const B = all[b];
+      for (const x of A.shapes) for (const y of B.shapes) if (near(x.box, y.box, clear) && (x.P.some((p) => polyDist(p, y.P) <= clear) || y.P.some((p) => polyDist(p, x.P) <= clear))) out.r10.push(`${name(x.it)} (part ${a}) on ${name(y.it)} (part ${b})`);
+      for (const [P, Q, ia, ib] of [[A, B, a, b], [B, A, b, a]]) {
+        for (const w of P.wood) for (const y of Q.shapes) if (near(w.box, y.box, 8) && hitsShape(w.S, y)) out.r10.push(`${w.pc.kind} →${name(w.pc.to)} (part ${ia}) over ${name(y.it)} (part ${ib})`);
+      }
+      for (const w of A.wood) for (const v of B.wood) {
+        if (!near(w.box, v.box, 8)) continue;
+        if (w.S.some((s) => v.S.some((u) => hyp(s.x - u.x, s.y - u.y) <= s.hw + u.hw + clear))) out.r10.push(`${w.pc.kind} →${name(w.pc.to)} (part ${a}) crosses ${v.pc.kind} →${name(v.pc.to)} (part ${b})`);
+      }
+    }
+  }
+  // the trunks: trunks[0] is the base's (part 0), trunks[i] the fork's part i
+  const trunks = (lay.trunks || []).map((d, i) => { const P = outlineOf(d); return { i, P, box: bboxOf(P) }; });
+  for (const T of trunks) {
+    for (const A of all) {
+      const ia = all.indexOf(A);
+      if (ia === T.i) continue;
+      for (const x of A.shapes) if (near(x.box, T.box, clear) && x.P.some((p) => polyDist(p, T.P) <= clear)) out.r11.push(`${name(x.it)} (part ${ia}) on the trunk of part ${T.i}`);
+      for (const w of A.wood) {
+        if (!near(w.box, T.box, 8)) continue;
+        // (a part's own wood starts inside its own trunk: only the other trunks count)
+        if (w.S.some((s) => inPoly([s.x, s.y], T.P))) out.r11.push(`${w.pc.kind} →${name(w.pc.to)} (part ${ia}) over the trunk of part ${T.i}`);
+      }
+    }
+  }
+  // each name inside its own trunk (the centre of its first line and the ends of its widest line, roughly)
+  parts.forEach((pt, i) => {
+    const T = trunks[i];
+    if (!T) return;
+    for (const n of pt.lay.names) {
+      if (n.couple) continue; // (a couple box lies across its trunk)
+      const p = [pt.dx, pt.dy + n.y];
+      if (!inPoly(p, T.P)) out.r11.push(`the name ${n.p?.name?.ar || '?'} (part ${i}) is not on its trunk`);
+    }
+  });
+  if (rtl !== null && parts.length > 2) {
+    const xs = parts.slice(1).map((p) => p.dx);
+    const forks = lay.fam?.forks || [];
+    const firstX = parts.slice(1).find((p) => p.lay.fam?.head?.id === forks[0]?.head?.id)?.dx;
+    if (firstX !== undefined && firstX !== (rtl ? Math.max(...xs) : Math.min(...xs))) out.r12.push('the first-born\'s trunk is not on the side read first');
+  }
+  return out;
+}
+
+/** Every report of a laid-out tree, forked or not: each part's woodReport and strictReport, and forkReport. */
+export function treeReport(lay, opts = {}) {
+  const out = {};
+  partsOf(lay).forEach(({ lay: part }, i) => {
+    const r = { ...woodReport(part), ...strictReport(part) };
+    for (const [k, v] of Object.entries(r)) (out[k] ||= []).push(...v.map((x) => (lay.parts ? `[part ${i}] ${typeof x === 'string' ? x : JSON.stringify(x)}` : x)));
+  });
+  for (const [k, v] of Object.entries(forkReport(lay, opts))) out[k] = v;
+  return out;
+}
