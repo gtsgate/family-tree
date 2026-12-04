@@ -1961,7 +1961,9 @@ function layoutOnce(fam, { rtl, lang: l }, variant, extra = 0) {
     const dist = Math.hypot(K[0] - S[0], K[1] - S[1]);
     // (out of a couple's joint or a wife's pill: first well clear of the capsule, then on to the knot)
     const lead = father.fused ? Math.max(dist * 0.4, Math.min(dist * 0.55, 20)) : dist * 0.4;
-    return { c: [S, along(S, dS, lead), along(K, dK, -dist * 0.35), K], w0: widthOf(father.weight) * 0.9, w1: endWidth(father, weight), kind: 'branch', from: father, to: null, depth: father.depth + 0.5, fan: dK };
+    // (a branch out of a wife's pill is never thicker than her pill: else its edge runs over her husband's half beside it)
+    const w0 = Math.min(widthOf(father.weight) * 0.9, father.fused ? Math.max(4, father.h - 8) : Infinity);
+    return { c: [S, along(S, dS, lead), along(K, dK, -dist * 0.35), K], w0, w1: father.fused ? Math.min(w0, endWidth(father, weight)) : endWidth(father, weight), kind: 'branch', from: father, to: null, depth: father.depth + 0.5, fan: dK };
   };
   /** Turn the unit direction d towards t by at most maxA (radians). */
   const turnTo = (d, t, maxA) => {

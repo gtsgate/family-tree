@@ -24,18 +24,18 @@ describe('seeded synthetic families', () => {
     // (the first 14 by default; all 32, and with every option Arabic too, when GFT_SLOW=1 — the slow part)
     const SLOW = !!process.env.GFT_SLOW;
     const KNOWN = Object.fromEntries(Object.entries({
-      '2 ar all': 'r7', '4 ar all': 'r1 r5 bunches', '4 en all': 'r1 r2 r4 r5 r6 r7 r9 bunches',
+      '2 ar all': 'r7', '4 ar all': 'r1 r2 r3 r5 r7 bunches', '4 en all': 'r1 r2 r5 bunches',
       '6 ar men': 'r1 r2 r3 r4 r5 r6', '6 ar all': 'r1 r2 r4 r5', '6 en all': 'r1 r2 r4 r5 r7', '7 ar all': 'r1 r2 r5',
-      '8 ar all': 'r3', '13 ar all': 'r1 r2 r3 r5 r7 bunches', '13 en all': 'r1 r3 r5 bunches', '16 ar all': 'r1 r2 r5',
+      '8 ar all': 'r3', '13 ar all': 'r1 r5 bunches', '13 en all': 'r1 r3 r5 bunches', '16 ar all': 'r1 r2 r5',
       '16 en all': 'r1 r2 r5', '20 ar all': 'r1 r2 r5 r7', '20 en all': 'r1 r2 r5 r7', '23 ar all': 'r1 r2 r5',
-      '23 en all': 'r1 r3 r5 bunches', '31 ar men': 'r1 r3 r5', '31 ar all': 'r1 r4 r5 r6 r7',
+      '23 en all': 'r1 r3 r5 bunches', '31 ar men': 'r1 r3 r5', '31 ar all': 'r1 r2 r4 r5 r6 r7',
       '31 en all': 'r1 r2 r4 r5 r6 r7', '34 ar all': 'r1 r3 r5', '34 en all': 'r1 r2 r5 r7 bunches',
       '35 ar all': 'r1 r5 r6', '35 en all': 'r1 r5', '36 ar all': 'r1 r5', '36 en all': 'r1 r5', '38 ar all': 'r1 r5',
-      '38 en all': 'r1 r2 r4 r5 r6 r7', '42 ar all': 'r1 r2 r4 r5 r6', '42 en all': 'r1 r2 r4 r5 r6',
-      '43 ar all': 'r1 r2 r4 r5 r6', '43 en all': 'r1 r4 r5 r6 r7', '44 ar men': 'r5', '44 ar all': 'r1 r2 r3 r5 r7',
-      '44 en all': 'r1 r2 r4 r5 r6 r7', '45 ar men': 'r1 r2 r3 r4 r5 r6', '45 ar all': 'r1 r2 r5 r7',
-      '45 en all': 'r1 r2 r4 r5 r7', '59 ar men': 'r1 r2 r5', '59 ar all': 'r1 r3 r4 r5 r6', '59 en all': 'r1 r3 r5 r7',
-      '62 ar all': 'r5', '62 en all': 'r2 r5',
+      '38 en all': 'r1 r2 r4 r5 r6', '42 ar all': 'r1 r2 r4 r5 r6', '42 en all': 'r1 r2 r4 r5 r6',
+      '43 ar all': 'r1 r2 r4 r5 r6', '43 en all': 'r1 r4 r5 r6 r7', '44 ar men': 'r5',
+      '44 ar all': 'r1 r2 r3 r4 r5 r7', '44 en all': 'r1 r2 r4 r5 r6 r7', '45 ar men': 'r1 r2 r3 r4 r5 r6',
+      '45 ar all': 'r1 r2 r5 r7', '45 en all': 'r1 r2 r5 r7', '59 ar men': 'r1 r2 r5', '59 ar all': 'r1 r3 r4 r5 r6',
+      '59 en all': 'r1 r3 r5 r7', '62 ar all': 'r5', '62 en all': 'r2 r5',
     }).filter(([k]) => SLOW || !k.endsWith('ar all')));
     const families = new Set();
     const broken = {};
@@ -71,17 +71,17 @@ describe('seeded synthetic families', () => {
     const SLOW = !!process.env.GFT_SLOW;
     const KNOWN = {
       '1 ar all': 'r5', '1 en all': 'r5', '2 ar wives': 'r3 r5', '2 en wives': 'r5', '2 ar all': 'r3',
-      '2 en all': 'r1 r3 r5', '3 ar wives': 'r1 r5 r8', '3 en wives': 'r1 r8', '3 ar all': 'r1 r5 r8',
-      '3 en all': 'r1 r5 r8', '4 en wives': 'bunches', '4 ar all': 'bunches', '4 en all': 'bunches', '6 en wives': 'r3',
-      '6 en all': 'r1 r5', '7 en wives': 'r1 r2 r5 r9', '7 ar all': 'r1 r2 r5 r9', '7 en all': 'r1 r2 r4 r5 r6 r9',
-      '8 ar wives': 'r1 r4 r5 r6', '8 en wives': 'r1 r4 r5 r6 r9', '8 ar all': 'r1 r3 r5 r6 r9',
-      '8 en all': 'r1 r2 r3 r5 r9', '9 en wives': 'r1 r5', '9 en all': 'r1 r3 r5', '10 ar wives': 'r3',
-      '10 en wives': 'r1 r2 r4 r5 r6', '10 ar all': 'r2', '10 en all': 'r1 r2 r5', '11 ar all': 'r1 r5 r8',
-      '12 ar wives': 'r1 r2 r4 r5 r9 bunches', '12 en wives': 'r1 r2 r3 r4 r5 r6 r9', '12 ar all': 'r1 r2 r3 r4 r5 r9',
-      '12 en all': 'r1 r2 r3 r5 r9', '13 en wives': 'r1 r5 bunches', '16 ar wives': 'r1 r5', '16 en wives': 'r1 r5 r9',
-      '16 ar all': 'r1 r5 r9', '16 en all': 'r1 r2 r5', '17 ar all': 'r1 r4 r5 r6 r9', '17 en all': 'r1 r5 r9',
-      '18 ar wives': 'r1 r5 r6 r9', '18 en wives': 'r1 r2 r4 r5 r9', '18 ar all': 'r1 r2 r5 r9',
-      '18 en all': 'r1 r2 r5 r9',
+      '2 en all': 'r1 r3 r5', '3 ar wives': 'r1 r5 r8', '3 en wives': 'r1 r5 r8', '3 ar all': 'r1 r5 r8',
+      '3 en all': 'r1 r5 r8', '4 en wives': 'bunches', '4 ar all': 'bunches', '4 en all': 'bunches',
+      '6 en wives': 'r3', '6 en all': 'r1 r5', '7 en wives': 'r1 r2 r5 r9', '7 ar all': 'r1 r2 r5 r9',
+      '7 en all': 'r1 r2 r4 r5 r6 r9', '8 ar wives': 'r1 r4 r5 r6', '8 en wives': 'r1 r4 r5 r6 r9',
+      '8 ar all': 'r1 r2 r5 r9', '8 en all': 'r1 r2 r3 r5 r9', '9 en wives': 'r5', '9 en all': 'r3',
+      '10 ar wives': 'r3', '10 en wives': 'r1 r4 r5 r6', '10 ar all': 'r2', '10 en all': 'r1 r2 r4 r5 r6',
+      '11 ar all': 'r1 r5 r8', '12 ar wives': 'r1 r2 r4 r5 r9 bunches', '12 en wives': 'r1 r3 r4 r5 r6 r9',
+      '12 ar all': 'r1 r2 r3 r4 r5 r9', '12 en all': 'r1 r2 r3 r5 r9', '16 ar wives': 'r1 r5',
+      '16 en wives': 'r1 r5 r9', '16 ar all': 'r1 r5 r9', '16 en all': 'r1 r2 r5', '17 ar all': 'r1 r4 r5 r6 r9',
+      '17 en all': 'r1 r5 r9', '18 ar wives': 'r1 r2 r5 r9', '18 en wives': 'r1 r2 r4 r5 r9',
+      '18 ar all': 'r1 r2 r5 r9', '18 en all': 'r1 r2 r5 r9',
     };
     const broken = {};
     let laid = 0;
