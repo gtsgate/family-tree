@@ -2,6 +2,45 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "oqz4i6yg4d",
+      "hash": "",
+      "commit": "",
+      "rev": 113,
+      "at": "2026-12-04T18:01:55.117Z",
+      "title": "Add “Afanan” as sister of Tariq Ahmad Sidqi Al-Rayess (same father and mother)",
+      "summary": {
+        "en": [
+          "Add “Afanan” as sister of Tariq Ahmad Sidqi Al-Rayess (same father and mother)"
+        ],
+        "ar": [
+          "إضافة «أفنان» شقيقةً لـ طارق أحمد صدقي الريس"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pr19bzvo"
+      ],
+      "touched": {
+        "people": [
+          "pr19bzvo"
+        ],
+        "unions": [
+          "uhw46i34"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new124": "pr19bzvo",
+        "newu125": "uhw46i34"
+      }
+    },
+    {
+      "issue": null,
       "proposalId": "7yqiifv45a",
       "hash": "",
       "commit": "",

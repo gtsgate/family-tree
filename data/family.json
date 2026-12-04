@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 112,
-    "updatedAt": "2026-12-04T18:01:44.262Z"
+    "revision": 113,
+    "updatedAt": "2026-12-04T18:01:55.117Z"
   },
   "people": {
     "pg8caja6": {
@@ -7902,6 +7902,22 @@
           "action": "add-person"
         }
       ]
+    },
+    "pr19bzvo": {
+      "id": "pr19bzvo",
+      "name": {
+        "ar": "أفنان"
+      },
+      "gender": "f",
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 113,
+          "at": "2026-12-04T18:01:55.117Z",
+          "action": "add-person"
+        }
+      ]
     }
   },
   "unions": {
@@ -8728,7 +8744,8 @@
         "p7dwhrqs",
         "pbi5q1v9",
         "p79znhqk",
-        "p95esq2t"
+        "p95esq2t",
+        "pr19bzvo"
       ]
     },
     "u343x6sc": {
