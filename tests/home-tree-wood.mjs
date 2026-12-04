@@ -90,6 +90,13 @@ export function shapeOf(it) {
     if (br) arc(x1 - br, y1 - br, br, 0); else P.push([x1, y1]);
     if (bl) arc(x0 + bl, y1 - bl, bl, Math.PI / 2); else P.push([x0, y1]);
     if (tl) arc(x0 + tl, y0 + tl, tl, Math.PI); else P.push([x0, y0]);
+    // (a name tag on a side branch leans with its twig: drawn rotated about its centre, see treeSvg)
+    let rot = it.side && it.kind === 'tag' && it.ang !== undefined ? it.ang : 0;
+    if (rot > Math.PI / 2) rot -= Math.PI; else if (rot < -Math.PI / 2) rot += Math.PI;
+    if (rot) {
+      const c = Math.cos(rot); const s = Math.sin(rot);
+      return P.map(([x, y]) => [it.x + (x - it.x) * c - (y - it.y) * s, it.y + (x - it.x) * s + (y - it.y) * c]);
+    }
     return P;
   }
   const L = it.L; const w = it.H * 0.68;

@@ -1179,7 +1179,13 @@ function coverOf(lay) {
   }
   for (const it of lay.items) {
     if (it.x === undefined) continue;
-    if (it.kind !== 'leaf') { out.push([it.x - it.w / 2 - 1, it.x + it.w / 2 + 1, it.y - it.h / 2 - 1, it.y + it.h / 2 + 1]); continue; }
+    if (it.kind !== 'leaf') {
+      // (a side branch's name tag leans with its twig: its rotated box's extent)
+      const a = it.side && it.kind === 'tag' && it.ang !== undefined ? Math.abs(Math.sin(it.ang)) : 0;
+      const hw = it.w / 2 * Math.sqrt(1 - a * a) + it.h / 2 * a; const hh = it.h / 2 * Math.sqrt(1 - a * a) + it.w / 2 * a;
+      out.push([it.x - hw - 1, it.x + hw + 1, it.y - hh - 1, it.y + hh + 1]);
+      continue;
+    }
     const [ax, ay] = it.axis;
     const b = [Infinity, -Infinity, Infinity, -Infinity];
     for (const [u, v] of leafOutline(it.L, it.H)) {
@@ -2831,7 +2837,17 @@ function layoutOnce(fam, { rtl, lang: l }, variant, extra = 0) {
   const placeSide = () => fam.side.slice().sort((a, b) => b.index - a.index).forEach((sh) => {
     const row = names.length - 1 - sh.index;
     sh.items.forEach((it, j) => {
-      sizeOne(it);
+      // (a son with children of his own — a side branch — is a small name tag, as in the crown: a leaf has no children)
+      const father = !!it.shoots?.length;
+      if (father) {
+        it.kind = 'tag';
+        it.text = leafName(it.p, l);
+        it.fs = 12;
+        it.h = 21;
+        it.w = textWidth(it.text, it.fs) + 22 + (fam.numbers?.get(it.p.id) ? NUM_W : 0);
+        it.L = it.w; // (the reserved length along its way out, as a leaf's)
+        it.H = it.h;
+      } else sizeOne(it);
       it.sideOf = sh.index;
       const side = (j % 2 ? -1 : 1) * (rtl ? 1 : -1);
       const y0 = lineY(row);
@@ -2846,7 +2862,7 @@ function layoutOnce(fam, { rtl, lang: l }, variant, extra = 0) {
           const y = y0 + dy;
           if (dy && y > trunkH - 12) break;
           const axis = [side * Math.cos(12 * DEG), -Math.sin(12 * DEG)];
-          const box = obb(x, y, it.L * 0.96 + 3, it.H * 1.06 + 2, Math.atan2(axis[1], axis[0]));
+          const box = father ? obb(x, y, it.w + 6, it.h + 6, Math.atan2(axis[1], axis[0])) : obb(x, y, it.L * 0.96 + 3, it.H * 1.06 + 2, Math.atan2(axis[1], axis[0]));
           if (grid.hits(box) || woodGrid.hits(box, (o) => o.stubOf)) continue;
           const base = [x - axis[0] * it.L / 2, y - axis[1] * it.L / 2];
           const S = [side * trunkW * 0.42, y0];
@@ -2872,7 +2888,7 @@ function layoutOnce(fam, { rtl, lang: l }, variant, extra = 0) {
       // twig from the end of his leaf — a little crown of his own: from a knot just past his leaf, each twig and its
       // leaf straight out in its own direction (none back over him, none across a brother's way). Of the free spots,
       // the one that widens the tree least (then the nearest).
-      const from = along(it.base, it.axis, it.L * 0.8);
+      const from = along(it.base, it.axis, it.L * (father ? 0.92 : 0.8));
       const K = along(it.base, it.axis, it.L + 3);
       // (several: each leaf a little away from the knot, so that their ways out of it stay apart)
       const r0 = (it.shoots || []).length > 1 ? 27 : 6;
@@ -3260,7 +3276,10 @@ function treeSvg(lay, { focusAll = false, animate = false, label = '' } = {}) {
           : sv('rect', { class: cls2, ...at0, x: r1(-W / 2 - g), y: r1(-Hh / 2 - g + dy), width: r1(W + 2 * g), height: r1(Hh + 2 * g), rx: r1(Hh / 2 + g) }));
         // (where she is joined to him: a small ring on the edge they share — none for a former wife)
         const ring = pill && it.joint && !it.divorced ? sv('circle', { class: 'ht-joint', cx: r1(it.joint[0] - it.dx), cy: r1(it.joint[1] - it.dy), r: 3.3, 'aria-hidden': 'true' }) : null;
-        const g = sv('g', { ...common, transform: `translate(${r1(it.x)} ${r1(it.y)})` },
+        // (a name tag on a side branch leans with its twig, like the leaves beside it; text kept upright)
+        let rot = it.side && it.kind === 'tag' && it.ang !== undefined ? it.ang / DEG : 0;
+        if (rot > 90) rot -= 180; else if (rot < -90) rot += 180;
+        const g = sv('g', { ...common, transform: `translate(${r1(it.x)} ${r1(it.y)})${rot ? ` rotate(${r1(rot)})` : ''}` },
           sv('title', null, nameOf(it.p)),
           // «is-me»: a bright double ring around the pill (never one of the generation colours)
           me ? shape(3, 'ht-me-ring') : null,
@@ -3268,7 +3287,9 @@ function treeSvg(lay, { focusAll = false, animate = false, label = '' } = {}) {
           shape(me ? 6.5 : 4, 'ht-focus-ring'),
           shape(0, 'ht-tag-shadow', 1.6),
           shape(0, 'ht-tag-bg'),
-          sv('text', { class: 'ht-tag-text', x: r1(ox), y: r1(oy), dy: '0.34em', 'text-anchor': 'middle', 'font-size': r1(it.fs || TAG_FS) }, it.text),
+          sv('text', { class: 'ht-tag-text', x: r1(ox + (num && !pill ? -(currentLang() === 'ar' ? 1 : -1) * NUM_W / 2 : 0)), y: r1(oy), dy: '0.34em', 'text-anchor': 'middle', 'font-size': r1(it.fs || TAG_FS) }, it.text),
+          // (a numbered tag — an Imam on a side branch: his disc at the end read first)
+          num && !pill ? numDisc(num, (currentLang() === 'ar' ? 1 : -1) * (it.w / 2 - NUM_W / 2 - 3), 0) : null,
           ring);
         gt.appendChild(g);
         return;

@@ -1143,11 +1143,10 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
         buttons: [...svg.querySelectorAll('.ht-trunk-name, .ht-couple-half, .ht-tag')].every((g) => g.getAttribute('role') === 'button' && g.getAttribute('tabindex') === '0' && g.getAttribute('aria-label')),
         clipped: [...svg.querySelectorAll('.ht-trunk-name text, .ht-couple-half .ht-tag-bg, .ht-leaf-shape, .ht-tag-bg')].filter((r) => !inView(r)).length,
         tall: svg.classList.contains('is-tall') && svg.getBoundingClientRect().height > 680,
-        // the side branch beside علي الهادي (a short family): الحسن العسكري's leaf (11), محمد المهدي's (12) beyond it on a
-        // twig from it; the trunk they hang from goes on up to أحمد صدقي
+        // the side branch beside علي الهادي (a short family): الحسن العسكري a name tag (11) — he has a child, so not a leaf —
+        // and محمد المهدي's leaf (12) on a twig from him; the trunk they hang from goes on up to أحمد صدقي
         branch: (() => {
-          const leaf = (n) => svg.querySelector(`.ht-leaf[data-num="${n}"]`);
-          const [a, m] = [leaf(11), leaf(12)];
+          const [a, m] = [svg.querySelector('.ht-tag[data-num="11"]'), svg.querySelector('.ht-leaf[data-num="12"]')];
           const twigs = [...svg.querySelectorAll('.ht-twig')];
           const stalk = a && twigs.find((t) => t.getAttribute('data-to') === a.dataset.k);
           const twig = a && m && twigs.find((t) => t.getAttribute('data-from') === a.dataset.k && t.getAttribute('data-to') === m.dataset.k);
@@ -1199,7 +1198,7 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
     await page.keyboard.press('Escape');
     // The side branch's leaves open theirs too: «الإمام الحادي عشر», «الإمام الثاني عشر».
     for (const [num, role] of [[11, 'الإمام الحادي عشر'], [12, 'الإمام الثاني عشر']]) {
-      await spTree.locator(`.ht-leaf[data-num="${num}"]`).click();
+      await spTree.locator(`.ht-leaf[data-num="${num}"], .ht-tag[data-num="${num}"]`).first().click();
       await page.waitForSelector('.ht-special .ht-pop', { timeout: 3000 }).catch(() => {});
       const id = SP.imams.find((x) => x.n === num).p.id;
       const links = await page.locator('.ht-pop a').evaluateAll((as) => as.map((a) => a.getAttribute('href'))).catch(() => []);
