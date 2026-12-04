@@ -2,6 +2,45 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "9ipbsrziwz",
+      "hash": "",
+      "commit": "",
+      "rev": 111,
+      "at": "2026-12-04T18:01:35.679Z",
+      "title": "Add “Sumaya” as sister of Tariq Ahmad Sidqi Al-Rayess (same father and mother)",
+      "summary": {
+        "en": [
+          "Add “Sumaya” as sister of Tariq Ahmad Sidqi Al-Rayess (same father and mother)"
+        ],
+        "ar": [
+          "إضافة «سمية» شقيقةً لـ طارق أحمد صدقي الريس"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "p79znhqk"
+      ],
+      "touched": {
+        "people": [
+          "p79znhqk"
+        ],
+        "unions": [
+          "uhw46i34"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new120": "p79znhqk",
+        "newu121": "uhw46i34"
+      }
+    },
+    {
+      "issue": null,
       "proposalId": "z6jx6codxz",
       "hash": "",
       "commit": "",
