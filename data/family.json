@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 114,
-    "updatedAt": "2026-12-04T18:02:03.364Z"
+    "revision": 115,
+    "updatedAt": "2026-12-04T18:03:28.510Z"
   },
   "people": {
     "pg8caja6": {
@@ -8755,13 +8755,13 @@
         "p2mlwwnp"
       ],
       "children": [
-        "petlxraf",
-        "pn4e1y6a",
-        "p7dwhrqs",
         "pbi5q1v9",
         "p79znhqk",
         "p95esq2t",
+        "pn4e1y6a",
+        "p7dwhrqs",
         "pr19bzvo",
+        "petlxraf",
         "pdmhjcfe"
       ]
     },

@@ -2,6 +2,37 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "9ntjjd3xzw",
+      "hash": "",
+      "commit": "",
+      "rev": 115,
+      "at": "2026-12-04T18:03:28.510Z",
+      "title": "Reorder the children of Ahmad Sidqi Muhammad Al-Abaseeri: Asmaa, Sumaya, Zahraa, Tariq Al-Rayess, H…",
+      "summary": {
+        "en": [
+          "Reorder the children of Ahmad Sidqi Muhammad Al-Abaseeri: Asmaa, Sumaya, Zahraa, Tariq Al-Rayess, Hisham Al-Rayess, Afanan, Zulfa Al-Rayyis, Tasaneem"
+        ],
+        "ar": [
+          "إعادة ترتيب أبناء أحمد صدقي محمد الأباصيري: أسماء، سمية، زهراء، طارق الريس، هشام الريس، أفنان، زلفى الريس، تسنيم"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [],
+      "touched": {
+        "people": [],
+        "unions": [
+          "uhw46i34"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "7ct4vyohnj",
       "hash": "",
       "commit": "",
