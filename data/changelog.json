@@ -2,6 +2,45 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "ofs6ui5vmb",
+      "hash": "",
+      "commit": "",
+      "rev": 103,
+      "at": "2026-12-04T17:56:42.663Z",
+      "title": "Add “Ghada Al-Azahari” as wife of Tariq Ahmad Sidqi Al-Rayess",
+      "summary": {
+        "en": [
+          "Add “Ghada Al-Azahari” as wife of Tariq Ahmad Sidqi Al-Rayess"
+        ],
+        "ar": [
+          "إضافة «غادة الأزهري» زوجةً لـ طارق أحمد صدقي الريس"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pb86v2yz"
+      ],
+      "touched": {
+        "people": [
+          "pb86v2yz"
+        ],
+        "unions": [
+          "upxokzng"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new90": "pb86v2yz",
+        "newu91": "upxokzng"
+      }
+    },
+    {
+      "issue": null,
       "proposalId": "nugsu0rwhu",
       "hash": "",
       "commit": "",
