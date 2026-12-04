@@ -1143,6 +1143,24 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
         buttons: [...svg.querySelectorAll('.ht-trunk-name, .ht-couple-half, .ht-tag')].every((g) => g.getAttribute('role') === 'button' && g.getAttribute('tabindex') === '0' && g.getAttribute('aria-label')),
         clipped: [...svg.querySelectorAll('.ht-trunk-name text, .ht-couple-half .ht-tag-bg, .ht-leaf-shape, .ht-tag-bg')].filter((r) => !inView(r)).length,
         tall: svg.classList.contains('is-tall') && svg.getBoundingClientRect().height > 680,
+        // the side branch beside علي الهادي (a short family): الحسن العسكري's leaf (11), محمد المهدي's (12) beyond it on a
+        // twig from it; the trunk they hang from goes on up to أحمد صدقي
+        branch: (() => {
+          const leaf = (n) => svg.querySelector(`.ht-leaf[data-num="${n}"]`);
+          const [a, m] = [leaf(11), leaf(12)];
+          const twigs = [...svg.querySelectorAll('.ht-twig')];
+          const stalk = a && twigs.find((t) => t.getAttribute('data-to') === a.dataset.k);
+          const twig = a && m && twigs.find((t) => t.getAttribute('data-from') === a.dataset.k && t.getAttribute('data-to') === m.dataset.k);
+          const from = stalk && svg.querySelector(`.ht-trunk-name[data-k="${stalk.getAttribute('data-side')}"]`);
+          const trunk = from ? [...from.parentNode.querySelectorAll('.ht-trunk-name title')].map((x) => x.textContent) : [];
+          return {
+            names: [a, m].map((g) => g?.querySelector('title')?.textContent || ''),
+            discs: [a, m].map((g) => g?.querySelector('.ht-num text')?.textContent || ''),
+            twig: !!twig && twig.getAttribute('data-side') === stalk.getAttribute('data-side'),
+            from: from?.querySelector('title')?.textContent || '',
+            trunk: [trunk[0] || '', trunk.length],
+          };
+        })(),
       };
     });
     const sp = await spOf();
@@ -1152,13 +1170,15 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
     check(sp.head === SP.root.id && sp.title === 'شجرة السادة آل البيت' && sp.count === `${n} إماماً`, W, `special tree card: ${JSON.stringify([sp.head, sp.title, sp.count])}`);
     // every man of the line: the trunks' names (فاطمة's row is the couple box), علي's half of it, the men's leaves and tags
     const drawnMen = sp.names + sp.halves.filter(([k]) => /h$/.test(k)).length + sp.menLeaves;
-    check(men.size === 77 && drawnMen === men.size, W, `the men of «شجرة السادة آل البيت»: ${drawnMen} drawn for ${men.size} in the data (${sp.names} names, ${sp.menLeaves} leaves)`);
+    check(men.size === 78 && drawnMen === men.size, W, `the men of «شجرة السادة آل البيت»: ${drawnMen} drawn for ${men.size} in the data (${sp.names} names, ${sp.menLeaves} leaves)`);
     check(['أحمد صدقي', 'علي العريضي', 'جعفر الزكي', 'موسى الكاظم', 'جعفر الصادق'].every((x) => sp.trunkNames.some((t) => t.startsWith(x))), W, `names on the trunks: ${sp.trunkNames.slice(0, 8).join(' | ')}…`);
     check(sp.forks === '2' && sp.trunks === 3, W, `the fork into two trunks: data-forks=${sp.forks}, ${sp.trunks} trunk pieces`);
     check(sp.couples === 1 && sp.halves.length === 2 && sp.halves.every((x) => x[2]) && /علي بن أبي طالب/.test(sp.halves[0][1]) && /فاطمة الزهراء/.test(sp.halves[1][1]), W, `the blue علي | فاطمة box: ${JSON.stringify(sp.halves)}`);
-    check(n === 11 && JSON.stringify([...sp.nums].sort()) === JSON.stringify(SP.imams.map((x) => digits(x.n)).sort()), W, `the Imams' numbers: ${sp.nums.join(' ')}`);
+    check(n === 12 && JSON.stringify([...sp.nums].sort()) === JSON.stringify(SP.imams.map((x) => digits(x.n)).sort()), W, `the Imams' numbers: ${sp.nums.join(' ')}`);
     check(/^الإمام الأول، علي بن أبي طالب/.test(sp.imams.find((x) => /الأول/.test(x)) || '') && sp.imams.some((x) => /^الإمام الرابع، علي السجاد/.test(x)) && sp.imams.some((x) => /^الإمام العاشر، علي الهادي/.test(x)), W, `screen-reader labels of the Imams: ${sp.imams.join(' | ')}`);
     check(sp.links === 0, W, 'link cards («إلى … — N جيلاً») are still drawn');
+    const br = sp.branch;
+    check(/^الحسن العسكري/.test(br.names[0]) && /^محمد المهدي/.test(br.names[1]) && br.discs.join(' ') === '١١ ١٢' && br.twig && /^علي الهادي/.test(br.from) && /^أحمد صدقي/.test(br.trunk[0]) && br.trunk[1] === 32, W, `the side branch beside علي الهادي (العسكري ١١ → المهدي ١٢), the trunk on up to أحمد صدقي: ${JSON.stringify(br)}`);
     check(sp.root.includes('محمد') && sp.root.includes('صلى الله عليه') && sp.buttons, W, `the trunk «${sp.root}» / every name a button`);
     check(sp.clipped === 0 && sp.tall, W, `special tree: ${sp.clipped} cut off; a tall card: ${sp.tall}`);
     check(await page.locator(`.ht-other[data-head="${SP.root.id}"]`).count() === 0 && !/عائلة محمد/.test(await page.locator('.home-trees').innerText()), W, 'the plain family «السادة آل البيت» is named again under «عائلات أخرى» (or a «عائلة محمد» title)');
@@ -1177,6 +1197,15 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
     const popLinks = await page.locator('.ht-pop a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
     check(/الإمام الرابع/.test(await page.locator('.ht-pop .ht-pop-role').innerText().catch(() => '')) && popLinks.includes(`#/p/${four}`) && popLinks.includes(`#/tree/${SP.root.id}?focus=${four}`), W, `special tree popover: ${popLinks.join(' ')}`);
     await page.keyboard.press('Escape');
+    // The side branch's leaves open theirs too: «الإمام الحادي عشر», «الإمام الثاني عشر».
+    for (const [num, role] of [[11, 'الإمام الحادي عشر'], [12, 'الإمام الثاني عشر']]) {
+      await spTree.locator(`.ht-leaf[data-num="${num}"]`).click();
+      await page.waitForSelector('.ht-special .ht-pop', { timeout: 3000 }).catch(() => {});
+      const id = SP.imams.find((x) => x.n === num).p.id;
+      const links = await page.locator('.ht-pop a').evaluateAll((as) => as.map((a) => a.getAttribute('href'))).catch(() => []);
+      check(new RegExp(role).test(await page.locator('.ht-pop .ht-pop-role').innerText().catch(() => '')) && links.includes(`#/p/${id}`), W, `the side branch: ${num}'s leaf does not open «${role}»`);
+      await page.keyboard.press('Escape');
+    }
     // فاطمة's half of the box: «زوجة علي …».
     await spTree.locator('.ht-couple-half:not([data-k$="h"])').click();
     await page.waitForSelector('.ht-special .ht-pop', { timeout: 3000 });
