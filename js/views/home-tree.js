@@ -2876,10 +2876,26 @@ function layoutOnce(fam, { rtl, lang: l }, variant, extra = 0) {
       const K = along(it.base, it.axis, it.L + 3);
       // (several: each leaf a little away from the knot, so that their ways out of it stay apart)
       const r0 = (it.shoots || []).length > 1 ? 27 : 6;
+      // Stacked first (the keeper's sketch): each child's leaf right above his own, parallel to it, its stem at the tip
+      // of his leaf — a short twig curling up and back from there — so the side branch is no wider than his own leaf.
+      const nUp = (() => { const a = [-it.axis[1], it.axis[0]]; return a[1] < 0 ? a : [-a[0], -a[1]]; })();
+      let stackOff = it.H * 0.53 + 3;
       (it.shoots || []).forEach((c) => {
         sizeOne(c);
         let at = null;
-        // (near him first, then further out; only then a spot whose twig may cross other wood: nobody is left out)
+        {
+          const off = stackOff + c.H * 0.53 + 2;
+          const ax = [-it.axis[0], -it.axis[1]]; // (pointing back along his leaf, towards the trunk)
+          const base = [K[0] + nUp[0] * off, K[1] + nUp[1] * off];
+          const x = base[0] + ax[0] * c.L / 2;
+          const y = base[1] + ax[1] * c.L / 2;
+          const box = obb(x, y, c.L * 0.96 + 3, c.H * 1.06 + 2, Math.atan2(ax[1], ax[0]));
+          if (base[1] <= trunkH - 24 && !grid.hits(box) && !woodGrid.hits(box, (o) => o.stubOf)) {
+            const twig = { c: [from, along(K, it.axis, 9), along(base, it.axis, 9), base], w0: 1.9, w1: 1.0, kind: 'side', from: it, to: c, depth: 1 };
+            if (woodFits([twig], -1, [], [], -10 - sh.index)) { at = { x, y, axis: ax, box, base, r: 0, twig }; stackOff = off + c.H * 0.53 + 2; }
+          }
+        }
+        // (else: near him first, then further out; only then a spot whose twig may cross other wood: nobody is left out)
         for (let pass = 0; pass < 3 && !at; pass++) {
           const cands = [];
           for (const deg of SHOOT_DEG) {
