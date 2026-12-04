@@ -9,7 +9,7 @@ import { normalizeData } from '../js/core/schema.js';
 import { applyProposal, newProposal } from '../js/core/ops.js';
 import { buildGraph } from '../js/core/graph.js';
 
-const real = normalizeData(JSON.parse(readFileSync(fileURLToPath(new URL('../data/family.json', import.meta.url)), 'utf8')));
+const real = normalizeData(JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/family.json', import.meta.url)), 'utf8')));
 const factories = () => { let n = 0; return { newRef: () => `new${++n + 100}`, newUnionRef: () => `newu${++n + 100}` }; };
 const apply = (ops) => applyProposal(real, { ...newProposal(), ops }, { mode: 'preview', now: '2026-11-29T00:00:00Z' });
 

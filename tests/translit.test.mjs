@@ -54,7 +54,7 @@ test('stored English wins; auto only fills empty English', () => {
 });
 
 test('every name in the real data gets a sensible English spelling', () => {
-  const data = JSON.parse(readFileSync(new URL('../data/family.json', import.meta.url), 'utf8'));
+  const data = JSON.parse(readFileSync(new URL('./fixtures/family.json', import.meta.url), 'utf8'));
   for (const p of Object.values(data.people)) {
     for (const [field, kind] of [['name', 'given'], ['surname', 'surname'], ['nickname', 'given']]) {
       const f = p[field];
@@ -66,7 +66,7 @@ test('every name in the real data gets a sensible English spelling', () => {
 });
 
 test('a family name already spelled in the tree keeps that spelling: «الريس» → Al-Rayess (not a new transliteration)', () => {
-  const data = JSON.parse(readFileSync(new URL('../data/family.json', import.meta.url), 'utf8'));
+  const data = JSON.parse(readFileSync(new URL('./fixtures/family.json', import.meta.url), 'utf8'));
   const map = surnameSpellings(Object.values(data.people));
   assert.equal(transliterate('الريس', { kind: 'surname' }), 'Al-Rayyis');
   assert.equal(knownSurnameEnglish('الريس', map), 'Al-Rayess');

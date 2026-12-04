@@ -278,7 +278,7 @@ describe('relativeBatchOps kind "milk" (the add-child path) builds the same ties
 });
 
 describe('the real data: خالد العقيل, milk son of علي عصام عالم and ريما عدنان الفواز', () => {
-  const real = buildGraph(normalizeData(JSON.parse(readFileSync(fileURLToPath(new URL('../data/family.json', import.meta.url)), 'utf8'))));
+  const real = buildGraph(normalizeData(JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/family.json', import.meta.url)), 'utf8'))));
   test('his bond with the pair; her children and her other milk children are his milk brothers and sisters', () => {
     // (data-driven: the keeper may record more nursings by ريما — e.g. ركان — and more children)
     const rows = milkRows(real, 'psy6unmh');

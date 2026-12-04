@@ -1,0 +1,110 @@
+{
+  "99ad884d39a95f4686b682c49056397a3c77f4754bb93db96520692e882cc3bc": {
+    "issue": null,
+    "proposalId": "r2f70tsmm3",
+    "commit": "",
+    "idMap": {
+      "new5": "piflt877",
+      "new7": "p3ggdsuf",
+      "newu6": "u79flg07",
+      "newu8": "u79flg07"
+    },
+    "at": "2026-11-30T21:16:24.235Z",
+    "rev": 80
+  },
+  "8d2c37ea9f454e6cdc487e75c5011acef6b0fff910a330386153a363e1efa8c2": {
+    "issue": null,
+    "proposalId": "dkuyshdeg4",
+    "commit": "",
+    "idMap": {
+      "new9": "pnrrvhh9",
+      "new11": "punb28mp",
+      "new13": "pqob81d4",
+      "new15": "p3h7brfs",
+      "newu10": "uztr8w9u",
+      "newu12": "uztr8w9u",
+      "newu14": "uztr8w9u",
+      "newu16": "uztr8w9u"
+    },
+    "at": "2026-12-01T08:38:25.306Z",
+    "rev": 82
+  },
+  "8580086e7735c6237d14049c87c84694a76d8ac2f17ac90102217a0848882551": {
+    "issue": null,
+    "proposalId": "j65m5wuqnb",
+    "commit": "",
+    "idMap": {
+      "new1": "pgwcl9rj",
+      "new3": "p5pjlqfn",
+      "new5": "pna4vkai",
+      "newu2": "uv0m92tk",
+      "newu4": "uv0m92tk",
+      "newu6": "uv0m92tk"
+    },
+    "at": "2026-12-01T10:46:06.638Z",
+    "rev": 83
+  },
+  "3deb99f9df26a08de859c9e64127fc2ac528be0285bd3697acef3f9b22bbc1c8": {
+    "issue": null,
+    "proposalId": "mmtnqjduo8",
+    "commit": "",
+    "idMap": {},
+    "at": "2026-12-01T10:46:34.254Z",
+    "rev": 84
+  },
+  "10f971aa54f373688327aa610ddd4f13532da249c58b319ac67d04982fa48771": {
+    "issue": null,
+    "proposalId": "03x5i4yb36",
+    "commit": "",
+    "idMap": {},
+    "at": "2026-12-01T21:13:49.395Z",
+    "rev": 92
+  },
+  "949b285bde6915d3a665a32d000141662f52142f430f2b5479b1eb21c01dbadc": {
+    "issue": null,
+    "proposalId": "1jsc7dctqz",
+    "commit": "",
+    "idMap": {
+      "new1": "pzhi3qh9",
+      "new3": "pkbkg6of",
+      "new5": "pcgamq63",
+      "new7": "pqufcgvt",
+      "new9": "p3eiuhcc",
+      "new11": "poa98lgq",
+      "new13": "p2qstrwk",
+      "new15": "p6jho41w",
+      "new17": "pzg0fsy0",
+      "new19": "pyt3fax5",
+      "new21": "pujtu4xa",
+      "new23": "pkda03y9",
+      "new25": "perqlbve",
+      "new27": "pv6dxvh3",
+      "new29": "p34zom9g",
+      "new32": "paebuo9g",
+      "new34": "pm81r9cx",
+      "new36": "pp1z7ydv",
+      "new38": "p4hn1tqt",
+      "newu2": "u0ad01xn",
+      "newu4": "u0ad01xn",
+      "newu6": "u0ad01xn",
+      "newu8": "u0ad01xn",
+      "newu10": "u0ad01xn",
+      "newu12": "u0ad01xn",
+      "newu14": "u0ad01xn",
+      "newu16": "u0yqt1tp",
+      "newu18": "u0yqt1tp",
+      "newu20": "um4plu7b",
+      "newu22": "um4plu7b",
+      "newu24": "uddhmt3s",
+      "newu26": "uddhmt3s",
+      "newu28": "uddhmt3s",
+      "newu30": "uddhmt3s",
+      "newu33": "uvsnlhex",
+      "newu35": "uvsnlhex",
+      "newu37": "u3z4ubes",
+      "newu39": "u3z4ubes"
+    },
+    "at": "2026-12-02T14:58:00.901Z",
+    "rev": 95
+  }
+}

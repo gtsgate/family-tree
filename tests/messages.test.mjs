@@ -15,7 +15,7 @@ import { buildGraph } from '../js/core/graph.js';
 import { refNames } from '../js/core/describe.js';
 
 const read = (rel) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
-const real = buildGraph(normalizeData(JSON.parse(read('../data/family.json'))));
+const real = buildGraph(normalizeData(JSON.parse(read('./fixtures/family.json'))));
 
 // ---------------------------------------------------------------------------------------------------------
 // Codes named anywhere in SPEC.md (UPPER_SNAKE tokens that are not constants, plus the one-word codes).
@@ -214,7 +214,7 @@ describe('messages: params rendered with names', () => {
   test('real apply results from ops.js read naturally', async (t) => {
     let ops;
     try { ops = await import('../js/core/ops.js'); } catch (e) { t.skip(e.message); return; }
-    const data = normalizeData(JSON.parse(read('../data/family.json')));
+    const data = normalizeData(JSON.parse(read('./fixtures/family.json')));
     const p = ops.newProposal();
     p.ops = [
       { op: 'add-person', ref: 'new1', person: { name: { ar: 'هدى' }, gender: 'f' }, link: { as: 'child', of: 'p7cfv90d', with: 'pciev8ne' } },

@@ -22,7 +22,7 @@ import { patchHome } from '../js/owner.js';
 import { homeConfigWarnings } from '../scripts/validate-data.mjs';
 
 const read = (f) => JSON.parse(readFileSync(fileURLToPath(new URL(f, import.meta.url)), 'utf8'));
-const raw = read('../data/family.json');
+const raw = read('./fixtures/family.json');
 const CONFIG = read('../config.json');
 const G = buildGraph(normalizeData(raw));
 const ENTRY = CONFIG.specialTrees.find((x) => x.id === 'ahl-al-bayt');
@@ -121,9 +121,10 @@ describe('special trees — drawn by the general rules (home-tree.js buildFamily
       // on through جعفر الزكي's long line)
       assert.deepEqual(kazim.side.map((x) => [ar(x.person), x.items.map((it) => [ar(it.p), ...(it.shoots || []).map((c) => ar(c.p))].join(' > '))]), [['علي الهادي', ['الحسن العسكري > محمد المهدي']]]);
       assert.ok(kazim.chain.some((p) => ar(p) === 'جعفر الزكي'));
-      assert.deepEqual(kazim.items.map((it) => ar(it.p)), show.daughters ? ['زلفى', 'طارق', 'هشام'] : ['طارق', 'هشام']);
-      // (زلفى's children are her husband's family's: on آل عالم's tree, not here)
-      assert.ok(kazim.items.every((it) => !it.children?.length));
+      assert.deepEqual(kazim.items.map((it) => ar(it.p)), show.daughters ? ['أسماء', 'سمية', 'زهراء', 'طارق', 'هشام', 'أفنان', 'زلفى', 'تسنيم'] : ['طارق', 'هشام']);
+      // the sons carry their children; a daughter's children are her husband's family's (زلفى's: on آل عالم's tree)
+      assert.deepEqual(kazim.items.filter((it) => it.children?.length).map((it) => ar(it.p)), ['طارق', 'هشام']);
+      assert.ok(kazim.items.every((it) => it.p.gender === 'm' || !it.children?.length));
       assert.deepEqual([ar(uraidhi.chain[0]), uraidhi.top.id, uraidhi.chain.length], ['علي العريضي', AQEEL, 34]);
       assert.deepEqual(uraidhi.items.map((it) => ar(it.p)), ['خالد'], 'a line that never branches: its last man is its crown');
       assert.ok(!kazim.forks && !uraidhi.forks);
@@ -133,7 +134,7 @@ describe('special trees — drawn by the general rules (home-tree.js buildFamily
       const men = drawn.filter((p) => p.gender === 'm').map((p) => p.id);
       assert.equal(new Set(men).size, men.length, 'nobody twice');
       assert.deepEqual(new Set(men), maleLine());
-      assert.equal(men.length, 113);
+      assert.equal(men.length, 117);
       assert.ok(drawn.some((p) => p.id === FATIMA));
     });
   }

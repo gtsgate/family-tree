@@ -1737,7 +1737,7 @@ describe('§3 adversarial extras', () => {
 // The real family data
 
 describe('§8 real data', () => {
-  const real = () => normalizeData(JSON.parse(readFileSync(new URL('../data/family.json', import.meta.url), 'utf8')));
+  const real = () => normalizeData(JSON.parse(readFileSync(new URL('./fixtures/family.json', import.meta.url), 'utf8')));
 
   test('§3.5 final add-person on the real data: well-formed ids, strict validateData, serializable', () => {
     const d = real();

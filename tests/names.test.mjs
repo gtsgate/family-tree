@@ -80,7 +80,7 @@ function builder() {
   };
 }
 
-const realData = () => fullData(JSON.parse(readFileSync(fileURLToPath(new URL('../data/family.json', import.meta.url)), 'utf8')));
+const realData = () => fullData(JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/family.json', import.meta.url)), 'utf8')));
 
 afterEach(() => setLineageStyle('plain'));
 

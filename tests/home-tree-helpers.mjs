@@ -11,7 +11,7 @@ import { personName } from '../js/core/names.js';
 import { motherGroups, genClass } from '../js/views/home-tree.js';
 import { woodReport, strictReport, piecesOf, shapeOf } from './home-tree-wood.mjs';
 
-export const raw = JSON.parse(readFileSync(fileURLToPath(new URL('../data/family.json', import.meta.url)), 'utf8'));
+export const raw = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/family.json', import.meta.url)), 'utf8'));
 export const G = buildGraph(normalizeData(raw));
 export const ALL = { wives: true, daughters: true };
 

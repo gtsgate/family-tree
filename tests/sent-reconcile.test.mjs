@@ -7,7 +7,7 @@ import { store } from '../js/store.js';
 import { buildGraph } from '../js/core/graph.js';
 import { normalizeData } from '../js/core/schema.js';
 
-const raw = JSON.parse(readFileSync(new URL('../data/family.json', import.meta.url), 'utf8'));
+const raw = JSON.parse(readFileSync(new URL('./fixtures/family.json', import.meta.url), 'utf8'));
 const g = buildGraph(normalizeData(raw));
 const essam = g.people().find((p) => p.name.ar === 'عصام' && g.father(p.id)?.name.ar === 'علي');
 const zulfa = g.spouses(essam.id).find((s) => s.person.name.ar === 'زلفى').person;

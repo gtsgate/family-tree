@@ -199,7 +199,7 @@ describe('hideKunya: search still finds a recorded nickname', () => {
     assert.ok(g.search('أم أحمد').some((r) => r.person.id === 'p0002'));
   });
   test('real data: a recorded nickname hidden on one person', () => {
-    const raw = JSON.parse(readFileSync(fileURLToPath(new URL('../data/family.json', import.meta.url)), 'utf8'));
+    const raw = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/family.json', import.meta.url)), 'utf8'));
     const id = Object.keys(raw.people).find((k) => raw.people[k].nickname?.ar === 'بيبي');
     assert.ok(id, 'fixture person with nickname بيبي');
     raw.people[id].hideKunya = true;

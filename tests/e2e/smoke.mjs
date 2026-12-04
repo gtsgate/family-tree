@@ -57,6 +57,7 @@ try {
 }
 
 const SITE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const FIXTURES = path.join(SITE, 'tests', 'fixtures'); // the frozen family data the tests check (see tests/fixtures/README.md)
 const PORT = Number(process.env.GFT_E2E_PORT || 8199);
 const ARGS = process.argv.slice(2);
 const argVal = (name) => (ARGS.find((a) => a.startsWith(`--${name}=`)) || '').split('=').slice(1).join('=');
@@ -81,8 +82,10 @@ const httpServer = http.createServer((req, res) => {
     const url = new URL(req.url, `http://localhost:${PORT}`);
     let rel = decodeURIComponent(url.pathname);
     if (rel.endsWith('/')) rel += 'index.html';
-    const file = path.resolve(server.root, `.${rel}`);
-    if (!file.startsWith(server.root) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
+    // (the family data the tests check is the frozen copy in tests/fixtures: the keeper's own edits to data/ never break them)
+    const fixture = /^\/data\/(family|changelog|applied)\.json$/.test(rel) ? path.join(FIXTURES, rel.slice('/data/'.length)) : null;
+    const file = server.root === SITE && fixture && fs.existsSync(fixture) ? fixture : path.resolve(server.root, `.${rel}`);
+    if ((!file.startsWith(server.root) && file !== fixture) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
       res.writeHead(404, { 'content-type': 'text/plain' });
       res.end('not found');
       return;
@@ -98,7 +101,7 @@ const BASE = `http://localhost:${PORT}/`;
 
 // ---------------------------------------------------------------------------------------------------------------
 // Test data
-const FAMILY = JSON.parse(fs.readFileSync(path.join(SITE, 'data', 'family.json'), 'utf8'));
+const FAMILY = JSON.parse(fs.readFileSync(path.join(FIXTURES, 'family.json'), 'utf8'));
 const DATA = normalizeData(FAMILY);
 setFamilyTitleOverrides(JSON.parse(fs.readFileSync(path.join(SITE, 'config.json'), 'utf8')).familyTitles);
 const G = buildGraph(DATA);
@@ -620,6 +623,7 @@ flow('approval simulation → toast, sent proposal disappears (en, 360px)', asyn
   const applied = { [hash]: { issue: 4242, proposalId: proposal.id, commit: 'abc1234', idMap: r.idMap, at: now, rev: r.data.meta.revision } };
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gft-site-'));
   for (const entry of ['index.html', 'manifest.json', 'config.json', 'css', 'js', 'img', 'data']) fs.cpSync(path.join(SITE, entry), path.join(tmp, entry), { recursive: true });
+  for (const f of ['family.json', 'changelog.json', 'applied.json']) fs.copyFileSync(path.join(FIXTURES, f), path.join(tmp, 'data', f)); // (the frozen data)
   fs.writeFileSync(path.join(tmp, 'data', 'family.json'), serializeData(r.data));
   fs.writeFileSync(path.join(tmp, 'data', 'changelog.json'), `${JSON.stringify(changelog, null, 2)}\n`);
   fs.writeFileSync(path.join(tmp, 'data', 'applied.json'), `${JSON.stringify(applied, null, 2)}\n`);
@@ -1174,7 +1178,7 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
     check(sp.head === SP.root.id && sp.title === 'شجرة السادة آل البيت' && sp.count === `${n} إماماً`, W, `special tree card: ${JSON.stringify([sp.head, sp.title, sp.count])}`);
     // every man of the line: the trunks' names (فاطمة's row is the couple box), علي's half of it, the men's leaves and tags
     const drawnMen = sp.names + sp.halves.filter(([k]) => /h$/.test(k)).length + sp.menLeaves;
-    check(men.size === 113 && drawnMen === men.size, W, `the men of «شجرة السادة آل البيت»: ${drawnMen} drawn for ${men.size} in the data (${sp.names} names, ${sp.menLeaves} leaves)`);
+    check(men.size === 117 && drawnMen === men.size, W, `the men of «شجرة السادة آل البيت»: ${drawnMen} drawn for ${men.size} in the data (${sp.names} names, ${sp.menLeaves} leaves)`);
     check(['أحمد صدقي', 'علي العريضي', 'جعفر الزكي', 'موسى الكاظم', 'جعفر الصادق', 'الحسن المجتبى', 'إدريس الأكبر', 'أحمد المهاجر'].every((x) => sp.trunkNames.some((t) => t.startsWith(x))), W, `names on the trunks: ${sp.trunkNames.slice(0, 8).join(' | ')}…`);
     // three trunks with crowns (الحسن … محمد الزواوي; موسى الكاظم … أحمد صدقي; علي العريضي … عبدالله) and the trunk of
     // الحسين up to جعفر الصادق carrying the last two: five trunk pieces with the base
@@ -1343,7 +1347,7 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
 flow('owner mode: sign in → a child added on the person page is committed at once; Apply now; sign out → proposals (en, 360px)', async (browser) => {
   const W = 'owner';
   const CONFIG = JSON.parse(fs.readFileSync(path.join(SITE, 'config.json'), 'utf8'));
-  const files = Object.fromEntries(['family.json', 'changelog.json', 'applied.json'].map((f) => [`data/${f}`, fs.readFileSync(path.join(SITE, 'data', f), 'utf8')]));
+  const files = Object.fromEntries(['family.json', 'changelog.json', 'applied.json'].map((f) => [`data/${f}`, fs.readFileSync(path.join(FIXTURES, f), 'utf8')]));
   files['config.json'] = JSON.stringify(BASE_CONFIG, null, 2) + '\n';
   const gh = createFakeGitHub({ files, owner: CONFIG.repo.owner, repo: CONFIG.repo.name, branch: CONFIG.repo.branch || 'main', login: CONFIG.approvers[0] });
   const context = await newContext(browser, { lang: 'en', width: 360, height: 740 });
@@ -1530,7 +1534,7 @@ async function fakeGitHubFor(context) {
   const baseText = `${JSON.stringify(BASE_CONFIG, null, 2)}\n`;
   await context.route((url) => url.hostname === 'localhost' && url.pathname.endsWith('/config.json'),
     (route) => route.fulfill({ status: 200, contentType: 'application/json; charset=utf-8', body: baseText }));
-  const files = Object.fromEntries(['family.json', 'changelog.json', 'applied.json'].map((f) => [`data/${f}`, fs.readFileSync(path.join(SITE, 'data', f), 'utf8')]));
+  const files = Object.fromEntries(['family.json', 'changelog.json', 'applied.json'].map((f) => [`data/${f}`, fs.readFileSync(path.join(FIXTURES, f), 'utf8')]));
   files['config.json'] = baseText;
   const gh = createFakeGitHub({ files, owner: BASE_CONFIG.repo.owner, repo: BASE_CONFIG.repo.name, branch: BASE_CONFIG.repo.branch || 'main', login: BASE_CONFIG.approvers[0] });
   await context.route((url) => url.hostname === 'api.github.com', async (route) => {

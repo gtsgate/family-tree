@@ -23,9 +23,9 @@ Object.defineProperty(globalThis, 'localStorage', { value: new MemoryStorage(), 
 
 const read = (rel) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
 const FILES = {
-  'data/family.json': read('../data/family.json'),
-  'data/changelog.json': read('../data/changelog.json'),
-  'data/applied.json': read('../data/applied.json'),
+  'data/family.json': read('./fixtures/family.json'),
+  'data/changelog.json': read('./fixtures/changelog.json'),
+  'data/applied.json': read('./fixtures/applied.json'),
 };
 // The real config.json minus the keeper's live home-page choices (they change whenever the keeper hides
 // or shows something): every test starts from "nothing hidden".
@@ -68,7 +68,7 @@ const remoteData = () => normalizeData(JSON.parse(gh.file('data/family.json')));
 const remoteChangelog = () => JSON.parse(gh.file('data/changelog.json'));
 const remoteApplied = () => JSON.parse(gh.file('data/applied.json'));
 const byName = (data, name) => Object.values(data.people).find((p) => p.name?.ar === name) || null;
-const NEW_NAMES = ['نوفل', 'غيث', 'سلمى', 'حفيد', 'نادر', 'مهيار', 'يزن', 'فارس', 'وضاح', 'تميم', 'قصي', 'ريم', 'زيد'];
+const NEW_NAMES = ['نوفل', 'غيث', 'ميار', 'حفيد', 'نادر', 'مهيار', 'يزن', 'وسام', 'وضاح', 'تميم', 'قصي', 'ريم', 'زيد'];
 for (const n of NEW_NAMES) assert.equal(byName(DATA, n), null, `test name ${n} is already in the data`);
 
 /** Fresh fake GitHub + fresh store/owner state; signed in unless told otherwise. */
@@ -214,7 +214,7 @@ describe('owner: direct edits', () => {
 
   test('changes made in the same moment share one commit (refs resolve within it)', async () => {
     const a = childOp('غيث');
-    const b = childOp('سلمى');
+    const b = childOp('ميار');
     b.person.gender = 'f';
     assert.equal(store.addOps([a, b]).saving, true);
     const gc = { op: 'add-person', ref: store.newRef(), person: { name: { ar: 'حفيد' }, gender: 'm' }, link: { as: 'child', of: a.ref, with: null }, unionRef: store.newUnionRef() };
@@ -329,7 +329,7 @@ describe('owner: direct edits', () => {
     d.people[LEAF].removed = { at: new Date().toISOString(), by: 'gtsgate', reasonCode: 'entered-by-mistake', issue: null };
     d.meta.revision += 1;
     gh.commit({ 'data/family.json': serializeData(d) }, 'elsewhere');
-    store.addOps([childOp('فارس', LEAF)]);
+    store.addOps([childOp('وسام', LEAF)]);
     await owner.idle();
     assert.equal(store.draft.ops.length, 1);
     const n = owner.takeNotices().find((x) => x.type === 'rejected');

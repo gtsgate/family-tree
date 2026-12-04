@@ -9,7 +9,7 @@ import { normalizeData, OP_TYPES, REASON_CODES, MARKS } from '../js/core/schema.
 import { buildGraph } from '../js/core/graph.js';
 import { describeOp, describeProposal, refNames, opCategory } from '../js/core/describe.js';
 
-const raw = JSON.parse(readFileSync(fileURLToPath(new URL('../data/family.json', import.meta.url)), 'utf8'));
+const raw = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/family.json', import.meta.url)), 'utf8'));
 const data = normalizeData(raw);
 const g = buildGraph(data);
 

@@ -246,7 +246,7 @@ describe('«هل الأب أحد هؤلاء؟» — the typed father matched wit
 
 // The real tree: إلهام «حسن كابلي» (p4uhuquy) and زكية «إسماعيل قربان» (pciev8ne) married in, no parents recorded;
 // علي عصام عالم (pgrp61y2) ═ ريما عدنان الفواز (psy6unmh); عصام علي محمد عالم (pmos5c5h) has two wives.
-const REAL = normalizeData(JSON.parse(readFileSync(fileURLToPath(new URL('../data/family.json', import.meta.url)), 'utf8')));
+const REAL = normalizeData(JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/family.json', import.meta.url)), 'utf8')));
 const RG = buildGraph(REAL);
 const realBatch = (as, of, entries, opts = {}) => relativeBatchOps({ as, of, entries, opts, graph: RG, ...factories() });
 const realApply = (ops) => {

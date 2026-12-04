@@ -13,7 +13,7 @@ import { normalizeData } from '../js/core/schema.js';
 import { buildGraph } from '../js/core/graph.js';
 
 const read = (rel) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
-const data = normalizeData(JSON.parse(read('../data/family.json')));
+const data = normalizeData(JSON.parse(read('./fixtures/family.json')));
 const graph = buildGraph(data);
 const anyMan = Object.values(data.people).find((p) => p.gender === 'm' && !p.removed).id;
 

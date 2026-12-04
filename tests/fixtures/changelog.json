@@ -1,0 +1,5102 @@
+{
+  "entries": [
+    {
+      "issue": null,
+      "proposalId": "serbibdyl4",
+      "hash": "",
+      "commit": "",
+      "rev": 117,
+      "at": "2026-12-04T18:06:01.577Z",
+      "title": "5 new people — family of Wafa Ali Al-Sheekh",
+      "summary": {
+        "en": [
+          "Add “Israa” as daughter of Wafa Ali Al-Sheekh and Hisham Ahmad Sidqi Al-Rayess",
+          "Add “Al-Badr” as son of Wafa Ali Al-Sheekh and Hisham Ahmad Sidqi Al-Rayess",
+          "Add “Al-Baraa” as son of Wafa Ali Al-Sheekh and Hisham Ahmad Sidqi Al-Rayess",
+          "Add “Omar” as son of Wafa Ali Al-Sheekh and Hisham Ahmad Sidqi Al-Rayess",
+          "Add “Salma” as daughter of Wafa Ali Al-Sheekh and Hisham Ahmad Sidqi Al-Rayess"
+        ],
+        "ar": [
+          "إضافة «إسراء» ابنةً لـ وفاء علي الشيخ وهشام أحمد صدقي الريس",
+          "إضافة «البدر» ابناً لـ وفاء علي الشيخ وهشام أحمد صدقي الريس",
+          "إضافة «البراء» ابناً لـ وفاء علي الشيخ وهشام أحمد صدقي الريس",
+          "إضافة «عمر» ابناً لـ وفاء علي الشيخ وهشام أحمد صدقي الريس",
+          "إضافة «سلمى» ابنةً لـ وفاء علي الشيخ وهشام أحمد صدقي الريس"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pkl4lr2q",
+        "pbf7dhvf",
+        "pamvuksb",
+        "pw0fiiqk",
+        "pxi6bnyk"
+      ],
+      "touched": {
+        "people": [
+          "pkl4lr2q",
+          "pbf7dhvf",
+          "pamvuksb",
+          "pw0fiiqk",
+          "pxi6bnyk"
+        ],
+        "unions": [
+          "ue5cyy3m"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new132": "pkl4lr2q",
+        "new134": "pbf7dhvf",
+        "new136": "pamvuksb",
+        "new138": "pw0fiiqk",
+        "new140": "pxi6bnyk",
+        "newu133": "ue5cyy3m",
+        "newu135": "ue5cyy3m",
+        "newu137": "ue5cyy3m",
+        "newu139": "ue5cyy3m",
+        "newu141": "ue5cyy3m"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "8v8y69ghy9",
+      "hash": "",
+      "commit": "",
+      "rev": 116,
+      "at": "2026-12-04T18:04:38.700Z",
+      "title": "Add “Wafa Al-Sheekh” and “Ali Al-Sheekh” to the family of Hisham Ahmad Sidqi Al-Rayess",
+      "summary": {
+        "en": [
+          "Add “Wafa Al-Sheekh” as wife of Hisham Ahmad Sidqi Al-Rayess",
+          "Add “Ali Al-Sheekh” as father of “Wafa Al-Sheekh”"
+        ],
+        "ar": [
+          "إضافة «وفاء الشيخ» زوجةً لـ هشام أحمد صدقي الريس",
+          "إضافة «علي الشيخ» والداً لـ «وفاء الشيخ»"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pifg6xck",
+        "pdcrjcsl"
+      ],
+      "touched": {
+        "people": [
+          "pifg6xck",
+          "pdcrjcsl"
+        ],
+        "unions": [
+          "ue5cyy3m",
+          "u3bstq6q"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new128": "pifg6xck",
+        "new130": "pdcrjcsl",
+        "newu129": "ue5cyy3m",
+        "newu131": "u3bstq6q"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "9ntjjd3xzw",
+      "hash": "",
+      "commit": "",
+      "rev": 115,
+      "at": "2026-12-04T18:03:28.510Z",
+      "title": "Reorder the children of Ahmad Sidqi Muhammad Al-Abaseeri: Asmaa, Sumaya, Zahraa, Tariq Al-Rayess, H…",
+      "summary": {
+        "en": [
+          "Reorder the children of Ahmad Sidqi Muhammad Al-Abaseeri: Asmaa, Sumaya, Zahraa, Tariq Al-Rayess, Hisham Al-Rayess, Afanan, Zulfa Al-Rayyis, Tasaneem"
+        ],
+        "ar": [
+          "إعادة ترتيب أبناء أحمد صدقي محمد الأباصيري: أسماء، سمية، زهراء، طارق الريس، هشام الريس، أفنان، زلفى الريس، تسنيم"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [],
+      "touched": {
+        "people": [],
+        "unions": [
+          "uhw46i34"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "7ct4vyohnj",
+      "hash": "",
+      "commit": "",
+      "rev": 114,
+      "at": "2026-12-04T18:02:03.364Z",
+      "title": "Add “Tasaneem” as sister of Tariq Ahmad Sidqi Al-Rayess (same father and mother)",
+      "summary": {
+        "en": [
+          "Add “Tasaneem” as sister of Tariq Ahmad Sidqi Al-Rayess (same father and mother)"
+        ],
+        "ar": [
+          "إضافة «تسنيم» شقيقةً لـ طارق أحمد صدقي الريس"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pdmhjcfe"
+      ],
+      "touched": {
+        "people": [
+          "pdmhjcfe"
+        ],
+        "unions": [
+          "uhw46i34"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new126": "pdmhjcfe",
+        "newu127": "uhw46i34"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "oqz4i6yg4d",
+      "hash": "",
+      "commit": "",
+      "rev": 113,
+      "at": "2026-12-04T18:01:55.117Z",
+      "title": "Add “Afanan” as sister of Tariq Ahmad Sidqi Al-Rayess (same father and mother)",
+      "summary": {
+        "en": [
+          "Add “Afanan” as sister of Tariq Ahmad Sidqi Al-Rayess (same father and mother)"
+        ],
+        "ar": [
+          "إضافة «أفنان» شقيقةً لـ طارق أحمد صدقي الريس"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pr19bzvo"
+      ],
+      "touched": {
+        "people": [
+          "pr19bzvo"
+        ],
+        "unions": [
+          "uhw46i34"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new124": "pr19bzvo",
+        "newu125": "uhw46i34"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "7yqiifv45a",
+      "hash": "",
+      "commit": "",
+      "rev": 112,
+      "at": "2026-12-04T18:01:44.262Z",
+      "title": "Add “Zahraa” as sister of Tariq Ahmad Sidqi Al-Rayess (same father and mother)",
+      "summary": {
+        "en": [
+          "Add “Zahraa” as sister of Tariq Ahmad Sidqi Al-Rayess (same father and mother)"
+        ],
+        "ar": [
+          "إضافة «زهراء» شقيقةً لـ طارق أحمد صدقي الريس"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "p95esq2t"
+      ],
+      "touched": {
+        "people": [
+          "p95esq2t"
+        ],
+        "unions": [
+          "uhw46i34"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new122": "p95esq2t",
+        "newu123": "uhw46i34"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "9ipbsrziwz",
+      "hash": "",
+      "commit": "",
+      "rev": 111,
+      "at": "2026-12-04T18:01:35.679Z",
+      "title": "Add “Sumaya” as sister of Tariq Ahmad Sidqi Al-Rayess (same father and mother)",
+      "summary": {
+        "en": [
+          "Add “Sumaya” as sister of Tariq Ahmad Sidqi Al-Rayess (same father and mother)"
+        ],
+        "ar": [
+          "إضافة «سمية» شقيقةً لـ طارق أحمد صدقي الريس"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "p79znhqk"
+      ],
+      "touched": {
+        "people": [
+          "p79znhqk"
+        ],
+        "unions": [
+          "uhw46i34"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new120": "p79znhqk",
+        "newu121": "uhw46i34"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "z6jx6codxz",
+      "hash": "",
+      "commit": "",
+      "rev": 110,
+      "at": "2026-12-04T18:01:25.550Z",
+      "title": "Add “Asmaa” as sister of Tariq Ahmad Sidqi Al-Rayess (same father and mother)",
+      "summary": {
+        "en": [
+          "Add “Asmaa” as sister of Tariq Ahmad Sidqi Al-Rayess (same father and mother)"
+        ],
+        "ar": [
+          "إضافة «أسماء» شقيقةً لـ طارق أحمد صدقي الريس"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pbi5q1v9"
+      ],
+      "touched": {
+        "people": [
+          "pbi5q1v9"
+        ],
+        "unions": [
+          "uhw46i34"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new118": "pbi5q1v9",
+        "newu119": "uhw46i34"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "js8qesoira",
+      "hash": "",
+      "commit": "",
+      "rev": 109,
+      "at": "2026-12-04T18:01:14.333Z",
+      "title": "Add “Reelam” as daughter of Tariq Ahmad Sidqi Al-Rayess and Ghada Al-Azahari",
+      "summary": {
+        "en": [
+          "Add “Reelam” as daughter of Tariq Ahmad Sidqi Al-Rayess and Ghada Al-Azahari"
+        ],
+        "ar": [
+          "إضافة «ريلام» ابنةً لـ طارق أحمد صدقي الريس وغادة الأزهري"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pc2d9qpe"
+      ],
+      "touched": {
+        "people": [
+          "pc2d9qpe"
+        ],
+        "unions": [
+          "upxokzng"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new116": "pc2d9qpe",
+        "newu117": "upxokzng"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "0rp19fcbf5",
+      "hash": "",
+      "commit": "",
+      "rev": 108,
+      "at": "2026-12-04T18:01:00.872Z",
+      "title": "Add “Dareen” as daughter of Tariq Ahmad Sidqi Al-Rayess and Ghada Al-Azahari",
+      "summary": {
+        "en": [
+          "Add “Dareen” as daughter of Tariq Ahmad Sidqi Al-Rayess and Ghada Al-Azahari"
+        ],
+        "ar": [
+          "إضافة «دارين» ابنةً لـ طارق أحمد صدقي الريس وغادة الأزهري"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pqeu75zh"
+      ],
+      "touched": {
+        "people": [
+          "pqeu75zh"
+        ],
+        "unions": [
+          "upxokzng"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new114": "pqeu75zh",
+        "newu115": "upxokzng"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "64xwhxrh1r",
+      "hash": "",
+      "commit": "",
+      "rev": 107,
+      "at": "2026-12-04T18:00:38.105Z",
+      "title": "Add “Fares” as son of Tariq Ahmad Sidqi Al-Rayess and Ghada Al-Azahari",
+      "summary": {
+        "en": [
+          "Add “Fares” as son of Tariq Ahmad Sidqi Al-Rayess and Ghada Al-Azahari"
+        ],
+        "ar": [
+          "إضافة «فارس» ابناً لـ طارق أحمد صدقي الريس وغادة الأزهري"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pbi2c9c4"
+      ],
+      "touched": {
+        "people": [
+          "pbi2c9c4"
+        ],
+        "unions": [
+          "upxokzng"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new112": "pbi2c9c4",
+        "newu113": "upxokzng"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "lf6fgf9aqa",
+      "hash": "",
+      "commit": "",
+      "rev": 106,
+      "at": "2026-12-04T18:00:28.495Z",
+      "title": "Add “Rawan” as daughter of Tariq Ahmad Sidqi Al-Rayess and Ghada Al-Azahari",
+      "summary": {
+        "en": [
+          "Add “Rawan” as daughter of Tariq Ahmad Sidqi Al-Rayess and Ghada Al-Azahari"
+        ],
+        "ar": [
+          "إضافة «روان» ابنةً لـ طارق أحمد صدقي الريس وغادة الأزهري"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "p69mfexe"
+      ],
+      "touched": {
+        "people": [
+          "p69mfexe"
+        ],
+        "unions": [
+          "upxokzng"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new110": "p69mfexe",
+        "newu111": "upxokzng"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "tcv4wrh0c3",
+      "hash": "",
+      "commit": "",
+      "rev": 105,
+      "at": "2026-12-04T17:58:36.633Z",
+      "title": "Add “Duaa” as daughter of Tariq Ahmad Sidqi Al-Rayess and Ghada Al-Azahari (deceased)",
+      "summary": {
+        "en": [
+          "Add “Duaa” as daughter of Tariq Ahmad Sidqi Al-Rayess and Ghada Al-Azahari (deceased)"
+        ],
+        "ar": [
+          "إضافة «دعاء» ابنةً لـ طارق أحمد صدقي الريس وغادة الأزهري (متوفاة)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pkuqkjmd"
+      ],
+      "touched": {
+        "people": [
+          "pkuqkjmd"
+        ],
+        "unions": [
+          "upxokzng"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new108": "pkuqkjmd",
+        "newu109": "upxokzng"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "4gczk2hp7o",
+      "hash": "",
+      "commit": "",
+      "rev": 104,
+      "at": "2026-12-04T17:58:28.312Z",
+      "title": "Add “Dania” as daughter of Tariq Ahmad Sidqi Al-Rayess and Ghada Al-Azahari (deceased)",
+      "summary": {
+        "en": [
+          "Add “Dania” as daughter of Tariq Ahmad Sidqi Al-Rayess and Ghada Al-Azahari (deceased)"
+        ],
+        "ar": [
+          "إضافة «دانية» ابنةً لـ طارق أحمد صدقي الريس وغادة الأزهري (متوفاة)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pxjmxkfs"
+      ],
+      "touched": {
+        "people": [
+          "pxjmxkfs"
+        ],
+        "unions": [
+          "upxokzng"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new106": "pxjmxkfs",
+        "newu107": "upxokzng"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "ofs6ui5vmb",
+      "hash": "",
+      "commit": "",
+      "rev": 103,
+      "at": "2026-12-04T17:56:42.663Z",
+      "title": "Add “Ghada Al-Azahari” as wife of Tariq Ahmad Sidqi Al-Rayess",
+      "summary": {
+        "en": [
+          "Add “Ghada Al-Azahari” as wife of Tariq Ahmad Sidqi Al-Rayess"
+        ],
+        "ar": [
+          "إضافة «غادة الأزهري» زوجةً لـ طارق أحمد صدقي الريس"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pb86v2yz"
+      ],
+      "touched": {
+        "people": [
+          "pb86v2yz"
+        ],
+        "unions": [
+          "upxokzng"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new90": "pb86v2yz",
+        "newu91": "upxokzng"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "nugsu0rwhu",
+      "hash": "",
+      "commit": "",
+      "rev": 102,
+      "at": "2026-12-04T16:40:05.583Z",
+      "title": "Edit Salwa Al-Saeed Al-Sharbini: living or deceased: living",
+      "summary": {
+        "en": [
+          "Edit Salwa Al-Saeed Al-Sharbini: living or deceased: living"
+        ],
+        "ar": [
+          "تعديل بيانات سلوى السعيد الشربيني: الحياة أو الوفاة: على قيد الحياة"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "ps59w8ez"
+      ],
+      "touched": {
+        "people": [
+          "ps59w8ez"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "ji29yswqki",
+      "hash": "",
+      "commit": "",
+      "rev": 101,
+      "at": "2026-12-04T16:35:55.377Z",
+      "title": "Edit Sulaiman Saleh Abu Ghulia: living or deceased: deceased",
+      "summary": {
+        "en": [
+          "Edit Sulaiman Saleh Abu Ghulia: living or deceased: deceased"
+        ],
+        "ar": [
+          "تعديل بيانات سليمان صالح أبوغلية: الحياة أو الوفاة: متوفى"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "p90rpcpo"
+      ],
+      "touched": {
+        "people": [
+          "p90rpcpo"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "tg3e4qwko0",
+      "hash": "",
+      "commit": "",
+      "rev": 100,
+      "at": "2026-12-04T14:38:21.743Z",
+      "title": "33 new people, 1 rearrangement — family of Al-Hassan Al-Mujtaba Ali ibn Abi Talib",
+      "summary": {
+        "en": [
+          "Add “Al-Hassan Al-Muthanna” as son of Al-Hassan Al-Mujtaba Ali ibn Abi Talib (d. c. 715)",
+          "Add “Abdullah Al-Kamil” as son of “Al-Hassan Al-Muthanna” (d. c. 762)",
+          "Add “Idris Al-Akbar” as son of “Abdullah Al-Kamil” (d. c. 793)",
+          "Add “Idris Al-Asghar” as son of “Idris Al-Akbar” (c. 793–c. 828)",
+          "Add “Eisa” as son of “Idris Al-Asghar” (deceased)",
+          "Add “Musa Al-Jark” as son of “Eisa” (deceased)",
+          "Add “Abdullah Al-Rida” as son of “Musa Al-Jark” (deceased)",
+          "Add “Musa Al-Thani” as son of “Abdullah Al-Rida” (deceased)",
+          "Add “Muhammad Al-Thaer” as son of “Musa Al-Thani” (deceased)",
+          "Add “Abdullah Al-Akbar” as son of “Muhammad Al-Thaer” (deceased)",
+          "Add “Ali” as son of “Abdullah Al-Akbar” (deceased)",
+          "Add “Sulaiman” as son of “Ali” (deceased)",
+          "Add “Al-Hassan” as son of “Sulaiman” (deceased)",
+          "Add “Abdullah Al-Zowawi” as son of “Al-Hassan” (deceased)",
+          "Add “Younes” as son of “Abdullah Al-Zowawi” (deceased)",
+          "Add “Yahya” as son of “Younes” (deceased)",
+          "Add “Mansour” as son of “Yahya” (deceased)",
+          "Add “Masoud” as son of “Mansour” (deceased)",
+          "Add “Eisa” as son of “Masoud” (deceased)",
+          "Add “Ali” as son of “Eisa” (deceased)",
+          "Add “Muhammad” as son of “Ali” (deceased)",
+          "Add “Ahmad” as son of “Muhammad” (deceased)",
+          "Add “Abdullah” as son of “Ahmad” (deceased)",
+          "Add “Ahmad” as son of “Abdullah” (deceased)",
+          "Add “Abdullah” as son of “Ahmad” (deceased)",
+          "Add “Ahmad Al-Muhajir” as son of “Abdullah” (d. 1614)",
+          "Add “Muhammad” as son of “Ahmad Al-Muhajir” (deceased)",
+          "Add “Abdullah” as son of “Muhammad” (deceased)",
+          "Add “Muhammad” as son of “Abdullah” (deceased)",
+          "Add “Abdullah” as son of “Muhammad” (deceased)",
+          "Add “Ahmad” as son of “Abdullah” (deceased)",
+          "Add “Muhammad” as son of “Ahmad” (deceased)",
+          "Add “Faisal” as son of “Muhammad”",
+          "Change the parents of Mohammed Al-Zowawi to “Faisal”"
+        ],
+        "ar": [
+          "إضافة «الحسن المثنى» ابناً لـ الحسن المجتبى علي بن أبي طالب (ت حوالي 715)",
+          "إضافة «عبدالله الكامل» ابناً لـ «الحسن المثنى» (ت حوالي 762)",
+          "إضافة «إدريس الأكبر» ابناً لـ «عبدالله الكامل» (ت حوالي 793)",
+          "إضافة «إدريس الأصغر» ابناً لـ «إدريس الأكبر» (حوالي 793–حوالي 828)",
+          "إضافة «عيسى» ابناً لـ «إدريس الأصغر» (متوفى)",
+          "إضافة «موسى الجرك» ابناً لـ «عيسى» (متوفى)",
+          "إضافة «عبدالله الرضى» ابناً لـ «موسى الجرك» (متوفى)",
+          "إضافة «موسى الثاني» ابناً لـ «عبدالله الرضى» (متوفى)",
+          "إضافة «محمد الثائر» ابناً لـ «موسى الثاني» (متوفى)",
+          "إضافة «عبدالله الأكبر» ابناً لـ «محمد الثائر» (متوفى)",
+          "إضافة «علي» ابناً لـ «عبدالله الأكبر» (متوفى)",
+          "إضافة «سليمان» ابناً لـ «علي» (متوفى)",
+          "إضافة «الحسن» ابناً لـ «سليمان» (متوفى)",
+          "إضافة «عبدالله الزواوي» ابناً لـ «الحسن» (متوفى)",
+          "إضافة «يونس» ابناً لـ «عبدالله الزواوي» (متوفى)",
+          "إضافة «يحيى» ابناً لـ «يونس» (متوفى)",
+          "إضافة «منصور» ابناً لـ «يحيى» (متوفى)",
+          "إضافة «مسعود» ابناً لـ «منصور» (متوفى)",
+          "إضافة «عيسى» ابناً لـ «مسعود» (متوفى)",
+          "إضافة «علي» ابناً لـ «عيسى» (متوفى)",
+          "إضافة «محمد» ابناً لـ «علي» (متوفى)",
+          "إضافة «أحمد» ابناً لـ «محمد» (متوفى)",
+          "إضافة «عبدالله» ابناً لـ «أحمد» (متوفى)",
+          "إضافة «أحمد» ابناً لـ «عبدالله» (متوفى)",
+          "إضافة «عبدالله» ابناً لـ «أحمد» (متوفى)",
+          "إضافة «أحمد المهاجر» ابناً لـ «عبدالله» (ت 1614)",
+          "إضافة «محمد» ابناً لـ «أحمد المهاجر» (متوفى)",
+          "إضافة «عبدالله» ابناً لـ «محمد» (متوفى)",
+          "إضافة «محمد» ابناً لـ «عبدالله» (متوفى)",
+          "إضافة «عبدالله» ابناً لـ «محمد» (متوفى)",
+          "إضافة «أحمد» ابناً لـ «عبدالله» (متوفى)",
+          "إضافة «محمد» ابناً لـ «أحمد» (متوفى)",
+          "إضافة «فيصل» ابناً لـ «محمد»",
+          "تغيير والدَي محمد الزواوي إلى «فيصل»"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "psx0psow",
+        "p14f3cqr",
+        "p1p046j2",
+        "psnrue8n",
+        "p8ybgc4m",
+        "pt7a3966",
+        "pr2jwtm0",
+        "pzqe1vn0",
+        "plwqmwfb",
+        "pb0mane7",
+        "pnr2qwqy",
+        "pypffmbb",
+        "p0lqmzgp",
+        "pv7c4a3w",
+        "p8auszlg",
+        "p8b13jz9",
+        "p29sus79",
+        "p5azmxyb",
+        "pg0c5gu2",
+        "p0n4zind",
+        "pstc76e7",
+        "pdazex0r",
+        "p5u0mn7v",
+        "p6nvjssa",
+        "pob3fbfc",
+        "p5tsgtet",
+        "pwhfc90q",
+        "p02e551p",
+        "pgtyd1wr",
+        "p0vujwtx",
+        "pbhoyac4",
+        "pd8adlwe",
+        "p8eyiho4"
+      ],
+      "touched": {
+        "people": [
+          "psx0psow",
+          "p14f3cqr",
+          "p1p046j2",
+          "psnrue8n",
+          "p8ybgc4m",
+          "pt7a3966",
+          "pr2jwtm0",
+          "pzqe1vn0",
+          "plwqmwfb",
+          "pb0mane7",
+          "pnr2qwqy",
+          "pypffmbb",
+          "p0lqmzgp",
+          "pv7c4a3w",
+          "p8auszlg",
+          "p8b13jz9",
+          "p29sus79",
+          "p5azmxyb",
+          "pg0c5gu2",
+          "p0n4zind",
+          "pstc76e7",
+          "pdazex0r",
+          "p5u0mn7v",
+          "p6nvjssa",
+          "pob3fbfc",
+          "p5tsgtet",
+          "pwhfc90q",
+          "p02e551p",
+          "pgtyd1wr",
+          "p0vujwtx",
+          "pbhoyac4",
+          "pd8adlwe",
+          "p8eyiho4",
+          "pgwcl9rj"
+        ],
+        "unions": [
+          "u5235nzm",
+          "uh0n7m7x",
+          "u2ueowat",
+          "uji98h72",
+          "ui39ca28",
+          "u8mauhfj",
+          "u1lmc4da",
+          "u7bvotp0",
+          "uc99od0b",
+          "u9cud333",
+          "uf1g0fy6",
+          "u7birpfu",
+          "ujttqlla",
+          "uuu37aeg",
+          "ujngl5e2",
+          "ursei8i2",
+          "uj3r4xjr",
+          "uw3llg2t",
+          "u740qkin",
+          "uad96n31",
+          "ulca5tm8",
+          "ud5vo850",
+          "us3m7pl8",
+          "ueyrdyj0",
+          "utvwn0r2",
+          "usco8haf",
+          "u986fi98",
+          "ubkgumk4",
+          "u1zqltf1",
+          "u3wvr6m6",
+          "u03lhnqf",
+          "u6gw70ve",
+          "ul8od6at",
+          "u959v0mj"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "fhpozjhriv",
+      "hash": "",
+      "commit": "",
+      "rev": 99,
+      "at": "2026-12-04T11:08:18.861Z",
+      "title": "Mark Muhammad Al-Mahdi Al-Hassan Al-Askari as deceased",
+      "summary": {
+        "en": [
+          "Mark Muhammad Al-Mahdi Al-Hassan Al-Askari as deceased"
+        ],
+        "ar": [
+          "تسجيل وفاة محمد المهدي الحسن العسكري"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pasbipxe"
+      ],
+      "touched": {
+        "people": [
+          "pasbipxe"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "6r3xezv001",
+      "hash": "",
+      "commit": "",
+      "rev": 98,
+      "at": "2026-12-04T10:18:19.282Z",
+      "title": "24 corrections — family of Muhammad",
+      "summary": {
+        "en": [
+          "Edit Muhammad: date of birth: 571; approximate date of birth: approximate; place of birth (Arabic): “مكة المكرمة”; place of birth (English): “Mecca”; and 5 more changes",
+          "Edit Ali ibn Abi Talib: date of birth: 600; approximate date of birth: approximate; place of birth (Arabic): “مكة المكرمة”; place of birth (English): “Mecca”; and 5 more changes",
+          "Edit Fatima Al-Zahraa Muhammad: place of birth (Arabic): “مكة المكرمة”; place of birth (English): “Mecca”; Hijri date of death: 11 AH (c. 632–33); approximate date of death: approximate; and 2 more changes",
+          "Edit Al-Hassan Al-Mujtaba Ali ibn Abi Talib: Hijri date of birth: 15 Ramadan 3 AH (4 Mar 625); place of birth (Arabic): “المدينة المنورة”; place of birth (English): “Medina”; Hijri date of death: 50 AH (c. 670–71); and 5 more changes",
+          "Edit Al-Hussein Al-Shahid Ali ibn Abi Talib: Hijri date of birth: 3 Shaban 4 AH (11 Jan 626); place of birth (Arabic): “المدينة المنورة”; place of birth (English): “Medina”; Hijri date of death: 10 Muharram 61 AH (13 Oct 680); and 4 more changes",
+          "Edit Ali Al-Sajjad Al-Hussein Al-Shahid: Hijri date of birth: 38 AH (c. 658–59); approximate date of birth: approximate; place of birth (Arabic): “المدينة المنورة”; place of birth (English): “Medina”; and 4 more changes",
+          "Edit Muhammad Al-Baqir Ali Al-Sajjad: Hijri date of birth: 57 AH (c. 676–77); approximate date of birth: approximate; place of birth (Arabic): “المدينة المنورة”; place of birth (English): “Medina”; and 4 more changes",
+          "Edit Jaafar Al-Sadiq Muhammad Al-Baqir: Hijri date of birth: 80 AH (c. 699–700); approximate date of birth: approximate; place of birth (Arabic): “المدينة المنورة”; place of birth (English): “Medina”; and 3 more changes",
+          "Edit Musa Al-Kazim Jaafar Al-Sadiq: Hijri date of birth: 128 AH (c. 745–46); approximate date of birth: approximate; place of birth (Arabic): “الأبواء”; place of birth (English): “Al-Abwa”; and 5 more changes",
+          "Edit Ali Al-Rida Musa Al-Kazim: Hijri date of birth: 148 AH (c. 765–66); approximate date of birth: approximate; place of birth (Arabic): “المدينة المنورة”; place of birth (English): “Medina”; and 3 more changes",
+          "Edit Muhammad Al-Jawad Ali Al-Rida: Hijri date of birth: 195 AH (c. 810–11); place of birth (Arabic): “المدينة المنورة”; place of birth (English): “Medina”; Hijri date of death: 220 AH (c. 835); and 2 more changes",
+          "Edit Ali Al-Hadi Muhammad Al-Jawad: Hijri date of birth: 212 AH (c. 827–28); approximate date of birth: approximate; place of birth (Arabic): “المدينة المنورة”; place of birth (English): “Medina”; and 3 more changes",
+          "Edit Al-Hassan Al-Askari Ali Al-Hadi: Hijri date of birth: 232 AH (c. 846–47); approximate date of birth: approximate; place of birth (Arabic): “المدينة المنورة”; place of birth (English): “Medina”; and 3 more changes",
+          "Edit Muhammad Al-Mahdi Al-Hassan Al-Askari: Hijri date of birth: 15 Shaban 255 AH (2 Aug 869); place of birth (Arabic): “سامراء”; place of birth (English): “Samarra”",
+          "Edit Ali Al-Uraidhi Jaafar Al-Sadiq: Hijri date of death: 210 AH (c. 825–26); approximate date of death: approximate; place of death (Arabic): “العريض، المدينة المنورة”; place of death (English): “Al-Uraidh, Medina”",
+          "Edit Ahmad Eisa: Hijri date of death: 345 AH (c. 956–57); place of death (Arabic): “الحسيسة، حضرموت”; place of death (English): “Al-Husaysa, Hadhramaut”; biography (Arabic): “أحمد بن عيسى «المهاجر»، هاجر من البصرة …”; and 1 more change",
+          "Edit Ubaidullah Ahmad: Hijri date of death: 383 AH (c. 993–94); approximate date of death: approximate; place of death (Arabic): “سُمَل، حضرموت”; place of death (English): “Sumal, Hadhramaut”",
+          "Edit Ali Alawi: Hijri date of death: 529 AH (c. 1134–35); approximate date of death: approximate; place of death (Arabic): “تريم، حضرموت”; place of death (English): “Tarim, Hadhramaut”; and 2 more changes",
+          "Edit Muhammad Ali: Hijri date of death: 556 AH (c. 1161); place of death (Arabic): “مرباط”; place of death (English): “Mirbat”; biography (Arabic): “محمد «صاحب مرباط».”; and 1 more change",
+          "Edit Muhammad Al-Faqih Al-Muqaddam Ali: Hijri date of birth: 574 AH (c. 1178–79); place of birth (Arabic): “تريم، حضرموت”; place of birth (English): “Tarim, Hadhramaut”; Hijri date of death: 653 AH (c. 1255–56); and 2 more changes",
+          "Edit Muhammad Ali: Hijri date of death: 765 AH (c. 1363–64); approximate date of death: approximate; place of death (Arabic): “تريم، حضرموت”; place of death (English): “Tarim, Hadhramaut”; and 2 more changes",
+          "Edit Abdulrahman Al-Saqqaf Muhammad: Hijri date of birth: 739 AH (c. 1338–39); place of birth (Arabic): “تريم، حضرموت”; place of birth (English): “Tarim, Hadhramaut”; Hijri date of death: 819 AH (c. 1416–17); and 2 more changes",
+          "Edit Abu Bakr Al-Sakran Abdulrahman Al-Saqqaf: Hijri date of death: 821 AH (c. 1418–19); place of death (Arabic): “تريم، حضرموت”; place of death (English): “Tarim, Hadhramaut”",
+          "Edit Abdullah Al-Aidarous Abu Bakr Al-Sakran: Hijri date of birth: 811 AH (c. 1408–09); place of birth (Arabic): “تريم، حضرموت”; place of birth (English): “Tarim, Hadhramaut”; Hijri date of death: 865 AH (c. 1460–61)"
+        ],
+        "ar": [
+          "تعديل بيانات محمد: تاريخ الميلاد: 571؛ تقريب تاريخ الميلاد: تقريبي؛ مكان الميلاد بالعربية: «مكة المكرمة»؛ مكان الميلاد بالإنجليزية: «Mecca»؛ و5 تعديلات أخرى",
+          "تعديل بيانات علي بن أبي طالب: تاريخ الميلاد: 600؛ تقريب تاريخ الميلاد: تقريبي؛ مكان الميلاد بالعربية: «مكة المكرمة»؛ مكان الميلاد بالإنجليزية: «Mecca»؛ و5 تعديلات أخرى",
+          "تعديل بيانات فاطمة الزهراء محمد: مكان الميلاد بالعربية: «مكة المكرمة»؛ مكان الميلاد بالإنجليزية: «Mecca»؛ تاريخ الوفاة الهجري: 11 هـ (حوالي 632–633)؛ تقريب تاريخ الوفاة: تقريبي؛ وتعديلان آخران",
+          "تعديل بيانات الحسن المجتبى علي بن أبي طالب: تاريخ الميلاد الهجري: 15 رمضان 3 هـ (4 مارس 625)؛ مكان الميلاد بالعربية: «المدينة المنورة»؛ مكان الميلاد بالإنجليزية: «Medina»؛ تاريخ الوفاة الهجري: 50 هـ (حوالي 670–671)؛ و5 تعديلات أخرى",
+          "تعديل بيانات الحسين الشهيد علي بن أبي طالب: تاريخ الميلاد الهجري: 3 شعبان 4 هـ (11 يناير 626)؛ مكان الميلاد بالعربية: «المدينة المنورة»؛ مكان الميلاد بالإنجليزية: «Medina»؛ تاريخ الوفاة الهجري: 10 محرم 61 هـ (13 أكتوبر 680)؛ و4 تعديلات أخرى",
+          "تعديل بيانات علي السجاد الحسين الشهيد: تاريخ الميلاد الهجري: 38 هـ (حوالي 658–659)؛ تقريب تاريخ الميلاد: تقريبي؛ مكان الميلاد بالعربية: «المدينة المنورة»؛ مكان الميلاد بالإنجليزية: «Medina»؛ و4 تعديلات أخرى",
+          "تعديل بيانات محمد الباقر علي السجاد: تاريخ الميلاد الهجري: 57 هـ (حوالي 676–677)؛ تقريب تاريخ الميلاد: تقريبي؛ مكان الميلاد بالعربية: «المدينة المنورة»؛ مكان الميلاد بالإنجليزية: «Medina»؛ و4 تعديلات أخرى",
+          "تعديل بيانات جعفر الصادق محمد الباقر: تاريخ الميلاد الهجري: 80 هـ (حوالي 699–700)؛ تقريب تاريخ الميلاد: تقريبي؛ مكان الميلاد بالعربية: «المدينة المنورة»؛ مكان الميلاد بالإنجليزية: «Medina»؛ و3 تعديلات أخرى",
+          "تعديل بيانات موسى الكاظم جعفر الصادق: تاريخ الميلاد الهجري: 128 هـ (حوالي 745–746)؛ تقريب تاريخ الميلاد: تقريبي؛ مكان الميلاد بالعربية: «الأبواء»؛ مكان الميلاد بالإنجليزية: «Al-Abwa»؛ و5 تعديلات أخرى",
+          "تعديل بيانات علي الرضا موسى الكاظم: تاريخ الميلاد الهجري: 148 هـ (حوالي 765–766)؛ تقريب تاريخ الميلاد: تقريبي؛ مكان الميلاد بالعربية: «المدينة المنورة»؛ مكان الميلاد بالإنجليزية: «Medina»؛ و3 تعديلات أخرى",
+          "تعديل بيانات محمد الجواد علي الرضا: تاريخ الميلاد الهجري: 195 هـ (حوالي 810–811)؛ مكان الميلاد بالعربية: «المدينة المنورة»؛ مكان الميلاد بالإنجليزية: «Medina»؛ تاريخ الوفاة الهجري: 220 هـ (حوالي 835)؛ وتعديلان آخران",
+          "تعديل بيانات علي الهادي محمد الجواد: تاريخ الميلاد الهجري: 212 هـ (حوالي 827–828)؛ تقريب تاريخ الميلاد: تقريبي؛ مكان الميلاد بالعربية: «المدينة المنورة»؛ مكان الميلاد بالإنجليزية: «Medina»؛ و3 تعديلات أخرى",
+          "تعديل بيانات الحسن العسكري علي الهادي: تاريخ الميلاد الهجري: 232 هـ (حوالي 846–847)؛ تقريب تاريخ الميلاد: تقريبي؛ مكان الميلاد بالعربية: «المدينة المنورة»؛ مكان الميلاد بالإنجليزية: «Medina»؛ و3 تعديلات أخرى",
+          "تعديل بيانات محمد المهدي الحسن العسكري: تاريخ الميلاد الهجري: 15 شعبان 255 هـ (2 أغسطس 869)؛ مكان الميلاد بالعربية: «سامراء»؛ مكان الميلاد بالإنجليزية: «Samarra»",
+          "تعديل بيانات علي العريضي جعفر الصادق: تاريخ الوفاة الهجري: 210 هـ (حوالي 825–826)؛ تقريب تاريخ الوفاة: تقريبي؛ مكان الوفاة بالعربية: «العريض، المدينة المنورة»؛ مكان الوفاة بالإنجليزية: «Al-Uraidh, Medina»",
+          "تعديل بيانات أحمد عيسى: تاريخ الوفاة الهجري: 345 هـ (حوالي 956–957)؛ مكان الوفاة بالعربية: «الحسيسة، حضرموت»؛ مكان الوفاة بالإنجليزية: «Al-Husaysa, Hadhramaut»؛ النبذة بالعربية: «أحمد بن عيسى «المهاجر»، هاجر من البصرة …»؛ وتعديل آخر",
+          "تعديل بيانات عبيد الله أحمد: تاريخ الوفاة الهجري: 383 هـ (حوالي 993–994)؛ تقريب تاريخ الوفاة: تقريبي؛ مكان الوفاة بالعربية: «سُمَل، حضرموت»؛ مكان الوفاة بالإنجليزية: «Sumal, Hadhramaut»",
+          "تعديل بيانات علي علوي: تاريخ الوفاة الهجري: 529 هـ (حوالي 1134–1135)؛ تقريب تاريخ الوفاة: تقريبي؛ مكان الوفاة بالعربية: «تريم، حضرموت»؛ مكان الوفاة بالإنجليزية: «Tarim, Hadhramaut»؛ وتعديلان آخران",
+          "تعديل بيانات محمد علي: تاريخ الوفاة الهجري: 556 هـ (حوالي 1161)؛ مكان الوفاة بالعربية: «مرباط»؛ مكان الوفاة بالإنجليزية: «Mirbat»؛ النبذة بالعربية: «محمد «صاحب مرباط».»؛ وتعديل آخر",
+          "تعديل بيانات محمد الفقيه المقدم علي: تاريخ الميلاد الهجري: 574 هـ (حوالي 1178–1179)؛ مكان الميلاد بالعربية: «تريم، حضرموت»؛ مكان الميلاد بالإنجليزية: «Tarim, Hadhramaut»؛ تاريخ الوفاة الهجري: 653 هـ (حوالي 1255–1256)؛ وتعديلان آخران",
+          "تعديل بيانات محمد علي: تاريخ الوفاة الهجري: 765 هـ (حوالي 1363–1364)؛ تقريب تاريخ الوفاة: تقريبي؛ مكان الوفاة بالعربية: «تريم، حضرموت»؛ مكان الوفاة بالإنجليزية: «Tarim, Hadhramaut»؛ وتعديلان آخران",
+          "تعديل بيانات عبدالرحمن السقاف محمد: تاريخ الميلاد الهجري: 739 هـ (حوالي 1338–1339)؛ مكان الميلاد بالعربية: «تريم، حضرموت»؛ مكان الميلاد بالإنجليزية: «Tarim, Hadhramaut»؛ تاريخ الوفاة الهجري: 819 هـ (حوالي 1416–1417)؛ وتعديلان آخران",
+          "تعديل بيانات أبو بكر السكران عبدالرحمن السقاف: تاريخ الوفاة الهجري: 821 هـ (حوالي 1418–1419)؛ مكان الوفاة بالعربية: «تريم، حضرموت»؛ مكان الوفاة بالإنجليزية: «Tarim, Hadhramaut»",
+          "تعديل بيانات عبدالله العيدروس أبو بكر السكران: تاريخ الميلاد الهجري: 811 هـ (حوالي 1408–1409)؛ مكان الميلاد بالعربية: «تريم، حضرموت»؛ مكان الميلاد بالإنجليزية: «Tarim, Hadhramaut»؛ تاريخ الوفاة الهجري: 865 هـ (حوالي 1460–1461)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "p2on1fpy",
+        "pesyxd0p",
+        "pk7bry62",
+        "pthhtr71",
+        "pv7x45xm",
+        "p4x1ft8n",
+        "pvneurcn",
+        "pjknjm7z",
+        "ptubwvn5",
+        "pt4waren",
+        "p7fylbur",
+        "pxzjtpni",
+        "pt11yva1",
+        "pasbipxe",
+        "po7twz0v",
+        "psyyy9zh",
+        "pnjonikf",
+        "p5zy4a9s",
+        "pppomfa7",
+        "puwaz4ts",
+        "pw07k4v2",
+        "pavt6scu",
+        "pms6x693",
+        "ppwg5vj8"
+      ],
+      "touched": {
+        "people": [
+          "p2on1fpy",
+          "pesyxd0p",
+          "pk7bry62",
+          "pthhtr71",
+          "pv7x45xm",
+          "p4x1ft8n",
+          "pvneurcn",
+          "pjknjm7z",
+          "ptubwvn5",
+          "pt4waren",
+          "p7fylbur",
+          "pxzjtpni",
+          "pt11yva1",
+          "pasbipxe",
+          "po7twz0v",
+          "psyyy9zh",
+          "pnjonikf",
+          "p5zy4a9s",
+          "pppomfa7",
+          "puwaz4ts",
+          "pw07k4v2",
+          "pavt6scu",
+          "pms6x693",
+          "ppwg5vj8"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "2281za0rvt",
+      "hash": "",
+      "commit": "",
+      "rev": 97,
+      "at": "2026-12-04T09:47:56.058Z",
+      "title": "Add “Muhammad Al-Mahdi” as son of Al-Hassan Al-Askari Ali Al-Hadi",
+      "summary": {
+        "en": [
+          "Add “Muhammad Al-Mahdi” as son of Al-Hassan Al-Askari Ali Al-Hadi"
+        ],
+        "ar": [
+          "إضافة «محمد المهدي» ابناً لـ الحسن العسكري علي الهادي"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pasbipxe"
+      ],
+      "touched": {
+        "people": [
+          "pasbipxe"
+        ],
+        "unions": [
+          "uo4k5kwv"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "p9lsv44fp7",
+      "hash": "",
+      "commit": "",
+      "rev": 96,
+      "at": "2026-12-02T16:54:10.326Z",
+      "title": "Edit Ali Essam Alam: photo: new photo",
+      "summary": {
+        "en": [
+          "Edit Ali Essam Alam: photo: new photo"
+        ],
+        "ar": [
+          "تعديل بيانات علي عصام عالم: الصورة: صورة جديدة"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pgrp61y2"
+      ],
+      "touched": {
+        "people": [
+          "pgrp61y2"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "1jsc7dctqz",
+      "hash": "949b285bde6915d3a665a32d000141662f52142f430f2b5479b1eb21c01dbadc",
+      "commit": "",
+      "rev": 95,
+      "at": "2026-12-02T14:58:00.901Z",
+      "title": "19 new people, 11 corrections — family of Khalid Hussein Asghar",
+      "summary": {
+        "en": [
+          "Add “Ebtesam Qutub (Umm Ahmad)” as wife of Khalid Hussein Asghar (b. 1968)",
+          "Edit Khalid Hussein Asghar: Arabic family name: “اصغر”; Arabic nickname: “أبو احمد”; date of birth: 1965",
+          "Add “Ahmad Asghar (Abu Jwana)” as son of Khalid Hussein Asghar and “Ebtesam Qutub (Umm Ahmad)” (b. 1989)",
+          "Add “Ayman Asghar (Abu Khalid)” as son of Khalid Hussein Asghar and “Ebtesam Qutub (Umm Ahmad)” (b. 1990)",
+          "Add “Hussein Asghar (Abu Aynour)” as son of Khalid Hussein Asghar and “Ebtesam Qutub (Umm Ahmad)” (b. 1995)",
+          "Add “Eiman Asghar (Umm Badr)” as daughter of Khalid Hussein Asghar and “Ebtesam Qutub (Umm Ahmad)” (b. 1998)",
+          "Add “Ala'a Asghar” as daughter of Khalid Hussein Asghar and “Ebtesam Qutub (Umm Ahmad)” (b. 2002)",
+          "Add “Jumana Asghar” as daughter of Khalid Hussein Asghar and “Ebtesam Qutub (Umm Ahmad)” (b. 2006)",
+          "Edit “Ahmad Asghar (Abu Jwana)”: English nickname: “Abu Joanna”",
+          "Edit “Ebtesam Qutub (Umm Ahmad)”: English name: “Ebtisam”; English nickname: “Umm Ahmed”",
+          "Edit Khalid Hussein Asghar: English nickname: “Abu Ahmed”",
+          "Edit “Ahmad Asghar (Abu Jwana)”: English name: “Ahmed”",
+          "Edit “Hussein Asghar (Abu Aynour)”: English name: “Hussain”",
+          "Edit “Ala'a Asghar”: English name: “Alaa”",
+          "Edit Mustafa Hussein Asghar: Arabic name: “عاطف”; Arabic family name: “اصغر”; Arabic nickname: “أبو محمد”",
+          "Add “Abdulrahim Qutub” as father of “Ebtesam Qutub (Umm Ahmad)” (deceased)",
+          "Add “Faridah Manadourah” as mother of “Ebtesam Qutub (Umm Ahmad)”",
+          "Edit “Hussein Asghar (Abu Aynour)”: English nickname: “Abu Aynur”",
+          "Add “Daroleen Samkari (Umm Aynur)” as wife of “Hussein Asghar (Abu Aynour)” (b. 1994)",
+          "Add “Aynur Asghar” as daughter of “Hussein Asghar (Abu Aynour)” and “Daroleen Samkari (Umm Aynur)” (b. 2020)",
+          "Add “Arwa Al-Ghanmi (Umm Joanna)” as wife of “Ahmad Asghar (Abu Jwana)” (b. 1990)",
+          "Add “Joanna Asghar” as daughter of “Ahmad Asghar (Abu Jwana)” and “Arwa Al-Ghanmi (Umm Joanna)” (b. 2016)",
+          "Add “Lilian Asghar” as daughter of “Ahmad Asghar (Abu Jwana)” and “Arwa Al-Ghanmi (Umm Joanna)” (b. 2021)",
+          "Add “Naya Asghar” as daughter of “Ahmad Asghar (Abu Jwana)” and “Arwa Al-Ghanmi (Umm Joanna)” (b. 2025)",
+          "Add “Ali Asghar (Abu Badr)” as husband of “Eiman Asghar (Umm Badr)” (b. 1998)",
+          "Add “Badr Asghar” as son of “Eiman Asghar (Umm Badr)” and “Ali Asghar (Abu Badr)” (b. 2026)",
+          "Add “Fatema Azzouz (Umm Khalid)” as wife of “Ayman Asghar (Abu Khalid)” (b. 1994)",
+          "Add “Khalid Asghar” as son of “Ayman Asghar (Abu Khalid)” and “Fatema Azzouz (Umm Khalid)” (b. 2022)",
+          "Edit “Fatema Azzouz (Umm Khalid)”: English name: “Fatimah”",
+          "Edit Hussein Asghar: English name: “Hussain”; living or deceased: deceased"
+        ],
+        "ar": [
+          "إضافة «إبتسام قطب (أم احمد)» زوجةً لـ خالد حسين أصغر (م 1968)",
+          "تعديل بيانات خالد حسين أصغر: اسم العائلة بالعربية: «اصغر»؛ الكنية أو اللقب بالعربية: «أبو احمد»؛ تاريخ الميلاد: 1965",
+          "إضافة «أحمد اصغر (أبو جوانا)» ابناً لـ خالد حسين أصغر و«إبتسام قطب (أم احمد)» (م 1989)",
+          "إضافة «أيمن اصغر (أبو خالد)» ابناً لـ خالد حسين أصغر و«إبتسام قطب (أم احمد)» (م 1990)",
+          "إضافة «حسين اصغر (أبو أينور)» ابناً لـ خالد حسين أصغر و«إبتسام قطب (أم احمد)» (م 1995)",
+          "إضافة «إيمان اصغر (أم بدر)» ابنةً لـ خالد حسين أصغر و«إبتسام قطب (أم احمد)» (م 1998)",
+          "إضافة «آلاء اصغر» ابنةً لـ خالد حسين أصغر و«إبتسام قطب (أم احمد)» (م 2002)",
+          "إضافة «جمانه اصغر» ابنةً لـ خالد حسين أصغر و«إبتسام قطب (أم احمد)» (م 2006)",
+          "تعديل بيانات «أحمد اصغر (أبو جوانا)»: الكنية أو اللقب بالإنجليزية: «Abu Joanna»",
+          "تعديل بيانات «إبتسام قطب (أم احمد)»: الاسم بالإنجليزية: «Ebtisam»؛ الكنية أو اللقب بالإنجليزية: «Umm Ahmed»",
+          "تعديل بيانات خالد حسين أصغر: الكنية أو اللقب بالإنجليزية: «Abu Ahmed»",
+          "تعديل بيانات «أحمد اصغر (أبو جوانا)»: الاسم بالإنجليزية: «Ahmed»",
+          "تعديل بيانات «حسين اصغر (أبو أينور)»: الاسم بالإنجليزية: «Hussain»",
+          "تعديل بيانات «آلاء اصغر»: الاسم بالإنجليزية: «Alaa»",
+          "تعديل بيانات مصطفى حسين أصغر: الاسم بالعربية: «عاطف»؛ اسم العائلة بالعربية: «اصغر»؛ الكنية أو اللقب بالعربية: «أبو محمد»",
+          "إضافة «عبدالرحيم قطب» والداً لـ «إبتسام قطب (أم احمد)» (متوفى)",
+          "إضافة «فريدة مندورة» والدةً لـ «إبتسام قطب (أم احمد)»",
+          "تعديل بيانات «حسين اصغر (أبو أينور)»: الكنية أو اللقب بالإنجليزية: «Abu Aynur»",
+          "إضافة «دارولين سمكري (أم أينور)» زوجةً لـ «حسين اصغر (أبو أينور)» (م 1994)",
+          "إضافة «أينور اصغر» ابنةً لـ «حسين اصغر (أبو أينور)» و«دارولين سمكري (أم أينور)» (م 2020)",
+          "إضافة «أروى الغانمي (أم جوانا)» زوجةً لـ «أحمد اصغر (أبو جوانا)» (م 1990)",
+          "إضافة «جوانا اصغر» ابنةً لـ «أحمد اصغر (أبو جوانا)» و«أروى الغانمي (أم جوانا)» (م 2016)",
+          "إضافة «ليليان اصغر» ابنةً لـ «أحمد اصغر (أبو جوانا)» و«أروى الغانمي (أم جوانا)» (م 2021)",
+          "إضافة «نايا اصغر» ابنةً لـ «أحمد اصغر (أبو جوانا)» و«أروى الغانمي (أم جوانا)» (م 2025)",
+          "إضافة «علي اصغر (أبو بدر)» زوجاً لـ «إيمان اصغر (أم بدر)» (م 1998)",
+          "إضافة «بدر اصغر» ابناً لـ «إيمان اصغر (أم بدر)» و«علي اصغر (أبو بدر)» (م 2026)",
+          "إضافة «فاطمة عزوز (أم خالد)» زوجةً لـ «أيمن اصغر (أبو خالد)» (م 1994)",
+          "إضافة «خالد اصغر» ابناً لـ «أيمن اصغر (أبو خالد)» و«فاطمة عزوز (أم خالد)» (م 2022)",
+          "تعديل بيانات «فاطمة عزوز (أم خالد)»: الاسم بالإنجليزية: «Fatimah»",
+          "تعديل بيانات حسين أصغر: الاسم بالإنجليزية: «Hussain»؛ الحياة أو الوفاة: متوفى"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pzhi3qh9",
+        "pkbkg6of",
+        "pcgamq63",
+        "pqufcgvt",
+        "p3eiuhcc",
+        "poa98lgq",
+        "p2qstrwk",
+        "p6jho41w",
+        "pzg0fsy0",
+        "pyt3fax5",
+        "pujtu4xa",
+        "pkda03y9",
+        "perqlbve",
+        "pv6dxvh3",
+        "p34zom9g",
+        "paebuo9g",
+        "pm81r9cx",
+        "pp1z7ydv",
+        "p4hn1tqt",
+        "pwcev58r",
+        "pgza7wp1",
+        "p5xmpdna"
+      ],
+      "touched": {
+        "people": [
+          "pzhi3qh9",
+          "pwcev58r",
+          "pkbkg6of",
+          "pcgamq63",
+          "pqufcgvt",
+          "p3eiuhcc",
+          "poa98lgq",
+          "p2qstrwk",
+          "pgza7wp1",
+          "p6jho41w",
+          "pzg0fsy0",
+          "pyt3fax5",
+          "pujtu4xa",
+          "pkda03y9",
+          "perqlbve",
+          "pv6dxvh3",
+          "p34zom9g",
+          "paebuo9g",
+          "pm81r9cx",
+          "pp1z7ydv",
+          "p4hn1tqt",
+          "p5xmpdna"
+        ],
+        "unions": [
+          "u0ad01xn",
+          "u0yqt1tp",
+          "um4plu7b",
+          "uddhmt3s",
+          "uvsnlhex",
+          "u3z4ubes"
+        ]
+      },
+      "destructive": false,
+      "action": "apply"
+    },
+    {
+      "issue": null,
+      "proposalId": "7isfkknuy4",
+      "hash": "",
+      "commit": "",
+      "rev": 94,
+      "at": "2026-12-02T06:02:45.613Z",
+      "title": "Remove Majed Qadan and erase their personal details (reason: other reason)",
+      "summary": {
+        "en": [
+          "Remove Majed Qadan and erase their personal details (reason: other reason)"
+        ],
+        "ar": [
+          "حذف ماجد قعدان مع مسح بياناته الشخصية (السبب: سبب آخر)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [],
+      "touched": {
+        "people": [
+          "p9c6efj9"
+        ],
+        "unions": [
+          "uktgsf2i"
+        ]
+      },
+      "destructive": true,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "tpyci4nt63",
+      "hash": "",
+      "commit": "",
+      "rev": 93,
+      "at": "2026-12-01T21:14:54.051Z",
+      "title": "Edit Ali Essam Alam: date of birth: Oct 1987",
+      "summary": {
+        "en": [
+          "Edit Ali Essam Alam: date of birth: Oct 1987"
+        ],
+        "ar": [
+          "تعديل بيانات علي عصام عالم: تاريخ الميلاد: أكتوبر 1987"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pgrp61y2"
+      ],
+      "touched": {
+        "people": [
+          "pgrp61y2"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "03x5i4yb36",
+      "hash": "10f971aa54f373688327aa610ddd4f13532da249c58b319ac67d04982fa48771",
+      "commit": "",
+      "rev": 92,
+      "at": "2026-12-01T21:13:49.395Z",
+      "title": "Edit Ali Essam Alam: birth-date privacy: full date",
+      "summary": {
+        "en": [
+          "Edit Ali Essam Alam: birth-date privacy: full date"
+        ],
+        "ar": [
+          "تعديل بيانات علي عصام عالم: خصوصية تاريخ الميلاد: التاريخ كاملاً"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pgrp61y2"
+      ],
+      "touched": {
+        "people": [
+          "pgrp61y2"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "apply"
+    },
+    {
+      "issue": null,
+      "proposalId": "z766yqpyj6",
+      "hash": "",
+      "commit": "",
+      "rev": 91,
+      "at": "2026-12-01T13:05:30.757Z",
+      "title": "Edit Saleh Abu Ghulia: living or deceased: deceased",
+      "summary": {
+        "en": [
+          "Edit Saleh Abu Ghulia: living or deceased: deceased"
+        ],
+        "ar": [
+          "تعديل بيانات صالح أبوغلية: الحياة أو الوفاة: متوفى"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pd1pphkw"
+      ],
+      "touched": {
+        "people": [
+          "pd1pphkw"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "xao67z2rjf",
+      "hash": "",
+      "commit": "",
+      "rev": 90,
+      "at": "2026-12-01T13:05:20.754Z",
+      "title": "Edit Fatima Ahmad Alam: living or deceased: deceased",
+      "summary": {
+        "en": [
+          "Edit Fatima Ahmad Alam: living or deceased: deceased"
+        ],
+        "ar": [
+          "تعديل بيانات فاطمة أحمد عالم: الحياة أو الوفاة: متوفاة"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pfsqn9o0"
+      ],
+      "touched": {
+        "people": [
+          "pfsqn9o0"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "orwt555l3d",
+      "hash": "",
+      "commit": "",
+      "rev": 89,
+      "at": "2026-12-01T10:49:26.471Z",
+      "title": "Edit Layal Adel Alam: Arabic name: “حسن”; English name: (cleared); gender: male; date of birth: 2026",
+      "summary": {
+        "en": [
+          "Edit Layal Adel Alam: Arabic name: “حسن”; English name: (cleared); gender: male; date of birth: 2026"
+        ],
+        "ar": [
+          "تعديل بيانات ليال عادل عالم: الاسم بالعربية: «حسن»؛ الاسم بالإنجليزية: (تُمسح القيمة)؛ الجنس: ذكر؛ تاريخ الميلاد: 2026"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "ptrgbur2"
+      ],
+      "touched": {
+        "people": [
+          "ptrgbur2"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "flnwa6kmt6",
+      "hash": "",
+      "commit": "",
+      "rev": 88,
+      "at": "2026-12-01T10:49:06.845Z",
+      "title": "Edit Hassan Adel Alam: Arabic name: “ليال”; English name: “Layal”; gender: female; date of birth: (…",
+      "summary": {
+        "en": [
+          "Edit Hassan Adel Alam: Arabic name: “ليال”; English name: “Layal”; gender: female; date of birth: (cleared)"
+        ],
+        "ar": [
+          "تعديل بيانات حسن عادل عالم: الاسم بالعربية: «ليال»؛ الاسم بالإنجليزية: «Layal»؛ الجنس: أنثى؛ تاريخ الميلاد: (تُمسح القيمة)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pulz3gof"
+      ],
+      "touched": {
+        "people": [
+          "pulz3gof"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "k8wn5qi3hw",
+      "hash": "",
+      "commit": "",
+      "rev": 87,
+      "at": "2026-12-01T10:48:17.876Z",
+      "title": "Edit Hassan Adel Alam: approximate date of birth: exact",
+      "summary": {
+        "en": [
+          "Edit Hassan Adel Alam: approximate date of birth: exact"
+        ],
+        "ar": [
+          "تعديل بيانات حسن عادل عالم: تقريب تاريخ الميلاد: دقيق"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pulz3gof"
+      ],
+      "touched": {
+        "people": [
+          "pulz3gof"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "155ybtgfhu",
+      "hash": "",
+      "commit": "",
+      "rev": 86,
+      "at": "2026-12-01T10:48:07.848Z",
+      "title": "Edit Hassan Adel Alam: approximate date of birth: approximate",
+      "summary": {
+        "en": [
+          "Edit Hassan Adel Alam: approximate date of birth: approximate"
+        ],
+        "ar": [
+          "تعديل بيانات حسن عادل عالم: تقريب تاريخ الميلاد: تقريبي"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pulz3gof"
+      ],
+      "touched": {
+        "people": [
+          "pulz3gof"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "848kdy23fk",
+      "hash": "",
+      "commit": "",
+      "rev": 85,
+      "at": "2026-12-01T10:47:40.439Z",
+      "title": "Add “Layal” as daughter of Adel Hassan Alam",
+      "summary": {
+        "en": [
+          "Add “Layal” as daughter of Adel Hassan Alam"
+        ],
+        "ar": [
+          "إضافة «ليال» ابنةً لـ عادل حسن عالم"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "ptrgbur2"
+      ],
+      "touched": {
+        "people": [
+          "ptrgbur2"
+        ],
+        "unions": [
+          "uddfgwyf"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new88": "ptrgbur2",
+        "newu89": "uddfgwyf"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "mmtnqjduo8",
+      "hash": "3deb99f9df26a08de859c9e64127fc2ac528be0285bd3697acef3f9b22bbc1c8",
+      "commit": "",
+      "rev": 84,
+      "at": "2026-12-01T10:46:34.254Z",
+      "title": "Edit Lujain Hassan Alam: English name: “Lojain”",
+      "summary": {
+        "en": [
+          "Edit Lujain Hassan Alam: English name: “Lojain”"
+        ],
+        "ar": [
+          "تعديل بيانات لجين حسن عالم: الاسم بالإنجليزية: «Lojain»"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pmdxehsr"
+      ],
+      "touched": {
+        "people": [
+          "pmdxehsr"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "apply"
+    },
+    {
+      "issue": null,
+      "proposalId": "j65m5wuqnb",
+      "hash": "8580086e7735c6237d14049c87c84694a76d8ac2f17ac90102217a0848882551",
+      "commit": "",
+      "rev": 83,
+      "at": "2026-12-01T10:46:06.638Z",
+      "title": "Add “Mohammed Al-Zowawi”, “Faisal Al-Zowawi” and “Linah” to the family of Lujain Hassan Alam",
+      "summary": {
+        "en": [
+          "Add “Mohammed Al-Zowawi” as husband of Lujain Hassan Alam (b. 1982)",
+          "Add “Faisal Al-Zowawi” as son of Lujain Hassan Alam and “Mohammed Al-Zowawi” (b. 2020)",
+          "Add “Linah” as daughter of Lujain Hassan Alam and “Mohammed Al-Zowawi” (b. 2022)"
+        ],
+        "ar": [
+          "إضافة «محمد الزواوي» زوجاً لـ لجين حسن عالم (م 1982)",
+          "إضافة «فيصل الزواوي» ابناً لـ لجين حسن عالم و«محمد الزواوي» (م 2020)",
+          "إضافة «لينة» ابنةً لـ لجين حسن عالم و«محمد الزواوي» (م 2022)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pgwcl9rj",
+        "p5pjlqfn",
+        "pna4vkai"
+      ],
+      "touched": {
+        "people": [
+          "pgwcl9rj",
+          "p5pjlqfn",
+          "pna4vkai"
+        ],
+        "unions": [
+          "uv0m92tk"
+        ]
+      },
+      "destructive": false,
+      "action": "apply"
+    },
+    {
+      "issue": null,
+      "proposalId": "dkuyshdeg4",
+      "hash": "8d2c37ea9f454e6cdc487e75c5011acef6b0fff910a330386153a363e1efa8c2",
+      "commit": "",
+      "rev": 82,
+      "at": "2026-12-01T08:38:25.306Z",
+      "title": "4 new people, 2 new links, 2 corrections — family of Alyaa Essam Alam",
+      "summary": {
+        "en": [
+          "Add “Firas” as husband of Alyaa Essam Alam",
+          "Add “Hashim Bakhsh” as son of Alyaa Essam Alam and “Firas” (b. 2022)",
+          "Add “Rakan” as son of Alyaa Essam Alam and “Firas” (b. 2024)",
+          "Add “Haya” as daughter of Alyaa Essam Alam and “Firas” (b. 2026)",
+          "Edit “Firas”: Arabic family name: “بخش”; date of birth: 1989",
+          "Edit “Firas”: date of birth: 1990",
+          "Record “Rakan” as milk son of Reema Adnan Al-Fawaz",
+          "Record “Rakan” as milk son of Ali Essam Alam"
+        ],
+        "ar": [
+          "إضافة «فراس» زوجاً لـ علياء عصام عالم",
+          "إضافة «هاشم بخش» ابناً لـ علياء عصام عالم و«فراس» (م 2022)",
+          "إضافة «ركان» ابناً لـ علياء عصام عالم و«فراس» (م 2024)",
+          "إضافة «هيا» ابنةً لـ علياء عصام عالم و«فراس» (م 2026)",
+          "تعديل بيانات «فراس»: اسم العائلة بالعربية: «بخش»؛ تاريخ الميلاد: 1989",
+          "تعديل بيانات «فراس»: تاريخ الميلاد: 1990",
+          "تسجيل «ركان» ابناً لـ ريما عدنان الفواز من الرضاع",
+          "تسجيل «ركان» ابناً لـ علي عصام عالم من الرضاع"
+        ]
+      },
+      "submitter": {
+        "name": "Aliaa Alam",
+        "relation": "Doughtier  for essam"
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pnrrvhh9",
+        "punb28mp",
+        "pqob81d4",
+        "p3h7brfs"
+      ],
+      "touched": {
+        "people": [
+          "pnrrvhh9",
+          "punb28mp",
+          "pqob81d4",
+          "p3h7brfs"
+        ],
+        "unions": [
+          "uztr8w9u"
+        ]
+      },
+      "destructive": false,
+      "action": "apply"
+    },
+    {
+      "issue": null,
+      "proposalId": "1dvi7o46sk",
+      "hash": "",
+      "commit": "",
+      "rev": 81,
+      "at": "2026-11-30T21:34:29.781Z",
+      "title": "Edit Sukaina Hassan Hussein Mansour: Arabic name: “سَكِينة”; English name: “Sakinah”",
+      "summary": {
+        "en": [
+          "Edit Sukaina Hassan Hussein Mansour: Arabic name: “سَكِينة”; English name: “Sakinah”"
+        ],
+        "ar": [
+          "تعديل بيانات سُكَينة حسن حسين منصور: الاسم بالعربية: «سَكِينة»؛ الاسم بالإنجليزية: «Sakinah»"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pglc330m"
+      ],
+      "touched": {
+        "people": [
+          "pglc330m"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "r2f70tsmm3",
+      "hash": "99ad884d39a95f4686b682c49056397a3c77f4754bb93db96520692e882cc3bc",
+      "commit": "",
+      "rev": 80,
+      "at": "2026-11-30T21:16:24.235Z",
+      "title": "Add “Shahla” and “Rand” to the family of Alaa Essam Alam",
+      "summary": {
+        "en": [
+          "Add “Shahla” as wife of Alaa Essam Alam",
+          "Add “Rand” as daughter of Alaa Essam Alam and “Shahla” (b. 2023)"
+        ],
+        "ar": [
+          "إضافة «شهلا» زوجةً لـ علاء عصام عالم",
+          "إضافة «رند» ابنةً لـ علاء عصام عالم و«شهلا» (م 2023)"
+        ]
+      },
+      "submitter": {
+        "name": "علاء",
+        "relation": "ابن عصام "
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "piflt877",
+        "p3ggdsuf"
+      ],
+      "touched": {
+        "people": [
+          "piflt877",
+          "p3ggdsuf"
+        ],
+        "unions": [
+          "u79flg07"
+        ]
+      },
+      "destructive": false,
+      "action": "apply"
+    },
+    {
+      "issue": null,
+      "proposalId": "qj09zcpd38",
+      "hash": "",
+      "commit": "",
+      "rev": 79,
+      "at": "2026-11-30T20:28:35.032Z",
+      "title": "Edit Hassan Metwally: Arabic name: “أحمد”",
+      "summary": {
+        "en": [
+          "Edit Hassan Metwally: Arabic name: “أحمد”"
+        ],
+        "ar": [
+          "تعديل بيانات حسن متولي: الاسم بالعربية: «أحمد»"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "piyurdzk"
+      ],
+      "touched": {
+        "people": [
+          "piyurdzk"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "t9ut2pln3s",
+      "hash": "",
+      "commit": "",
+      "rev": 78,
+      "at": "2026-11-30T20:28:23.271Z",
+      "title": "6 new people — family of Awatif Ali Alam",
+      "summary": {
+        "en": [
+          "Add “Hassan” as son of Awatif Ali Alam and Hassan Metwally",
+          "Add “Hadeel” as daughter of Awatif Ali Alam and Hassan Metwally",
+          "Add “Hussam” as son of Awatif Ali Alam and Hassan Metwally (b. 1987)",
+          "Add “Hiba” as daughter of Awatif Ali Alam and Hassan Metwally",
+          "Add “Muhammad” as son of Awatif Ali Alam and Hassan Metwally",
+          "Add “Hala” as daughter of Awatif Ali Alam and Hassan Metwally"
+        ],
+        "ar": [
+          "إضافة «حسن» ابناً لـ عواطف علي عالم وحسن متولي",
+          "إضافة «هديل» ابنةً لـ عواطف علي عالم وحسن متولي",
+          "إضافة «حسام» ابناً لـ عواطف علي عالم وحسن متولي (م 1987)",
+          "إضافة «هبة» ابنةً لـ عواطف علي عالم وحسن متولي",
+          "إضافة «محمد» ابناً لـ عواطف علي عالم وحسن متولي",
+          "إضافة «هلا» ابنةً لـ عواطف علي عالم وحسن متولي"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pgso758w",
+        "p0axao6q",
+        "pevrctki",
+        "pin2blch",
+        "p4pyecuc",
+        "pv0pu6ev"
+      ],
+      "touched": {
+        "people": [
+          "pgso758w",
+          "p0axao6q",
+          "pevrctki",
+          "pin2blch",
+          "p4pyecuc",
+          "pv0pu6ev"
+        ],
+        "unions": [
+          "uwkmppo4"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new76": "pgso758w",
+        "new78": "p0axao6q",
+        "new80": "pevrctki",
+        "new82": "pin2blch",
+        "new84": "p4pyecuc",
+        "new86": "pv0pu6ev",
+        "newu77": "uwkmppo4",
+        "newu79": "uwkmppo4",
+        "newu81": "uwkmppo4",
+        "newu83": "uwkmppo4",
+        "newu85": "uwkmppo4",
+        "newu87": "uwkmppo4"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "rnqelj21lm",
+      "hash": "",
+      "commit": "",
+      "rev": 77,
+      "at": "2026-11-30T20:16:33.036Z",
+      "title": "Edit Muhammad Ahmad Alam: living or deceased: deceased",
+      "summary": {
+        "en": [
+          "Edit Muhammad Ahmad Alam: living or deceased: deceased"
+        ],
+        "ar": [
+          "تعديل بيانات محمد أحمد عالم: الحياة أو الوفاة: متوفى"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "p7cfv90d"
+      ],
+      "touched": {
+        "people": [
+          "p7cfv90d"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "o4vgfaxxjs",
+      "hash": "",
+      "commit": "",
+      "rev": 76,
+      "at": "2026-11-29T13:47:42.884Z",
+      "title": "Add “Hassan” as son of Adel Hassan Alam (b. 2026)",
+      "summary": {
+        "en": [
+          "Add “Hassan” as son of Adel Hassan Alam (b. 2026)"
+        ],
+        "ar": [
+          "إضافة «حسن» ابناً لـ عادل حسن عالم (م 2026)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pulz3gof"
+      ],
+      "touched": {
+        "people": [
+          "pulz3gof"
+        ],
+        "unions": [
+          "uddfgwyf"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new74": "pulz3gof",
+        "newu75": "uddfgwyf"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "3rq62s2nsk",
+      "hash": "",
+      "commit": "",
+      "rev": 75,
+      "at": "2026-11-29T08:04:18.553Z",
+      "title": "Record Khalid Abdullah Al-Aqeel as milk son of Ali Essam Alam",
+      "summary": {
+        "en": [
+          "Record Khalid Abdullah Al-Aqeel as milk son of Ali Essam Alam"
+        ],
+        "ar": [
+          "تسجيل خالد عبدالله العقيل ابناً لـ علي عصام عالم من الرضاع"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pwz3ejta",
+        "pgrp61y2"
+      ],
+      "touched": {
+        "people": [
+          "pwz3ejta"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "nhqc068m0b",
+      "hash": "",
+      "commit": "",
+      "rev": 74,
+      "at": "2026-11-29T08:03:13.502Z",
+      "title": "35 new people, 1 new link — family of Jaafar Al-Sadiq Muhammad Al-Baqir",
+      "summary": {
+        "en": [
+          "Add “Ali Al-Uraidhi” as son of Jaafar Al-Sadiq Muhammad Al-Baqir (deceased)",
+          "Add “Muhammad” as son of “Ali Al-Uraidhi” (deceased)",
+          "Add “Eisa” as son of “Muhammad” (deceased)",
+          "Add “Ahmad” as son of “Eisa” (deceased)",
+          "Add “Ubaidullah” as son of “Ahmad” (deceased)",
+          "Add “Alawi” as son of “Ubaidullah” (deceased)",
+          "Add “Muhammad” as son of “Alawi” (deceased)",
+          "Add “Alawi” as son of “Muhammad” (deceased)",
+          "Add “Ali” as son of “Alawi” (deceased)",
+          "Add “Muhammad” as son of “Ali” (deceased)",
+          "Add “Ali” as son of “Muhammad” (deceased)",
+          "Add “Muhammad Al-Faqih Al-Muqaddam” as son of “Ali” (deceased)",
+          "Add “Alawi” as son of “Muhammad Al-Faqih Al-Muqaddam” (deceased)",
+          "Add “Ali” as son of “Alawi” (deceased)",
+          "Add “Muhammad” as son of “Ali” (deceased)",
+          "Add “Abdulrahman Al-Saqqaf” as son of “Muhammad” (deceased)",
+          "Add “Abu Bakr Al-Sakran” as son of “Abdulrahman Al-Saqqaf” (deceased)",
+          "Add “Abdullah Al-Aidarous” as son of “Abu Bakr Al-Sakran” (deceased)",
+          "Add “Hussein” as son of “Abdullah Al-Aidarous” (deceased)",
+          "Add “Ahmad” as son of “Hussein” (deceased)",
+          "Add “Abdullah” as son of “Ahmad” (deceased)",
+          "Add “Ahmad” as son of “Abdullah” (deceased)",
+          "Add “Alawi” as son of “Ahmad” (deceased)",
+          "Add “Ali” as son of “Alawi” (deceased)",
+          "Add “Alawi” as son of “Ali” (deceased)",
+          "Add “Aqeel” as son of “Alawi” (deceased)",
+          "Add “Ahmad” as son of “Aqeel” (deceased)",
+          "Add “Ali Al-Aqeel” as son of “Ahmad” (deceased)",
+          "Add “Mabarek” as son of “Ali Al-Aqeel” (deceased)",
+          "Add “Nasser” as son of “Mabarek” (deceased)",
+          "Add “Aqeel” as son of “Nasser” (deceased)",
+          "Add “Khaleefa” as son of “Aqeel” (deceased)",
+          "Add “Talal” as son of “Khaleefa”",
+          "Add “Abdullah” as son of “Talal”",
+          "Add “Khalid” as son of “Abdullah”",
+          "Record “Khalid” as milk son of Reema Adnan Al-Fawaz"
+        ],
+        "ar": [
+          "إضافة «علي العريضي» ابناً لـ جعفر الصادق محمد الباقر (متوفى)",
+          "إضافة «محمد» ابناً لـ «علي العريضي» (متوفى)",
+          "إضافة «عيسى» ابناً لـ «محمد» (متوفى)",
+          "إضافة «أحمد» ابناً لـ «عيسى» (متوفى)",
+          "إضافة «عبيد الله» ابناً لـ «أحمد» (متوفى)",
+          "إضافة «علوي» ابناً لـ «عبيد الله» (متوفى)",
+          "إضافة «محمد» ابناً لـ «علوي» (متوفى)",
+          "إضافة «علوي» ابناً لـ «محمد» (متوفى)",
+          "إضافة «علي» ابناً لـ «علوي» (متوفى)",
+          "إضافة «محمد» ابناً لـ «علي» (متوفى)",
+          "إضافة «علي» ابناً لـ «محمد» (متوفى)",
+          "إضافة «محمد الفقيه المقدم» ابناً لـ «علي» (متوفى)",
+          "إضافة «علوي» ابناً لـ «محمد الفقيه المقدم» (متوفى)",
+          "إضافة «علي» ابناً لـ «علوي» (متوفى)",
+          "إضافة «محمد» ابناً لـ «علي» (متوفى)",
+          "إضافة «عبدالرحمن السقاف» ابناً لـ «محمد» (متوفى)",
+          "إضافة «أبو بكر السكران» ابناً لـ «عبدالرحمن السقاف» (متوفى)",
+          "إضافة «عبدالله العيدروس» ابناً لـ «أبو بكر السكران» (متوفى)",
+          "إضافة «حسين» ابناً لـ «عبدالله العيدروس» (متوفى)",
+          "إضافة «أحمد» ابناً لـ «حسين» (متوفى)",
+          "إضافة «عبدالله» ابناً لـ «أحمد» (متوفى)",
+          "إضافة «أحمد» ابناً لـ «عبدالله» (متوفى)",
+          "إضافة «علوي» ابناً لـ «أحمد» (متوفى)",
+          "إضافة «علي» ابناً لـ «علوي» (متوفى)",
+          "إضافة «علوي» ابناً لـ «علي» (متوفى)",
+          "إضافة «عقيل» ابناً لـ «علوي» (متوفى)",
+          "إضافة «أحمد» ابناً لـ «عقيل» (متوفى)",
+          "إضافة «علي العقيل» ابناً لـ «أحمد» (متوفى)",
+          "إضافة «مبارك» ابناً لـ «علي العقيل» (متوفى)",
+          "إضافة «ناصر» ابناً لـ «مبارك» (متوفى)",
+          "إضافة «عقيل» ابناً لـ «ناصر» (متوفى)",
+          "إضافة «خليفة» ابناً لـ «عقيل» (متوفى)",
+          "إضافة «طلال» ابناً لـ «خليفة»",
+          "إضافة «عبدالله» ابناً لـ «طلال»",
+          "إضافة «خالد» ابناً لـ «عبدالله»",
+          "تسجيل «خالد» ابناً لـ ريما عدنان الفواز من الرضاع"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "po7twz0v",
+        "pb03cf1k",
+        "pabwz3xu",
+        "psyyy9zh",
+        "pnjonikf",
+        "pplcn3hy",
+        "pw4xbikf",
+        "p20kaw8d",
+        "p5zy4a9s",
+        "pppomfa7",
+        "pe0djqd3",
+        "puwaz4ts",
+        "pdg26utd",
+        "pnvtu2qq",
+        "pw07k4v2",
+        "pavt6scu",
+        "pms6x693",
+        "ppwg5vj8",
+        "pk9tg6p0",
+        "poi9pncc",
+        "pebbcrkn",
+        "pgrv25ks",
+        "pladxlti",
+        "p9671d2y",
+        "pa4ubmiv",
+        "plkt1kb9",
+        "pjs0m7t2",
+        "pyswc3pz",
+        "py8s1g0r",
+        "p8wjj7cm",
+        "pswehb8m",
+        "pzmbohky",
+        "pgolidhq",
+        "p4un24wu",
+        "pwz3ejta"
+      ],
+      "touched": {
+        "people": [
+          "po7twz0v",
+          "pb03cf1k",
+          "pabwz3xu",
+          "psyyy9zh",
+          "pnjonikf",
+          "pplcn3hy",
+          "pw4xbikf",
+          "p20kaw8d",
+          "p5zy4a9s",
+          "pppomfa7",
+          "pe0djqd3",
+          "puwaz4ts",
+          "pdg26utd",
+          "pnvtu2qq",
+          "pw07k4v2",
+          "pavt6scu",
+          "pms6x693",
+          "ppwg5vj8",
+          "pk9tg6p0",
+          "poi9pncc",
+          "pebbcrkn",
+          "pgrv25ks",
+          "pladxlti",
+          "p9671d2y",
+          "pa4ubmiv",
+          "plkt1kb9",
+          "pjs0m7t2",
+          "pyswc3pz",
+          "py8s1g0r",
+          "p8wjj7cm",
+          "pswehb8m",
+          "pzmbohky",
+          "pgolidhq",
+          "p4un24wu",
+          "pwz3ejta"
+        ],
+        "unions": [
+          "uqvbsej1",
+          "uxv4a7em",
+          "u7mgtjam",
+          "un7jmcj2",
+          "u5e5nkdw",
+          "ux6xoi2h",
+          "ufm4tt5i",
+          "u5ktsuxa",
+          "u4vmcjxc",
+          "ugsypbi2",
+          "u2rqh9aa",
+          "utdo2p77",
+          "ugim5vb3",
+          "uv3s9hpz",
+          "ufek237h",
+          "uq92shxi",
+          "udcwb6jk",
+          "uns3l0fx",
+          "uuqn7xdl",
+          "ujowwv11",
+          "ug91ncx7",
+          "u65odioq",
+          "us6swan9",
+          "uf7u0p8w",
+          "um4n75xe",
+          "ur64izyk",
+          "u7p6bldp",
+          "u9rug1uh",
+          "uwkj7py8",
+          "u416oxz1",
+          "u85cr421",
+          "umi1axyj",
+          "uzmfxqlj",
+          "uobz5r8o",
+          "uinwbuxj"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "2rkpwtpa2o",
+      "hash": "",
+      "commit": "",
+      "rev": 73,
+      "at": "2026-11-29T07:04:06.977Z",
+      "title": "Edit Hisham Ahmad Sidqi Al-Rayyis: English family name: “Al-Rayess”",
+      "summary": {
+        "en": [
+          "Edit Hisham Ahmad Sidqi Al-Rayyis: English family name: “Al-Rayess”"
+        ],
+        "ar": [
+          "تعديل بيانات هشام أحمد صدقي الريس: اسم العائلة بالإنجليزية: «Al-Rayess»"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "p7dwhrqs"
+      ],
+      "touched": {
+        "people": [
+          "p7dwhrqs"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "xs8rc98e4w",
+      "hash": "",
+      "commit": "",
+      "rev": 72,
+      "at": "2026-11-29T07:03:52.518Z",
+      "title": "Edit Tariq Ahmad Sidqi: Arabic family name: “الريس”; English family name: “Al-Rayess”",
+      "summary": {
+        "en": [
+          "Edit Tariq Ahmad Sidqi: Arabic family name: “الريس”; English family name: “Al-Rayess”"
+        ],
+        "ar": [
+          "تعديل بيانات طارق أحمد صدقي: اسم العائلة بالعربية: «الريس»؛ اسم العائلة بالإنجليزية: «Al-Rayess»"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pn4e1y6a"
+      ],
+      "touched": {
+        "people": [
+          "pn4e1y6a"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "z9qnk33y4c",
+      "hash": "",
+      "commit": "",
+      "rev": 71,
+      "at": "2026-11-29T07:02:44.045Z",
+      "title": "Edit Hisham Ahmad Sidqi: Arabic family name: “الريس”",
+      "summary": {
+        "en": [
+          "Edit Hisham Ahmad Sidqi: Arabic family name: “الريس”"
+        ],
+        "ar": [
+          "تعديل بيانات هشام أحمد صدقي: اسم العائلة بالعربية: «الريس»"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "p7dwhrqs"
+      ],
+      "touched": {
+        "people": [
+          "p7dwhrqs"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "pdsl58dnyt",
+      "hash": "",
+      "commit": "",
+      "rev": 70,
+      "at": "2026-11-29T07:02:19.696Z",
+      "title": "Edit Hisham Ahmad Sidqi: date of death: 5 May 2024; place of death (Arabic): “الرياض”",
+      "summary": {
+        "en": [
+          "Edit Hisham Ahmad Sidqi: date of death: 5 May 2024; place of death (Arabic): “الرياض”"
+        ],
+        "ar": [
+          "تعديل بيانات هشام أحمد صدقي: تاريخ الوفاة: 5 مايو 2024؛ مكان الوفاة بالعربية: «الرياض»"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "p7dwhrqs"
+      ],
+      "touched": {
+        "people": [
+          "p7dwhrqs"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "t5ig5yujd4",
+      "hash": "",
+      "commit": "",
+      "rev": 69,
+      "at": "2026-11-29T07:01:11.974Z",
+      "title": "Add “Hisham” as brother of Zulfa Ahmad Sidqi Al-Rayyis (same father and mother; deceased)",
+      "summary": {
+        "en": [
+          "Add “Hisham” as brother of Zulfa Ahmad Sidqi Al-Rayyis (same father and mother; deceased)"
+        ],
+        "ar": [
+          "إضافة «هشام» شقيقاً لـ زلفى أحمد صدقي الريس (متوفى)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "p7dwhrqs"
+      ],
+      "touched": {
+        "people": [
+          "p7dwhrqs"
+        ],
+        "unions": [
+          "uhw46i34"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new72": "p7dwhrqs",
+        "newu73": "uhw46i34"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "xdgfv2hajv",
+      "hash": "",
+      "commit": "",
+      "rev": 68,
+      "at": "2026-11-29T07:00:54.080Z",
+      "title": "Add “Tariq” as brother of Zulfa Ahmad Sidqi Al-Rayyis (same father and mother)",
+      "summary": {
+        "en": [
+          "Add “Tariq” as brother of Zulfa Ahmad Sidqi Al-Rayyis (same father and mother)"
+        ],
+        "ar": [
+          "إضافة «طارق» شقيقاً لـ زلفى أحمد صدقي الريس"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pn4e1y6a"
+      ],
+      "touched": {
+        "people": [
+          "pn4e1y6a"
+        ],
+        "unions": [
+          "uhw46i34"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new70": "pn4e1y6a",
+        "newu71": "uhw46i34"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "rn69tlti4x",
+      "hash": "",
+      "commit": "",
+      "rev": 67,
+      "at": "2026-11-29T06:53:51.659Z",
+      "title": "45 corrections — family of Salem Alam",
+      "summary": {
+        "en": [
+          "Edit Salem Alam: living or deceased: deceased",
+          "Edit Hassan Salem Alam: living or deceased: deceased",
+          "Edit Muhammad Hassan Alam: living or deceased: deceased",
+          "Edit Ahmad Muhammad Alam: living or deceased: deceased",
+          "Edit Khadija Muhammad Alam: living or deceased: deceased",
+          "Edit Aisha Muhammad Alam: living or deceased: deceased",
+          "Edit Maryam Muhammad Alam: living or deceased: deceased",
+          "Edit Ali Muhammad Alam: living or deceased: deceased",
+          "Edit Khadija Fatta: living or deceased: deceased",
+          "Edit Ahmad Al-Hawati: living or deceased: deceased",
+          "Edit Abdulmalik Zaini: living or deceased: deceased",
+          "Edit Faiza Muhammad Ali Mahmoud: living or deceased: deceased",
+          "Edit Muhammad Ali Mahmoud: living or deceased: deceased",
+          "Edit Alawiya Murad: living or deceased: deceased",
+          "Edit Aisha: living or deceased: deceased",
+          "Edit Fatima Muhammad Hafez: living or deceased: deceased",
+          "Edit Hussein Muhammad Ali Mahmoud: living or deceased: deceased",
+          "Edit Ibrahim Muhammad Ali Mahmoud: living or deceased: deceased",
+          "Edit Abdullatif Muhammad Ali Mahmoud: living or deceased: deceased",
+          "Edit Abdulrahman Muhammad Ali Mahmoud: living or deceased: deceased",
+          "Edit Buthaina Muhammad Ali Mahmoud: living or deceased: deceased",
+          "Edit Asim Muhammad Ali Mahmoud: living or deceased: deceased",
+          "Edit Muhammad Ali Muhammad Ali Mahmoud: living or deceased: deceased",
+          "Edit Al-Saeed Al-Sharbini: living or deceased: deceased",
+          "Edit Ismail Al-Saeed Al-Sharbini: living or deceased: deceased",
+          "Edit Hamida Al-Saeed Al-Sharbini: living or deceased: deceased",
+          "Edit Samira Al-Saeed Al-Sharbini: living or deceased: deceased",
+          "Edit Al-Sayed Al-Saeed Al-Sharbini: living or deceased: deceased",
+          "Edit Salwa Al-Saeed Al-Sharbini: living or deceased: deceased",
+          "Edit Abu Ghazi Alam: living or deceased: deceased",
+          "Edit Ghazi Alam: living or deceased: deceased",
+          "Edit Naziha Alam: living or deceased: deceased",
+          "Edit child of Alawiya Murad: living or deceased: deceased",
+          "Edit Hussein Al-Rayyis: living or deceased: deceased",
+          "Edit Hisham Hussein Al-Rayyis: living or deceased: deceased",
+          "Edit Yasser Hussein Al-Rayyis: living or deceased: deceased",
+          "Edit Balqis Abdullatif: living or deceased: deceased",
+          "Edit Fawzia Zaqzouq: living or deceased: deceased",
+          "Edit Shadia Ahmad Jawdat: living or deceased: deceased",
+          "Edit Zubaida: living or deceased: deceased",
+          "Edit Hanaa Muhammad Ashour: living or deceased: deceased",
+          "Edit Abdulwahab Hassan Shams: living or deceased: deceased",
+          "Edit Balqis Hassan Shams: living or deceased: deceased",
+          "Edit Abdulzaraq Nasser Al-Fawaz: living or deceased: deceased",
+          "Edit Nasser Al-Fawaz: living or deceased: deceased"
+        ],
+        "ar": [
+          "تعديل بيانات سالم عالم: الحياة أو الوفاة: متوفى",
+          "تعديل بيانات حسن سالم عالم: الحياة أو الوفاة: متوفى",
+          "تعديل بيانات محمد حسن عالم: الحياة أو الوفاة: متوفى",
+          "تعديل بيانات أحمد محمد عالم: الحياة أو الوفاة: متوفى",
+          "تعديل بيانات خديجة محمد عالم: الحياة أو الوفاة: متوفاة",
+          "تعديل بيانات عائشة محمد عالم: الحياة أو الوفاة: متوفاة",
+          "تعديل بيانات مريم محمد عالم: الحياة أو الوفاة: متوفاة",
+          "تعديل بيانات علي محمد عالم: الحياة أو الوفاة: متوفى",
+          "تعديل بيانات خديجة فتة: الحياة أو الوفاة: متوفاة",
+          "تعديل بيانات أحمد الحوَتي: الحياة أو الوفاة: متوفى",
+          "تعديل بيانات عبدالملك زيني: الحياة أو الوفاة: متوفى",
+          "تعديل بيانات فايزة محمد علي محمود: الحياة أو الوفاة: متوفاة",
+          "تعديل بيانات محمد علي محمود: الحياة أو الوفاة: متوفى",
+          "تعديل بيانات علوية مراد: الحياة أو الوفاة: متوفاة",
+          "تعديل بيانات عائشة: الحياة أو الوفاة: متوفاة",
+          "تعديل بيانات فاطمة محمد حافظ: الحياة أو الوفاة: متوفاة",
+          "تعديل بيانات حسين محمد علي محمود: الحياة أو الوفاة: متوفى",
+          "تعديل بيانات إبراهيم محمد علي محمود: الحياة أو الوفاة: متوفى",
+          "تعديل بيانات عبداللطيف محمد علي محمود: الحياة أو الوفاة: متوفى",
+          "تعديل بيانات عبدالرحمن محمد علي محمود: الحياة أو الوفاة: متوفى",
+          "تعديل بيانات بثينة محمد علي محمود: الحياة أو الوفاة: متوفاة",
+          "تعديل بيانات عاصم محمد علي محمود: الحياة أو الوفاة: متوفى",
+          "تعديل بيانات محمد علي محمد علي محمود: الحياة أو الوفاة: متوفى",
+          "تعديل بيانات السعيد الشربيني: الحياة أو الوفاة: متوفى",
+          "تعديل بيانات إسماعيل السعيد الشربيني: الحياة أو الوفاة: متوفى",
+          "تعديل بيانات حميدة السعيد الشربيني: الحياة أو الوفاة: متوفاة",
+          "تعديل بيانات سميرة السعيد الشربيني: الحياة أو الوفاة: متوفاة",
+          "تعديل بيانات السيد السعيد الشربيني: الحياة أو الوفاة: متوفى",
+          "تعديل بيانات سلوى السعيد الشربيني: الحياة أو الوفاة: متوفاة",
+          "تعديل بيانات أبو غازي عالم: الحياة أو الوفاة: متوفى",
+          "تعديل بيانات غازي عالم: الحياة أو الوفاة: متوفى",
+          "تعديل بيانات نزيهة عالم: الحياة أو الوفاة: متوفاة",
+          "تعديل بيانات أحد أبناء علوية مراد: الحياة أو الوفاة: متوفى",
+          "تعديل بيانات حسين الريس: الحياة أو الوفاة: متوفى",
+          "تعديل بيانات هشام حسين الريس: الحياة أو الوفاة: متوفى",
+          "تعديل بيانات ياسر حسين الريس: الحياة أو الوفاة: متوفى",
+          "تعديل بيانات بلقيس عبداللطيف: الحياة أو الوفاة: متوفاة",
+          "تعديل بيانات فوزية زقزوق: الحياة أو الوفاة: متوفاة",
+          "تعديل بيانات شادية أحمد جودت: الحياة أو الوفاة: متوفاة",
+          "تعديل بيانات زبيدة: الحياة أو الوفاة: متوفاة",
+          "تعديل بيانات هناء محمد عاشور: الحياة أو الوفاة: متوفاة",
+          "تعديل بيانات عبدالوهاب حسن شمس: الحياة أو الوفاة: متوفى",
+          "تعديل بيانات بلقيس حسن شمس: الحياة أو الوفاة: متوفاة",
+          "تعديل بيانات عبدالزراق ناصر الفواز: الحياة أو الوفاة: متوفى",
+          "تعديل بيانات ناصر الفواز: الحياة أو الوفاة: متوفى"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pg8caja6",
+        "pqhtdyl7",
+        "p6pzol0u",
+        "prp3ai84",
+        "p15quxi7",
+        "p5oqxt97",
+        "p86f1m69",
+        "ptcm5xwt",
+        "pr09lmw1",
+        "pxmtzfi8",
+        "pg7crc4v",
+        "p10p5jzy",
+        "pptg72ck",
+        "p4outfh5",
+        "pqg6bthq",
+        "p3kdvqi1",
+        "pi7sbkc7",
+        "p2zdrzmh",
+        "pq64eamb",
+        "pqr9nc5m",
+        "pbns1i20",
+        "pu0pvl94",
+        "pa9r3z2e",
+        "p0nzu5ho",
+        "pqlhshcp",
+        "piel9df4",
+        "p4sp5o1z",
+        "pr86tl4g",
+        "ps59w8ez",
+        "pq7ioq92",
+        "pe3ubygq",
+        "pvzajy63",
+        "pr28tfgu",
+        "p0uee1ms",
+        "prgrwvdr",
+        "pzs588zi",
+        "pzgilec5",
+        "pfan3j1v",
+        "psnt4com",
+        "p1pxn1ez",
+        "p1w3vfhz",
+        "ph2mfljv",
+        "p3nno3o9",
+        "p4ir3fj1",
+        "psxe8lwh"
+      ],
+      "touched": {
+        "people": [
+          "pg8caja6",
+          "pqhtdyl7",
+          "p6pzol0u",
+          "prp3ai84",
+          "p15quxi7",
+          "p5oqxt97",
+          "p86f1m69",
+          "ptcm5xwt",
+          "pr09lmw1",
+          "pxmtzfi8",
+          "pg7crc4v",
+          "p10p5jzy",
+          "pptg72ck",
+          "p4outfh5",
+          "pqg6bthq",
+          "p3kdvqi1",
+          "pi7sbkc7",
+          "p2zdrzmh",
+          "pq64eamb",
+          "pqr9nc5m",
+          "pbns1i20",
+          "pu0pvl94",
+          "pa9r3z2e",
+          "p0nzu5ho",
+          "pqlhshcp",
+          "piel9df4",
+          "p4sp5o1z",
+          "pr86tl4g",
+          "ps59w8ez",
+          "pq7ioq92",
+          "pe3ubygq",
+          "pvzajy63",
+          "pr28tfgu",
+          "p0uee1ms",
+          "prgrwvdr",
+          "pzs588zi",
+          "pzgilec5",
+          "pfan3j1v",
+          "psnt4com",
+          "p1pxn1ez",
+          "p1w3vfhz",
+          "ph2mfljv",
+          "p3nno3o9",
+          "p4ir3fj1",
+          "psxe8lwh"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "i3apr75s8k",
+      "hash": "",
+      "commit": "",
+      "rev": 66,
+      "at": "2026-11-29T06:49:28.548Z",
+      "title": "Edit Umm Hussein Daghestani: living or deceased: deceased",
+      "summary": {
+        "en": [
+          "Edit Umm Hussein Daghestani: living or deceased: deceased"
+        ],
+        "ar": [
+          "تعديل بيانات أم حسين داغستاني: الحياة أو الوفاة: متوفاة"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pz687fnv"
+      ],
+      "touched": {
+        "people": [
+          "pz687fnv"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "bqju4fcow3",
+      "hash": "",
+      "commit": "",
+      "rev": 65,
+      "at": "2026-11-29T06:49:20.259Z",
+      "title": "Edit Ihsan Qandil: living or deceased: deceased",
+      "summary": {
+        "en": [
+          "Edit Ihsan Qandil: living or deceased: deceased"
+        ],
+        "ar": [
+          "تعديل بيانات إحسان قنديل: الحياة أو الوفاة: متوفاة"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "p8ot12f8"
+      ],
+      "touched": {
+        "people": [
+          "p8ot12f8"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "t97blgowu1",
+      "hash": "",
+      "commit": "",
+      "rev": 64,
+      "at": "2026-11-29T06:43:33.973Z",
+      "title": "Edit child of Hussein Asghar: name status: known; Arabic name: “مصطفى”; gender: male",
+      "summary": {
+        "en": [
+          "Edit child of Hussein Asghar: name status: known; Arabic name: “مصطفى”; gender: male"
+        ],
+        "ar": [
+          "تعديل بيانات أحد أبناء حسين أصغر: حالة الاسم: معروف؛ الاسم بالعربية: «مصطفى»؛ الجنس: ذكر"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pgza7wp1"
+      ],
+      "touched": {
+        "people": [
+          "pgza7wp1"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "lng1zjpy3l",
+      "hash": "",
+      "commit": "",
+      "rev": 63,
+      "at": "2026-11-28T21:45:55.901Z",
+      "title": "Add “Yasmeena” as daughter of Emad Al-Din Ali Alam and Amani Mahmoud Hussein Khalid",
+      "summary": {
+        "en": [
+          "Add “Yasmeena” as daughter of Emad Al-Din Ali Alam and Amani Mahmoud Hussein Khalid"
+        ],
+        "ar": [
+          "إضافة «ياسمينا» ابنةً لـ عماد الدين علي عالم وأماني محمود حسين خالد"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "prixd2ey"
+      ],
+      "touched": {
+        "people": [
+          "prixd2ey"
+        ],
+        "unions": [
+          "uocolb5a"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new68": "prixd2ey",
+        "newu69": "uocolb5a"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "3zn25dfvfy",
+      "hash": "",
+      "commit": "",
+      "rev": 62,
+      "at": "2026-11-28T21:45:27.208Z",
+      "title": "Add “Faizah” as daughter of Emad Al-Din Ali Alam and Amani Mahmoud Hussein Khalid",
+      "summary": {
+        "en": [
+          "Add “Faizah” as daughter of Emad Al-Din Ali Alam and Amani Mahmoud Hussein Khalid"
+        ],
+        "ar": [
+          "إضافة «فايزة» ابنةً لـ عماد الدين علي عالم وأماني محمود حسين خالد"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pn11q9zm"
+      ],
+      "touched": {
+        "people": [
+          "pn11q9zm"
+        ],
+        "unions": [
+          "uocolb5a"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new66": "pn11q9zm",
+        "newu67": "uocolb5a"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "2dic5ktn93",
+      "hash": "",
+      "commit": "",
+      "rev": 61,
+      "at": "2026-11-28T21:43:49.351Z",
+      "title": "Add “Nihal” as daughter of Emad Al-Din Ali Alam and Amani Mahmoud Hussein Khalid",
+      "summary": {
+        "en": [
+          "Add “Nihal” as daughter of Emad Al-Din Ali Alam and Amani Mahmoud Hussein Khalid"
+        ],
+        "ar": [
+          "إضافة «نهال» ابنةً لـ عماد الدين علي عالم وأماني محمود حسين خالد"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pi3xtqxn"
+      ],
+      "touched": {
+        "people": [
+          "pi3xtqxn"
+        ],
+        "unions": [
+          "uocolb5a"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new64": "pi3xtqxn",
+        "newu65": "uocolb5a"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "pvrdtwkfjz",
+      "hash": "",
+      "commit": "",
+      "rev": 60,
+      "at": "2026-11-28T21:43:35.091Z",
+      "title": "Add “Nouran” as daughter of Emad Al-Din Ali Alam and Amani Mahmoud Hussein Khalid",
+      "summary": {
+        "en": [
+          "Add “Nouran” as daughter of Emad Al-Din Ali Alam and Amani Mahmoud Hussein Khalid"
+        ],
+        "ar": [
+          "إضافة «نوران» ابنةً لـ عماد الدين علي عالم وأماني محمود حسين خالد"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pbf88qwo"
+      ],
+      "touched": {
+        "people": [
+          "pbf88qwo"
+        ],
+        "unions": [
+          "uocolb5a"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new62": "pbf88qwo",
+        "newu63": "uocolb5a"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "rx8j5duaba",
+      "hash": "",
+      "commit": "",
+      "rev": 59,
+      "at": "2026-11-28T21:08:23.643Z",
+      "title": "Edit Nawal Muhammad Eid: living or deceased: deceased",
+      "summary": {
+        "en": [
+          "Edit Nawal Muhammad Eid: living or deceased: deceased"
+        ],
+        "ar": [
+          "تعديل بيانات نوال محمد عيد: الحياة أو الوفاة: متوفاة"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "polekh5u"
+      ],
+      "touched": {
+        "people": [
+          "polekh5u"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "jvftrixcqz",
+      "hash": "",
+      "commit": "",
+      "rev": 58,
+      "at": "2026-11-28T21:05:43.480Z",
+      "title": "Edit Sukaina Hassan Hussein Mansour: living or deceased: deceased",
+      "summary": {
+        "en": [
+          "Edit Sukaina Hassan Hussein Mansour: living or deceased: deceased"
+        ],
+        "ar": [
+          "تعديل بيانات سُكَينة حسن حسين منصور: الحياة أو الوفاة: متوفاة"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pglc330m"
+      ],
+      "touched": {
+        "people": [
+          "pglc330m"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "6799iqgr8d",
+      "hash": "",
+      "commit": "",
+      "rev": 57,
+      "at": "2026-11-28T21:05:35.582Z",
+      "title": "Edit Mazen Jamil Mahmoud: living or deceased: deceased",
+      "summary": {
+        "en": [
+          "Edit Mazen Jamil Mahmoud: living or deceased: deceased"
+        ],
+        "ar": [
+          "تعديل بيانات مازن جميل محمود: الحياة أو الوفاة: متوفى"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pt76cyow"
+      ],
+      "touched": {
+        "people": [
+          "pt76cyow"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "ztia0nfzd6",
+      "hash": "",
+      "commit": "",
+      "rev": 56,
+      "at": "2026-11-28T21:05:28.745Z",
+      "title": "Edit Nizar Jamil Mahmoud: living or deceased: deceased",
+      "summary": {
+        "en": [
+          "Edit Nizar Jamil Mahmoud: living or deceased: deceased"
+        ],
+        "ar": [
+          "تعديل بيانات نزار جميل محمود: الحياة أو الوفاة: متوفى"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "poq5h66j"
+      ],
+      "touched": {
+        "people": [
+          "poq5h66j"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "3w2w3cvejk",
+      "hash": "",
+      "commit": "",
+      "rev": 55,
+      "at": "2026-11-28T20:47:44.828Z",
+      "title": "Edit Alaa Muhammad Ali Mahmoud: gender: male",
+      "summary": {
+        "en": [
+          "Edit Alaa Muhammad Ali Mahmoud: gender: male"
+        ],
+        "ar": [
+          "تعديل بيانات علاء محمد علي محمود: الجنس: ذكر"
+        ]
+      },
+      "submitter": "gtsgate",
+      "approvedBy": "gtsgate",
+      "people": [
+        "po3uyog1"
+      ],
+      "touched": {
+        "people": [
+          "po3uyog1"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "ttudy31l2s",
+      "hash": "",
+      "commit": "",
+      "rev": 54,
+      "at": "2026-11-28T20:44:02.468Z",
+      "title": "Add “Muhammad” as brother of Lujain Hassan Alam (same father and mother)",
+      "summary": {
+        "en": [
+          "Add “Muhammad” as brother of Lujain Hassan Alam (same father and mother)"
+        ],
+        "ar": [
+          "إضافة «محمد» شقيقاً لـ لجين حسن عالم"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "ppytccse"
+      ],
+      "touched": {
+        "people": [
+          "ppytccse"
+        ],
+        "unions": [
+          "uws8bmtv"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new23": "ppytccse",
+        "newu24": "uws8bmtv"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "uxe1bwww43",
+      "hash": "",
+      "commit": "",
+      "rev": 53,
+      "at": "2026-11-28T20:43:45.410Z",
+      "title": "Add “Lina” as sister of Lujain Hassan Alam (same father and mother)",
+      "summary": {
+        "en": [
+          "Add “Lina” as sister of Lujain Hassan Alam (same father and mother)"
+        ],
+        "ar": [
+          "إضافة «لينا» شقيقةً لـ لجين حسن عالم"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "p0dr5ghw"
+      ],
+      "touched": {
+        "people": [
+          "p0dr5ghw"
+        ],
+        "unions": [
+          "uws8bmtv"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new21": "p0dr5ghw",
+        "newu22": "uws8bmtv"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "b60677947e",
+      "hash": "",
+      "commit": "",
+      "rev": 52,
+      "at": "2026-11-28T20:43:27.423Z",
+      "title": "Add “Adel” as brother of Lujain Hassan Alam (same father and mother)",
+      "summary": {
+        "en": [
+          "Add “Adel” as brother of Lujain Hassan Alam (same father and mother)"
+        ],
+        "ar": [
+          "إضافة «عادل» شقيقاً لـ لجين حسن عالم"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pljmnoca"
+      ],
+      "touched": {
+        "people": [
+          "pljmnoca"
+        ],
+        "unions": [
+          "uws8bmtv"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new19": "pljmnoca",
+        "newu20": "uws8bmtv"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "4u9cjgfbro",
+      "hash": "",
+      "commit": "",
+      "rev": 51,
+      "at": "2026-11-28T20:42:58.257Z",
+      "title": "Edit Adel Hassan Alam: Arabic name: “لجين”; gender: female; date of birth: 1988",
+      "summary": {
+        "en": [
+          "Edit Adel Hassan Alam: Arabic name: “لجين”; gender: female; date of birth: 1988"
+        ],
+        "ar": [
+          "تعديل بيانات عادل حسن عالم: الاسم بالعربية: «لجين»؛ الجنس: أنثى؛ تاريخ الميلاد: 1988"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pmdxehsr"
+      ],
+      "touched": {
+        "people": [
+          "pmdxehsr"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "bm8cfzrdc0",
+      "hash": "",
+      "commit": "",
+      "rev": 50,
+      "at": "2026-11-28T20:42:13.142Z",
+      "title": "Add “Adel” as son of Hassan Ali Alam and Ilham Ezzat",
+      "summary": {
+        "en": [
+          "Add “Adel” as son of Hassan Ali Alam and Ilham Ezzat"
+        ],
+        "ar": [
+          "إضافة «عادل» ابناً لـ حسن علي عالم وإلهام عزت"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pmdxehsr"
+      ],
+      "touched": {
+        "people": [
+          "pmdxehsr"
+        ],
+        "unions": [
+          "uws8bmtv"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new17": "pmdxehsr",
+        "newu18": "uws8bmtv"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "xh1mkmqc1f",
+      "hash": "",
+      "commit": "",
+      "rev": 49,
+      "at": "2026-11-28T20:36:04.408Z",
+      "title": "Edit Muhammad Ali Muhammad Ali Mahmoud: Arabic name: “محمد علي”",
+      "summary": {
+        "en": [
+          "Edit Muhammad Ali Muhammad Ali Mahmoud: Arabic name: “محمد علي”"
+        ],
+        "ar": [
+          "تعديل بيانات محمدعلي محمد علي محمود: الاسم بالعربية: «محمد علي»"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pa9r3z2e"
+      ],
+      "touched": {
+        "people": [
+          "pa9r3z2e"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "xhuyhbwcgx",
+      "hash": "",
+      "commit": "",
+      "rev": 48,
+      "at": "2026-11-28T20:32:46.024Z",
+      "title": "35 new people, 2 corrections — family of Ahmad Al-Rayess",
+      "summary": {
+        "en": [
+          "Edit Al-Abaseeri Mustafa: Arabic name: “محمد الأباصيري”",
+          "Add “Nimatullah Al-Khatib” as father of Ahmad Al-Rayess (deceased)",
+          "Add “Hassan” as father of “Nimatullah Al-Khatib” (deceased)",
+          "Add “Muhammad Rizq” as father of “Hassan” (deceased)",
+          "Add “Ali Mutaa” as father of “Muhammad Rizq” (deceased)",
+          "Add “Muhammad Hisham” as father of “Ali Mutaa” (deceased)",
+          "Add “Abdulkarim” as father of “Muhammad Hisham” (deceased)",
+          "Add “Yazid” as father of “Abdulkarim” (deceased)",
+          "Add “Al-Razid Al-Yamani” as father of “Yazid” (deceased)",
+          "Add “Baraka” as father of “Al-Razid Al-Yamani” (deceased)",
+          "Add “Al-Barakat” as father of “Baraka” (deceased)",
+          "Add “Hassan” as father of “Al-Barakat” (deceased)",
+          "Add “Dawood” as father of “Hassan” (deceased)",
+          "Add “Sulaiman” as father of “Dawood” (deceased)",
+          "Add “Jaafar” as father of “Sulaiman” (deceased)",
+          "Add “Abdulkhaliq” as father of “Jaafar” (deceased)",
+          "Add “Muhammad Abu Al-Halib” as father of “Abdulkhaliq” (deceased)",
+          "Add “Abdullah Al-Kazim” as father of “Muhammad Abu Al-Halib” (deceased)",
+          "Add “Abdulkhaliq” as father of “Abdullah Al-Kazim” (deceased)",
+          "Add “Musa” as father of “Abdulkhaliq” (deceased)",
+          "Add “Al-Qasim Al-Zaki” as father of “Musa” (deceased)",
+          "Add “Idris” as father of “Al-Qasim Al-Zaki” (deceased)",
+          "Add “Jaafar Al-Zaki” as father of “Idris” (deceased)",
+          "Add “Ali Al-Hadi” as father of “Jaafar Al-Zaki” (deceased)",
+          "Add “Muhammad Al-Jawad” as father of “Ali Al-Hadi” (deceased)",
+          "Add “Ali Al-Rida” as father of “Muhammad Al-Jawad” (deceased)",
+          "Add “Musa Al-Kazim” as father of “Ali Al-Rida” (deceased)",
+          "Add “Jaafar Al-Sadiq” as father of “Musa Al-Kazim” (deceased)",
+          "Add “Muhammad Al-Baqir” as father of “Jaafar Al-Sadiq” (deceased)",
+          "Add “Ali Al-Sajjad” as father of “Muhammad Al-Baqir” (deceased)",
+          "Add “Al-Hussein Al-Shahid” as father of “Ali Al-Sajjad” (deceased)",
+          "Add “Ali ibn Abi Talib (Amir al-Muminin)” as father of “Al-Hussein Al-Shahid” (deceased)",
+          "Add “Fatima Al-Zahraa” as mother of “Al-Hussein Al-Shahid” (deceased)",
+          "Edit the family record of “Fatima Al-Zahraa”: marriage status: married",
+          "Add “Muhammad (peace and blessings be upon him and his family)” as father of “Fatima Al-Zahraa” (deceased)",
+          "Add “Al-Hassan Al-Mujtaba” as son of “Fatima Al-Zahraa” (deceased)",
+          "Add “Al-Hassan Al-Askari” as son of “Ali Al-Hadi” (deceased)"
+        ],
+        "ar": [
+          "تعديل بيانات الأباصيري مصطفى: الاسم بالعربية: «محمد الأباصيري»",
+          "إضافة «نعمة الله الخطيب» والداً لـ أحمد الريس (متوفى)",
+          "إضافة «حسن» والداً لـ «نعمة الله الخطيب» (متوفى)",
+          "إضافة «محمد رزق» والداً لـ «حسن» (متوفى)",
+          "إضافة «علي مطاع» والداً لـ «محمد رزق» (متوفى)",
+          "إضافة «محمد هشام» والداً لـ «علي مطاع» (متوفى)",
+          "إضافة «عبد الكريم» والداً لـ «محمد هشام» (متوفى)",
+          "إضافة «يزيد» والداً لـ «عبد الكريم» (متوفى)",
+          "إضافة «الرزيد اليماني» والداً لـ «يزيد» (متوفى)",
+          "إضافة «بركة» والداً لـ «الرزيد اليماني» (متوفى)",
+          "إضافة «البركات» والداً لـ «بركة» (متوفى)",
+          "إضافة «حسن» والداً لـ «البركات» (متوفى)",
+          "إضافة «داود» والداً لـ «حسن» (متوفى)",
+          "إضافة «سليمان» والداً لـ «داود» (متوفى)",
+          "إضافة «جعفر» والداً لـ «سليمان» (متوفى)",
+          "إضافة «عبد الخالق» والداً لـ «جعفر» (متوفى)",
+          "إضافة «محمد أبو الحليب» والداً لـ «عبد الخالق» (متوفى)",
+          "إضافة «عبد الله الكاظم» والداً لـ «محمد أبو الحليب» (متوفى)",
+          "إضافة «عبد الخالق» والداً لـ «عبد الله الكاظم» (متوفى)",
+          "إضافة «موسى» والداً لـ «عبد الخالق» (متوفى)",
+          "إضافة «القاسم الزكي» والداً لـ «موسى» (متوفى)",
+          "إضافة «إدريس» والداً لـ «القاسم الزكي» (متوفى)",
+          "إضافة «جعفر الزكي» والداً لـ «إدريس» (متوفى)",
+          "إضافة «علي الهادي» والداً لـ «جعفر الزكي» (متوفى)",
+          "إضافة «محمد الجواد» والداً لـ «علي الهادي» (متوفى)",
+          "إضافة «علي الرضا» والداً لـ «محمد الجواد» (متوفى)",
+          "إضافة «موسى الكاظم» والداً لـ «علي الرضا» (متوفى)",
+          "إضافة «جعفر الصادق» والداً لـ «موسى الكاظم» (متوفى)",
+          "إضافة «محمد الباقر» والداً لـ «جعفر الصادق» (متوفى)",
+          "إضافة «علي السجاد» والداً لـ «محمد الباقر» (متوفى)",
+          "إضافة «الحسين الشهيد» والداً لـ «علي السجاد» (متوفى)",
+          "إضافة «علي بن أبي طالب (أمير المؤمنين)» والداً لـ «الحسين الشهيد» (متوفى)",
+          "إضافة «فاطمة الزهراء» والدةً لـ «الحسين الشهيد» (متوفاة)",
+          "تعديل بيانات أسرة «فاطمة الزهراء»: حالة الزواج: زواج قائم",
+          "إضافة «محمد (صلى الله عليه وآله وسلم)» والداً لـ «فاطمة الزهراء» (متوفى)",
+          "إضافة «الحسن المجتبى» ابناً لـ «فاطمة الزهراء» (متوفى)",
+          "إضافة «الحسن العسكري» ابناً لـ «علي الهادي» (متوفى)"
+        ]
+      },
+      "submitter": "gtsgate",
+      "approvedBy": "gtsgate",
+      "people": [
+        "pqxxrv51",
+        "pgax8qss",
+        "p6frty8t",
+        "p3x602nq",
+        "pjojwsvl",
+        "ppuo1gvb",
+        "psac0gfn",
+        "px1kemnc",
+        "popeusmx",
+        "pgc4dy8t",
+        "peh0uh8t",
+        "p0jrhjjh",
+        "pf50u5sh",
+        "p5u3631p",
+        "pxpj49rh",
+        "pk3c096r",
+        "pf8ixfgh",
+        "p7ygzqlz",
+        "pvewjegw",
+        "pazu65o9",
+        "p169e7pc",
+        "pehbwp5j",
+        "pxzjtpni",
+        "p7fylbur",
+        "pt4waren",
+        "ptubwvn5",
+        "pjknjm7z",
+        "pvneurcn",
+        "p4x1ft8n",
+        "pv7x45xm",
+        "pesyxd0p",
+        "pk7bry62",
+        "p2on1fpy",
+        "pthhtr71",
+        "pt11yva1"
+      ],
+      "touched": {
+        "people": [
+          "psh5z4cu",
+          "pqxxrv51",
+          "pgax8qss",
+          "p6frty8t",
+          "p3x602nq",
+          "pjojwsvl",
+          "ppuo1gvb",
+          "psac0gfn",
+          "px1kemnc",
+          "popeusmx",
+          "pgc4dy8t",
+          "peh0uh8t",
+          "p0jrhjjh",
+          "pf50u5sh",
+          "p5u3631p",
+          "pxpj49rh",
+          "pk3c096r",
+          "pf8ixfgh",
+          "p7ygzqlz",
+          "pvewjegw",
+          "pazu65o9",
+          "p169e7pc",
+          "pehbwp5j",
+          "pxzjtpni",
+          "p7fylbur",
+          "pt4waren",
+          "ptubwvn5",
+          "pjknjm7z",
+          "pvneurcn",
+          "p4x1ft8n",
+          "pv7x45xm",
+          "pesyxd0p",
+          "pk7bry62",
+          "p2on1fpy",
+          "pthhtr71",
+          "pt11yva1"
+        ],
+        "unions": [
+          "uirg09vb",
+          "umy8xefh",
+          "unpw6qz1",
+          "uabgt4lw",
+          "udnpl2tx",
+          "ub4wzvgn",
+          "upuxz4zx",
+          "umaslgrj",
+          "uxr4uj6a",
+          "u757ke00",
+          "uw1lhta9",
+          "uk7gc1tl",
+          "ubd4esgz",
+          "u24ispow",
+          "utpb98s5",
+          "uvlu3l5c",
+          "uhbcxhpa",
+          "utetybhr",
+          "u92vewth",
+          "u5d4aphg",
+          "unsfn45b",
+          "u2jb6737",
+          "uudr3035",
+          "utnnt62n",
+          "uzo6z6pu",
+          "u4k2plez",
+          "uqvbsej1",
+          "ub4qx0vt",
+          "u5m309xn",
+          "ukmib1yf",
+          "upl8vr05",
+          "uom1sfiw"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "y3nky68gup",
+      "hash": "",
+      "commit": "",
+      "rev": 47,
+      "at": "2026-11-28T20:20:49.398Z",
+      "title": "Edit Reema Adnan Al-Fawaz: birth-date privacy: full date; date of birth: 1 Dec 1986",
+      "summary": {
+        "en": [
+          "Edit Reema Adnan Al-Fawaz: birth-date privacy: full date; date of birth: 1 Dec 1986"
+        ],
+        "ar": [
+          "تعديل بيانات ريما عدنان الفواز: خصوصية تاريخ الميلاد: التاريخ كاملاً؛ تاريخ الميلاد: 1 ديسمبر 1986"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "psy6unmh"
+      ],
+      "touched": {
+        "people": [
+          "psy6unmh"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "v2v0pk9p8n",
+      "hash": "",
+      "commit": "",
+      "rev": 46,
+      "at": "2026-11-28T20:19:47.312Z",
+      "title": "Edit Zulfa Ahmad Sidqi Al-Rayyis: birth-date privacy: full date; date of birth: 22 Jan 1960",
+      "summary": {
+        "en": [
+          "Edit Zulfa Ahmad Sidqi Al-Rayyis: birth-date privacy: full date; date of birth: 22 Jan 1960"
+        ],
+        "ar": [
+          "تعديل بيانات زلفى أحمد صدقي الريس: خصوصية تاريخ الميلاد: التاريخ كاملاً؛ تاريخ الميلاد: 22 يناير 1960"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "petlxraf"
+      ],
+      "touched": {
+        "people": [
+          "petlxraf"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "twcv0mt2kk",
+      "hash": "",
+      "commit": "",
+      "rev": 45,
+      "at": "2026-11-28T20:19:13.665Z",
+      "title": "Edit Alaa Essam Alam: birth-date privacy: full date; date of birth: 5 Nov 1991",
+      "summary": {
+        "en": [
+          "Edit Alaa Essam Alam: birth-date privacy: full date; date of birth: 5 Nov 1991"
+        ],
+        "ar": [
+          "تعديل بيانات علاء عصام عالم: خصوصية تاريخ الميلاد: التاريخ كاملاً؛ تاريخ الميلاد: 5 نوفمبر 1991"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pxf7g9es"
+      ],
+      "touched": {
+        "people": [
+          "pxf7g9es"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "22juv0y8tt",
+      "hash": "",
+      "commit": "",
+      "rev": 44,
+      "at": "2026-11-28T20:18:56.694Z",
+      "title": "Edit Alyaa Essam Alam: birth-date privacy: full date; date of birth: 5 May 1989",
+      "summary": {
+        "en": [
+          "Edit Alyaa Essam Alam: birth-date privacy: full date; date of birth: 5 May 1989"
+        ],
+        "ar": [
+          "تعديل بيانات علياء عصام عالم: خصوصية تاريخ الميلاد: التاريخ كاملاً؛ تاريخ الميلاد: 5 مايو 1989"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pcs3v65e"
+      ],
+      "touched": {
+        "people": [
+          "pcs3v65e"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "w3wrrddn33",
+      "hash": "",
+      "commit": "",
+      "rev": 43,
+      "at": "2026-11-28T20:18:22.003Z",
+      "title": "Edit Essam Ali Alam: date of birth: 23 Mar 1951",
+      "summary": {
+        "en": [
+          "Edit Essam Ali Alam: date of birth: 23 Mar 1951"
+        ],
+        "ar": [
+          "تعديل بيانات عصام علي عالم: تاريخ الميلاد: 23 مارس 1951"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pmos5c5h"
+      ],
+      "touched": {
+        "people": [
+          "pmos5c5h"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "11dd9nrwf2",
+      "hash": "",
+      "commit": "",
+      "rev": 42,
+      "at": "2026-11-28T12:45:06.619Z",
+      "title": "Add “Ahmad Al-Rayess” as father of Dawood (deceased)",
+      "summary": {
+        "en": [
+          "Add “Ahmad Al-Rayess” as father of Dawood (deceased)"
+        ],
+        "ar": [
+          "إضافة «أحمد الريس» والداً لـ داود (متوفى)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "p64etdsw"
+      ],
+      "touched": {
+        "people": [
+          "p64etdsw"
+        ],
+        "unions": [
+          "u0138qrf"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new15": "p64etdsw",
+        "newu16": "u0138qrf"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "bi5dpelfab",
+      "hash": "",
+      "commit": "",
+      "rev": 41,
+      "at": "2026-11-28T12:44:27.722Z",
+      "title": "Add “Dawood” as father of Muhammad (deceased)",
+      "summary": {
+        "en": [
+          "Add “Dawood” as father of Muhammad (deceased)"
+        ],
+        "ar": [
+          "إضافة «داود» والداً لـ محمد (متوفى)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "poeh9c3d"
+      ],
+      "touched": {
+        "people": [
+          "poeh9c3d"
+        ],
+        "unions": [
+          "uar6cg9r"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new13": "poeh9c3d",
+        "newu14": "uar6cg9r"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "kaz8ao87fe",
+      "hash": "",
+      "commit": "",
+      "rev": 40,
+      "at": "2026-11-28T12:43:53.856Z",
+      "title": "Add “Muhammad” as father of Mustafa (deceased)",
+      "summary": {
+        "en": [
+          "Add “Muhammad” as father of Mustafa (deceased)"
+        ],
+        "ar": [
+          "إضافة «محمد» والداً لـ مصطفى (متوفى)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pe5gsvod"
+      ],
+      "touched": {
+        "people": [
+          "pe5gsvod"
+        ],
+        "unions": [
+          "udipwmo8"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new11": "pe5gsvod",
+        "newu12": "udipwmo8"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "u73axfq6ew",
+      "hash": "",
+      "commit": "",
+      "rev": 39,
+      "at": "2026-11-28T12:43:00.971Z",
+      "title": "Add “Mustafa” as father of Al-Abaseeri (deceased)",
+      "summary": {
+        "en": [
+          "Add “Mustafa” as father of Al-Abaseeri (deceased)"
+        ],
+        "ar": [
+          "إضافة «مصطفى» والداً لـ الأباصيري (متوفى)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "psnp1ygv"
+      ],
+      "touched": {
+        "people": [
+          "psnp1ygv"
+        ],
+        "unions": [
+          "uibaybq9"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new9": "psnp1ygv",
+        "newu10": "uibaybq9"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "g6n0x7qs0h",
+      "hash": "",
+      "commit": "",
+      "rev": 38,
+      "at": "2026-11-28T12:40:48.431Z",
+      "title": "Add “Al-Abaseeri” as father of Ahmad Sidqi (deceased)",
+      "summary": {
+        "en": [
+          "Add “Al-Abaseeri” as father of Ahmad Sidqi (deceased)"
+        ],
+        "ar": [
+          "إضافة «الأباصيري» والداً لـ أحمد صدقي (متوفى)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "psh5z4cu"
+      ],
+      "touched": {
+        "people": [
+          "psh5z4cu"
+        ],
+        "unions": [
+          "u343x6sc"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new3": "psh5z4cu",
+        "newu4": "u343x6sc"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "3btnkx14s6",
+      "hash": "",
+      "commit": "",
+      "rev": 37,
+      "at": "2026-11-28T12:39:55.309Z",
+      "title": "Add “Ahmad Sidqi” as father of Zulfa Al-Rayyis (deceased)",
+      "summary": {
+        "en": [
+          "Add “Ahmad Sidqi” as father of Zulfa Al-Rayyis (deceased)"
+        ],
+        "ar": [
+          "إضافة «أحمد صدقي» والداً لـ زلفى الريس (متوفى)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "p2mlwwnp"
+      ],
+      "touched": {
+        "people": [
+          "p2mlwwnp"
+        ],
+        "unions": [
+          "uhw46i34"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new1": "p2mlwwnp",
+        "newu2": "uhw46i34"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "kzaqlap1kp",
+      "hash": "",
+      "commit": "",
+      "rev": 36,
+      "at": "2026-11-27T14:04:22.486Z",
+      "title": "Change the parents of Nawal Eid to Muhammad Eid",
+      "summary": {
+        "en": [
+          "Change the parents of Nawal Eid to Muhammad Eid"
+        ],
+        "ar": [
+          "تغيير والدَي نوال عيد إلى محمد عيد"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "polekh5u"
+      ],
+      "touched": {
+        "people": [
+          "polekh5u"
+        ],
+        "unions": [
+          "usyw0jc7"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "newu61": "usyw0jc7"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "lunky7nl8q",
+      "hash": "",
+      "commit": "",
+      "rev": 35,
+      "at": "2026-11-27T14:03:39.432Z",
+      "title": "Edit Muhammad: Arabic family name: “عيد”",
+      "summary": {
+        "en": [
+          "Edit Muhammad: Arabic family name: “عيد”"
+        ],
+        "ar": [
+          "تعديل بيانات محمد: اسم العائلة بالعربية: «عيد»"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "p8g4n5jf"
+      ],
+      "touched": {
+        "people": [
+          "p8g4n5jf"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "94nrv1lwiv",
+      "hash": "",
+      "commit": "",
+      "rev": 34,
+      "at": "2026-11-27T14:02:59.707Z",
+      "title": "Edit Nawal Muhammad Eid: Arabic family name: “عيد”",
+      "summary": {
+        "en": [
+          "Edit Nawal Muhammad Eid: Arabic family name: “عيد”"
+        ],
+        "ar": [
+          "تعديل بيانات نوال محمد عيد: اسم العائلة بالعربية: «عيد»"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "polekh5u"
+      ],
+      "touched": {
+        "people": [
+          "polekh5u"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "nvd50d446b",
+      "hash": "",
+      "commit": "",
+      "rev": 33,
+      "at": "2026-11-27T14:01:59.160Z",
+      "title": "Add “Muhammad” as father of Sawsan Eid (deceased)",
+      "summary": {
+        "en": [
+          "Add “Muhammad” as father of Sawsan Eid (deceased)"
+        ],
+        "ar": [
+          "إضافة «محمد» والداً لـ سوسن عيد (متوفى)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "p8g4n5jf"
+      ],
+      "touched": {
+        "people": [
+          "p8g4n5jf"
+        ],
+        "unions": [
+          "usyw0jc7"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new59": "p8g4n5jf",
+        "newu60": "usyw0jc7"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "bkkrldlnzn",
+      "hash": "",
+      "commit": "",
+      "rev": 32,
+      "at": "2026-11-27T14:01:25.676Z",
+      "title": "Edit Sawsan Muhammad Eid: Arabic family name: “عيد”",
+      "summary": {
+        "en": [
+          "Edit Sawsan Muhammad Eid: Arabic family name: “عيد”"
+        ],
+        "ar": [
+          "تعديل بيانات سوسن محمد عيد: اسم العائلة بالعربية: «عيد»"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "po3n142y"
+      ],
+      "touched": {
+        "people": [
+          "po3n142y"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "pbvv742jf1",
+      "hash": "",
+      "commit": "",
+      "rev": 31,
+      "at": "2026-11-27T13:58:45.555Z",
+      "title": "Edit the marriage of Essam Ali Alam and Zulfa Al-Rayyis: date of marriage: 1985; approximate date o…",
+      "summary": {
+        "en": [
+          "Edit the marriage of Essam Ali Alam and Zulfa Al-Rayyis: date of marriage: 1985; approximate date of marriage: approximate; date of divorce: 1994"
+        ],
+        "ar": [
+          "تعديل بيانات زواج عصام علي عالم وزلفى الريس: تاريخ الزواج: 1985؛ تقريب تاريخ الزواج: تقريبي؛ تاريخ الطلاق: 1994"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [],
+      "touched": {
+        "people": [],
+        "unions": [
+          "u65hmgln"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "06gdkwbqsm",
+      "hash": "",
+      "commit": "",
+      "rev": 30,
+      "at": "2026-11-27T13:53:45.344Z",
+      "title": "Edit the marriage of Essam Ali Alam and Zulfa Al-Rayyis: approximate date of divorce: approximate",
+      "summary": {
+        "en": [
+          "Edit the marriage of Essam Ali Alam and Zulfa Al-Rayyis: approximate date of divorce: approximate"
+        ],
+        "ar": [
+          "تعديل بيانات زواج عصام علي عالم وزلفى الريس: تقريب تاريخ الطلاق: تقريبي"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [],
+      "touched": {
+        "people": [],
+        "unions": [
+          "u65hmgln"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "368gmz9glt",
+      "hash": "",
+      "commit": "",
+      "rev": 29,
+      "at": "2026-11-27T13:50:35.524Z",
+      "title": "Edit Abdulrahman Al-Rayess: date of birth: 31 Dec 1959; approximate date of birth: exact",
+      "summary": {
+        "en": [
+          "Edit Abdulrahman Al-Rayess: date of birth: 31 Dec 1959; approximate date of birth: exact"
+        ],
+        "ar": [
+          "تعديل بيانات عبدالرحمن الريس: تاريخ الميلاد: 31 ديسمبر 1959؛ تقريب تاريخ الميلاد: دقيق"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pfi4d2li"
+      ],
+      "touched": {
+        "people": [
+          "pfi4d2li"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "q2s2bambip",
+      "hash": "",
+      "commit": "",
+      "rev": 28,
+      "at": "2026-11-26T17:04:25.778Z",
+      "title": "Edit the marriage of Essam Ali Alam and Sawsan Muhammad Eid: marriage status: divorced",
+      "summary": {
+        "en": [
+          "Edit the marriage of Essam Ali Alam and Sawsan Muhammad Eid: marriage status: divorced"
+        ],
+        "ar": [
+          "تعديل بيانات زواج عصام علي عالم وسوسن محمد عيد: حالة الزواج: طلاق"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [],
+      "touched": {
+        "people": [],
+        "unions": [
+          "u5bbbyq6"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "hle8on854e",
+      "hash": "",
+      "commit": "",
+      "rev": 27,
+      "at": "2026-11-26T17:02:03.539Z",
+      "title": "Edit Reema Adnan Al-Fawaz: Arabic nickname: “أم دان”",
+      "summary": {
+        "en": [
+          "Edit Reema Adnan Al-Fawaz: Arabic nickname: “أم دان”"
+        ],
+        "ar": [
+          "تعديل بيانات ريما عدنان الفواز: الكنية أو اللقب بالعربية: «أم دان»"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "psy6unmh"
+      ],
+      "touched": {
+        "people": [
+          "psy6unmh"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "41mhu6taxj",
+      "hash": "",
+      "commit": "",
+      "rev": 26,
+      "at": "2026-11-26T17:00:48.331Z",
+      "title": "Edit Majed Qadan: Arabic nickname: “أبو أحمد”",
+      "summary": {
+        "en": [
+          "Edit Majed Qadan: Arabic nickname: “أبو أحمد”"
+        ],
+        "ar": [
+          "تعديل بيانات ماجد قعدان: الكنية أو اللقب بالعربية: «أبو أحمد»"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "p9c6efj9"
+      ],
+      "touched": {
+        "people": [
+          "p9c6efj9"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "08rgh4tqxp",
+      "hash": "",
+      "commit": "",
+      "rev": 25,
+      "at": "2026-11-26T16:57:53.263Z",
+      "title": "Add “Majed Qadan” as former husband of Zulfa Al-Rayyis",
+      "summary": {
+        "en": [
+          "Add “Majed Qadan” as former husband of Zulfa Al-Rayyis"
+        ],
+        "ar": [
+          "إضافة «ماجد قعدان» زوجاً سابقاً لـ زلفى الريس"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "p9c6efj9"
+      ],
+      "touched": {
+        "people": [
+          "p9c6efj9"
+        ],
+        "unions": [
+          "uktgsf2i"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new57": "p9c6efj9",
+        "newu58": "uktgsf2i"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "btbnoabsxv",
+      "hash": "",
+      "commit": "",
+      "rev": 24,
+      "at": "2026-11-26T16:57:05.730Z",
+      "title": "Edit the marriage of Essam Ali Alam and Zulfa Al-Rayyis: marriage status: divorced",
+      "summary": {
+        "en": [
+          "Edit the marriage of Essam Ali Alam and Zulfa Al-Rayyis: marriage status: divorced"
+        ],
+        "ar": [
+          "تعديل بيانات زواج عصام علي عالم وزلفى الريس: حالة الزواج: طلاق"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [],
+      "touched": {
+        "people": [],
+        "unions": [
+          "u65hmgln"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "ro2z16kway",
+      "hash": "",
+      "commit": "",
+      "rev": 23,
+      "at": "2026-11-26T16:56:50.327Z",
+      "title": "Edit the marriage of Zulfa Al-Rayyis and Abdulrahman Al-Rayess: marriage status: divorced",
+      "summary": {
+        "en": [
+          "Edit the marriage of Zulfa Al-Rayyis and Abdulrahman Al-Rayess: marriage status: divorced"
+        ],
+        "ar": [
+          "تعديل بيانات زواج زلفى الريس وعبدالرحمن الريس: حالة الزواج: طلاق"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [],
+      "touched": {
+        "people": [],
+        "unions": [
+          "ujwhkxjd"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "e9l1m4gn63",
+      "hash": "",
+      "commit": "",
+      "rev": 22,
+      "at": "2026-11-26T16:55:29.086Z",
+      "title": "Edit Abdulrahman: Arabic family name: “الريس”; English family name: “Al-Rayess”",
+      "summary": {
+        "en": [
+          "Edit Abdulrahman: Arabic family name: “الريس”; English family name: “Al-Rayess”"
+        ],
+        "ar": [
+          "تعديل بيانات عبدالرحمن: اسم العائلة بالعربية: «الريس»؛ اسم العائلة بالإنجليزية: «Al-Rayess»"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pfi4d2li"
+      ],
+      "touched": {
+        "people": [
+          "pfi4d2li"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "ootmo02l0d",
+      "hash": "",
+      "commit": "",
+      "rev": 21,
+      "at": "2026-11-26T16:54:01.143Z",
+      "title": "Add “Abdulrahman” as father of Nouf Al-Rayess (c. 1960–2023)",
+      "summary": {
+        "en": [
+          "Add “Abdulrahman” as father of Nouf Al-Rayess (c. 1960–2023)"
+        ],
+        "ar": [
+          "إضافة «عبدالرحمن» والداً لـ نوف الريس (حوالي 1960–2023)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pfi4d2li"
+      ],
+      "touched": {
+        "people": [
+          "pfi4d2li"
+        ],
+        "unions": [
+          "ujwhkxjd"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new55": "pfi4d2li",
+        "newu56": "ujwhkxjd"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "gp79gk2afj",
+      "hash": "",
+      "commit": "",
+      "rev": 20,
+      "at": "2026-11-26T16:44:10.286Z",
+      "title": "Add “Nouf Al-Rayess” as sister of Ali Essam Alam (same mother; b. 2000)",
+      "summary": {
+        "en": [
+          "Add “Nouf Al-Rayess” as sister of Ali Essam Alam (same mother; b. 2000)"
+        ],
+        "ar": [
+          "إضافة «نوف الريس» أختاً لـ علي عصام عالم من الأم (م 2000)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "ptiafno2"
+      ],
+      "touched": {
+        "people": [
+          "ptiafno2"
+        ],
+        "unions": [
+          "ujwhkxjd"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new53": "ptiafno2",
+        "newu54": "ujwhkxjd"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "mlu6n8fmf0",
+      "hash": "",
+      "commit": "",
+      "rev": 19,
+      "at": "2026-11-26T16:43:11.519Z",
+      "title": "Add “Jaman” as daughter of Ali Essam Alam and Reema Adnan Al-Fawaz (b. 2024)",
+      "summary": {
+        "en": [
+          "Add “Jaman” as daughter of Ali Essam Alam and Reema Adnan Al-Fawaz (b. 2024)"
+        ],
+        "ar": [
+          "إضافة «جمان» ابنةً لـ علي عصام عالم وريما عدنان الفواز (م 2024)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pn81y3cb"
+      ],
+      "touched": {
+        "people": [
+          "pn81y3cb"
+        ],
+        "unions": [
+          "u8uddl58"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new51": "pn81y3cb",
+        "newu52": "u8uddl58"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "4h0kmj0h2b",
+      "hash": "",
+      "commit": "",
+      "rev": 18,
+      "at": "2026-11-26T16:42:39.488Z",
+      "title": "Add “Al-Rayyan” as son of Ali Essam Alam and Reema Adnan Al-Fawaz (b. 2023)",
+      "summary": {
+        "en": [
+          "Add “Al-Rayyan” as son of Ali Essam Alam and Reema Adnan Al-Fawaz (b. 2023)"
+        ],
+        "ar": [
+          "إضافة «الريان» ابناً لـ علي عصام عالم وريما عدنان الفواز (م 2023)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pje7dray"
+      ],
+      "touched": {
+        "people": [
+          "pje7dray"
+        ],
+        "unions": [
+          "u8uddl58"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new49": "pje7dray",
+        "newu50": "u8uddl58"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "1zxk8wj0b1",
+      "hash": "",
+      "commit": "",
+      "rev": 17,
+      "at": "2026-11-26T16:41:41.752Z",
+      "title": "Add “Aleen” as daughter of Ali Essam Alam and Reema Adnan Al-Fawaz (b. 2018)",
+      "summary": {
+        "en": [
+          "Add “Aleen” as daughter of Ali Essam Alam and Reema Adnan Al-Fawaz (b. 2018)"
+        ],
+        "ar": [
+          "إضافة «ألين» ابنةً لـ علي عصام عالم وريما عدنان الفواز (م 2018)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "py05um8r"
+      ],
+      "touched": {
+        "people": [
+          "py05um8r"
+        ],
+        "unions": [
+          "u8uddl58"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new47": "py05um8r",
+        "newu48": "u8uddl58"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "7k4cx36jra",
+      "hash": "",
+      "commit": "",
+      "rev": 16,
+      "at": "2026-11-26T16:41:15.180Z",
+      "title": "Add “Dan” as daughter of Ali Essam Alam and Reema Adnan Al-Fawaz (b. 2016)",
+      "summary": {
+        "en": [
+          "Add “Dan” as daughter of Ali Essam Alam and Reema Adnan Al-Fawaz (b. 2016)"
+        ],
+        "ar": [
+          "إضافة «دان» ابنةً لـ علي عصام عالم وريما عدنان الفواز (م 2016)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "p8lut0o5"
+      ],
+      "touched": {
+        "people": [
+          "p8lut0o5"
+        ],
+        "unions": [
+          "u8uddl58"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new45": "p8lut0o5",
+        "newu46": "u8uddl58"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "iz98zrskae",
+      "hash": "",
+      "commit": "",
+      "rev": 15,
+      "at": "2026-11-26T16:37:47.171Z",
+      "title": "Edit Nasser: Arabic family name: “الفواز”",
+      "summary": {
+        "en": [
+          "Edit Nasser: Arabic family name: “الفواز”"
+        ],
+        "ar": [
+          "تعديل بيانات ناصر: اسم العائلة بالعربية: «الفواز»"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "psxe8lwh"
+      ],
+      "touched": {
+        "people": [
+          "psxe8lwh"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "avkl79wvmn",
+      "hash": "",
+      "commit": "",
+      "rev": 14,
+      "at": "2026-11-26T16:37:01.169Z",
+      "title": "Add “Nasser” as father of Abdulzaraq",
+      "summary": {
+        "en": [
+          "Add “Nasser” as father of Abdulzaraq"
+        ],
+        "ar": [
+          "إضافة «ناصر» والداً لـ عبدالزراق"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "psxe8lwh"
+      ],
+      "touched": {
+        "people": [
+          "psxe8lwh"
+        ],
+        "unions": [
+          "udobz0xw"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new43": "psxe8lwh",
+        "newu44": "udobz0xw"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "i0blq6dxlz",
+      "hash": "",
+      "commit": "",
+      "rev": 13,
+      "at": "2026-11-26T16:36:36.053Z",
+      "title": "Add “Abdulzaraq” as father of Adnan Al-Fawaz",
+      "summary": {
+        "en": [
+          "Add “Abdulzaraq” as father of Adnan Al-Fawaz"
+        ],
+        "ar": [
+          "إضافة «عبدالزراق» والداً لـ عدنان الفواز"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "p4ir3fj1"
+      ],
+      "touched": {
+        "people": [
+          "p4ir3fj1"
+        ],
+        "unions": [
+          "uzk7hcb6"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new41": "p4ir3fj1",
+        "newu42": "uzk7hcb6"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "o9gc81m7l3",
+      "hash": "",
+      "commit": "",
+      "rev": 12,
+      "at": "2026-11-26T16:35:55.712Z",
+      "title": "Mark Adnan Al-Fawaz as deceased (died 19 Feb 2022)",
+      "summary": {
+        "en": [
+          "Mark Adnan Al-Fawaz as deceased (died 19 Feb 2022)"
+        ],
+        "ar": [
+          "تسجيل وفاة عدنان الفواز (تاريخ الوفاة: 19 فبراير 2022)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "ps6tfskb"
+      ],
+      "touched": {
+        "people": [
+          "ps6tfskb"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "oovrjfvt78",
+      "hash": "",
+      "commit": "",
+      "rev": 11,
+      "at": "2026-11-26T16:35:07.832Z",
+      "title": "Add “Adnan Al-Fawaz (Abu Sultan)” as father of Reema (b. 1947)",
+      "summary": {
+        "en": [
+          "Add “Adnan Al-Fawaz (Abu Sultan)” as father of Reema (b. 1947)"
+        ],
+        "ar": [
+          "إضافة «عدنان الفواز (أبو سلطان)» والداً لـ ريما (م 1947)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "ps6tfskb"
+      ],
+      "touched": {
+        "people": [
+          "ps6tfskb"
+        ],
+        "unions": [
+          "u5x0eo2y"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new39": "ps6tfskb",
+        "newu40": "u5x0eo2y"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "nizs0r3dnw",
+      "hash": "",
+      "commit": "",
+      "rev": 10,
+      "at": "2026-11-26T16:34:10.951Z",
+      "title": "Add “Reema” as wife of Ali Essam Alam",
+      "summary": {
+        "en": [
+          "Add “Reema” as wife of Ali Essam Alam"
+        ],
+        "ar": [
+          "إضافة «ريما» زوجةً لـ علي عصام عالم"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "psy6unmh"
+      ],
+      "touched": {
+        "people": [
+          "psy6unmh"
+        ],
+        "unions": [
+          "u8uddl58"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new37": "psy6unmh",
+        "newu38": "u8uddl58"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "5qlzuat95w",
+      "hash": "",
+      "commit": "",
+      "rev": 9,
+      "at": "2026-11-26T14:32:11.201Z",
+      "title": "Mark Hussein Ali Alam as deceased",
+      "summary": {
+        "en": [
+          "Mark Hussein Ali Alam as deceased"
+        ],
+        "ar": [
+          "تسجيل وفاة حسين علي عالم"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pv4fdb68"
+      ],
+      "touched": {
+        "people": [
+          "pv4fdb68"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "qtk16ac9n7",
+      "hash": "",
+      "commit": "",
+      "rev": 8,
+      "at": "2026-11-26T14:31:44.280Z",
+      "title": "Mark Adel Ali Alam as deceased",
+      "summary": {
+        "en": [
+          "Mark Adel Ali Alam as deceased"
+        ],
+        "ar": [
+          "تسجيل وفاة عادل علي عالم"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "psa46soz"
+      ],
+      "touched": {
+        "people": [
+          "psa46soz"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "126h8tnwgz",
+      "hash": "",
+      "commit": "",
+      "rev": 7,
+      "at": "2026-11-26T14:31:23.874Z",
+      "title": "Remove Lama and erase their personal details (reason: entered by mistake)",
+      "summary": {
+        "en": [
+          "Remove Lama and erase their personal details (reason: entered by mistake)"
+        ],
+        "ar": [
+          "حذف لمى مع مسح بياناتها الشخصية (السبب: إدخال عن طريق الخطأ)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [],
+      "touched": {
+        "people": [
+          "pglussip"
+        ],
+        "unions": [
+          "uckqhthy"
+        ]
+      },
+      "destructive": true,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "45r0ozroq3",
+      "hash": "",
+      "commit": "",
+      "rev": 6,
+      "at": "2026-11-26T14:30:53.439Z",
+      "title": "Remove Hassan Adel Alam and erase their personal details (reason: entered by mistake)",
+      "summary": {
+        "en": [
+          "Remove Hassan Adel Alam and erase their personal details (reason: entered by mistake)"
+        ],
+        "ar": [
+          "حذف حسن عادل عالم مع مسح بياناته الشخصية (السبب: إدخال عن طريق الخطأ)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [],
+      "touched": {
+        "people": [
+          "pzp4ktxd"
+        ],
+        "unions": []
+      },
+      "destructive": true,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "l0e6s94lfe",
+      "hash": "",
+      "commit": "",
+      "rev": 5,
+      "at": "2026-11-26T13:17:27.748Z",
+      "title": "Add “Lama” and “Hassan” to the family of Adel Ali Alam",
+      "summary": {
+        "en": [
+          "Add “Lama” as wife of Adel Ali Alam",
+          "Add “Hassan” as son of Adel Ali Alam and “Lama” (b. 2026)"
+        ],
+        "ar": [
+          "إضافة «لمى» زوجةً لـ عادل علي عالم",
+          "إضافة «حسن» ابناً لـ عادل علي عالم و«لمى» (م 2026)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pglussip",
+        "pzp4ktxd"
+      ],
+      "touched": {
+        "people": [
+          "pglussip",
+          "pzp4ktxd"
+        ],
+        "unions": [
+          "uckqhthy"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new26": "pglussip",
+        "new25": "pzp4ktxd",
+        "newu27": "uckqhthy",
+        "newu28": "uckqhthy"
+      }
+    },
+    {
+      "issue": null,
+      "proposalId": "qmbd7sfgyx",
+      "hash": "",
+      "commit": "",
+      "rev": 4,
+      "at": "2026-11-26T13:04:00.070Z",
+      "title": "Edit Basma Hashim Muhammad Makki Al-Marzouqi: Arabic name: “ابتسام”; Arabic nickname: “بسمة”",
+      "summary": {
+        "en": [
+          "Edit Basma Hashim Muhammad Makki Al-Marzouqi: Arabic name: “ابتسام”; Arabic nickname: “بسمة”"
+        ],
+        "ar": [
+          "تعديل بيانات بسمة هاشم محمد مكي المرزوقي: الاسم بالعربية: «ابتسام»؛ الكنية أو اللقب بالعربية: «بسمة»"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pljqthu1"
+      ],
+      "touched": {
+        "people": [
+          "pljqthu1"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "bnuuuok1qb",
+      "hash": "",
+      "commit": "",
+      "rev": 3,
+      "at": "2026-11-26T12:41:48.018Z",
+      "title": "2 status updates — family of Salem Alam",
+      "summary": {
+        "en": [
+          "Mark the information about Salem Alam as complete",
+          "Mark the information about Hassan Salem Alam as complete"
+        ],
+        "ar": [
+          "تسجيل اكتمال معلومات سالم عالم",
+          "تسجيل اكتمال معلومات حسن سالم عالم"
+        ]
+      },
+      "submitter": "gtsgate",
+      "approvedBy": "gtsgate",
+      "people": [
+        "pg8caja6",
+        "pqhtdyl7"
+      ],
+      "touched": {
+        "people": [
+          "pg8caja6",
+          "pqhtdyl7"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
+      "proposalId": "rsgh6r036y",
+      "hash": "",
+      "commit": "",
+      "rev": 2,
+      "at": "2026-11-26T01:49:48.119Z",
+      "title": "3 new people, 1 status update — family of Essam Ali Alam",
+      "summary": {
+        "en": [
+          "Add “Ali (Abu Dan)” as son of Essam Ali Alam and Zulfa Al-Rayyis",
+          "Add “Alya (Umm Hashim)” as daughter of Essam Ali Alam and Zulfa Al-Rayyis",
+          "Add “Alaa (Abu Raned)” as son of Essam Ali Alam and Zulfa Al-Rayyis",
+          "Mark Essam Ali Alam as deceased (died 2 Feb 2026)"
+        ],
+        "ar": [
+          "إضافة «علي (أبو دان)» ابناً لـ عصام علي عالم وزلفى الريس",
+          "إضافة «علياء (أم هاشم)» ابنةً لـ عصام علي عالم وزلفى الريس",
+          "إضافة «علاء (أبو رند)» ابناً لـ عصام علي عالم وزلفى الريس",
+          "تسجيل وفاة عصام علي عالم (تاريخ الوفاة: 2 فبراير 2026)"
+        ]
+      },
+      "submitter": "gtsgate",
+      "approvedBy": "gtsgate",
+      "people": [
+        "pgrp61y2",
+        "pcs3v65e",
+        "pxf7g9es",
+        "pmos5c5h"
+      ],
+      "touched": {
+        "people": [
+          "pgrp61y2",
+          "pcs3v65e",
+          "pxf7g9es",
+          "pmos5c5h"
+        ],
+        "unions": [
+          "u65hmgln"
+        ]
+      },
+      "destructive": false,
+      "action": "apply"
+    }
+  ]
+}

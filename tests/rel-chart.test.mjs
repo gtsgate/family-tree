@@ -274,7 +274,7 @@ test('fitCardWidth: as wide as fits, clamped', () => {
 // Real data
 
 const SITE = fileURLToPath(new URL('..', import.meta.url));
-const G = buildGraph(normalizeData(JSON.parse(readFileSync(`${SITE}data/family.json`, 'utf8'))));
+const G = buildGraph(normalizeData(JSON.parse(readFileSync(`${SITE}tests/fixtures/family.json`, 'utf8'))));
 const ME = 'pgrp61y2'; // علي عصام عالم (the keeper)
 const lay = (a, b, opts) => {
   const rel = findRelationship(G, a, b);

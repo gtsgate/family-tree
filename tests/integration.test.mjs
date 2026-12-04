@@ -27,7 +27,7 @@ import { findRelationship, relationLabel } from '../js/core/kinship.js';
 import { store } from '../js/store.js';
 
 const read = (rel) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
-const RAW_TEXT = read('../data/family.json');
+const RAW_TEXT = read('./fixtures/family.json');
 const rawData = () => JSON.parse(RAW_TEXT);
 
 const NOW = '2026-11-25T12:00:00.000Z';

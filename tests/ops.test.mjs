@@ -12,7 +12,7 @@ import { encodeProposal, decodeProposal } from '../js/core/codec.js';
 import { normalizeData, serializeData, validateData, isPersonId, isUnionId, LIMITS } from '../js/core/schema.js';
 import { buildGraph } from '../js/core/graph.js';
 
-const DATA_FILE = new URL('../data/family.json', import.meta.url);
+const DATA_FILE = new URL('./fixtures/family.json', import.meta.url);
 const NOW = '2026-11-25T12:00:00Z';
 
 // ---------------------------------------------------------------------------------------------------------

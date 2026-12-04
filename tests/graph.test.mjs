@@ -77,7 +77,7 @@ function builder() {
   };
 }
 
-const REAL_PATH = fileURLToPath(new URL('../data/family.json', import.meta.url));
+const REAL_PATH = fileURLToPath(new URL('./fixtures/family.json', import.meta.url));
 const realCompact = () => JSON.parse(readFileSync(REAL_PATH, 'utf8'));
 const realData = () => fullData(realCompact());
 const ids = (list) => list.map((p) => p.id);
@@ -771,7 +771,7 @@ describe('performance', () => {
 });
 
 describe('kunya search', () => {
-  const data = JSON.parse(readFileSync(new URL('../data/family.json', import.meta.url), 'utf8'));
+  const data = JSON.parse(readFileSync(new URL('./fixtures/family.json', import.meta.url), 'utf8'));
   const g = buildGraph(realData());
   const essam = g.people().find((p) => p.name.ar === 'عصام' && g.father(p.id)?.name.ar === 'علي');
   test('«أبو علي» / "Abu Ali" finds the father whose eldest son is علي first', () => {
