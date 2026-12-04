@@ -2,6 +2,39 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "fhpozjhriv",
+      "hash": "",
+      "commit": "",
+      "rev": 99,
+      "at": "2026-12-04T11:08:18.861Z",
+      "title": "Mark Muhammad Al-Mahdi Al-Hassan Al-Askari as deceased",
+      "summary": {
+        "en": [
+          "Mark Muhammad Al-Mahdi Al-Hassan Al-Askari as deceased"
+        ],
+        "ar": [
+          "تسجيل وفاة محمد المهدي الحسن العسكري"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pasbipxe"
+      ],
+      "touched": {
+        "people": [
+          "pasbipxe"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "6r3xezv001",
       "hash": "",
       "commit": "",

@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 98,
-    "updatedAt": "2026-12-04T10:18:19.282Z"
+    "revision": 99,
+    "updatedAt": "2026-12-04T11:08:18.861Z"
   },
   "people": {
     "pg8caja6": {
@@ -7062,6 +7062,7 @@
           "en": "Samarra"
         }
       },
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
@@ -7075,6 +7076,12 @@
           "rev": 98,
           "at": "2026-12-04T10:18:19.282Z",
           "action": "edit-person"
+        },
+        {
+          "issue": null,
+          "rev": 99,
+          "at": "2026-12-04T11:08:18.861Z",
+          "action": "mark"
         }
       ]
     }
