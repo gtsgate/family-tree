@@ -2,6 +2,45 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "tcv4wrh0c3",
+      "hash": "",
+      "commit": "",
+      "rev": 105,
+      "at": "2026-12-04T17:58:36.633Z",
+      "title": "Add “Duaa” as daughter of Tariq Ahmad Sidqi Al-Rayess and Ghada Al-Azahari (deceased)",
+      "summary": {
+        "en": [
+          "Add “Duaa” as daughter of Tariq Ahmad Sidqi Al-Rayess and Ghada Al-Azahari (deceased)"
+        ],
+        "ar": [
+          "إضافة «دعاء» ابنةً لـ طارق أحمد صدقي الريس وغادة الأزهري (متوفاة)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pkuqkjmd"
+      ],
+      "touched": {
+        "people": [
+          "pkuqkjmd"
+        ],
+        "unions": [
+          "upxokzng"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new108": "pkuqkjmd",
+        "newu109": "upxokzng"
+      }
+    },
+    {
+      "issue": null,
       "proposalId": "4gczk2hp7o",
       "hash": "",
       "commit": "",
