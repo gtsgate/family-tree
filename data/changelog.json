@@ -2,6 +2,45 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "lf6fgf9aqa",
+      "hash": "",
+      "commit": "",
+      "rev": 106,
+      "at": "2026-12-04T18:00:28.495Z",
+      "title": "Add “Rawan” as daughter of Tariq Ahmad Sidqi Al-Rayess and Ghada Al-Azahari",
+      "summary": {
+        "en": [
+          "Add “Rawan” as daughter of Tariq Ahmad Sidqi Al-Rayess and Ghada Al-Azahari"
+        ],
+        "ar": [
+          "إضافة «روان» ابنةً لـ طارق أحمد صدقي الريس وغادة الأزهري"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "p69mfexe"
+      ],
+      "touched": {
+        "people": [
+          "p69mfexe"
+        ],
+        "unions": [
+          "upxokzng"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new110": "p69mfexe",
+        "newu111": "upxokzng"
+      }
+    },
+    {
+      "issue": null,
       "proposalId": "tcv4wrh0c3",
       "hash": "",
       "commit": "",
