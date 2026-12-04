@@ -2,6 +2,45 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "z6jx6codxz",
+      "hash": "",
+      "commit": "",
+      "rev": 110,
+      "at": "2026-12-04T18:01:25.550Z",
+      "title": "Add “Asmaa” as sister of Tariq Ahmad Sidqi Al-Rayess (same father and mother)",
+      "summary": {
+        "en": [
+          "Add “Asmaa” as sister of Tariq Ahmad Sidqi Al-Rayess (same father and mother)"
+        ],
+        "ar": [
+          "إضافة «أسماء» شقيقةً لـ طارق أحمد صدقي الريس"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pbi5q1v9"
+      ],
+      "touched": {
+        "people": [
+          "pbi5q1v9"
+        ],
+        "unions": [
+          "uhw46i34"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new118": "pbi5q1v9",
+        "newu119": "uhw46i34"
+      }
+    },
+    {
+      "issue": null,
       "proposalId": "js8qesoira",
       "hash": "",
       "commit": "",
