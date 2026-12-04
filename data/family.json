@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 101,
-    "updatedAt": "2026-12-04T16:35:55.377Z"
+    "revision": 102,
+    "updatedAt": "2026-12-04T16:40:05.583Z"
   },
   "people": {
     "pg8caja6": {
@@ -1877,7 +1877,6 @@
         "ar": "سلوى"
       },
       "gender": "f",
-      "deceased": true,
       "privacy": "year",
       "history": [
         {
@@ -1889,6 +1888,12 @@
           "issue": null,
           "rev": 67,
           "at": "2026-11-29T06:53:51.659Z",
+          "action": "edit-person"
+        },
+        {
+          "issue": null,
+          "rev": 102,
+          "at": "2026-12-04T16:40:05.583Z",
           "action": "edit-person"
         }
       ]

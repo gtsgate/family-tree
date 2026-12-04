@@ -2,6 +2,39 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "nugsu0rwhu",
+      "hash": "",
+      "commit": "",
+      "rev": 102,
+      "at": "2026-12-04T16:40:05.583Z",
+      "title": "Edit Salwa Al-Saeed Al-Sharbini: living or deceased: living",
+      "summary": {
+        "en": [
+          "Edit Salwa Al-Saeed Al-Sharbini: living or deceased: living"
+        ],
+        "ar": [
+          "تعديل بيانات سلوى السعيد الشربيني: الحياة أو الوفاة: على قيد الحياة"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "ps59w8ez"
+      ],
+      "touched": {
+        "people": [
+          "ps59w8ez"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "ji29yswqki",
       "hash": "",
       "commit": "",
