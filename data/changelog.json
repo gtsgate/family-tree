@@ -2,6 +2,41 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "2281za0rvt",
+      "hash": "",
+      "commit": "",
+      "rev": 97,
+      "at": "2026-12-04T09:47:56.058Z",
+      "title": "Add “Muhammad Al-Mahdi” as son of Al-Hassan Al-Askari Ali Al-Hadi",
+      "summary": {
+        "en": [
+          "Add “Muhammad Al-Mahdi” as son of Al-Hassan Al-Askari Ali Al-Hadi"
+        ],
+        "ar": [
+          "إضافة «محمد المهدي» ابناً لـ الحسن العسكري علي الهادي"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pasbipxe"
+      ],
+      "touched": {
+        "people": [
+          "pasbipxe"
+        ],
+        "unions": [
+          "uo4k5kwv"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "p9lsv44fp7",
       "hash": "",
       "commit": "",
