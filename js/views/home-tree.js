@@ -3253,6 +3253,19 @@ function treeSvg(lay, { focusAll = false, animate = false, label = '' } = {}) {
   }
   if (bands) svg.appendChild(bands);
   const wood = sv('g', { class: 'ht-wood', 'aria-hidden': 'true', style: `transform-origin: 0px ${H}px` });
+  // The branches, knots and twigs first, then the trunk over them: every branch grows from BEHIND the trunk (its
+  // base hidden by the bark), never across its face.
+  for (const pt of parts) {
+    const g = into(wood, pt);
+    // (each piece names its bunch and the items it starts / ends at: the e2e test checks the drawn wood with them)
+    // (a trunk man's side shoot names him: data-side = his trunk name's data-k)
+    const woodAttrs = (b, cls) => ({ d: b.d, class: cls, 'data-b': b.bunch === undefined || b.bunch === null || b.bunch < 0 ? b.bunch : pt.b0 + b.bunch, 'data-from': kOf.get(b.from) ?? null, 'data-to': kOf.get(b.to) ?? null, 'data-side': b.kind === 'side' ? `t${pt.n0 + pt.lay.names.length - 1 - b.to.sideOf}` : null });
+    for (const b of pt.lay.wood.slice().sort((a, c) => a.depth - c.depth)) g.appendChild(sv('path', woodAttrs(b, 'ht-branch')));
+    // Each knot is a round joint as wide as the branch that ends there: the twigs visibly fork from it.
+    pt.lay.bunches?.forEach((b, j) => { if (b.father && b.knot) g.appendChild(sv('circle', { class: 'ht-knot', cx: r1(b.knot[0]), cy: r1(b.knot[1]), r: r1(b.knotR * 1.08), 'data-b': pt.b0 + j })); });
+    // (the twigs of the top man's sons leave the trunk: a light casing keeps them readable on the bark)
+    for (const b of pt.lay.twigs) g.appendChild(sv('path', woodAttrs(b, b.kind === 'twig' && !b.from ? 'ht-twig is-fork' : 'ht-twig')));
+  }
   for (const d of lay.roots) wood.appendChild(sv('path', { d, class: 'ht-branch ht-root' }));
   if (lay.trunks) {
     // A forked tree: each trunk its own piece, shaded across itself — the trunks of the fork first, then the base over
@@ -3276,17 +3289,6 @@ function treeSvg(lay, { focusAll = false, animate = false, label = '' } = {}) {
     wood.appendChild(sv('path', { d: lay.trunks[0], fill: `url(#${id}-trunk)`, class: 'ht-trunk', mask: `url(#${id}-base)` }));
   } else wood.appendChild(sv('path', { d: lay.trunk, fill: `url(#${id}-trunk)`, class: 'ht-trunk' }));
   for (const d of lay.bark) wood.appendChild(sv('path', { d, class: 'ht-barkline' }));
-  for (const pt of parts) {
-    const g = into(wood, pt);
-    // (each piece names its bunch and the items it starts / ends at: the e2e test checks the drawn wood with them)
-    // (a trunk man's side shoot names him: data-side = his trunk name's data-k)
-    const woodAttrs = (b, cls) => ({ d: b.d, class: cls, 'data-b': b.bunch === undefined || b.bunch === null || b.bunch < 0 ? b.bunch : pt.b0 + b.bunch, 'data-from': kOf.get(b.from) ?? null, 'data-to': kOf.get(b.to) ?? null, 'data-side': b.kind === 'side' ? `t${pt.n0 + pt.lay.names.length - 1 - b.to.sideOf}` : null });
-    for (const b of pt.lay.wood.slice().sort((a, c) => a.depth - c.depth)) g.appendChild(sv('path', woodAttrs(b, 'ht-branch')));
-    // Each knot is a round joint as wide as the branch that ends there: the twigs visibly fork from it.
-    pt.lay.bunches?.forEach((b, j) => { if (b.father && b.knot) g.appendChild(sv('circle', { class: 'ht-knot', cx: r1(b.knot[0]), cy: r1(b.knot[1]), r: r1(b.knotR * 1.08), 'data-b': pt.b0 + j })); });
-    // (the twigs of the top man's sons leave the trunk: a light casing keeps them readable on the bark)
-    for (const b of pt.lay.twigs) g.appendChild(sv('path', woodAttrs(b, b.kind === 'twig' && !b.from ? 'ht-twig is-fork' : 'ht-twig')));
-  }
   svg.appendChild(wood);
 
   const leaves = sv('g', { class: 'ht-leaves' });
