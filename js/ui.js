@@ -105,7 +105,7 @@ export function avatar(person, { size = 'md' } = {}) {
   const genderClass = person?.gender === 'm' ? 'avatar-m' : person?.gender === 'f' ? 'avatar-f' : 'avatar-u';
   const cls = ['avatar', size !== 'md' ? `avatar-${size}` : '', genderClass, person?.deceased ? 'avatar-deceased' : ''];
   if (photoAllowed(person)) {
-    return h('span', { class: cls },
+    return h('span', { class: [...cls, 'avatar-photo'] },
       h('img', { src: photoUrl(person.photo), alt: t('ui.photoOf', { name: nameOf(person) }), loading: 'lazy', referrerPolicy: 'no-referrer' }));
   }
   let txt = '';
