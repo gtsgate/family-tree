@@ -2,6 +2,45 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "7ct4vyohnj",
+      "hash": "",
+      "commit": "",
+      "rev": 114,
+      "at": "2026-12-04T18:02:03.364Z",
+      "title": "Add “Tasaneem” as sister of Tariq Ahmad Sidqi Al-Rayess (same father and mother)",
+      "summary": {
+        "en": [
+          "Add “Tasaneem” as sister of Tariq Ahmad Sidqi Al-Rayess (same father and mother)"
+        ],
+        "ar": [
+          "إضافة «تسنيم» شقيقةً لـ طارق أحمد صدقي الريس"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pdmhjcfe"
+      ],
+      "touched": {
+        "people": [
+          "pdmhjcfe"
+        ],
+        "unions": [
+          "uhw46i34"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new126": "pdmhjcfe",
+        "newu127": "uhw46i34"
+      }
+    },
+    {
+      "issue": null,
       "proposalId": "oqz4i6yg4d",
       "hash": "",
       "commit": "",
