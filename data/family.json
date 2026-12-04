@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 97,
-    "updatedAt": "2026-12-04T09:47:56.058Z"
+    "revision": 98,
+    "updatedAt": "2026-12-04T10:18:19.282Z"
   },
   "people": {
     "pg8caja6": {
@@ -4598,13 +4598,37 @@
       },
       "hideKunya": true,
       "gender": "m",
+      "birth": {
+        "date": "0827-04-06",
+        "hijri": "0212",
+        "approx": true,
+        "place": {
+          "ar": "المدينة المنورة",
+          "en": "Medina"
+        }
+      },
       "deceased": true,
+      "death": {
+        "date": "0868-01-05",
+        "hijri": "0254",
+        "approx": true,
+        "place": {
+          "ar": "سامراء",
+          "en": "Samarra"
+        }
+      },
       "history": [
         {
           "issue": null,
           "rev": 48,
           "at": "2026-11-28T20:32:46.024Z",
           "action": "add-person"
+        },
+        {
+          "issue": null,
+          "rev": 98,
+          "at": "2026-12-04T10:18:19.282Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -4616,13 +4640,37 @@
       },
       "hideKunya": true,
       "gender": "m",
+      "birth": {
+        "date": "0810-10-08",
+        "hijri": "0195",
+        "approx": true,
+        "place": {
+          "ar": "المدينة المنورة",
+          "en": "Medina"
+        }
+      },
       "deceased": true,
+      "death": {
+        "date": "0835-01-09",
+        "hijri": "0220",
+        "approx": true,
+        "place": {
+          "ar": "بغداد",
+          "en": "Baghdad"
+        }
+      },
       "history": [
         {
           "issue": null,
           "rev": 48,
           "at": "2026-11-28T20:32:46.024Z",
           "action": "add-person"
+        },
+        {
+          "issue": null,
+          "rev": 98,
+          "at": "2026-12-04T10:18:19.282Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -4634,13 +4682,37 @@
       },
       "hideKunya": true,
       "gender": "m",
+      "birth": {
+        "date": "0765-03-03",
+        "hijri": "0148",
+        "approx": true,
+        "place": {
+          "ar": "المدينة المنورة",
+          "en": "Medina"
+        }
+      },
       "deceased": true,
+      "death": {
+        "date": "0818-07-13",
+        "hijri": "0203",
+        "approx": true,
+        "place": {
+          "ar": "طوس (مشهد)",
+          "en": "Tus (Mashhad)"
+        }
+      },
       "history": [
         {
           "issue": null,
           "rev": 48,
           "at": "2026-11-28T20:32:46.024Z",
           "action": "add-person"
+        },
+        {
+          "issue": null,
+          "rev": 98,
+          "at": "2026-12-04T10:18:19.282Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -4652,13 +4724,41 @@
       },
       "hideKunya": true,
       "gender": "m",
+      "birth": {
+        "date": "0745-10-07",
+        "hijri": "0128",
+        "approx": true,
+        "place": {
+          "ar": "الأبواء",
+          "en": "Al-Abwa"
+        }
+      },
       "deceased": true,
+      "death": {
+        "date": "0799-02-16",
+        "hijri": "0183",
+        "approx": true,
+        "place": {
+          "ar": "بغداد",
+          "en": "Baghdad"
+        }
+      },
+      "bio": {
+        "ar": "تُوفّي في سجن هارون الرشيد ببغداد.",
+        "en": "Died in Harun al-Rashid's prison in Baghdad."
+      },
       "history": [
         {
           "issue": null,
           "rev": 48,
           "at": "2026-11-28T20:32:46.024Z",
           "action": "add-person"
+        },
+        {
+          "issue": null,
+          "rev": 98,
+          "at": "2026-12-04T10:18:19.282Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -4670,13 +4770,37 @@
       },
       "hideKunya": true,
       "gender": "m",
+      "birth": {
+        "date": "0699-03-12",
+        "hijri": "0080",
+        "approx": true,
+        "place": {
+          "ar": "المدينة المنورة",
+          "en": "Medina"
+        }
+      },
       "deceased": true,
+      "death": {
+        "date": "0765-03-03",
+        "hijri": "0148",
+        "approx": true,
+        "place": {
+          "ar": "المدينة المنورة",
+          "en": "Medina"
+        }
+      },
       "history": [
         {
           "issue": null,
           "rev": 48,
           "at": "2026-11-28T20:32:46.024Z",
           "action": "add-person"
+        },
+        {
+          "issue": null,
+          "rev": 98,
+          "at": "2026-12-04T10:18:19.282Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -4688,13 +4812,37 @@
       },
       "hideKunya": true,
       "gender": "m",
+      "birth": {
+        "date": "0676-11-17",
+        "hijri": "0057",
+        "approx": true,
+        "place": {
+          "ar": "المدينة المنورة",
+          "en": "Medina"
+        }
+      },
       "deceased": true,
+      "death": {
+        "date": "0732-03-07",
+        "hijri": "0114",
+        "approx": true,
+        "place": {
+          "ar": "المدينة المنورة",
+          "en": "Medina"
+        }
+      },
       "history": [
         {
           "issue": null,
           "rev": 48,
           "at": "2026-11-28T20:32:46.024Z",
           "action": "add-person"
+        },
+        {
+          "issue": null,
+          "rev": 98,
+          "at": "2026-12-04T10:18:19.282Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -4706,13 +4854,37 @@
       },
       "hideKunya": true,
       "gender": "m",
+      "birth": {
+        "date": "0658-06-12",
+        "hijri": "0038",
+        "approx": true,
+        "place": {
+          "ar": "المدينة المنورة",
+          "en": "Medina"
+        }
+      },
       "deceased": true,
+      "death": {
+        "date": "0713-09-30",
+        "hijri": "0095",
+        "approx": true,
+        "place": {
+          "ar": "المدينة المنورة",
+          "en": "Medina"
+        }
+      },
       "history": [
         {
           "issue": null,
           "rev": 48,
           "at": "2026-11-28T20:32:46.024Z",
           "action": "add-person"
+        },
+        {
+          "issue": null,
+          "rev": 98,
+          "at": "2026-12-04T10:18:19.282Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -4724,13 +4896,39 @@
       },
       "hideKunya": true,
       "gender": "m",
+      "birth": {
+        "date": "0626-01-11",
+        "hijri": "0004-08-03",
+        "place": {
+          "ar": "المدينة المنورة",
+          "en": "Medina"
+        }
+      },
       "deceased": true,
+      "death": {
+        "date": "0680-10-13",
+        "hijri": "0061-01-10",
+        "place": {
+          "ar": "كربلاء",
+          "en": "Karbala"
+        }
+      },
+      "bio": {
+        "ar": "استُشهد في كربلاء يوم عاشوراء.",
+        "en": "Martyred at Karbala on the day of Ashura."
+      },
       "history": [
         {
           "issue": null,
           "rev": 48,
           "at": "2026-11-28T20:32:46.024Z",
           "action": "add-person"
+        },
+        {
+          "issue": null,
+          "rev": 98,
+          "at": "2026-12-04T10:18:19.282Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -4745,13 +4943,39 @@
         "en": "Amir al-Muminin"
       },
       "gender": "m",
+      "birth": {
+        "date": "0600",
+        "approx": true,
+        "place": {
+          "ar": "مكة المكرمة",
+          "en": "Mecca"
+        }
+      },
       "deceased": true,
+      "death": {
+        "date": "0661-01-31",
+        "hijri": "0040-09-21",
+        "place": {
+          "ar": "الكوفة",
+          "en": "Kufa"
+        }
+      },
+      "bio": {
+        "ar": "استُشهد بعد أن ضربه عبدالرحمن بن ملجم وهو في صلاة الفجر بمسجد الكوفة.",
+        "en": "Martyred after Abd al-Rahman ibn Muljam struck him at the dawn prayer in the mosque of Kufa."
+      },
       "history": [
         {
           "issue": null,
           "rev": 48,
           "at": "2026-11-28T20:32:46.024Z",
           "action": "add-person"
+        },
+        {
+          "issue": null,
+          "rev": 98,
+          "at": "2026-12-04T10:18:19.282Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -4763,13 +4987,34 @@
       },
       "hideKunya": true,
       "gender": "f",
+      "birth": {
+        "place": {
+          "ar": "مكة المكرمة",
+          "en": "Mecca"
+        }
+      },
       "deceased": true,
+      "death": {
+        "date": "0632-04-01",
+        "hijri": "0011",
+        "approx": true,
+        "place": {
+          "ar": "المدينة المنورة",
+          "en": "Medina"
+        }
+      },
       "history": [
         {
           "issue": null,
           "rev": 48,
           "at": "2026-11-28T20:32:46.024Z",
           "action": "add-person"
+        },
+        {
+          "issue": null,
+          "rev": 98,
+          "at": "2026-12-04T10:18:19.282Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -4784,13 +5029,39 @@
         "en": "Peace and blessings be upon him and his family"
       },
       "gender": "m",
+      "birth": {
+        "date": "0571",
+        "approx": true,
+        "place": {
+          "ar": "مكة المكرمة",
+          "en": "Mecca"
+        }
+      },
       "deceased": true,
+      "death": {
+        "date": "0632-06-10",
+        "hijri": "0011-03-12",
+        "place": {
+          "ar": "المدينة المنورة",
+          "en": "Medina"
+        }
+      },
+      "bio": {
+        "ar": "تُوفّي ﷺ بعد مرضٍ في المدينة المنورة، ودُفن فيها.",
+        "en": "Died after an illness in Medina, where he is buried."
+      },
       "history": [
         {
           "issue": null,
           "rev": 48,
           "at": "2026-11-28T20:32:46.024Z",
           "action": "add-person"
+        },
+        {
+          "issue": null,
+          "rev": 98,
+          "at": "2026-12-04T10:18:19.282Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -4802,13 +5073,40 @@
       },
       "hideKunya": true,
       "gender": "m",
+      "birth": {
+        "date": "0625-03-04",
+        "hijri": "0003-09-15",
+        "place": {
+          "ar": "المدينة المنورة",
+          "en": "Medina"
+        }
+      },
       "deceased": true,
+      "death": {
+        "date": "0670-02-01",
+        "hijri": "0050",
+        "approx": true,
+        "place": {
+          "ar": "المدينة المنورة",
+          "en": "Medina"
+        }
+      },
+      "bio": {
+        "ar": "تُوفّي مسموماً في المدينة المنورة، ودُفن في البقيع.",
+        "en": "Died of poisoning in Medina and is buried in Al-Baqi."
+      },
       "history": [
         {
           "issue": null,
           "rev": 48,
           "at": "2026-11-28T20:32:46.024Z",
           "action": "add-person"
+        },
+        {
+          "issue": null,
+          "rev": 98,
+          "at": "2026-12-04T10:18:19.282Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -4820,13 +5118,37 @@
       },
       "hideKunya": true,
       "gender": "m",
+      "birth": {
+        "date": "0846-09-01",
+        "hijri": "0232",
+        "approx": true,
+        "place": {
+          "ar": "المدينة المنورة",
+          "en": "Medina"
+        }
+      },
       "deceased": true,
+      "death": {
+        "date": "0873-10-31",
+        "hijri": "0260",
+        "approx": true,
+        "place": {
+          "ar": "سامراء",
+          "en": "Samarra"
+        }
+      },
       "history": [
         {
           "issue": null,
           "rev": 48,
           "at": "2026-11-28T20:32:46.024Z",
           "action": "add-person"
+        },
+        {
+          "issue": null,
+          "rev": 98,
+          "at": "2026-12-04T10:18:19.282Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -5055,12 +5377,27 @@
       "hideKunya": true,
       "gender": "m",
       "deceased": true,
+      "death": {
+        "date": "0825-04-28",
+        "hijri": "0210",
+        "approx": true,
+        "place": {
+          "ar": "العريض، المدينة المنورة",
+          "en": "Al-Uraidh, Medina"
+        }
+      },
       "history": [
         {
           "issue": null,
           "rev": 74,
           "at": "2026-11-29T08:03:13.502Z",
           "action": "add-person"
+        },
+        {
+          "issue": null,
+          "rev": 98,
+          "at": "2026-12-04T10:18:19.282Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -5106,12 +5443,31 @@
       "hideKunya": true,
       "gender": "m",
       "deceased": true,
+      "death": {
+        "date": "0956-04-20",
+        "hijri": "0345",
+        "approx": true,
+        "place": {
+          "ar": "الحسيسة، حضرموت",
+          "en": "Al-Husaysa, Hadhramaut"
+        }
+      },
+      "bio": {
+        "ar": "أحمد بن عيسى «المهاجر»، هاجر من البصرة إلى حضرموت.",
+        "en": "Ahmad ibn Isa \"Al-Muhajir\", who migrated from Basra to Hadhramaut."
+      },
       "history": [
         {
           "issue": null,
           "rev": 74,
           "at": "2026-11-29T08:03:13.502Z",
           "action": "add-person"
+        },
+        {
+          "issue": null,
+          "rev": 98,
+          "at": "2026-12-04T10:18:19.282Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -5124,12 +5480,27 @@
       "hideKunya": true,
       "gender": "m",
       "deceased": true,
+      "death": {
+        "date": "0993-03-03",
+        "hijri": "0383",
+        "approx": true,
+        "place": {
+          "ar": "سُمَل، حضرموت",
+          "en": "Sumal, Hadhramaut"
+        }
+      },
       "history": [
         {
           "issue": null,
           "rev": 74,
           "at": "2026-11-29T08:03:13.502Z",
           "action": "add-person"
+        },
+        {
+          "issue": null,
+          "rev": 98,
+          "at": "2026-12-04T10:18:19.282Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -5192,12 +5563,31 @@
       "hideKunya": true,
       "gender": "m",
       "deceased": true,
+      "death": {
+        "date": "1134-10-29",
+        "hijri": "0529",
+        "approx": true,
+        "place": {
+          "ar": "تريم، حضرموت",
+          "en": "Tarim, Hadhramaut"
+        }
+      },
+      "bio": {
+        "ar": "علي «خالع قسم».",
+        "en": "Ali \"Khali' Qasam\"."
+      },
       "history": [
         {
           "issue": null,
           "rev": 74,
           "at": "2026-11-29T08:03:13.502Z",
           "action": "add-person"
+        },
+        {
+          "issue": null,
+          "rev": 98,
+          "at": "2026-12-04T10:18:19.282Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -5209,12 +5599,31 @@
       "hideKunya": true,
       "gender": "m",
       "deceased": true,
+      "death": {
+        "date": "1161-01-07",
+        "hijri": "0556",
+        "approx": true,
+        "place": {
+          "ar": "مرباط",
+          "en": "Mirbat"
+        }
+      },
+      "bio": {
+        "ar": "محمد «صاحب مرباط».",
+        "en": "Muhammad \"Sahib Mirbat\"."
+      },
       "history": [
         {
           "issue": null,
           "rev": 74,
           "at": "2026-11-29T08:03:13.502Z",
           "action": "add-person"
+        },
+        {
+          "issue": null,
+          "rev": 98,
+          "at": "2026-12-04T10:18:19.282Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -5243,13 +5652,37 @@
       },
       "hideKunya": true,
       "gender": "m",
+      "birth": {
+        "date": "1178-06-26",
+        "hijri": "0574",
+        "approx": true,
+        "place": {
+          "ar": "تريم، حضرموت",
+          "en": "Tarim, Hadhramaut"
+        }
+      },
       "deceased": true,
+      "death": {
+        "date": "1255-02-17",
+        "hijri": "0653",
+        "approx": true,
+        "place": {
+          "ar": "تريم، حضرموت",
+          "en": "Tarim, Hadhramaut"
+        }
+      },
       "history": [
         {
           "issue": null,
           "rev": 74,
           "at": "2026-11-29T08:03:13.502Z",
           "action": "add-person"
+        },
+        {
+          "issue": null,
+          "rev": 98,
+          "at": "2026-12-04T10:18:19.282Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -5295,12 +5728,31 @@
       "hideKunya": true,
       "gender": "m",
       "deceased": true,
+      "death": {
+        "date": "1363-10-18",
+        "hijri": "0765",
+        "approx": true,
+        "place": {
+          "ar": "تريم، حضرموت",
+          "en": "Tarim, Hadhramaut"
+        }
+      },
+      "bio": {
+        "ar": "محمد «مولى الدويلة».",
+        "en": "Muhammad \"Mawla Al-Dawila\"."
+      },
       "history": [
         {
           "issue": null,
           "rev": 74,
           "at": "2026-11-29T08:03:13.502Z",
           "action": "add-person"
+        },
+        {
+          "issue": null,
+          "rev": 98,
+          "at": "2026-12-04T10:18:19.282Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -5312,13 +5764,37 @@
       },
       "hideKunya": true,
       "gender": "m",
+      "birth": {
+        "date": "1338-07-28",
+        "hijri": "0739",
+        "approx": true,
+        "place": {
+          "ar": "تريم، حضرموت",
+          "en": "Tarim, Hadhramaut"
+        }
+      },
       "deceased": true,
+      "death": {
+        "date": "1416-03-10",
+        "hijri": "0819",
+        "approx": true,
+        "place": {
+          "ar": "تريم، حضرموت",
+          "en": "Tarim, Hadhramaut"
+        }
+      },
       "history": [
         {
           "issue": null,
           "rev": 74,
           "at": "2026-11-29T08:03:13.502Z",
           "action": "add-person"
+        },
+        {
+          "issue": null,
+          "rev": 98,
+          "at": "2026-12-04T10:18:19.282Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -5331,12 +5807,27 @@
       "hideKunya": true,
       "gender": "m",
       "deceased": true,
+      "death": {
+        "date": "1418-02-17",
+        "hijri": "0821",
+        "approx": true,
+        "place": {
+          "ar": "تريم، حضرموت",
+          "en": "Tarim, Hadhramaut"
+        }
+      },
       "history": [
         {
           "issue": null,
           "rev": 74,
           "at": "2026-11-29T08:03:13.502Z",
           "action": "add-person"
+        },
+        {
+          "issue": null,
+          "rev": 98,
+          "at": "2026-12-04T10:18:19.282Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -5348,13 +5839,33 @@
       },
       "hideKunya": true,
       "gender": "m",
+      "birth": {
+        "date": "1408-06-05",
+        "hijri": "0811",
+        "approx": true,
+        "place": {
+          "ar": "تريم، حضرموت",
+          "en": "Tarim, Hadhramaut"
+        }
+      },
       "deceased": true,
+      "death": {
+        "date": "1460-10-26",
+        "hijri": "0865",
+        "approx": true
+      },
       "history": [
         {
           "issue": null,
           "rev": 74,
           "at": "2026-11-29T08:03:13.502Z",
           "action": "add-person"
+        },
+        {
+          "issue": null,
+          "rev": 98,
+          "at": "2026-12-04T10:18:19.282Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -6542,6 +7053,15 @@
       },
       "hideKunya": true,
       "gender": "m",
+      "birth": {
+        "date": "0869",
+        "hijri": "0255",
+        "approx": true,
+        "place": {
+          "ar": "سامراء",
+          "en": "Samarra"
+        }
+      },
       "privacy": "year",
       "history": [
         {
@@ -6549,6 +7069,12 @@
           "rev": 97,
           "at": "2026-12-04T09:47:56.058Z",
           "action": "add-person"
+        },
+        {
+          "issue": null,
+          "rev": 98,
+          "at": "2026-12-04T10:18:19.282Z",
+          "action": "edit-person"
         }
       ]
     }
