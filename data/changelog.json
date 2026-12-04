@@ -2,6 +2,45 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "4gczk2hp7o",
+      "hash": "",
+      "commit": "",
+      "rev": 104,
+      "at": "2026-12-04T17:58:28.312Z",
+      "title": "Add “Dania” as daughter of Tariq Ahmad Sidqi Al-Rayess and Ghada Al-Azahari (deceased)",
+      "summary": {
+        "en": [
+          "Add “Dania” as daughter of Tariq Ahmad Sidqi Al-Rayess and Ghada Al-Azahari (deceased)"
+        ],
+        "ar": [
+          "إضافة «دانية» ابنةً لـ طارق أحمد صدقي الريس وغادة الأزهري (متوفاة)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pxjmxkfs"
+      ],
+      "touched": {
+        "people": [
+          "pxjmxkfs"
+        ],
+        "unions": [
+          "upxokzng"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new106": "pxjmxkfs",
+        "newu107": "upxokzng"
+      }
+    },
+    {
+      "issue": null,
       "proposalId": "ofs6ui5vmb",
       "hash": "",
       "commit": "",

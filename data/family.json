@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 103,
-    "updatedAt": "2026-12-04T17:56:42.663Z"
+    "revision": 104,
+    "updatedAt": "2026-12-04T17:58:28.312Z"
   },
   "people": {
     "pg8caja6": {
@@ -7758,6 +7758,22 @@
           "action": "add-person"
         }
       ]
+    },
+    "pxjmxkfs": {
+      "id": "pxjmxkfs",
+      "name": {
+        "ar": "دانية"
+      },
+      "gender": "f",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 104,
+          "at": "2026-12-04T17:58:28.312Z",
+          "action": "add-person"
+        }
+      ]
     }
   },
   "unions": {
@@ -9666,6 +9682,9 @@
       "partners": [
         "pn4e1y6a",
         "pb86v2yz"
+      ],
+      "children": [
+        "pxjmxkfs"
       ],
       "status": "married"
     }
