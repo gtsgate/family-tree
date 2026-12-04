@@ -2,6 +2,52 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "8v8y69ghy9",
+      "hash": "",
+      "commit": "",
+      "rev": 116,
+      "at": "2026-12-04T18:04:38.700Z",
+      "title": "Add “Wafa Al-Sheekh” and “Ali Al-Sheekh” to the family of Hisham Ahmad Sidqi Al-Rayess",
+      "summary": {
+        "en": [
+          "Add “Wafa Al-Sheekh” as wife of Hisham Ahmad Sidqi Al-Rayess",
+          "Add “Ali Al-Sheekh” as father of “Wafa Al-Sheekh”"
+        ],
+        "ar": [
+          "إضافة «وفاء الشيخ» زوجةً لـ هشام أحمد صدقي الريس",
+          "إضافة «علي الشيخ» والداً لـ «وفاء الشيخ»"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pifg6xck",
+        "pdcrjcsl"
+      ],
+      "touched": {
+        "people": [
+          "pifg6xck",
+          "pdcrjcsl"
+        ],
+        "unions": [
+          "ue5cyy3m",
+          "u3bstq6q"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new128": "pifg6xck",
+        "new130": "pdcrjcsl",
+        "newu129": "ue5cyy3m",
+        "newu131": "u3bstq6q"
+      }
+    },
+    {
+      "issue": null,
       "proposalId": "9ntjjd3xzw",
       "hash": "",
       "commit": "",
