@@ -2,6 +2,45 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "64xwhxrh1r",
+      "hash": "",
+      "commit": "",
+      "rev": 107,
+      "at": "2026-12-04T18:00:38.105Z",
+      "title": "Add “Fares” as son of Tariq Ahmad Sidqi Al-Rayess and Ghada Al-Azahari",
+      "summary": {
+        "en": [
+          "Add “Fares” as son of Tariq Ahmad Sidqi Al-Rayess and Ghada Al-Azahari"
+        ],
+        "ar": [
+          "إضافة «فارس» ابناً لـ طارق أحمد صدقي الريس وغادة الأزهري"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pbi2c9c4"
+      ],
+      "touched": {
+        "people": [
+          "pbi2c9c4"
+        ],
+        "unions": [
+          "upxokzng"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new112": "pbi2c9c4",
+        "newu113": "upxokzng"
+      }
+    },
+    {
+      "issue": null,
       "proposalId": "lf6fgf9aqa",
       "hash": "",
       "commit": "",
