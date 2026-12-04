@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 99,
-    "updatedAt": "2026-12-04T11:08:18.861Z"
+    "revision": 100,
+    "updatedAt": "2026-12-04T14:38:21.743Z"
   },
   "people": {
     "pg8caja6": {
@@ -6484,6 +6484,12 @@
           "rev": 83,
           "at": "2026-12-01T10:46:06.638Z",
           "action": "add-person"
+        },
+        {
+          "issue": null,
+          "rev": 100,
+          "at": "2026-12-04T14:38:21.743Z",
+          "action": "move-person"
         }
       ]
     },
@@ -7082,6 +7088,643 @@
           "rev": 99,
           "at": "2026-12-04T11:08:18.861Z",
           "action": "mark"
+        }
+      ]
+    },
+    "psx0psow": {
+      "id": "psx0psow",
+      "name": {
+        "ar": "الحسن المثنى",
+        "en": "Al-Hassan Al-Muthanna"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "death": {
+        "date": "0715-09-09",
+        "hijri": "0097",
+        "approx": true,
+        "place": {
+          "ar": "المدينة المنورة",
+          "en": "Medina"
+        }
+      },
+      "history": [
+        {
+          "issue": null,
+          "rev": 100,
+          "at": "2026-12-04T14:38:21.743Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "p14f3cqr": {
+      "id": "p14f3cqr",
+      "name": {
+        "ar": "عبدالله الكامل",
+        "en": "Abdullah Al-Kamil"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "death": {
+        "date": "0762-04-05",
+        "hijri": "0145",
+        "approx": true
+      },
+      "bio": {
+        "ar": "تُوفّي في سجن أبي جعفر المنصور.",
+        "en": "Died in Abu Ja'far al-Mansur's prison."
+      },
+      "history": [
+        {
+          "issue": null,
+          "rev": 100,
+          "at": "2026-12-04T14:38:21.743Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "p1p046j2": {
+      "id": "p1p046j2",
+      "name": {
+        "ar": "إدريس الأكبر",
+        "en": "Idris Al-Akbar"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "death": {
+        "date": "0793-04-22",
+        "hijri": "0177",
+        "approx": true,
+        "place": {
+          "ar": "وليلي، المغرب",
+          "en": "Walila, Morocco"
+        }
+      },
+      "bio": {
+        "ar": "مؤسس دولة الأدارسة في المغرب، تُوفّي مسموماً.",
+        "en": "Founder of the Idrisid state in Morocco; died of poisoning."
+      },
+      "history": [
+        {
+          "issue": null,
+          "rev": 100,
+          "at": "2026-12-04T14:38:21.743Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "psnrue8n": {
+      "id": "psnrue8n",
+      "name": {
+        "ar": "إدريس الأصغر",
+        "en": "Idris Al-Asghar"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "birth": {
+        "date": "0793-04-22",
+        "hijri": "0177",
+        "approx": true,
+        "place": {
+          "ar": "وليلي، المغرب",
+          "en": "Walila, Morocco"
+        }
+      },
+      "deceased": true,
+      "death": {
+        "date": "0828-03-26",
+        "hijri": "0213",
+        "approx": true,
+        "place": {
+          "ar": "فاس، المغرب",
+          "en": "Fes, Morocco"
+        }
+      },
+      "history": [
+        {
+          "issue": null,
+          "rev": 100,
+          "at": "2026-12-04T14:38:21.743Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "p8ybgc4m": {
+      "id": "p8ybgc4m",
+      "name": {
+        "ar": "عيسى"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 100,
+          "at": "2026-12-04T14:38:21.743Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pt7a3966": {
+      "id": "pt7a3966",
+      "name": {
+        "ar": "موسى الجرك",
+        "en": "Musa Al-Jark"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 100,
+          "at": "2026-12-04T14:38:21.743Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pr2jwtm0": {
+      "id": "pr2jwtm0",
+      "name": {
+        "ar": "عبدالله الرضى",
+        "en": "Abdullah Al-Rida"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 100,
+          "at": "2026-12-04T14:38:21.743Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pzqe1vn0": {
+      "id": "pzqe1vn0",
+      "name": {
+        "ar": "موسى الثاني",
+        "en": "Musa Al-Thani"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 100,
+          "at": "2026-12-04T14:38:21.743Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "plwqmwfb": {
+      "id": "plwqmwfb",
+      "name": {
+        "ar": "محمد الثائر",
+        "en": "Muhammad Al-Thaer"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 100,
+          "at": "2026-12-04T14:38:21.743Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pb0mane7": {
+      "id": "pb0mane7",
+      "name": {
+        "ar": "عبدالله الأكبر",
+        "en": "Abdullah Al-Akbar"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 100,
+          "at": "2026-12-04T14:38:21.743Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pnr2qwqy": {
+      "id": "pnr2qwqy",
+      "name": {
+        "ar": "علي"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 100,
+          "at": "2026-12-04T14:38:21.743Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pypffmbb": {
+      "id": "pypffmbb",
+      "name": {
+        "ar": "سليمان"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 100,
+          "at": "2026-12-04T14:38:21.743Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "p0lqmzgp": {
+      "id": "p0lqmzgp",
+      "name": {
+        "ar": "الحسن"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 100,
+          "at": "2026-12-04T14:38:21.743Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pv7c4a3w": {
+      "id": "pv7c4a3w",
+      "name": {
+        "ar": "عبدالله"
+      },
+      "surname": {
+        "ar": "الزواوي",
+        "en": "Al-Zowawi"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 100,
+          "at": "2026-12-04T14:38:21.743Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "p8auszlg": {
+      "id": "p8auszlg",
+      "name": {
+        "ar": "يونس"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 100,
+          "at": "2026-12-04T14:38:21.743Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "p8b13jz9": {
+      "id": "p8b13jz9",
+      "name": {
+        "ar": "يحيى"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 100,
+          "at": "2026-12-04T14:38:21.743Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "p29sus79": {
+      "id": "p29sus79",
+      "name": {
+        "ar": "منصور"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 100,
+          "at": "2026-12-04T14:38:21.743Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "p5azmxyb": {
+      "id": "p5azmxyb",
+      "name": {
+        "ar": "مسعود"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 100,
+          "at": "2026-12-04T14:38:21.743Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pg0c5gu2": {
+      "id": "pg0c5gu2",
+      "name": {
+        "ar": "عيسى"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 100,
+          "at": "2026-12-04T14:38:21.743Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "p0n4zind": {
+      "id": "p0n4zind",
+      "name": {
+        "ar": "علي"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 100,
+          "at": "2026-12-04T14:38:21.743Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pstc76e7": {
+      "id": "pstc76e7",
+      "name": {
+        "ar": "محمد"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 100,
+          "at": "2026-12-04T14:38:21.743Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pdazex0r": {
+      "id": "pdazex0r",
+      "name": {
+        "ar": "أحمد"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 100,
+          "at": "2026-12-04T14:38:21.743Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "p5u0mn7v": {
+      "id": "p5u0mn7v",
+      "name": {
+        "ar": "عبدالله"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 100,
+          "at": "2026-12-04T14:38:21.743Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "p6nvjssa": {
+      "id": "p6nvjssa",
+      "name": {
+        "ar": "أحمد"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 100,
+          "at": "2026-12-04T14:38:21.743Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pob3fbfc": {
+      "id": "pob3fbfc",
+      "name": {
+        "ar": "عبدالله"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 100,
+          "at": "2026-12-04T14:38:21.743Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "p5tsgtet": {
+      "id": "p5tsgtet",
+      "name": {
+        "ar": "أحمد المهاجر",
+        "en": "Ahmad Al-Muhajir"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "death": {
+        "date": "1614-02-11",
+        "hijri": "1023",
+        "approx": true,
+        "place": {
+          "ar": "مكة المكرمة",
+          "en": "Mecca"
+        }
+      },
+      "bio": {
+        "ar": "سُمّي «المهاجر» لأنه هاجر من مكة المكرمة إلى الأحساء في عهد الأشراف، وتُوفّي في مكة المكرمة.",
+        "en": "Called \"Al-Muhajir\" for his migration from Mecca to Al-Ahsa in the time of the Sharifs; died in Mecca."
+      },
+      "history": [
+        {
+          "issue": null,
+          "rev": 100,
+          "at": "2026-12-04T14:38:21.743Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pwhfc90q": {
+      "id": "pwhfc90q",
+      "name": {
+        "ar": "محمد"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 100,
+          "at": "2026-12-04T14:38:21.743Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "p02e551p": {
+      "id": "p02e551p",
+      "name": {
+        "ar": "عبدالله"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 100,
+          "at": "2026-12-04T14:38:21.743Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pgtyd1wr": {
+      "id": "pgtyd1wr",
+      "name": {
+        "ar": "محمد"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 100,
+          "at": "2026-12-04T14:38:21.743Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "p0vujwtx": {
+      "id": "p0vujwtx",
+      "name": {
+        "ar": "عبدالله"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 100,
+          "at": "2026-12-04T14:38:21.743Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pbhoyac4": {
+      "id": "pbhoyac4",
+      "name": {
+        "ar": "أحمد"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 100,
+          "at": "2026-12-04T14:38:21.743Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pd8adlwe": {
+      "id": "pd8adlwe",
+      "name": {
+        "ar": "محمد"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 100,
+          "at": "2026-12-04T14:38:21.743Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "p8eyiho4": {
+      "id": "p8eyiho4",
+      "name": {
+        "ar": "فيصل"
+      },
+      "hideKunya": true,
+      "gender": "m",
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 100,
+          "at": "2026-12-04T14:38:21.743Z",
+          "action": "add-person"
         }
       ]
     }
@@ -8679,6 +9322,312 @@
       ],
       "children": [
         "pasbipxe"
+      ]
+    },
+    "u5235nzm": {
+      "id": "u5235nzm",
+      "partners": [
+        "pthhtr71"
+      ],
+      "children": [
+        "psx0psow"
+      ]
+    },
+    "uh0n7m7x": {
+      "id": "uh0n7m7x",
+      "partners": [
+        "psx0psow"
+      ],
+      "children": [
+        "p14f3cqr"
+      ]
+    },
+    "u2ueowat": {
+      "id": "u2ueowat",
+      "partners": [
+        "p14f3cqr"
+      ],
+      "children": [
+        "p1p046j2"
+      ]
+    },
+    "uji98h72": {
+      "id": "uji98h72",
+      "partners": [
+        "p1p046j2"
+      ],
+      "children": [
+        "psnrue8n"
+      ]
+    },
+    "ui39ca28": {
+      "id": "ui39ca28",
+      "partners": [
+        "psnrue8n"
+      ],
+      "children": [
+        "p8ybgc4m"
+      ]
+    },
+    "u8mauhfj": {
+      "id": "u8mauhfj",
+      "partners": [
+        "p8ybgc4m"
+      ],
+      "children": [
+        "pt7a3966"
+      ]
+    },
+    "u1lmc4da": {
+      "id": "u1lmc4da",
+      "partners": [
+        "pt7a3966"
+      ],
+      "children": [
+        "pr2jwtm0"
+      ]
+    },
+    "u7bvotp0": {
+      "id": "u7bvotp0",
+      "partners": [
+        "pr2jwtm0"
+      ],
+      "children": [
+        "pzqe1vn0"
+      ]
+    },
+    "uc99od0b": {
+      "id": "uc99od0b",
+      "partners": [
+        "pzqe1vn0"
+      ],
+      "children": [
+        "plwqmwfb"
+      ]
+    },
+    "u9cud333": {
+      "id": "u9cud333",
+      "partners": [
+        "plwqmwfb"
+      ],
+      "children": [
+        "pb0mane7"
+      ]
+    },
+    "uf1g0fy6": {
+      "id": "uf1g0fy6",
+      "partners": [
+        "pb0mane7"
+      ],
+      "children": [
+        "pnr2qwqy"
+      ]
+    },
+    "u7birpfu": {
+      "id": "u7birpfu",
+      "partners": [
+        "pnr2qwqy"
+      ],
+      "children": [
+        "pypffmbb"
+      ]
+    },
+    "ujttqlla": {
+      "id": "ujttqlla",
+      "partners": [
+        "pypffmbb"
+      ],
+      "children": [
+        "p0lqmzgp"
+      ]
+    },
+    "uuu37aeg": {
+      "id": "uuu37aeg",
+      "partners": [
+        "p0lqmzgp"
+      ],
+      "children": [
+        "pv7c4a3w"
+      ]
+    },
+    "ujngl5e2": {
+      "id": "ujngl5e2",
+      "partners": [
+        "pv7c4a3w"
+      ],
+      "children": [
+        "p8auszlg"
+      ]
+    },
+    "ursei8i2": {
+      "id": "ursei8i2",
+      "partners": [
+        "p8auszlg"
+      ],
+      "children": [
+        "p8b13jz9"
+      ]
+    },
+    "uj3r4xjr": {
+      "id": "uj3r4xjr",
+      "partners": [
+        "p8b13jz9"
+      ],
+      "children": [
+        "p29sus79"
+      ]
+    },
+    "uw3llg2t": {
+      "id": "uw3llg2t",
+      "partners": [
+        "p29sus79"
+      ],
+      "children": [
+        "p5azmxyb"
+      ]
+    },
+    "u740qkin": {
+      "id": "u740qkin",
+      "partners": [
+        "p5azmxyb"
+      ],
+      "children": [
+        "pg0c5gu2"
+      ]
+    },
+    "uad96n31": {
+      "id": "uad96n31",
+      "partners": [
+        "pg0c5gu2"
+      ],
+      "children": [
+        "p0n4zind"
+      ]
+    },
+    "ulca5tm8": {
+      "id": "ulca5tm8",
+      "partners": [
+        "p0n4zind"
+      ],
+      "children": [
+        "pstc76e7"
+      ]
+    },
+    "ud5vo850": {
+      "id": "ud5vo850",
+      "partners": [
+        "pstc76e7"
+      ],
+      "children": [
+        "pdazex0r"
+      ]
+    },
+    "us3m7pl8": {
+      "id": "us3m7pl8",
+      "partners": [
+        "pdazex0r"
+      ],
+      "children": [
+        "p5u0mn7v"
+      ]
+    },
+    "ueyrdyj0": {
+      "id": "ueyrdyj0",
+      "partners": [
+        "p5u0mn7v"
+      ],
+      "children": [
+        "p6nvjssa"
+      ]
+    },
+    "utvwn0r2": {
+      "id": "utvwn0r2",
+      "partners": [
+        "p6nvjssa"
+      ],
+      "children": [
+        "pob3fbfc"
+      ]
+    },
+    "usco8haf": {
+      "id": "usco8haf",
+      "partners": [
+        "pob3fbfc"
+      ],
+      "children": [
+        "p5tsgtet"
+      ]
+    },
+    "u986fi98": {
+      "id": "u986fi98",
+      "partners": [
+        "p5tsgtet"
+      ],
+      "children": [
+        "pwhfc90q"
+      ]
+    },
+    "ubkgumk4": {
+      "id": "ubkgumk4",
+      "partners": [
+        "pwhfc90q"
+      ],
+      "children": [
+        "p02e551p"
+      ]
+    },
+    "u1zqltf1": {
+      "id": "u1zqltf1",
+      "partners": [
+        "p02e551p"
+      ],
+      "children": [
+        "pgtyd1wr"
+      ]
+    },
+    "u3wvr6m6": {
+      "id": "u3wvr6m6",
+      "partners": [
+        "pgtyd1wr"
+      ],
+      "children": [
+        "p0vujwtx"
+      ]
+    },
+    "u03lhnqf": {
+      "id": "u03lhnqf",
+      "partners": [
+        "p0vujwtx"
+      ],
+      "children": [
+        "pbhoyac4"
+      ]
+    },
+    "u6gw70ve": {
+      "id": "u6gw70ve",
+      "partners": [
+        "pbhoyac4"
+      ],
+      "children": [
+        "pd8adlwe"
+      ]
+    },
+    "ul8od6at": {
+      "id": "ul8od6at",
+      "partners": [
+        "pd8adlwe"
+      ],
+      "children": [
+        "p8eyiho4"
+      ]
+    },
+    "u959v0mj": {
+      "id": "u959v0mj",
+      "partners": [
+        "p8eyiho4"
+      ],
+      "children": [
+        "pgwcl9rj"
       ]
     }
   }
