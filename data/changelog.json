@@ -2,6 +2,45 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "js8qesoira",
+      "hash": "",
+      "commit": "",
+      "rev": 109,
+      "at": "2026-12-04T18:01:14.333Z",
+      "title": "Add “Reelam” as daughter of Tariq Ahmad Sidqi Al-Rayess and Ghada Al-Azahari",
+      "summary": {
+        "en": [
+          "Add “Reelam” as daughter of Tariq Ahmad Sidqi Al-Rayess and Ghada Al-Azahari"
+        ],
+        "ar": [
+          "إضافة «ريلام» ابنةً لـ طارق أحمد صدقي الريس وغادة الأزهري"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pc2d9qpe"
+      ],
+      "touched": {
+        "people": [
+          "pc2d9qpe"
+        ],
+        "unions": [
+          "upxokzng"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new116": "pc2d9qpe",
+        "newu117": "upxokzng"
+      }
+    },
+    {
+      "issue": null,
       "proposalId": "0rp19fcbf5",
       "hash": "",
       "commit": "",
