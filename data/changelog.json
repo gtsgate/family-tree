@@ -2,6 +2,45 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "7yqiifv45a",
+      "hash": "",
+      "commit": "",
+      "rev": 112,
+      "at": "2026-12-04T18:01:44.262Z",
+      "title": "Add “Zahraa” as sister of Tariq Ahmad Sidqi Al-Rayess (same father and mother)",
+      "summary": {
+        "en": [
+          "Add “Zahraa” as sister of Tariq Ahmad Sidqi Al-Rayess (same father and mother)"
+        ],
+        "ar": [
+          "إضافة «زهراء» شقيقةً لـ طارق أحمد صدقي الريس"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "p95esq2t"
+      ],
+      "touched": {
+        "people": [
+          "p95esq2t"
+        ],
+        "unions": [
+          "uhw46i34"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new122": "p95esq2t",
+        "newu123": "uhw46i34"
+      }
+    },
+    {
+      "issue": null,
       "proposalId": "9ipbsrziwz",
       "hash": "",
       "commit": "",
