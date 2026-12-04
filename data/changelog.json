@@ -2,6 +2,45 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "0rp19fcbf5",
+      "hash": "",
+      "commit": "",
+      "rev": 108,
+      "at": "2026-12-04T18:01:00.872Z",
+      "title": "Add “Dareen” as daughter of Tariq Ahmad Sidqi Al-Rayess and Ghada Al-Azahari",
+      "summary": {
+        "en": [
+          "Add “Dareen” as daughter of Tariq Ahmad Sidqi Al-Rayess and Ghada Al-Azahari"
+        ],
+        "ar": [
+          "إضافة «دارين» ابنةً لـ طارق أحمد صدقي الريس وغادة الأزهري"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pqeu75zh"
+      ],
+      "touched": {
+        "people": [
+          "pqeu75zh"
+        ],
+        "unions": [
+          "upxokzng"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new114": "pqeu75zh",
+        "newu115": "upxokzng"
+      }
+    },
+    {
+      "issue": null,
       "proposalId": "64xwhxrh1r",
       "hash": "",
       "commit": "",
