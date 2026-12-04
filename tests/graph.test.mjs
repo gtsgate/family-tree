@@ -631,13 +631,15 @@ describe('real data', () => {
 
   test('the two main branches come first, represented by سالم and محمد علي (not by wives who married in)', () => {
     const br = g.branches();
-    // The keeper keeps adding the families of those who married in, so more branches follow these two.
+    // The keeper keeps adding the families of those who married in, so more branches follow these two. (The root of a
+    // special tree — the Prophet's ﷺ line, config.json "specialTrees" — is a branch too, ranked by its size: aside.)
     assert.ok(br.length >= 2);
-    assert.deepEqual(br.slice(0, 2).map((x) => x.person.id), [salem.id, head2.id]);
+    const specialRoots = new Set(JSON.parse(readFileSync(fileURLToPath(new URL('../config.json', import.meta.url)), 'utf8')).specialTrees.map((x) => x.root));
+    assert.deepEqual(br.filter((x) => !specialRoots.has(x.person.id)).slice(0, 2).map((x) => x.person.id), [salem.id, head2.id]);
     for (const x of br) assert.equal(x.person.gender, 'm');
     assert.deepEqual(br[0].label, { ar: 'سالم عالم', en: 'Salem Alam' });
-    assert.deepEqual(br[1].label, { ar: 'محمد علي محمود', en: 'Muhammad Ali Mahmoud' }); // automatic English
-    assert.ok(br.slice(0, 2).every((x) => x.count > 40));
+    assert.deepEqual(br.find((x) => x.person.id === head2.id).label, { ar: 'محمد علي محمود', en: 'Muhammad Ali Mahmoud' }); // automatic English
+    assert.ok([salem.id, head2.id].every((id) => br.find((x) => x.person.id === id).count > 40));
   });
 
   test('stats', () => {

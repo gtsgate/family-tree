@@ -400,7 +400,9 @@ export function foldReport(lay, { min = 3 } = {}) {
 //   r10 — an item or a piece of wood of one part on (or within `clear` units of) an item or a piece of wood of another;
 //   r11 — an item or a piece of wood of a part on another part's trunk (the outline drawn: the base's, or another
 //         trunk of the fork from its foot to its top), or a trunk's name outside its own trunk;
-//   r12 — the trunks of a fork out of birth order (the first-born on the side read first: the right in Arabic).
+//   r12 — the trunks of a fork out of birth order (the first-born on the side read first: the right in Arabic) — at
+//         every fork: a trunk that forks again (nested forks, flattened into the parts: each part's `from` is the
+//         part it rises from) with its own trunks too.
 
 /** The parts of a laid-out tree: [{lay, dx, dy}] — itself (0, 0) unless it is forked. */
 export const partsOf = (lay) => (lay.parts ? lay.parts.map((p) => ({ lay: p.lay, dx: p.dx, dy: p.dy })) : [{ lay, dx: 0, dy: 0 }]);
@@ -476,10 +478,19 @@ export function forkReport(lay, { clear = 1.5, rtl = null } = {}) {
     }
   });
   if (rtl !== null && parts.length > 2) {
-    const xs = parts.slice(1).map((p) => p.dx);
-    const forks = lay.fam?.forks || [];
-    const firstX = parts.slice(1).find((p) => p.lay.fam?.head?.id === forks[0]?.head?.id)?.dx;
-    if (firstX !== undefined && firstX !== (rtl ? Math.max(...xs) : Math.min(...xs))) out.r12.push('the first-born\'s trunk is not on the side read first');
+    // (each fork of the family's model, by the head of the trunk it forks from)
+    const forkAt = new Map();
+    const walk = (f) => { if (f?.forks?.length) { forkAt.set(f.head.id, f.forks); f.forks.forEach(walk); } };
+    walk(lay.fam);
+    parts.forEach((q, iq) => {
+      const kids = parts.filter((p, i) => i && (p.from ?? 0) === iq);
+      if (kids.length < 2) return;
+      const xs = kids.map((p) => p.dx);
+      const forks = forkAt.get(q.lay.fam?.head?.id) || [];
+      const firstX = kids.find((p) => p.lay.fam?.head?.id === forks[0]?.head?.id)?.dx;
+      if (firstX === undefined) out.r12.push(`the fork at part ${iq}: its first-born's trunk is missing`);
+      else if (firstX !== (rtl ? Math.max(...xs) : Math.min(...xs))) out.r12.push(`the fork at part ${iq}: the first-born's trunk is not on the side read first`);
+    });
   }
   return out;
 }

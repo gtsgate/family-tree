@@ -34,7 +34,9 @@
 // his own on short twigs. Where the man at the top of a trunk has two or more sons with children, each carrying a long
 // single line on (FORK_MIN = 4 generations or more before it branches: forkOf), the trunk forks (layoutForked): from the
 // top of the base trunk a big trunk rises for each, carrying the names of its line up to where it branches into a
-// family, where it grows its own crown by the rules below. A tree much taller than wide gets a tall card, scaled by its width (isTall).
+// family, where it grows its own crown by the rules below — or where it forks again the same way (nested forks: a trunk
+// carrying trunks, each with its own names, side shoots and crown). A tree much taller than wide (a forked one: taller
+// than a phone's card) gets a tall card, scaled by its width (isTall).
 //
 // Special trees (config.json "specialTrees": js/core/special-trees.js): «شجرة السادة آل البيت» is built and drawn by the
 // same rules (homeSpecials), its line passing through the daughter of "through" (on the trunk, she and her husband are
@@ -450,6 +452,8 @@ function buildFamily(graph, fam, show, { through = null } = {}) {
       const { kids, wives } = familyOf(top, new Set(forks.map((s) => s.id)));
       const items = [...wives, ...kids.map((k) => sideShoot(graph, k))];
       if (items.length) node.side.push({ person: top, index: chain.length - 1, items });
+      // (a daughter the line passes through, at the fork — her sons each a trunk: still one couple with their father)
+      if (top.gender === 'f') (node.husbands ||= new Map()).set(top.id, graph.father(forks[0].id) || null);
       node.forks = forks.map((s) => grow(s, { crowned: true }));
       node.crown = true;
       return node;
@@ -1169,12 +1173,14 @@ const bezAt = (c, t) => {
 /**
  * What a laid-out tree covers, as boxes [x0, x1, y0, y1] in its own coordinates: each tag and leaf as drawn, each
  * band, each piece of wood, its trunk's column (not its foot) and a couple box on it; a forked one, its parts' and the
- * outline of its trunks. (Where two trunks of a fork may stand: side by side, no box of one beside a box of the other.)
+ * outline of its trunks (their columns, and their feet leaning out of the crotch). (Where two trunks of a fork may
+ * stand: side by side, no box of one beside a box of the other — a trunk that forks again with all of its own fork.)
  */
 function coverOf(lay) {
   const out = [];
   if (lay.parts) {
     for (const pt of lay.parts) for (const [x0, x1, y0, y1] of coverOf(pt.lay)) out.push([x0 + pt.dx, x1 + pt.dx, y0 + pt.dy, y1 + pt.dy]);
+    out.push(...lay.crotch);
     return out;
   }
   for (const it of lay.items) {
@@ -1211,11 +1217,17 @@ function coverOf(lay) {
  * a tree of its own (layoutFamily: every rule of the crowns and the wood), then they are put together: the trunks of
  * the fork side by side in birth order (the first on the side read first), as close as their shoots and crowns allow
  * (FORK_GAP apart, by the boxes each covers at the same height), their feet joined in a crotch on the top of the base
- * trunk, which is wide enough to carry them. → a layout like layoutFamily's, drawn by treeSvg, with
- *   parts:  [{lay, dx, dy, k0, n0, b0}] — the base first (dx = dy = 0), then each trunk of the fork: every part in its
- *           own coordinates (its trunk's axis at x = 0, its top at y = 0), moved by (dx, dy) when drawn; k0, n0, b0 =
- *           where its items, names and bunches start in the lists below;
- *   items, names, bunches: every part's, in that order; trunks: the outline of each trunk (the base, then the fork's).
+ * trunk, which is wide enough to carry them. A trunk of the fork that forks again (its line has two long lines of its
+ * own: forkOf) is laid out the same way first, as a whole — its own fork with every shoot and crown — and stands among
+ * its brothers by all it covers; its column then widens at its top into a collar carrying its own fork, like the base.
+ * → a layout like layoutFamily's, drawn by treeSvg, with
+ *   parts:  [{lay, dx, dy, from, carrier, k0, n0, b0}] — the base first (dx = dy = 0), then each trunk of the fork, a
+ *           trunk that forks again followed by the trunks of its own fork (nested forks flattened: every part an
+ *           ordinary layout): every part in its own coordinates (its trunk's axis at x = 0, its top at y = 0), moved
+ *           by (dx, dy) when drawn; from = the part it rises from; carrier = it forks again (no crown: its own fork
+ *           carries on); k0, n0, b0 = where its items, names and bunches start in the lists below;
+ *   items, names, bunches: every part's, in that order; trunks: the outline of each part's trunk (trunks[i] is part
+ *   i's); fadeY: where the base fades out over the feet of its fork, fades[i]: the same for a trunk that forks again.
  */
 const FORK_GAP = 18;
 const FOOT = 1.04; // (a trunk of the fork at its foot, for its width: a little wider than its column)
@@ -1261,6 +1273,8 @@ function layoutForked(fam, opts) {
   const lean = Math.max(...X.map((x, i) => Math.abs(x - (s[i] + s[i + 1]) / 2)));
   const G = Math.round(clamp(lean * 3, 60, 240));
   const P = (x, y) => `${r1(x)} ${r1(y)}`;
+  // (the outlines of a trunk that forks again, laid out at its own origin: moved to its place — absolute M / L / C)
+  const moved = (d, dx, dy) => { let k = 0; return d.replace(/-?\d*\.?\d+(?:e-?\d+)?/g, (v) => String(r1(Number(v) + (k++ % 2 ? dy : dx)))); };
   // The outlines: the base trunk (its top under the feet), then each trunk of the fork, from its foot.
   const trunks = [[
     `M${P(-top, -3)}`,
@@ -1278,24 +1292,57 @@ function layoutForked(fam, opts) {
   ];
   const bark = base.bark.slice();
   const parts = [{ lay: base, dx: 0, dy: 0 }];
+  const fades = [null];
+  const crotch = [];
   order.forEach((lay, i) => {
     const W = lay.trunkW;
     const h = lay.trunkH;
     const x = X[i];
     const y = -G - h; // (its top)
     const [s0, s1] = [s[i], s[i + 1]];
+    // (the top: rounded — or, a trunk that forks again, a collar as wide as its own base's top, under its fork's feet)
+    const c = W / 2 * 1.12;
     trunks.push([
       `M${P(s0, FADE)}`,
       `C${P(s0, -G * 0.3)} ${P(x - W * FOOT / 2, -G * 0.55)} ${P(x - W * FOOT / 2, -G)}`,
-      `C${P(x - W * 0.47, y + h * 0.6)} ${P(x - W * 0.4, y + h * 0.22)} ${P(x - W * 0.32, y + 8)}`,
-      `C${P(x - W * 0.26, y - W * 0.1)} ${P(x + W * 0.26, y - W * 0.1)} ${P(x + W * 0.32, y + 8)}`,
-      `C${P(x + W * 0.4, y + h * 0.22)} ${P(x + W * 0.47, y + h * 0.6)} ${P(x + W * FOOT / 2, -G)}`,
+      ...(lay.parts ? [
+        `C${P(x - W * 0.49, y + h * 0.5)} ${P(x - c, y + h * 0.3)} ${P(x - c, y - 3)}`,
+        `L${P(x + c, y - 3)}`,
+        `C${P(x + c, y + h * 0.3)} ${P(x + W * 0.49, y + h * 0.5)} ${P(x + W * FOOT / 2, -G)}`,
+      ] : [
+        `C${P(x - W * 0.47, y + h * 0.6)} ${P(x - W * 0.4, y + h * 0.22)} ${P(x - W * 0.32, y + 8)}`,
+        `C${P(x - W * 0.26, y - W * 0.1)} ${P(x + W * 0.26, y - W * 0.1)} ${P(x + W * 0.32, y + 8)}`,
+        `C${P(x + W * 0.4, y + h * 0.22)} ${P(x + W * 0.47, y + h * 0.6)} ${P(x + W * FOOT / 2, -G)}`,
+      ]),
       `C${P(x + W * FOOT / 2, -G * 0.55)} ${P(s1, -G * 0.3)} ${P(s1, FADE)}Z`,
     ].join(''));
     bark.push(
       `M${P(x - W * 0.24, y + h * 0.06)}C${P(x - W * 0.2, y + h * 0.4)} ${P(x - W * 0.3, y + h * 0.75)} ${P(x - W * 0.36, -G + 6)}`,
       `M${P(x + W * 0.27, y + h * 0.1)}C${P(x + W * 0.23, y + h * 0.45)} ${P(x + W * 0.31, y + h * 0.78)} ${P(x + W * 0.38, -G + 4)}`);
-    parts.push({ lay, dx: x, dy: y });
+    // (what its foot covers, leaning out of the crotch: both sides of its outline at the same heights)
+    const L = [[s0, FADE], [s0, -G * 0.3], [x - W * FOOT / 2, -G * 0.55], [x - W * FOOT / 2, -G]];
+    const R = [[s1, FADE], [s1, -G * 0.3], [x + W * FOOT / 2, -G * 0.55], [x + W * FOOT / 2, -G]];
+    for (let k = 0; k < 8; k++) {
+      const [a, b, c2, d] = [bezAt(L, k / 8), bezAt(R, k / 8), bezAt(L, (k + 1) / 8), bezAt(R, (k + 1) / 8)];
+      crotch.push([Math.min(a[0], c2[0]) - 1, Math.max(b[0], d[0]) + 1, c2[1] - 1, a[1] + 1]);
+    }
+    if (!lay.parts) {
+      parts.push({ lay, dx: x, dy: y, from: 0 });
+      fades.push(null);
+      return;
+    }
+    // A trunk that forks again: its own base (the names of its line up to its fork) is this trunk's part; the trunks
+    // of its fork follow, moved with it — their outlines, their bark, where each fades out over its own fork.
+    const k0 = parts.length;
+    parts.push({ lay: lay.parts[0].lay, dx: x, dy: y, from: 0, carrier: true });
+    fades.push([y - 3, y + FADE - 4]);
+    lay.parts.slice(1).forEach((pt, j) => {
+      parts.push({ lay: pt.lay, dx: x + pt.dx, dy: y + pt.dy, from: k0 + pt.from, ...(pt.carrier ? { carrier: true } : {}) });
+      trunks.push(moved(lay.trunks[j + 1], x, y));
+      fades.push(lay.fades[j + 1] ? [y + lay.fades[j + 1][0], y + lay.fades[j + 1][1]] : null);
+    });
+    bark.push(...lay.bark.slice(lay.parts[0].lay.bark.length).map((d) => moved(d, x, y)));
+    for (const [x0, x1, y0, y1] of lay.crotch) crotch.push([x0 + x, x1 + x, y0 + y, y1 + y]);
   });
   // The lists of the whole tree (each part's in order) and where each part's start.
   const items = [];
@@ -1315,7 +1362,7 @@ function layoutForked(fam, opts) {
   }
   const bbox = { x: minX - PAD, y: minY - PAD, w: maxX - minX + PAD * 2, h: maxY - minY + PAD };
   return {
-    fam, parts, forked: true, items, names, bunches, wood: [], twigs: [], trunk: trunks[0], trunks, fadeY: [-3, FADE - 4], roots, bark,
+    fam, parts, forked: true, items, names, bunches, wood: [], twigs: [], trunk: trunks[0], trunks, fadeY: [-3, FADE - 4], fades, crotch, roots, bark,
     trunkW: base.trunkW, trunkH: base.trunkH, crownR: 0, bbox, crown: base.crown,
     waived: parts.reduce((t, pt) => t + (pt.lay.waived || 0), 0), tests: parts.reduce((t, pt) => t + (pt.lay.tests || 0), 0), hillBlocks: 0,
   };
@@ -3133,7 +3180,8 @@ function treeSvg(lay, { focusAll = false, animate = false, label = '' } = {}) {
   });
   // (a tree much taller than wide — a long trunk, a fork — is scaled by its width, in a card as tall as it needs)
   if (isTall(lay)) { svg.classList.add('is-tall'); svg.style.setProperty('--ht-vbw', r1(bbox.w)); }
-  if (lay.forked) svg.setAttribute('data-forks', lay.parts.length - 1);
+  // (data-forks: how many trunks of the tree's forks grow a crown — a trunk that forks again carries trunks instead)
+  if (lay.forked) svg.setAttribute('data-forks', lay.parts.filter((pt, i) => i && !pt.carrier).length);
   const grads = ['man', 'wife', 'daughter'].map((c) => sv('linearGradient', { id: `${id}-g-${c}`, x1: 0, y1: 0, x2: 0, y2: 1 },
     sv('stop', { offset: '0%', class: `ht-s1 ${CAT_CLASS[c]}` }), sv('stop', { offset: '100%', class: `ht-s2 ${CAT_CLASS[c]}` })));
   const defs = sv('defs', null,
@@ -3164,7 +3212,7 @@ function treeSvg(lay, { focusAll = false, animate = false, label = '' } = {}) {
     for (const pt of parts) {
       const g = into(canopy, pt);
       // (the top of a trunk of a fork: some foliage round it, whatever its crown — a crown of one leaf is still a crown)
-      if (pt !== parts[0] && !flat) {
+      if (pt !== parts[0] && !flat && !pt.carrier) {
         const w = pt.lay.trunkW;
         g.appendChild(sv('circle', { cx: 0, cy: r1(-w * 0.12), r: r1(w * 0.5) }));
       }
@@ -3214,7 +3262,17 @@ function treeSvg(lay, { focusAll = false, animate = false, label = '' } = {}) {
       sv('stop', { offset: '0%', 'stop-color': '#000' }), sv('stop', { offset: '100%', 'stop-color': '#fff' })));
     defs.appendChild(sv('mask', { id: `${id}-base`, maskUnits: 'userSpaceOnUse', x: r1(bbox.x), y: r1(bbox.y), width: r1(bbox.w), height: r1(bbox.h + 40) },
       sv('rect', { x: r1(bbox.x), y: r1(bbox.y), width: r1(bbox.w), height: r1(bbox.h + 40), fill: `url(#${id}-fade)` })));
-    for (const d of lay.trunks.slice(1)) wood.appendChild(sv('path', { d, fill: `url(#${id}-trunk)`, class: 'ht-trunk' }));
+    const fades = lay.fades || [];
+    lay.trunks.forEach((d, i) => { if (i && !fades[i]) wood.appendChild(sv('path', { d, fill: `url(#${id}-trunk)`, class: 'ht-trunk' })); });
+    // (a trunk that forks again: over the feet of its own fork, fading out at its top like the base — the deepest first)
+    for (let i = lay.trunks.length - 1; i > 0; i--) {
+      if (!fades[i]) continue;
+      defs.appendChild(sv('linearGradient', { id: `${id}-fade${i}`, gradientUnits: 'userSpaceOnUse', x1: 0, y1: r1(fades[i][0]), x2: 0, y2: r1(fades[i][1]) },
+        sv('stop', { offset: '0%', 'stop-color': '#000' }), sv('stop', { offset: '100%', 'stop-color': '#fff' })));
+      defs.appendChild(sv('mask', { id: `${id}-base${i}`, maskUnits: 'userSpaceOnUse', x: r1(bbox.x), y: r1(bbox.y), width: r1(bbox.w), height: r1(bbox.h + 40) },
+        sv('rect', { x: r1(bbox.x), y: r1(bbox.y), width: r1(bbox.w), height: r1(bbox.h + 40), fill: `url(#${id}-fade${i})` })));
+      wood.appendChild(sv('path', { d: lay.trunks[i], fill: `url(#${id}-trunk)`, class: 'ht-trunk', mask: `url(#${id}-base${i})` }));
+    }
     wood.appendChild(sv('path', { d: lay.trunks[0], fill: `url(#${id}-trunk)`, class: 'ht-trunk', mask: `url(#${id}-base)` }));
   } else wood.appendChild(sv('path', { d: lay.trunk, fill: `url(#${id}-trunk)`, class: 'ht-trunk' }));
   for (const d of lay.bark) wood.appendChild(sv('path', { d, class: 'ht-barkline' }));
@@ -3398,9 +3456,13 @@ function nameAria(n, founder) {
   return founder ? `${nameOf(n.p)} — ${t('ht.role.founder')}` : nameOf(n.p);
 }
 
-/** A tree much taller than wide (a long trunk, a fork): its card is as tall as its width shows it, not squeezed. */
+/**
+ * A tree much taller than wide (a long trunk, a fork): its card is as tall as its width shows it, not squeezed. A
+ * forked tree — trunks of names side by side, wider with every trunk — already when a phone's card (PHONE) would
+ * have to shrink it to its height.
+ */
 export const TALL = 2.1;
-export const isTall = (lay) => lay.bbox.h > lay.bbox.w * TALL;
+export const isTall = (lay) => lay.bbox.h > lay.bbox.w * (lay.forked ? Math.min(TALL, PHONE[1] / PHONE[0]) : TALL);
 
 /** «عصام، الجيل الثاني، ١٩٧٠–» / "Essam, 2nd generation, 1970–": the generation is heard, not only seen. */
 function ariaOf(it, num = 0) {

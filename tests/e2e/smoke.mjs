@@ -13,7 +13,8 @@
 //   admin paste → preview → approve-issue URL; home family trees (options, popover, keyboard, viewer, no overlaps;
 //   the generations key, the bands behind each bunch of brothers, a father and his son in different generation
 //   colours; families without a crown named in the «عائلات أخرى» line instead of drawn; «شجرة السادة آل البيت» drawn by
-//   the same engine — every man of its line a name, a fork into two trunks, the blue علي|فاطمة box with every option, the
+//   the same engine — every man of its line a name, nested forks (الحسن's trunk and الحسين's, which forks again: three
+//   trunks with crowns), the blue علي|فاطمة box topping the base with every option, the
 //   Imams' numbers, no link cards, its wood checked like the others', a name's popover on a phone tap, the viewer);
 //   owner mode (api.github.com routed to tests/fake-github-api.mjs): sign in, a child added from the person page is
 //   committed at once and shown without a proposal, "Apply now" on a preview; signed out → the proposal flow again;
@@ -1101,9 +1102,10 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
   await page.keyboard.press('Escape');
   check(await page.locator('dialog.ht-viewer').count() === 0, W, 'Esc does not close the viewer');
   // «شجرة السادة آل البيت», drawn by the same engine: its own title and count; every man of its line a name on a trunk,
-  // a leaf or a tag (counted against the data — none grouped, no link cards); a base trunk forking into two trunks; علي
-  // and فاطمة one couple box in the men's blue, whatever the options; the Imams' numbers (Arabic-Indic digits) on their
-  // names; nothing overlapping or cut off.
+  // a leaf or a tag (counted against the data — none grouped, no link cards); a base trunk forking into the trunks of
+  // الحسن and الحسين, الحسين's forking again (three trunks with crowns); علي and فاطمة one couple box in the men's blue
+  // at the top of the base, whatever the options; the Imams' numbers (Arabic-Indic digits) on their names; nothing
+  // overlapping or cut off.
   if (check(SP, W, 'config.json "specialTrees": no special tree found in the data')) {
     const spTree = page.locator('.ht-tree.ht-special');
     await spTree.scrollIntoViewIfNeeded();
@@ -1136,6 +1138,9 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
         menLeaves: svg.querySelectorAll('.ht-leaf.ht-c-man, .ht-tag.ht-c-man').length,
         halves: halves.map((g) => [g.getAttribute('data-k'), g.querySelector('.ht-tag-text').textContent, fill(g) === blue]),
         couples: svg.querySelectorAll('.ht-couple').length,
+        // (the top of each part: the couple box tops the base; each trunk of a fork its top name)
+        topCouple: svg.querySelectorAll('.ht-couple.is-top').length,
+        tops: [...svg.querySelectorAll('.ht-trunk-name.is-top title')].map((x) => x.textContent),
         nums: [...svg.querySelectorAll('.ht-num text')].map((x) => x.textContent),
         imams: [...svg.querySelectorAll('[data-k]')].map((g) => g.getAttribute('aria-label') || '').filter((x) => /^الإمام/.test(x)),
         links: svg.querySelectorAll('.hs-link').length + (/جيلاً/.test(svg.textContent) ? 1 : 0),
@@ -1169,10 +1174,13 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
     check(sp.head === SP.root.id && sp.title === 'شجرة السادة آل البيت' && sp.count === `${n} إماماً`, W, `special tree card: ${JSON.stringify([sp.head, sp.title, sp.count])}`);
     // every man of the line: the trunks' names (فاطمة's row is the couple box), علي's half of it, the men's leaves and tags
     const drawnMen = sp.names + sp.halves.filter(([k]) => /h$/.test(k)).length + sp.menLeaves;
-    check(men.size === 78 && drawnMen === men.size, W, `the men of «شجرة السادة آل البيت»: ${drawnMen} drawn for ${men.size} in the data (${sp.names} names, ${sp.menLeaves} leaves)`);
-    check(['أحمد صدقي', 'علي العريضي', 'جعفر الزكي', 'موسى الكاظم', 'جعفر الصادق'].every((x) => sp.trunkNames.some((t) => t.startsWith(x))), W, `names on the trunks: ${sp.trunkNames.slice(0, 8).join(' | ')}…`);
-    check(sp.forks === '2' && sp.trunks === 3, W, `the fork into two trunks: data-forks=${sp.forks}, ${sp.trunks} trunk pieces`);
-    check(sp.couples === 1 && sp.halves.length === 2 && sp.halves.every((x) => x[2]) && /علي بن أبي طالب/.test(sp.halves[0][1]) && /فاطمة الزهراء/.test(sp.halves[1][1]), W, `the blue علي | فاطمة box: ${JSON.stringify(sp.halves)}`);
+    check(men.size === 113 && drawnMen === men.size, W, `the men of «شجرة السادة آل البيت»: ${drawnMen} drawn for ${men.size} in the data (${sp.names} names, ${sp.menLeaves} leaves)`);
+    check(['أحمد صدقي', 'علي العريضي', 'جعفر الزكي', 'موسى الكاظم', 'جعفر الصادق', 'الحسن المجتبى', 'إدريس الأكبر', 'أحمد المهاجر'].every((x) => sp.trunkNames.some((t) => t.startsWith(x))), W, `names on the trunks: ${sp.trunkNames.slice(0, 8).join(' | ')}…`);
+    // three trunks with crowns (الحسن … محمد الزواوي; موسى الكاظم … أحمد صدقي; علي العريضي … عبدالله) and the trunk of
+    // الحسين up to جعفر الصادق carrying the last two: five trunk pieces with the base
+    const topsOk = sp.tops.length === 4 && ['محمد', 'جعفر الصادق', 'أحمد صدقي', 'عبدالله'].every((x) => sp.tops.some((t) => t.startsWith(x)));
+    check(sp.forks === '3' && sp.trunks === 5 && topsOk, W, `the forks: data-forks=${sp.forks} (3 trunks with crowns), ${sp.trunks} trunk pieces (5), the tops of the trunks: ${sp.tops.join(' | ')}`);
+    check(sp.couples === 1 && sp.topCouple === 1 && sp.halves.length === 2 && sp.halves.every((x) => x[2]) && /علي بن أبي طالب/.test(sp.halves[0][1]) && /فاطمة الزهراء/.test(sp.halves[1][1]), W, `the blue علي | فاطمة box: ${JSON.stringify(sp.halves)}`);
     check(n === 12 && JSON.stringify([...sp.nums].sort()) === JSON.stringify(SP.imams.map((x) => digits(x.n)).sort()), W, `the Imams' numbers: ${sp.nums.join(' ')}`);
     check(/^الإمام الأول، علي بن أبي طالب/.test(sp.imams.find((x) => /الأول/.test(x)) || '') && sp.imams.some((x) => /^الإمام الرابع، علي السجاد/.test(x)) && sp.imams.some((x) => /^الإمام العاشر، علي الهادي/.test(x)), W, `screen-reader labels of the Imams: ${sp.imams.join(' | ')}`);
     check(sp.links === 0, W, 'link cards («إلى … — N جيلاً») are still drawn');
@@ -1186,7 +1194,7 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
     for (const c of ['wives', 'daughters']) await page.locator(`.ht-chip[data-cat="${c}"]`).click();
     await page.waitForTimeout(300);
     const both = await spOf();
-    check(both.halves.length === 2 && both.halves.every((x) => x[2]) && both.names === sp.names, W, `with both options: the box ${JSON.stringify(both.halves)}, ${both.names} names`);
+    check(both.halves.length === 2 && both.topCouple === 1 && both.halves.every((x) => x[2]) && both.names === sp.names && both.forks === '3' && both.trunks === 5, W, `with both options: the box ${JSON.stringify(both.halves)}, ${both.names} names`);
     for (const c of ['wives', 'daughters']) await page.locator(`.ht-chip[data-cat="${c}"]`).click();
     await page.waitForTimeout(300);
     // A name opens the popover there: «الإمام الرابع», his profile, the detailed tree from the root focused on him.

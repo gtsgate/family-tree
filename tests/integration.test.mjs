@@ -220,7 +220,11 @@ describe('(c) the real data/family.json', () => {
     assert.equal(g.people().length, Object.values(raw.people).filter((p) => !p.removed).length);
     const branches = g.branches();
     assert.ok(branches.length >= 2);
-    assert.deepEqual(branches.slice(0, 2).map((b) => personName(b.person, 'ar')), ['سالم', 'محمد علي']);
+    // (the root of a special tree — the Prophet's ﷺ line, config.json "specialTrees" — is a branch too, ranked by its
+    // size: the two main families are the first two of the others)
+    const specialRoots = new Set(JSON.parse(readFileSync(fileURLToPath(new URL('../config.json', import.meta.url)), 'utf8')).specialTrees.map((x) => x.root));
+    const main = branches.filter((b) => !specialRoots.has(b.person.id)).slice(0, 2);
+    assert.deepEqual(main.map((b) => personName(b.person, 'ar')), ['سالم', 'محمد علي']);
     assert.equal(branches[0].person.id, raw.meta.rootPersonId, 'the root person’s branch comes first');
     assert.equal(new Set(branches.map((b) => b.person.id)).size, branches.length);
     for (const b of branches) {
@@ -232,14 +236,14 @@ describe('(c) the real data/family.json', () => {
     assert.equal(s.people, g.people().length);
     assert.equal(s.branches, branches.length);
     // the two main families meet: someone has an ancestor in each of them
-    const meet = g.people().find((p) => branches.slice(0, 2).every((b) => g.isAncestor(b.person.id, p.id)));
+    const meet = g.people().find((p) => main.every((b) => g.isAncestor(b.person.id, p.id)));
     assert.ok(meet, 'a grandchild of both branches exists');
-    const rel = findRelationship(g, meet.id, branches[1].person.id);
+    const rel = findRelationship(g, meet.id, main[1].person.id);
     assert.equal(rel.type, 'blood');
     assert.ok(relationLabel(rel, g, 'ar').length > 0 && relationLabel(rel, g, 'en').length > 0);
     // search finds the branch heads from typed Arabic and English
-    assert.ok(g.search('محمد علي').some((r) => r.person.id === branches[1].person.id));
-    assert.ok(g.search('Salem').some((r) => r.person.id === branches[0].person.id));
+    assert.ok(g.search('محمد علي').some((r) => r.person.id === main[1].person.id));
+    assert.ok(g.search('Salem').some((r) => r.person.id === main[0].person.id));
   });
 });
 

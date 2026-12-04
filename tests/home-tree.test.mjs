@@ -7,7 +7,9 @@
 // wood check of ./home-tree-wood.mjs, on the real data and on 32 seeded synthetic families).
 //
 // The keeper keeps adding families (those of people who married in), so nothing here depends on how many families
-// the real data has: assertions about آل عالم / آل محمود use the first two families; the invariants hold for every one.
+// the real data has: assertions about آل عالم / آل محمود use the two main families (mainOf: by their founders — the
+// order of the family branches, by size, moves as other lines grow: the Prophet's ﷺ line, drawn as a special tree, is
+// now larger than آل محمود); the invariants hold for every one.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -18,6 +20,10 @@ import { raw, G, ALL, itemsOf, names, overlaps, synthGraph, man, crownPolar, box
 import { familyTrees, familyBridges, layoutFamily, motherGroups, genClass, genHue, genOrdinal, tagSize, treeGenerations, homeView, homeHidden, bridgeKey, bridgeHiddenBy, bridgeShownBy, bridgeToggle, treeHiddenBy, canHideTree, canHideBridge, hasCrown, LEAF_CATS, homeOrder, orderFamilies, homeOrderFor, idleKeeps, treeOrderSig, rememberedFamily, isSpecialOrderItem } from '../js/views/home-tree.js';
 import { patchHome, homeDiff } from '../js/owner.js';
 import { woodReport, strictReport, foldReport, piecesOf, shapeOf, pipOf } from './home-tree-wood.mjs';
+
+/** آل عالم and آل محمود (by their founders, سالم and محمد علي) among the families of the real data. */
+const MAIN_IDS = ['pg8caja6', 'pptg72ck'];
+const mainOf = (fams) => MAIN_IDS.map((id) => fams.find((f) => f.head.id === id));
 
 describe('familyTrees — real data', () => {
   const fams = familyTrees(G, {});
@@ -32,11 +38,12 @@ describe('familyTrees — real data', () => {
       assert.equal(f.head.id, br[i].person.id);
       assert.deepEqual(f.family, br[i].family);
     });
-    assert.deepEqual(fams.slice(0, 2).map((f) => f.family.ar), ['آل عالم', 'آل محمود']);
-    assert.deepEqual(fams.slice(0, 2).map((f) => f.family.en), ['The Alam family', 'The Mahmoud family']);
+    assert.deepEqual(mainOf(fams).map((f) => f.family.ar), ['آل عالم', 'آل محمود']);
+    assert.deepEqual(mainOf(fams).map((f) => f.family.en), ['The Alam family', 'The Mahmoud family']);
+    assert.equal(fams[0].family.ar, 'آل عالم', 'the root person\'s family first');
   });
   test('the trunk carries the founder and the single line above him: سالم ← حسن ← محمد', () => {
-    const [alam, mahmoud] = fams;
+    const [alam, mahmoud] = mainOf(fams);
     assert.deepEqual(names(alam.chain), ['سالم', 'حسن', 'محمد']);
     assert.equal(personName(alam.top, 'ar'), 'محمد');
     assert.deepEqual(names(mahmoud.chain), ['محمد علي']);
@@ -76,10 +83,10 @@ describe('familyTrees — real data', () => {
         assert.equal(fam.stats.gens, fam.chain.length, fam.family.ar);
       }
     }
-    assert.ok(fams.slice(0, 2).every(hasCrown));
+    assert.ok(mainOf(fams).every(hasCrown));
   });
   test('options add mothers & wives (one option) and daughters — and nothing else', () => {
-    const [alam, mahmoud] = famsAll;
+    const [alam, mahmoud] = mainOf(famsAll);
     const a = itemsOf(alam);
     const byId = (items, id) => items.filter((it) => it.p.id === id);
     // فايزة, mother of علي's children, is a "wife" leaf; سوسن, divorced from عصام with no children, is not drawn
@@ -127,7 +134,7 @@ describe('familyTrees — real data', () => {
     const aliFaiza = bridges.find((b) => b.wife.id === 'p10p5jzy');
     assert.ok(aliFaiza, 'the marriage of علي and فايزة is a bridge');
     assert.equal(personName(aliFaiza.husband, 'ar'), 'علي');
-    assert.deepEqual([aliFaiza.from, aliFaiza.to], [0, 1]);
+    assert.deepEqual([aliFaiza.from, aliFaiza.to], mainOf(fams).map((f) => f.index));
     const lineOf = (f) => new Set([...f.chain, ...itemsOf(f).map((it) => it.p)].map((p) => p.id));
     for (const b of bridges) {
       assert.notEqual(b.from, b.to);
@@ -167,7 +174,7 @@ describe('familyTrees / familyBridges never read milk or foster ties', () => {
 describe('home page settings (config.json "home": hidden trees and «يلتقي» lines)', () => {
   const fams = familyTrees(G, {});
   const bridges = familyBridges(G, fams);
-  const [alam, mahmoud] = fams;
+  const [alam, mahmoud] = mainOf(fams);
   const aliFaiza = bridges.find((b) => b.wife.id === 'p10p5jzy');
   const ids = (list) => list.map((f) => f.head.id);
   const keys = (list) => list.map(bridgeKey).sort();
@@ -314,7 +321,8 @@ describe('home page order (config.json "home".order) and the customise panel\'s 
   const ids = (list) => list.map((f) => f.head.id);
   const drawn = fams.filter(hasCrown);
   const named = fams.filter((f) => !hasCrown(f));
-  const [first, second] = fams;
+  const [first, second] = mainOf(fams);
+  const rest = (list) => list.filter((id) => id !== first.head.id && id !== second.head.id);
   test('absent or malformed → the natural order (branches()); homeOrder reads strings only', () => {
     for (const home of [undefined, null, {}, [], { order: 'p1' }, { order: [3, null, ''] }]) {
       assert.deepEqual(ids(orderFamilies(fams, home)), ids(fams));
@@ -355,17 +363,17 @@ describe('home page order (config.json "home".order) and the customise panel\'s 
     assert.deepEqual(homeOrderFor(fams, ids(fams)), []);
     // the page shows the order inside each group: interleaving the groups is still "natural"
     assert.deepEqual(homeOrderFor(fams, [...ids(named), ...ids(drawn)]), []);
-    const moved = [second.head.id, first.head.id, ...ids(fams).slice(2)];
+    const moved = [second.head.id, first.head.id, ...rest(ids(fams))];
     assert.deepEqual(homeOrderFor(fams, moved), moved);
     assert.deepEqual(ids(orderFamilies(fams, { order: moved })).slice(0, 2), [second.head.id, first.head.id]);
     // a family not saved yet (temporary id) cannot be named: it follows the listed ones
-    const temp = fams.map((f, i) => (i === 0 ? { ...f, head: { ...f.head, id: 'new3' } } : f));
-    const tempIds = [temp[1].head.id, 'new3', ...ids(temp).slice(2)];
+    const temp = fams.map((f) => (f === first ? { ...f, head: { ...f.head, id: 'new3' } } : f));
+    const tempIds = [second.head.id, 'new3', ...rest(ids(temp)).filter((id) => id !== 'new3')];
     assert.deepEqual(homeOrderFor(temp, tempIds), tempIds.filter((id) => id !== 'new3'));
   });
   test('homeOrderFor keeps the special entries ("<kind>:<name>") of the saved order in their place, on a move and on «الترتيب الأصلي»', () => {
     const nat = ids(fams);
-    const moved = [second.head.id, first.head.id, ...nat.slice(2)];
+    const moved = [second.head.id, first.head.id, ...rest(nat)];
     const swapNamed = [...ids(drawn), ...[...ids(named)].reverse()];
     assert.ok(isSpecialOrderItem('tree:ahl-al-bayt') && !isSpecialOrderItem(first.head.id) && !isSpecialOrderItem('Tree:x'));
     // first: stays first, whatever the keeper does with the families
@@ -459,16 +467,16 @@ describe('layoutFamily', () => {
     assert.ok(layoutFamily(familyTrees(G, ALL)[0], { rtl: true, lang: 'ar' }).items.length > 20);
   });
   test('deterministic, and the first-born son is on the right in Arabic, on the left in English', () => {
-    const fam = familyTrees(G, {})[1];
+    const fam = mainOf(familyTrees(G, {}))[1];
     const a = layoutFamily(fam, { rtl: true, lang: 'ar' });
-    const b = layoutFamily(familyTrees(G, {})[1], { rtl: true, lang: 'ar' });
+    const b = layoutFamily(mainOf(familyTrees(G, {}))[1], { rtl: true, lang: 'ar' });
     assert.deepEqual(a.items.map((it) => [it.x, it.y]), b.items.map((it) => [it.x, it.y]));
     const first = fam.items.find((it) => it.p.gender === 'm');
     const last = [...fam.items].reverse().find((it) => it.p.gender === 'm');
     assert.notEqual(first, last);
     const x = (lay, p) => lay.items.find((it) => it.p.id === p.p.id).x;
     assert.ok(x(a, first) > x(a, last));
-    const en = layoutFamily(familyTrees(G, {})[1], { rtl: false, lang: 'en' });
+    const en = layoutFamily(mainOf(familyTrees(G, {}))[1], { rtl: false, lang: 'en' });
     assert.ok(x(en, first) < x(en, last));
   });
   test('a family of 300 men (and their wives and daughters) still lays out without overlaps, quickly', () => {
@@ -575,7 +583,7 @@ describe('generations and bunches of brothers', () => {
     const KNOWN_GAP = { 'آل عالم ar all': 0.95, 'آل عالم en all': 0.92, 'آل محمود en all': 0.84 };
     const scale = (w, h) => Math.min(394 / w, 666 / h);
     for (const [k, show] of [[0, {}], [1, ALL]]) {
-      for (const fam of familyTrees(G, show).slice(0, 2)) {
+      for (const fam of mainOf(familyTrees(G, show))) {
         const key = `${fam.family.ar} ${fam.stats.men}/${fam.stats.women}`;
         if (!now[key]) continue; // the family has changed since: nothing to compare with
         for (const [lang, rtl] of [['ar', true], ['en', false]]) {
@@ -691,7 +699,7 @@ describe('the wood: no branch or twig of one father passes over another family',
     assert.ok(Math.min(...xs) <= leaf.x && leaf.x <= Math.max(...xs));
   });
   test('the stricter reading rules are not blind either: a twig under a brother, a knot on a pip, twigs leaving a knot back to back', () => {
-    const fam = familyTrees(G, {})[1];
+    const fam = mainOf(familyTrees(G, {}))[1];
     const lay = layoutFamily(fam, { rtl: true, lang: 'ar' });
     const jamil = lay.bunches.find((b) => b.father && personName(b.father.p, 'ar') === 'جميل');
     const leaves = jamil.kids.filter((k) => k.kind === 'leaf');
@@ -722,7 +730,7 @@ describe('the wood: no branch or twig of one father passes over another family',
     const named = (lay, ar) => lay.items.filter((it) => personName(it.p, 'ar') === ar);
     for (const [lang, rtl] of [['ar', true], ['en', false]]) {
       for (const [opt, show] of OPTION_SETS) {
-        const [alam, mahmoud] = familyTrees(G, show);
+        const [alam, mahmoud] = mainOf(familyTrees(G, show));
         for (const [fam, fathers] of [[mahmoud, ['جميل', 'عبداللطيف', 'محمد علي']], [alam, ['حسن', 'أحمد', 'علي']]]) {
           const lay = layoutFamily(fam, { rtl, lang });
           const where = `${fam.family.ar} (${lang}, ${opt})`;
@@ -796,7 +804,7 @@ describe('a man and his wives as one unit; children grow from their mother', () 
   test('a man with two wives (جميل, آل محمود): a bigger tag, two wife pills stuck to it, each wife\'s children their own bunch growing from her pill', () => {
     for (const [lang, rtl] of [['ar', true], ['en', false]]) {
       for (const show of [{ wives: true }, ALL]) {
-        const fam = familyTrees(G, show)[1];
+        const fam = mainOf(familyTrees(G, show))[1];
         const lay = layoutFamily(fam, { rtl, lang });
         const where = `آل محمود (${lang}, ${show.daughters ? 'all' : 'wives'})`;
         const jamil = named(lay, 'جميل', 1);
@@ -892,7 +900,7 @@ describe('a man and his wives as one unit; children grow from their mother', () 
     }
   });
   test('the crossing check sees the mothers\' branches: one moved over her husband or over another family is caught', () => {
-    const fam = familyTrees(G, { wives: true })[1];
+    const fam = mainOf(familyTrees(G, { wives: true }))[1];
     const lay = layoutFamily(fam, { rtl: true, lang: 'ar' });
     const jamil = named(lay, 'جميل', 1);
     const b = lay.bunches.find((x) => x.father === jamil && x.mother);
@@ -931,7 +939,7 @@ describe('a man and his wives as one unit; children grow from their mother', () 
     // عبدالعزيز (آل محمود) married سناء, then سلوى, then زينب; عبداللطيف شادية, then زبيدة: the first read first
     for (const [lang, rtl] of [['ar', true], ['en', false]]) {
       for (const show of [{ wives: true }, ALL]) {
-        const lay = layoutFamily(familyTrees(G, show)[1], { rtl, lang });
+        const lay = layoutFamily(mainOf(familyTrees(G, show))[1], { rtl, lang });
         for (const [man, wives] of [['عبدالعزيز', ['سناء', 'سلوى', 'زينب']], ['عبداللطيف', ['شادية', 'زبيدة']], ['جميل', ['سَكِينة', 'نوال']]]) {
           const m = named(lay, man, 1);
           assert.deepEqual(m.wives.map((w) => personName(w.p, 'ar')), wives, `${man} (${lang})`);
@@ -1009,7 +1017,7 @@ describe('a man and his wives as one unit; children grow from their mother', () 
     }
   });
   test('the check of the units is not blind: a mother\'s branch moved under her husband (r9), a wife read before her husband', () => {
-    const fam = familyTrees(G, { wives: true })[1];
+    const fam = mainOf(familyTrees(G, { wives: true }))[1];
     const lay = layoutFamily(fam, { rtl: true, lang: 'ar' });
     const jamil = named(lay, 'جميل', 1);
     const b = lay.bunches.find((x) => x.father === jamil && x.mother);
