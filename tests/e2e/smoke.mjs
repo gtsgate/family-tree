@@ -920,6 +920,23 @@ function specialMen(sp) {
   return men;
 }
 
+/** The women of a special tree's line (its header's count): the daughters of its men and of its "through" daughters,
+ * the wives of the men walked from its root (not the husband of a "through" daughter: his other wives are not of the
+ * line); a divorced wife with no children from that marriage left the family. */
+function specialWomen(sp, men) {
+  const out = new Set();
+  const husbands = new Set(sp.through.flatMap((w) => (G.children(w.id) || []).map((c) => G.father(c.id)?.id)));
+  for (const id of [...men].filter((x) => !husbands.has(x)).concat(sp.through.map((w) => w.id))) {
+    for (const c of G.children(id) || []) if (c.gender === 'f') out.add(c.id);
+    if (sp.through.some((w) => w.id === id)) continue;
+    for (const s of G.spouses(id) || []) {
+      if (s.person?.gender !== 'f' || (s.union?.status === 'divorced' && !(G.childrenOfUnion(s.union.id) || []).length)) continue;
+      out.add(s.person.id);
+    }
+  }
+  return out;
+}
+
 flow('home family trees: options, popover, keyboard, viewer, other families (ar 1280px + 360px)', async (browser) => {
   const W = 'home-trees';
   // Only families with a crown are drawn; the others (a single line of men) are named under the trees.
@@ -1175,7 +1192,8 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
     const digits = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
     const n = SP.imams.length;
     const men = specialMen(SP);
-    check(sp.head === SP.root.id && sp.title === 'شجرة السادة آل البيت' && sp.count === `${n} إماماً`, W, `special tree card: ${JSON.stringify([sp.head, sp.title, sp.count])}`);
+    // (under the title the line's men and women, as on every tree — not a count of the Imams)
+    check(sp.head === SP.root.id && sp.title === 'شجرة السادة آل البيت' && sp.count === `${men.size} رجلاً · ${specialWomen(SP, men).size} امرأة`, W, `special tree card: ${JSON.stringify([sp.head, sp.title, sp.count])}`);
     // every man of the line: the trunks' names (فاطمة's row is the couple box), علي's half of it, the men's leaves and tags
     const drawnMen = sp.names + sp.halves.filter(([k]) => /h$/.test(k)).length + sp.menLeaves;
     check(men.size === 117 && drawnMen === men.size, W, `the men of «شجرة السادة آل البيت»: ${drawnMen} drawn for ${men.size} in the data (${sp.names} names, ${sp.menLeaves} leaves)`);

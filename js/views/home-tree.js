@@ -240,22 +240,20 @@ register({
   en: {
     ...Object.fromEntries(EN_IMAMS.map((x, i) => [`hs.imam.${i + 1}`, `The ${x} Imam`])),
     'hs.imamN': 'Imam no. {n}',
-    'hs.summary': '{tree}: from {root}, with {imams} in their order.',
+    'hs.summary': '{tree}: from {founder}, {generations}, {men} and {women}.',
     'ht.forkLine': '{from} … {to} ({gens})',
     'ht.forkSummary': 'From {at} the trunk forks into {trunks}: {lines}.',
   },
   ar: {
     ...Object.fromEntries(AR_IMAMS.map((x, i) => [`hs.imam.${i + 1}`, `الإمام ${x}`])),
     'hs.imamN': 'الإمام رقم {n}',
-    'hs.summary': '{tree}: تبدأ من {root}، وتضمّ {imams} بترتيبهم.',
+    'hs.summary': '{tree}: تبدأ من {founder}، {generations}، تضمّ {men} و{women}.',
     'ht.forkLine': '{from} … {to} ({gens})',
     'ht.forkSummary': 'ومن {at} يتفرّع الجذع إلى {trunks}: {lines}.',
   },
 });
 registerPlural('ht.trunks', ['{n} trunk', '{n} trunks'],
   { zero: 'لا جذوع', one: 'جذع واحد', two: 'جذعين', few: '{n} جذوع', many: '{n} جذعاً', other: '{n} جذع' });
-registerPlural('hs.imams', ['{n} Imam', '{n} Imams'],
-  { zero: 'لا أئمة', one: 'إمام واحد', two: 'إمامان', few: '{n} أئمة', many: '{n} إماماً', other: '{n} إمام' });
 
 /** «الإمام الرابع» / "The fourth Imam" (the screen-reader label and the popover's role line). */
 export function imamRole(n) {
@@ -263,8 +261,6 @@ export function imamRole(n) {
 }
 /** An Imam's number on his disc: Arabic-Indic digits in Arabic (١ … ١١), Western digits in English. */
 export const imamNumber = (n, l = currentLang()) => numberText(n, l);
-/** The header's count of a special tree: «11 إماماً» / "11 Imams". */
-export const imamsCount = (n) => plural('hs.imams', n);
 
 /** The sentences of the screen-reader summary for a forked tree: «ومن جعفر الصادق يتفرّع الجذع إلى جذعين: …». */
 function forkSummary(fam) {
@@ -361,17 +357,25 @@ function buildFamily(graph, fam, show, { through = null } = {}) {
   const women = new Set();
   let gens = 0;
 
-  // Everyone in the family's circle, for the counts (independent of the options).
+  // Everyone in the family's circle, for the counts (independent of the options). A special tree's line passes
+  // through the daughters of `through` (فاطمة): her children are the line's, and the father of her children one of
+  // its men (علي) — its men are counted here (a family's in familyTrees).
   const walk = [[fam.head, 1]];
   const seen = new Set();
+  const men = new Set();
   while (walk.length) {
     const [p, depth] = walk.pop();
     if (seen.has(p.id)) continue;
     seen.add(p.id);
     gens = Math.max(gens, depth);
+    if (p.gender !== 'f') men.add(p.id);
     for (const c of graph.children(p.id) || []) {
       if (c.gender === 'm') walk.push([c, depth + 1]);
-      else if (c.gender === 'f') women.add(c.id);
+      else if (c.gender === 'f') {
+        women.add(c.id);
+        if (through?.has(c.id)) walk.push([c, depth + 1]);
+      }
+      if (through?.has(p.id)) { const f = graph.father(c.id); if (f) men.add(f.id); }
     }
     if (p.gender !== 'f') {
       for (const s of graph.spouses(p.id) || []) {
@@ -381,6 +385,7 @@ function buildFamily(graph, fam, show, { through = null } = {}) {
   }
   fam.stats.women = women.size;
   fam.stats.gens = gens;
+  if (through) fam.stats.men = men.size;
 
   /**
    * A man's family: his drawn children (`kids`: sons — a tag when something hangs from him, else a leaf — and, with
@@ -796,15 +801,16 @@ export function homeView(fams, bridges, home, specials = []) {
  * built by the same rules as the others (buildFamily; `show` = the leaf options) from their root — the line passing
  * through the daughters of "through" — with { index: "s-<id>", head: its root, family: its title, short: its short
  * name, special: the resolved tree, numbers: the Imams' numbers, honor: the root's honorific under his name, crown:
- * true, stats: {imams} }, in config order (homeView places them: home.order, else first).
+ * true, stats: {men, women, gens} — its line's, counted like a family's, through the daughters of "through" }, in config
+ * order (homeView places them: home.order, else first).
  */
 export function homeSpecials(graph, config = store.config, show = {}) {
   let list = [];
   try { list = resolveSpecialTrees(graph, config); } catch { list = []; }
   const out = [];
   for (const sp of list) {
-    const fam = { index: `s-${sp.id}`, head: sp.root, family: sp.title, short: sp.short, special: sp, numbers: sp.numbers, honor: true, stats: { men: 0, imams: sp.imams.length } };
-    try { buildFamily(graph, fam, show, { through: new Set(sp.through.map((p) => p.id)) }); } catch { fam.chain = [sp.root]; fam.items = []; fam.side = []; }
+    const fam = { index: `s-${sp.id}`, head: sp.root, family: sp.title, short: sp.short, special: sp, numbers: sp.numbers, honor: true, stats: { men: 0 } };
+    try { buildFamily(graph, fam, show, { through: new Set(sp.through.map((p) => p.id)) }); } catch { fam.chain = [sp.root]; fam.items = []; fam.side = []; fam.stats = { men: 1, women: 0, gens: 1 }; }
     fam.crown = true;
     out.push(fam);
   }
@@ -3971,9 +3977,7 @@ export function abstractTree(graph, { lang: l = currentLang(), home = store.conf
     h('div', { class: 'ht-frame ht-sky' },
       h('header', { class: 'ht-banner' },
         h('h3', { id: `ht-t-${fam.index}`, class: 'ht-name' }, title),
-        h('p', { class: 'ht-count' }, fam.special
-          ? imamsCount(fam.stats.imams) // «11 إماماً»
-          : t('ht.counts', { men: plural('ht.men', fam.stats.men), women: plural('ht.women', fam.stats.women) })),
+        h('p', { class: 'ht-count' }, t('ht.counts', { men: plural('ht.men', fam.stats.men), women: plural('ht.women', fam.stats.women) })),
         genKey(lay, l)),
       stage),
     h('div', { class: 'ht-tree-foot' },
@@ -4034,7 +4038,7 @@ export function abstractTree(graph, { lang: l = currentLang(), home = store.conf
           if (hold.isConnected) hold.replaceWith(frame);
         });
       }
-      lines.push(fam.special ? t('hs.summary', { tree: famTitle(fam), root: nameOf(fam.special.root), imams: plural('hs.imams', fam.special.imams.length) }) : t('ht.summary', {
+      lines.push(t(fam.special ? 'hs.summary' : 'ht.summary', {
         tree: famTitle(fam),
         generations: plural('ht.gens', fam.stats.gens),
         men: plural('ht.men', fam.stats.men),

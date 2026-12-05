@@ -11,9 +11,9 @@
 //   id       its name in config.json "home": hiddenTrees ("ahl-al-bayt") and order ("tree:ahl-al-bayt").
 //   through  the daughters the line passes through (the family trees follow sons): on the trunk, each is drawn with her
 //            husband — the father of the next man of the line — as ONE couple, both in the men's colours, always shown.
-//   imams    in order: the n-th id is Imam n (the number disc on his name; the count in the header is how many are in
-//            the data). Adding the next id at the end is all it takes. An id missing from the data is left out; the
-//            others keep their numbers.
+//   imams    in order: the n-th id is Imam n (the number disc on his name). Adding the next id at the end is all it
+//            takes. An id missing from the data is left out; the others keep their numbers. (The header counts the
+//            line's men and women, as on every tree — not the Imams.)
 //   short    optional: the short name for the phone switch (absent: the title).
 //
 //   specialTreeConfigs(config) → normalized entries (malformed ones dropped)

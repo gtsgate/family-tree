@@ -48,6 +48,22 @@ function maleLine(g = G) {
   }
   return men;
 }
+/** The women of the line, counted as on every tree: the daughters of its men (and of فاطمة), the wives of its men who
+ * are walked (علي, her husband, is counted among the men but his other wives are not of this line) — a divorced wife
+ * with no children from that marriage left the family. */
+function lineWomen(g = G) {
+  const out = new Set();
+  for (const id of [...maleLine(g)].filter((x) => x !== ALI).concat(FATIMA)) {
+    for (const c of g.children(id) || []) if (c.gender === 'f') out.add(c.id);
+    if (id === FATIMA) continue;
+    for (const s of g.spouses(id) || []) {
+      if (s.person?.gender !== 'f') continue;
+      if (s.union?.status === 'divorced' && !(g.childrenOfUnion(s.union.id) || []).length) continue;
+      out.add(s.person.id);
+    }
+  }
+  return out;
+}
 /** Everyone the model of a tree draws: its trunks' names (a couple: both), side shoots, crowns — forks included. */
 function drawnOf(fam) {
   const out = [];
@@ -136,6 +152,9 @@ describe('special trees — drawn by the general rules (home-tree.js buildFamily
       assert.deepEqual(new Set(men), maleLine());
       assert.equal(men.length, 117);
       assert.ok(drawn.some((p) => p.id === FATIMA));
+      // the header counts them, as on every tree («117 رجلاً · 18 امرأة»): the men drawn, and the women of the line —
+      // its men's daughters and wives (and فاطمة's daughters), not the Imams
+      assert.deepEqual(sp.stats, { men: men.length, women: lineWomen().size, gens: 41 });
     });
   }
   test('the general rules: a man whose other sons have no children, or a short family, does not end the trunk; a fork needs long lines', () => {
