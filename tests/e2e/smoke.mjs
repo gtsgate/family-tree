@@ -1194,6 +1194,9 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
     const men = specialMen(SP);
     // (under the title the line's men and women, as on every tree — not a count of the Imams)
     check(sp.head === SP.root.id && sp.title === 'شجرة السادة آل البيت' && sp.count === `${men.size} رجلاً · ${specialWomen(SP, men).size} امرأة`, W, `special tree card: ${JSON.stringify([sp.head, sp.title, sp.count])}`);
+    // (and so does its screen-reader summary: from its root, its men and women — no generations, no count of the Imams)
+    const spSum = await page.locator('.sr-only p').filter({ hasText: 'شجرة السادة آل البيت:' }).first().textContent().catch(() => '');
+    check(spSum.includes(`وتضمّ ${men.size} رجلاً و${specialWomen(SP, men).size} امرأة.`) && !/جيل|إمام/.test(spSum), W, `the summary of «شجرة السادة آل البيت»: ${spSum}`);
     // every man of the line: the trunks' names (فاطمة's row is the couple box), علي's half of it, the men's leaves and tags
     const drawnMen = sp.names + sp.halves.filter(([k]) => /h$/.test(k)).length + sp.menLeaves;
     check(men.size === 117 && drawnMen === men.size, W, `the men of «شجرة السادة آل البيت»: ${drawnMen} drawn for ${men.size} in the data (${sp.names} names, ${sp.menLeaves} leaves)`);

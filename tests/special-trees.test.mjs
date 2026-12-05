@@ -89,7 +89,7 @@ describe('special trees — «شجرة السادة آل البيت» on the rea
     assert.ok(G.children(ROOT).some((c) => c.id === FATIMA));
     assert.equal(ENTRY.lines, undefined, 'no "lines": every member is drawn');
   });
-  test('the Imams in their order, numbered by their place in the list; the count is data-driven (12 today)', () => {
+  test('the Imams in their order, numbered by their place in the list; the list is data-driven (12 today)', () => {
     assert.equal(s.imams.length, IMAMS.length);
     assert.equal(s.imams.length, 12);
     assert.deepEqual(s.imams.map((x) => x.n), IMAMS.map((_, i) => i + 1));
@@ -361,6 +361,28 @@ describe('special trees — missing and wrong ids are left out safely', () => {
     assert.deepEqual(list, [{ id: 'ok-tree', root: ROOT, title: { ar: 'T', en: 'T' }, short: { ar: 'T', en: 'T' }, imams: [], through: [FATIMA] }]);
     assert.deepEqual(specialTreeConfigs({}), []);
     assert.deepEqual(specialTreeConfigs(null), []);
+  });
+  test('the header counts the men the tree draws: a husband of a "through" daughter it does not draw is not counted (synthetic)', () => {
+    const P = (n, ar, gender) => [`p${String(n).padStart(7, '0')}`, { id: `p${String(n).padStart(7, '0')}`, name: { ar }, gender }];
+    const U = (n, a, b, children) => [`u${String(n).padStart(7, '0')}`, { id: `u${String(n).padStart(7, '0')}`, partners: [a, b], children, status: 'married' }];
+    const graphOf = (people, unions) => buildGraph(normalizeData({ schema: raw.schema, meta: { ...raw.meta, rootPersonId: people[0][0] }, people: Object.fromEntries(people), unions: Object.fromEntries(unions) }));
+    const cfg = (root, daughter) => ({ specialTrees: [{ id: 'syn-tree', root, title: 'T', through: [daughter], imams: [] }] });
+    const menDrawn = (sp) => new Set(drawnOf(sp).filter((p) => p.gender === 'm').map((p) => p.id)).size;
+    const id = (n) => `p${String(n).padStart(7, '0')}`;
+    // (a) the daughter the line passes through has only a daughter: her husband is not on the tree
+    let g = graphOf([P(1, 'أحمد', 'm'), P(2, 'فاطمة', 'f'), P(3, 'علي', 'm'), P(4, 'مريم', 'f'), P(5, 'زينب', 'f')], [U(1, id(1), id(5), [id(2)]), U(2, id(3), id(2), [id(4)])]);
+    for (const show of [{}, { wives: true, daughters: true }]) {
+      const [sp] = homeSpecials(g, cfg(id(1), id(2)), show);
+      assert.equal(sp.stats.men, menDrawn(sp), JSON.stringify(sp.stats));
+    }
+    // (b) two husbands: the line goes on long through the first's son; the second's son has no children
+    const line = [6, 7, 8, 9, 10].map((n) => P(n, 'محمد', 'm'));
+    g = graphOf([P(1, 'أحمد', 'm'), P(2, 'فاطمة', 'f'), P(3, 'علي', 'm'), P(4, 'عمر', 'm'), P(5, 'زينب', 'f'), ...line, P(11, 'خالد', 'm'), P(12, 'يوسف', 'm'), P(13, 'حسن', 'm')],
+      [U(1, id(1), id(5), [id(2)]), U(2, id(3), id(2), [id(6)]), U(3, id(4), id(2), [id(13)]), U(4, id(6), null, [id(7)]), U(5, id(7), null, [id(8)]), U(6, id(8), null, [id(9)]), U(7, id(9), null, [id(10)]), U(8, id(10), null, [id(11), id(12)])].map(([k, u]) => [k, { ...u, partners: u.partners.filter(Boolean) }]));
+    for (const show of [{}, { wives: true, daughters: true }]) {
+      const [sp] = homeSpecials(g, cfg(id(1), id(2)), show);
+      assert.equal(sp.stats.men, menDrawn(sp), JSON.stringify(sp.stats));
+    }
   });
   test('without "through" the tree is the root alone (the trunk follows sons), still a card', () => {
     const [sp] = homeSpecials(G, { specialTrees: [{ ...ENTRY, through: [] }] }, {});

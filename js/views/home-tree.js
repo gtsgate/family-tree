@@ -240,14 +240,14 @@ register({
   en: {
     ...Object.fromEntries(EN_IMAMS.map((x, i) => [`hs.imam.${i + 1}`, `The ${x} Imam`])),
     'hs.imamN': 'Imam no. {n}',
-    'hs.summary': '{tree}: from {founder}, {generations}, {men} and {women}.',
+    'hs.summary': '{tree}: from {founder}, {men} and {women}.',
     'ht.forkLine': '{from} … {to} ({gens})',
     'ht.forkSummary': 'From {at} the trunk forks into {trunks}: {lines}.',
   },
   ar: {
     ...Object.fromEntries(AR_IMAMS.map((x, i) => [`hs.imam.${i + 1}`, `الإمام ${x}`])),
     'hs.imamN': 'الإمام رقم {n}',
-    'hs.summary': '{tree}: تبدأ من {founder}، {generations}، تضمّ {men} و{women}.',
+    'hs.summary': '{tree}: تبدأ من {founder}، وتضمّ {men} و{women}.',
     'ht.forkLine': '{from} … {to} ({gens})',
     'ht.forkSummary': 'ومن {at} يتفرّع الجذع إلى {trunks}: {lines}.',
   },
@@ -358,24 +358,21 @@ function buildFamily(graph, fam, show, { through = null } = {}) {
   let gens = 0;
 
   // Everyone in the family's circle, for the counts (independent of the options). A special tree's line passes
-  // through the daughters of `through` (فاطمة): her children are the line's, and the father of her children one of
-  // its men (علي) — its men are counted here (a family's in familyTrees).
+  // through the daughters of `through` (فاطمة): her children are the line's (its men: the ones it draws, counted once
+  // the tree is grown — a family's in familyTrees).
   const walk = [[fam.head, 1]];
   const seen = new Set();
-  const men = new Set();
   while (walk.length) {
     const [p, depth] = walk.pop();
     if (seen.has(p.id)) continue;
     seen.add(p.id);
     gens = Math.max(gens, depth);
-    if (p.gender !== 'f') men.add(p.id);
     for (const c of graph.children(p.id) || []) {
       if (c.gender === 'm') walk.push([c, depth + 1]);
       else if (c.gender === 'f') {
         women.add(c.id);
         if (through?.has(c.id)) walk.push([c, depth + 1]);
       }
-      if (through?.has(p.id)) { const f = graph.father(c.id); if (f) men.add(f.id); }
     }
     if (p.gender !== 'f') {
       for (const s of graph.spouses(p.id) || []) {
@@ -385,7 +382,6 @@ function buildFamily(graph, fam, show, { through = null } = {}) {
   }
   fam.stats.women = women.size;
   fam.stats.gens = gens;
-  if (through) fam.stats.men = men.size;
 
   /**
    * A man's family: his drawn children (`kids`: sons — a tag when something hangs from him, else a leaf — and, with
@@ -478,6 +474,25 @@ function buildFamily(graph, fam, show, { through = null } = {}) {
   fam.items = tree.items;
   if (tree.husbands) fam.husbands = tree.husbands;
   if (tree.forks) fam.forks = tree.forks;
+  if (through) fam.stats.men = drawnMen(fam);
+}
+
+/**
+ * The men a tree draws — its trunks' men and the husbands of their couple boxes, its side shoots, its crowns, its
+ * forks' — whatever the options (they add only women): a special tree's count of men.
+ */
+function drawnMen(fam) {
+  const men = new Set();
+  const add = (p) => { if (p && p.gender === 'm') men.add(p.id); };
+  const crown = (items) => { for (const it of items || []) { add(it.p); crown(it.children); } };
+  const walk = (f) => {
+    for (const p of f.chain || []) { add(p); add(f.husbands?.get(p.id)); }
+    for (const s of f.side || []) for (const it of s.items || []) { add(it.p); for (const x of it.shoots || []) add(x.p); }
+    crown(f.items);
+    for (const k of f.forks || []) walk(k);
+  };
+  walk(fam);
+  return men.size;
 }
 
 /**
@@ -801,7 +816,8 @@ export function homeView(fams, bridges, home, specials = []) {
  * built by the same rules as the others (buildFamily; `show` = the leaf options) from their root — the line passing
  * through the daughters of "through" — with { index: "s-<id>", head: its root, family: its title, short: its short
  * name, special: the resolved tree, numbers: the Imams' numbers, honor: the root's honorific under his name, crown:
- * true, stats: {men, women, gens} — its line's, counted like a family's, through the daughters of "through" }, in config
+ * true, stats: {men, women, gens} — its line's: the men it draws, the women counted like a family's through the
+ * daughters of "through" }, in config
  * order (homeView places them: home.order, else first).
  */
 export function homeSpecials(graph, config = store.config, show = {}) {
