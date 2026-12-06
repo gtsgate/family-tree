@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 118,
-    "updatedAt": "2026-12-06T01:35:35.240Z"
+    "revision": 119,
+    "updatedAt": "2026-12-06T03:14:36.550Z"
   },
   "people": {
     "pg8caja6": {
@@ -2082,12 +2082,19 @@
         "ar": "نفيسة"
       },
       "gender": "f",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 119,
+          "at": "2026-12-06T03:14:36.550Z",
+          "action": "mark"
         }
       ]
     },
@@ -8554,8 +8561,8 @@
         "py9q2tok",
         "ppgsbf5r",
         "ppfac03d",
-        "pjxp37tw",
         "pcp8mesi",
+        "pjxp37tw",
         "pmnqxvzi",
         "pvvc77om",
         "p27ge9xk",

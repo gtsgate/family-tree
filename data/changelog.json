@@ -2,6 +2,43 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "owd3fubcim",
+      "hash": "",
+      "commit": "",
+      "rev": 119,
+      "at": "2026-12-06T03:14:36.550Z",
+      "title": "1 status update, 1 rearrangement — family of Nafisa Hussein Mahmoud",
+      "summary": {
+        "en": [
+          "Mark Nafisa Hussein Mahmoud as deceased",
+          "Reorder the children of Ibrahim Muhammad Ali Mahmoud and Fawzia Zaqzouq: Mahmoud, Tariq, Omaima, Haifa, Sahar, Hiyam, Ruwaida, Eman…"
+        ],
+        "ar": [
+          "تسجيل وفاة نفيسة حسين محمود",
+          "إعادة ترتيب أبناء إبراهيم محمد علي محمود وفوزية زقزوق: محمود، طارق، أميمة، هيفاء، سحر، هيام، رويدة، إيمان…"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "p421knuq"
+      ],
+      "touched": {
+        "people": [
+          "p421knuq"
+        ],
+        "unions": [
+          "umnjkttp"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "8ndlii5lru",
       "hash": "",
       "commit": "",
