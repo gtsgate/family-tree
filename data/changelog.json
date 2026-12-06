@@ -2,6 +2,41 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "8ndlii5lru",
+      "hash": "",
+      "commit": "",
+      "rev": 118,
+      "at": "2026-12-06T01:35:35.240Z",
+      "title": "Add “Hiyam” as daughter of Ibrahim Muhammad Ali Mahmoud and Fawzia Zaqzouq",
+      "summary": {
+        "en": [
+          "Add “Hiyam” as daughter of Ibrahim Muhammad Ali Mahmoud and Fawzia Zaqzouq"
+        ],
+        "ar": [
+          "إضافة «هيام» ابنةً لـ إبراهيم محمد علي محمود وفوزية زقزوق"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pmnqxvzi"
+      ],
+      "touched": {
+        "people": [
+          "pmnqxvzi"
+        ],
+        "unions": [
+          "umnjkttp"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "serbibdyl4",
       "hash": "",
       "commit": "",
