@@ -2,6 +2,39 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "n2j0t8lwjt",
+      "hash": "",
+      "commit": "",
+      "rev": 120,
+      "at": "2026-12-07T01:07:08.146Z",
+      "title": "Edit Muhammad Ali Mahmoud: biography (Arabic): “من قبيلة حرب”",
+      "summary": {
+        "en": [
+          "Edit Muhammad Ali Mahmoud: biography (Arabic): “من قبيلة حرب”"
+        ],
+        "ar": [
+          "تعديل بيانات محمد علي محمود: النبذة بالعربية: «من قبيلة حرب»"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pptg72ck"
+      ],
+      "touched": {
+        "people": [
+          "pptg72ck"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "owd3fubcim",
       "hash": "",
       "commit": "",

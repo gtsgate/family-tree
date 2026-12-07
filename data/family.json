@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 119,
-    "updatedAt": "2026-12-06T03:14:36.550Z"
+    "revision": 120,
+    "updatedAt": "2026-12-07T01:07:08.146Z"
   },
   "people": {
     "pg8caja6": {
@@ -1414,6 +1414,9 @@
       },
       "gender": "m",
       "deceased": true,
+      "bio": {
+        "ar": "من قبيلة حرب"
+      },
       "privacy": "year",
       "spouseOrder": [
         "ua3cyinn",
@@ -1433,6 +1436,12 @@
           "issue": null,
           "rev": 67,
           "at": "2026-11-29T06:53:51.659Z",
+          "action": "edit-person"
+        },
+        {
+          "issue": null,
+          "rev": 120,
+          "at": "2026-12-07T01:07:08.146Z",
           "action": "edit-person"
         }
       ]
