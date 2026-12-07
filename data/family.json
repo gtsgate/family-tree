@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 120,
-    "updatedAt": "2026-12-07T01:07:08.146Z"
+    "revision": 121,
+    "updatedAt": "2026-12-07T01:17:34.064Z"
   },
   "people": {
     "pg8caja6": {
@@ -1415,7 +1415,7 @@
       "gender": "m",
       "deceased": true,
       "bio": {
-        "ar": "من قبيلة حرب"
+        "ar": "آل محمود من بني حرب في مكة، وبنو حرب أصلهم حرب بن سعد بن سعد بن خولان بن عمرو بن إلحاف بن قضاعة الحِمْيَرِيّ القحطانيّ."
       },
       "privacy": "year",
       "spouseOrder": [
@@ -1442,6 +1442,12 @@
           "issue": null,
           "rev": 120,
           "at": "2026-12-07T01:07:08.146Z",
+          "action": "edit-person"
+        },
+        {
+          "issue": null,
+          "rev": 121,
+          "at": "2026-12-07T01:17:34.064Z",
           "action": "edit-person"
         }
       ]

@@ -2,6 +2,39 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "jq3cdpil97",
+      "hash": "",
+      "commit": "",
+      "rev": 121,
+      "at": "2026-12-07T01:17:34.064Z",
+      "title": "Edit Muhammad Ali Mahmoud: biography (Arabic): “آل محمود من بني حرب في مكة، وبنو حرب أص…”",
+      "summary": {
+        "en": [
+          "Edit Muhammad Ali Mahmoud: biography (Arabic): “آل محمود من بني حرب في مكة، وبنو حرب أص…”"
+        ],
+        "ar": [
+          "تعديل بيانات محمد علي محمود: النبذة بالعربية: «آل محمود من بني حرب في مكة، وبنو حرب أص…»"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pptg72ck"
+      ],
+      "touched": {
+        "people": [
+          "pptg72ck"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "n2j0t8lwjt",
       "hash": "",
       "commit": "",
