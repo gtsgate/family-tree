@@ -564,8 +564,8 @@ describe('generations and bunches of brothers', () => {
     // screen: 394 × 666 px): the scale a tree is shown at, min(394 / w, 666 / h), is what a reader sees. The sizes of
     // آل عالم / آل محمود (this file's text widths: the browser's differ — docs/SPEC.md §7.2 has those) while the families
     // are as they are now (their counts), men only and with every option:
-    //  • now — each man and his wives one unit (a married man with no children too: one fused tag), read in order; a
-    //    guard against any further loss, 3%;
+    //  • now — each man and his wives one unit (a married man with no children too: one fused tag), read in order, the
+    //    wives of the men of the trunk on its bark beside their husbands' names; a guard against any further loss, 3%;
     //  • HEAD — before the units (each wife a leaf beside her husband): no view may be smaller, but for the KNOWN_GAP
     //    ones — an open issue, with every option on: the units of a man with several wives are wide and crowd the
     //    crown round the fork (a view that catches up fails this test too: take it off the list);
@@ -573,15 +573,40 @@ describe('generations and bunches of brothers', () => {
     //    «at most 5% smaller» (every option) is not met yet in every view (docs/SPEC.md §7.2).
     const now = {
       'آل عالم 21/35': { ar: [[312, 623], [696, 756]], en: [[411, 686], [778, 798]] },
-      'آل محمود 28/45': { ar: [[542, 494], [882, 685]], en: [[572, 585], [1203, 739]] },
+      'آل محمود 28/45': { ar: [[542, 494], [911, 732]], en: [[572, 585], [999, 746]] },
     };
+    // (آل محمود with every option, now: each mother on the bark with several children has ONE knot beside the trunk and
+    // each of her sons is placed alone from it, in his own room (pillKnot) — 911 × 732 in Arabic (931 before), 999 × 746
+    // in English (966 before, −3%; 1126 × 739 on main): the crown no longer packs a mother's sons on one far arc)
     const head = {
       'آل عالم 21/35': { ar: [[325, 640], [660, 839]], en: [[411, 734], [715, 981]] },
       'آل محمود 28/45': { ar: [[556, 531], [943, 857]], en: [[611, 617], [1011, 980]] },
     };
     // (now ÷ HEAD, where it is below 1)
-    const KNOWN_GAP = { 'آل عالم ar all': 0.95, 'آل عالم en all': 0.92, 'آل محمود en all': 0.84 };
+    // (آل محمود with every option: each of محمد علي's sons grows from his mother's pill on the trunk, on her side of
+    // the crown, the sons of his wives on each side sharing it by need, a leaf of hers on her branch to a knot short of
+    // it — 1.01 of HEAD in Arabic, 1.05 in English; the browser's: docs/SPEC.md §7.2)
+    const KNOWN_GAP = { 'آل عالم ar all': 0.95, 'آل عالم en all': 0.92 };
+    // • main (b7cb81f: the wives of the trunk's men leaves beside it), men only, with «الأمهات والزوجات» and with every
+    //   option: men only the very same size; with an option, no view more than 5% smaller (the keeper's phone)
+    const main = {
+      'آل عالم 21/35': { ar: { men: [312, 623], wives: [381, 670], all: [712, 776] }, en: { men: [411, 686], wives: [455, 729], all: [784, 875] } },
+      'آل محمود 28/45': { ar: { men: [542, 494], wives: [786, 549], all: [882, 685] }, en: { men: [572, 585], wives: [810, 593], all: [1126, 739] } },
+    };
     const scale = (w, h) => Math.min(394 / w, 666 / h);
+    for (const [opt, show] of [['men', {}], ['wives', { wives: true }], ['all', ALL]]) {
+      for (const fam of mainOf(familyTrees(G, show))) {
+        const key = `${fam.family.ar} ${fam.stats.men}/${fam.stats.women}`;
+        if (!main[key]) continue;
+        for (const [lang, rtl] of [['ar', true], ['en', false]]) {
+          const { w, h } = layoutFamily(fam, { rtl, lang }).bbox;
+          const ratio = scale(w, h) / scale(...main[key][lang][opt]);
+          const where = `${fam.family.ar} (${lang}, ${opt}): ${Math.round(w)}×${Math.round(h)}, main ${main[key][lang][opt].join('×')}`;
+          if (opt === 'men') assert.deepEqual([Math.round(w), Math.round(h)], main[key][lang][opt], where);
+          else assert.ok(ratio >= 0.95, `${where}: ${ratio.toFixed(3)} of main's phone scale`);
+        }
+      }
+    }
     for (const [k, show] of [[0, {}], [1, ALL]]) {
       for (const fam of mainOf(familyTrees(G, show))) {
         const key = `${fam.family.ar} ${fam.stats.men}/${fam.stats.women}`;
@@ -643,7 +668,7 @@ describe('generations and bunches of brothers', () => {
 // The wood: no branch or twig of one father passes over another family
 
 describe('the wood: no branch or twig of one father passes over another family', () => {
-  test('real data, every family × men / «البنات» / «الأمهات والزوجات» / both × Arabic and English: every rule (r1–r8)', () => {
+  test('real data, every family × men / «البنات» / «الأمهات والزوجات» / both × Arabic and English: every rule (r1–r9, r13)', () => {
     for (const [lang, rtl] of [['ar', true], ['en', false]]) {
       for (const [opt, show] of OPTION_SETS) {
         for (const fam of familyTrees(G, show).filter(hasCrown)) {
@@ -769,6 +794,45 @@ describe('the wood: no branch or twig of one father passes over another family',
       }
     }
   });
+  test('آل محمود with «الأمهات والزوجات»: a bounded search — longer than before the wives stood on the bark, for a stated reason', () => {
+    // (the pieces of wood its layout tests, ar / en — before the wives stood on the bark: 468 / 919 with
+    // «الأمهات والزوجات», 2057 / 2979 with both options; now 1056 / 1792 and 1897 / 2552: each of محمد علي's mothers on
+    // the bark has ONE knot made first, and her sons are placed one at a time from it (pillKnot), not packed side by
+    // side on one arc; the crown round عائشة's sons is fuller, and the bunch of سهيل's children in English tests about
+    // 1070 pieces — see the time test below)
+    for (const [show, caps] of [[{ wives: true }, [1300, 2200]], [ALL, [2300, 3100]]]) {
+      for (const [i, lang] of ['ar', 'en'].entries()) {
+        const lay = layoutFamily(familyTrees(G, show).filter(hasCrown)[1], { rtl: lang === 'ar', lang });
+        assert.ok(lay.tests <= caps[i], `آل محمود (${lang}, ${show === ALL ? 'all' : 'wives'}): ${lay.tests} pieces of wood tested`);
+      }
+    }
+  });
+  test('آل محمود with an option: its layout time against main\'s, as a ratio to the men-only layout timed beside it', () => {
+    // (main's, b7cb81f — median ms of 7, this file's data: men 161 / 170, «الأمهات والزوجات» 63 / 39, both options 262 / 151,
+    // ar / en. The men-only layout is main's own, so its time here stands for this machine's speed: each view's time ÷
+    // the men-only time, against main's same ratio, at most 1.5 — but «الأمهات والزوجات» (KNOWN, an open issue: about
+    // 1.6–1.9 in Arabic, 2.2–2.9 in English — the bunch of سهيل's children by لمياء, in the crown, tests 700–1070 pieces
+    // of wood in each of the layout's two passes, where the crown is crowded round his mother's other sons; main's
+    // layout of this view is very quick, 39–63 ms, so a few tens of ms more read as a large ratio))
+    const MAIN = { ar: { men: 161, wives: 63, all: 262 }, en: { men: 170, wives: 39, all: 151 } };
+    const KNOWN = { 'wives ar': 2.2, 'wives en': 3.5 };
+    // (the three views timed in turn, 7 rounds, the median of each: a burst of load on the machine — other test files
+    // run beside this one — falls on all three alike)
+    const VIEWS = [['men', {}], ['wives', { wives: true }], ['all', ALL]];
+    for (const lang of ['ar', 'en']) {
+      const fams = VIEWS.map(([, show]) => familyTrees(G, show).filter(hasCrown)[1]);
+      const t = VIEWS.map(() => []);
+      for (let i = 0; i < 7; i++) {
+        fams.forEach((fam, k) => { const t0 = performance.now(); layoutFamily(fam, { rtl: lang === 'ar', lang }); t[k].push(performance.now() - t0); });
+      }
+      const [men, ...opts] = t.map((x) => x.sort((a, b) => a - b)[3]);
+      opts.forEach((v, k) => {
+        const opt = VIEWS[k + 1][0];
+        const r = (v / men) / (MAIN[lang][opt] / MAIN[lang].men);
+        assert.ok(r <= (KNOWN[`${opt} ${lang}`] ?? 1.5), `آل محمود (${lang}, ${opt}): ${r.toFixed(2)} × main's time (against men only)`);
+      });
+    }
+  });
 });
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -833,7 +897,25 @@ describe('a man and his wives as one unit; children grow from their mother', () 
           const lay = layoutFamily(fam, { rtl, lang });
           const where = `${fam.family.ar} (${lang}, ${show.daughters ? 'all' : 'wives'})`;
           for (const b of lay.bunches) {
-            if (!b.father) continue;
+            if (!b.father) {
+              // (the top man's children: one bunch per union, as a mother's in the crown — her branch out of her pill on
+              // the trunk to ONE knot, each son's limb or twig from that knot; her only child's limb straight out of
+              // her pill, her only leaf's twig from a knot short of him —, the sons of no drawn mother out of the cap
+              // of the trunk)
+              for (const k of b.kids) {
+                const limb = lay.wood.concat(lay.twigs).find((p) => p.to === k && (p.kind === 'limb' || p.kind === 'twig'));
+                assert.equal(limb.from ?? null, b.mother ?? null, `${where}: ${k.text}'s limb`);
+                if (!b.mother) continue;
+                if (inShape(b.mother, limb.c[0])) continue;
+                const knot = (b.knots || []).find((n) => Math.hypot(limb.c[0][0] - n.at[0], limb.c[0][1] - n.at[1]) < 0.5);
+                assert.ok(knot, `${where}: ${k.text}'s ${limb.kind} starts outside his mother's pill ${b.mother.text}, at no knot of hers`);
+                const br = lay.wood.concat(lay.twigs).find((p) => p.kind === 'branch' && p.from === b.mother && !p.to && Math.hypot(p.c[3][0] - knot.at[0], p.c[3][1] - knot.at[1]) < 0.5);
+                assert.ok(br && inShape(b.mother, br.c[0]), `${where}: the knot of ${k.text}'s twig is on no branch out of his mother's pill ${b.mother.text}`);
+                assert.ok(br.w1 > limb.w0, `${where}: ${k.text}: her branch is no thicker than his twig`);
+                if (k.mother?.onTrunk) assert.equal(b.mother, k.mother, `${where}: ${k.text} is not in the bunch of his mother ${k.mother.text}`);
+              }
+              continue;
+            }
             const br = branchOf(lay, b);
             const o = b.mother || b.father;
             assert.equal(br.from, o, `${where}: the branch of ${b.father.text}'s bunch`);
@@ -844,8 +926,13 @@ describe('a man and his wives as one unit; children grow from their mother', () 
               if (k.mother && b.father.wives?.includes(k.mother)) assert.equal(b.mother, k.mother, `${where}: ${k.text} is not in the bunch of his mother ${k.mother.text}`);
             }
           }
-          // (every married man is a name tag — with or without children on the tree — and his wives pills fused to it)
-          for (const it of lay.items) if (it.fused) { assert.equal(it.kind, 'pill', where); assert.equal(it.fused.kind, 'tag', where); }
+          // (every married man is a name tag — with or without children on the tree — and his wives pills fused to it;
+          // a man of the trunk: his name on it, and his wives pills on its bark beside it)
+          for (const it of lay.items) {
+            if (!it.fused) continue;
+            assert.equal(it.kind, 'pill', where);
+            assert.ok(it.fused.kind === 'tag' || (it.fused.kind === 'trunk' && it.onTrunk), `${where}: ${it.text} fused to a ${it.fused.kind}`);
+          }
         }
       }
     }

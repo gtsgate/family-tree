@@ -9,7 +9,7 @@ import { normalizeData } from '../js/core/schema.js';
 import { buildGraph } from '../js/core/graph.js';
 import { personName } from '../js/core/names.js';
 import { motherGroups, genClass } from '../js/views/home-tree.js';
-import { woodReport, strictReport, piecesOf, shapeOf } from './home-tree-wood.mjs';
+import { woodReport, strictReport, attachOf, piecesOf, shapeOf } from './home-tree-wood.mjs';
 
 export const raw = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/family.json', import.meta.url)), 'utf8'));
 export const G = buildGraph(normalizeData(raw));
@@ -163,10 +163,14 @@ export function checkBunches(fam, lay, rtl, where) {
       assert.ok(crownPolar(lay, c)[0] > crownPolar(lay, it)[0], `${where}: ${c.text} is not further out than his father ${it.text}`);
     }
   }
-  // one bunch per union — a father and one mother — (the top man's: one, at the fork): those children in birth order
-  // (the wives are fused to their husbands: not members of a bunch)
+  // one bunch per union — a father and one mother — (the top man's too: one per wife of his on the trunk, at the fork,
+  // and one for his children of no drawn mother): those children in birth order (the wives are fused to their
+  // husbands: not members of a bunch)
   const fathers = crown.filter((it) => it.children && it.children.length);
-  assert.equal(lay.bunches.length, 1 + fathers.reduce((n, f) => n + motherGroups(f).length, 0), where);
+  const top = fam.trunk?.[fam.chain.length - 1];
+  const topGroups = top ? motherGroups(top) : [{ mother: null, kids: fam.items }];
+  assert.deepEqual(topGroups.flatMap((g) => g.kids), fam.items, `${where}: the top man's sons, union by union, are not the crown's first generation`);
+  assert.equal(lay.bunches.length, topGroups.length + fathers.reduce((n, f) => n + motherGroups(f).length, 0), where);
   for (const b of lay.bunches) {
     if (b.father) {
       const g = motherGroups(b.father).find((x) => x.kids[0] === b.kids[0]);
@@ -175,7 +179,13 @@ export function checkBunches(fam, lay, rtl, where) {
       assert.equal(b.mother, g.mother, where);
       const birth = b.father.children.filter((c) => g.kids.includes(c));
       assert.deepEqual(b.kids, birth, `${where}: ${b.father.text}'s children out of birth order`);
-    } else assert.deepEqual(new Set(b.kids), new Set(fam.items), where);
+    } else {
+      const g = topGroups.find((x) => x.kids[0] === b.kids[0]);
+      assert.ok(g, `${where}: a bunch at the fork that is none of the top man's unions`);
+      assert.deepEqual(b.kids, g.kids, `${where}: a bunch at the fork is not exactly the children of one union`);
+      // (her pill on the trunk is where their wood starts; the children of no drawn mother grow from the cap)
+      assert.equal(b.mother, g.mother?.onTrunk ? g.mother : null, where);
+    }
     assert.deepEqual(b.members, b.kids, where);
     assert.equal(b.depth, (b.father ? b.father.depth : 0) + 1, where);
     for (const m of b.members) assert.equal(m.bunch, lay.bunches.indexOf(b), where);
@@ -290,13 +300,17 @@ export function checkWood(lay, where) {
       if (b.father) assert.deepEqual(to[0].c[0].map(Math.round), b.knot.map(Math.round), `${where}: ${k.text}'s twig does not start at his father's knot`);
     }
   });
-  const r = { ...woodReport(lay), ...strictReport(lay) };
+  const r = { ...woodReport(lay), ...strictReport(lay), r13: attachOf(lay) };
   for (const k of WOOD_RULES) assert.deepEqual(r[k], [], `${where}: ${k}`);
 }
-/** Every rule of the wood (see ./home-tree-wood.mjs): r1–r4 between families, r5–r9 as a reader reads a twig. */
-export const WOOD_RULES = ['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'r8', 'r9'];
+/**
+ * Every rule of the wood (see ./home-tree-wood.mjs): r1–r4 between families, r5–r9 as a reader reads a twig, r13 where
+ * each piece meets the shapes it joins (it starts inside its source's drawn outline — a tag, a pill, a trunk's bark —
+ * and ends in its child's; it passes under no other pill on the bark).
+ */
+export const WOOD_RULES = ['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'r8', 'r9', 'r13'];
 /** The names of the rules a layout breaks. */
-export const woodBroken = (lay) => { const r = { ...woodReport(lay), ...strictReport(lay) }; return WOOD_RULES.filter((k) => r[k].length); };
+export const woodBroken = (lay) => { const r = { ...woodReport(lay), ...strictReport(lay), r13: attachOf(lay) }; return WOOD_RULES.filter((k) => r[k].length); };
 
 
 /**
@@ -340,7 +354,8 @@ export function multiWifeFamily(seed) {
 /**
  * The units of a laid-out tree: each man fused to his wives. Their parts touch and never overlap, and the marriages
  * read in order: one wife — never read before him (her half after his, or below it); several — the first on the side
- * read first (or above him, upright), the second on the other side (or below), the next beside or above / below.
+ * read first (or above him, upright), the second on the other side (or, upright, on his outer side: away from the
+ * trunk, where his own wood does not come in), the next beside or above / below.
  */
 export function checkUnits(lay, rtl, where) {
   const first = rtl ? 1 : -1;
@@ -363,7 +378,8 @@ export function checkUnits(lay, rtl, where) {
     if (ws.length === 1) assert.ok(s[0] === 'other' || s[0] === 'bottom', `${where}: ${ws[0].text} is read before her husband ${m.text} (${s[0]})`);
     else {
       const upright = s[0] === 'top';
-      assert.ok(upright ? s[1] === 'bottom' : s[0] === 'first' && s[1] === 'other', `${where}: ${m.text}'s wives out of the order of the marriages: ${s.join(' ')}`);
+      const outer = (w) => (s[1] === 'first' || s[1] === 'other') && Math.sign(w.x - m.x) === Math.sign(m.x);
+      assert.ok(upright ? outer(ws[1]) : s[0] === 'first' && s[1] === 'other', `${where}: ${m.text}'s wives out of the order of the marriages: ${s.join(' ')}`);
     }
   }
 }

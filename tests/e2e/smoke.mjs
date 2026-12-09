@@ -1042,7 +1042,10 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
   await woodClear('«البنات»');
   await page.locator('.ht-chip[data-cat="wives"]').click();
   await page.waitForTimeout(150);
-  check(await page.locator('.ht-leaf.ht-c-mother').count() > 0, W, 'mothers & wives leaves missing');
+  // (every wife and mother is a pill fused to her husband — in the crown, or on the trunk's bark beside his name: none is
+  // a loose leaf)
+  check(await page.locator('.ht-pill.ht-c-mother').count() > 0, W, 'mothers & wives pills missing');
+  check(await page.locator('.ht-leaf.ht-c-mother').count() === 0, W, 'a mother drawn as a loose leaf');
   const overlaps = await page.evaluate(OVERLAPS);
   check(overlaps.every((n) => n === 0), W, `overlapping leaves/tags with every option on: ${overlaps.join(', ')}`);
   await woodClear('both options');
@@ -1069,7 +1072,8 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
           const gap = Math.max(b.left - m.right, m.left - b.right, b.top - m.bottom, m.top - b.bottom);
           // (read after him: to his left in Arabic, or below him when the capsule stands upright)
           const after = (b.left + b.right) / 2 < (m.left + m.right) / 2 - 1 || b.top >= m.bottom - 1.5;
-          return { name: w.querySelector('.ht-tag-text').textContent, k: w.getAttribute('data-k'), gap, after, ring: !!w.querySelector('.ht-joint'), label: w.getAttribute('aria-label'), tab: w.getAttribute('tabindex'), branches: svg.querySelectorAll(`.ht-wood path.ht-branch[data-from="${w.getAttribute('data-k')}"]`).length };
+          const above = b.bottom <= m.top + 1.5;
+          return { name: w.querySelector('.ht-tag-text').textContent, k: w.getAttribute('data-k'), gap, after, above, ring: !!w.querySelector('.ht-joint'), label: w.getAttribute('aria-label'), tab: w.getAttribute('tabindex'), branches: svg.querySelectorAll(`.ht-wood path.ht-branch[data-from="${w.getAttribute('data-k')}"]`).length };
         }),
         tags: [...svg.querySelectorAll('.ht-tag.ht-gen-1')].map((g) => g.querySelector('.ht-tag-bg').getBoundingClientRect().height),
       };
@@ -1084,17 +1088,55 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
   // (زلفى: his former wife — «طليقة عصام»: a small gap between her pill and his tag and no ring — and read after him)
   check(couples.essam && couples.essam.wives.length === 1 && z.name === 'زلفى' && z.gap > 0.8 && z.gap < 12 && !z.ring && /طليقة عصام/.test(z.label || '') && z.tab === '0' && z.branches >= 1 && z.after, W, `the couple capsule عصام / زلفى: ${JSON.stringify(couples.essam)}`);
   const jw = couples.jamil?.wives || [];
-  check(couples.jamil && jw.length === 2 && !jw[0].after && jw[1].after && jw.every((w) => Math.abs(w.gap) < 1.5 && w.branches >= 1 && /زوجة/.test(w.label || ''))
+  // (the first wife read first — on his right, or above him when the unit stands upright low on a side of the crown —
+  // and the second after her: on his left, or, upright, beside him on his outer side, where his own limb does not come in)
+  check(couples.jamil && jw.length === 2 && !jw[0].after && !jw[1].above && (jw[1].after || jw[0].above) && jw.every((w) => Math.abs(w.gap) < 1.5 && w.branches >= 1 && /زوجة/.test(w.label || ''))
     && couples.jamil.h > Math.min(...couples.jamil.tags.filter((x) => Math.abs(x - couples.jamil.h) > 0.5)), W, `the two-wife unit of جميل: ${JSON.stringify(couples.jamil)}`);
   const kw = couples.khalid?.wives?.[0];
   check(couples.khalid?.k && !couples.khalid.leaf && couples.khalid.wives.length === 1 && kw.name === 'عهود' && Math.abs(kw.gap) < 1.5 && kw.ring && kw.after && /زوجة خالد/.test(kw.label || '') && kw.tab === '0', W, `the couple خالد / عهود (no children on the tree): ${JSON.stringify(couples.khalid)}`);
+  // The wives of a man of the trunk: pills on its bark beside his name — محمد علي (آل محمود) and his five, one unit
+  // (data-unit: his trunk name's key), each «زوجة محمد علي …», read and tabbed after him; each son grows from his own
+  // mother's pill (حسين from «؟» — his mother's name not recorded —, جميل from علوية), not from the top of the trunk.
+  // آل البيت: لجين on the trunk beside محمد, and فيصل's wood out of her pill.
+  const trunkUnits = await page.evaluate(() => {
+    const mahmoud = document.querySelectorAll('.ht-tree:not(.ht-special) .ht-svg')[1];
+    const special = document.querySelector('.ht-tree.ht-special .ht-svg');
+    const order = (svg) => [...svg.querySelectorAll('[tabindex="0"]')].map((g) => g.getAttribute('data-k'));
+    const pills = [...mahmoud.querySelectorAll('.ht-pill.is-trunk')];
+    const keyOf = (svg, sel, name) => [...svg.querySelectorAll(sel)].find((g) => g.querySelector('.ht-tag-text, .ht-leaf-text')?.textContent === name)?.getAttribute('data-k');
+    const fromOf = (svg, k) => [...svg.querySelectorAll('.ht-wood path')].find((p) => p.getAttribute('data-to') === k)?.getAttribute('data-from');
+    const lujain = special && [...special.querySelectorAll('.ht-pill.is-trunk')].find((g) => /^لجين/.test(g.getAttribute('aria-label') || ''));
+    return {
+      n: pills.length, units: [...new Set(pills.map((g) => g.getAttribute('data-unit')))],
+      labels: pills.map((g) => g.getAttribute('aria-label')), tabs: pills.map((g) => g.getAttribute('tabindex')),
+      order: (() => { const o = order(mahmoud); const i = o.indexOf('t0'); return pills.map((g) => o.indexOf(g.getAttribute('data-k')) - i); })(),
+      hussein: fromOf(mahmoud, keyOf(mahmoud, '.ht-tag.ht-gen-1', 'حسين')), unknown: pills.find((g) => g.querySelector('.ht-tag-text')?.textContent === '؟')?.getAttribute('data-k'),
+      jamil: fromOf(mahmoud, keyOf(mahmoud, '.ht-tag.ht-gen-1', 'جميل')), alawiya: pills.find((g) => /^علوية/.test(g.getAttribute('aria-label') || ''))?.getAttribute('data-k'),
+      lujain: lujain?.getAttribute('data-k') || null, faisal: special && fromOf(special, keyOf(special, '.ht-item', 'فيصل')),
+    };
+  });
+  const tu = trunkUnits;
+  check(tu.n === 5 && tu.units.join() === 't0' && tu.labels.every((x) => /زوجة محمد علي/.test(x || '')) && tu.tabs.every((x) => x === '0') && tu.order.join() === '1,2,3,4,5', W, `محمد علي's wives on the trunk: ${JSON.stringify(tu)}`);
+  check(tu.unknown && tu.hussein === tu.unknown && tu.alawiya && tu.jamil === tu.alawiya, W, `the sons of the trunk's wives grow from their mothers' pills: ${JSON.stringify(tu)}`);
+  check(tu.lujain && tu.faisal === tu.lujain, W, `آل البيت: لجين on the trunk, فيصل from her: ${JSON.stringify(tu)}`);
   await shot(page, 'home-trees-1b-couples');
   await page.locator('.ht-chip[data-cat="wives"]').click();
   check(await page.locator('.ht-leaf:not(.ht-c-man)').count() === 0, W, 'options do not switch off');
-  // The same drawn-wood check in English (the trees are laid out again, with other names), both options on.
-  await page.evaluate(() => { localStorage.setItem('gft.lang', 'en'); localStorage.setItem('gft.hometree.wives', '1'); localStorage.setItem('gft.hometree.daughters', '1'); });
-  await load(page, '#/');
-  await woodClear('English, both options');
+  // The same drawn-wood check in English (the trees are laid out again, with other names), both options on — in a
+  // context of its own: this one's start-up script puts every page it loads back into Arabic.
+  {
+    const enContext = await newContext(browser, { lang: 'en', width: 1280, height: 800, storage: { 'gft.hometree.wives': '1', 'gft.hometree.daughters': '1' } });
+    await serveBaseConfig(enContext);
+    const arPage = page;
+    page = await enContext.newPage();
+    const enProblems = watch(page);
+    await load(page, '#/');
+    check(await page.evaluate(() => document.documentElement.lang) === 'en' && (await page.locator('.ht-name').first().innerText()).includes('tree'), W, 'the English check is not in English');
+    await woodClear('English, both options');
+    problemsOf(W, enProblems);
+    await enContext.close();
+    page = arPage;
+  }
   await page.evaluate(() => { localStorage.setItem('gft.lang', 'ar'); localStorage.setItem('gft.hometree.wives', '0'); localStorage.setItem('gft.hometree.daughters', '0'); });
   await load(page, '#/');
   check(await page.locator('.ht-leaf:not(.ht-c-man)').count() === 0 && (await page.locator('.ht-name').first().innerText()).includes('شجرة'), W, 'back to Arabic, men only');

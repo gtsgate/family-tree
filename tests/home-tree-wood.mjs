@@ -19,6 +19,11 @@
 //   r8 — the shoots of two different trunk men crossing, or one over another's leaf;
 //   r9 — a mother's branch passing under her husband or a co-wife, or a man's own branch under one of his wives' pills
 //        (each grows from its own part of the unit).
+// attachReport adds the one rule of how things join (r13 «attachments», see the header of js/views/home-tree.js):
+//   r13 — every piece of wood starts inside the shape it leaves (a tag, a pill, a knot, the drawn trunk within the band
+//        of the trunk man it grows from) and ends inside the one it reaches; a wife touches her husband's shape (his
+//        tag, or the bark of his band on the trunk); a child whose mother is drawn has his wood from her pill; the feet
+//        of a fork's trunks stand in the trunk they rise from.
 // A piece touching by less than `tol` units does not count. Pure geometry: no browser.
 const hyp = Math.hypot;
 
@@ -151,7 +156,9 @@ export function woodReport(lay, { tol = 0.5 } = {}) {
   const items = lay.items;
   const shapes = new Map(items.map((it) => [it, shapeOf(it)]));
   const ibox = new Map(items.map((it) => [it, bboxOf(shapes.get(it))]));
-  const trunkSkip = (s) => s.y > 2 && Math.abs(s.x) < lay.trunkW * 0.55;
+  // (the trunk hides the wood that grows out of it — but not where a wife's pill lies on the bark: nothing hides wood there)
+  const onBark = lay.items.filter((it) => it.onTrunk).map((it) => shapes.get(it));
+  const trunkSkip = (s) => s.y > 2 && Math.abs(s.x) < lay.trunkW * 0.55 && !onBark.some((P) => inPoly([s.x, s.y], P));
   const bands = lay.bunches.map((b, i) => (b.bare ? null : { i, pts: b.pts, R: b.bandR, box: bboxOf(b.pts) }));
   for (const P of pieces) {
     P.s = sampleOf(P).filter((s) => !trunkSkip(s));
@@ -250,15 +257,40 @@ export function woodReport(lay, { tol = 0.5 } = {}) {
       }
     }
   }
+  // (… and at the top of the trunk, the bunches of the top man's children by different mothers — bare, one per union:
+  // side by side in the order of their sources round his rim, never interleaved)
+  const bareOf = new Map();
+  for (const b of lay.bunches) if (b.bare && b.unit) { if (!bareOf.has(b.unit)) bareOf.set(b.unit, []); bareOf.get(b.unit).push(b); }
+  for (const bs of bareOf.values()) {
+    if (bs.length < 2) continue;
+    const iv = bs.map((b) => {
+      const angs = b.members.flatMap((m) => [m, ...(m.wives || []).filter((w) => w.fused === m)]).filter((X) => shapes.has(X)).flatMap((X) => shapes.get(X).map(([x, y]) => polar(lay, x, y)[1]));
+      return { b, lo: Math.min(...angs), hi: Math.max(...angs) };
+    });
+    const dir = Math.sign(iv[iv.length - 1].lo + iv[iv.length - 1].hi - iv[0].lo - iv[0].hi) || 1;
+    for (let i = 1; i < iv.length; i++) {
+      const [A, B] = [iv[i - 1], iv[i]];
+      const gap = dir > 0 ? B.lo - A.hi : A.lo - B.hi;
+      if (gap < -0.005) out.r3.push(`the top man's children by ${A.b.mother ? A.b.mother.text : 'no drawn mother'} and by ${B.b.mother ? B.b.mother.text : 'no drawn mother'} interleave (${(-gap * 180 / Math.PI).toFixed(1)}°)`);
+    }
+  }
   // Rule 4: the knot between the father and his children, not under another bunch's item
+  // (every bunch with a source — its father, or its mother: b.origin, a mother's pill on the trunk included — and each of
+  // its knots: a crown bunch's one, a first-generation bunch's where her branch ends)
   lay.bunches.forEach((b, bi) => {
-    if (!b.father) return;
-    const [rK] = polar(lay, ...b.knot);
-    const o = b.origin || b.father;
+    const o = b.origin || b.mother || b.father;
+    if (!o) return;
+    const ks = b.father ? [b.knot] : (b.knots || []).map((k) => k.at);
     const [rF] = polar(lay, o.x, o.y);
     const rMin = Math.min(...b.members.map((m) => polar(lay, m.x, m.y)[0]));
-    if (!(rK > rF && rK < rMin)) out.r4.push(`the knot of ${b.father.text}'s children is not between him and them`);
-    for (const X of items) if (X.bunch !== bi && polyDist(b.knot, shapes.get(X)) < 1.5) out.r4.push(`the knot of ${b.father.text}'s children is under ${X.text}`);
+    for (const K of ks) {
+      const [rK] = polar(lay, ...K);
+      // (out of a pill on the trunk — below the crown, where the radius says nothing of «between» — nearer each child
+      // than she is)
+      const between = o.onTrunk ? b.members.every((m) => hyp(m.x - K[0], m.y - K[1]) < hyp(m.x - o.x, m.y - o.y)) : rK > rF && rK < rMin;
+      if (!between) out.r4.push(`the knot of ${o.text}'s children is not between ${b.father ? 'him' : 'her'} and them`);
+      for (const X of items) if (X.bunch !== bi && polyDist(K, shapes.get(X)) < 1.5) out.r4.push(`the knot of ${o.text}'s children is under ${X.text}`);
+    }
   });
   return out;
 }
@@ -283,7 +315,9 @@ export function strictReport(lay, { clear = 1.5, knot = 4, fan = 78, tol = 0 } =
   const shapes = new Map(items.map((it) => [it, shapeOf(it)]));
   const pips = new Map(items.map((it) => [it, pipOf(it)]));
   const ibox = new Map(items.map((it) => [it, bboxOf(shapes.get(it))]));
-  const trunkSkip = (s) => s.y > 2 && Math.abs(s.x) < lay.trunkW * 0.55;
+  // (the trunk hides the wood that grows out of it — but not where a wife's pill lies on the bark: nothing hides wood there)
+  const onBark = lay.items.filter((it) => it.onTrunk).map((it) => shapes.get(it));
+  const trunkSkip = (s) => s.y > 2 && Math.abs(s.x) < lay.trunkW * 0.55 && !onBark.some((P) => inPoly([s.x, s.y], P));
   for (const P of pieces) {
     P.s = sampleOf(P, 1).filter((s) => !trunkSkip(s));
     P.box = P.s.length ? bboxOf(P.s.map((s) => [s.x, s.y])) : { minX: 0, maxX: -1, minY: 0, maxY: -1 };
@@ -310,7 +344,18 @@ export function strictReport(lay, { clear = 1.5, knot = 4, fan = 78, tol = 0 } =
     }
   }
   lay.bunches.forEach((b) => {
-    if (!b.father) return;
+    // (the knots on a mother's ways at the top of the trunk: as clear of every item and pip as any knot)
+    for (const k of b.knots || []) {
+      for (const X of items) {
+        if (X === b.origin) continue;
+        const pip = pips.get(X);
+        if (pip && hyp(k.at[0] - pip.x, k.at[1] - pip.y) - pip.r < knot - tol) out.r6.push(`a knot of ${b.origin?.text ?? '?'}'s children is ${(hyp(k.at[0] - pip.x, k.at[1] - pip.y) - pip.r).toFixed(1)} from ${X.text}'s pip`);
+        else if (polyDist(k.at, shapes.get(X)) < 2 - tol) out.r6.push(`a knot of ${b.origin?.text ?? '?'}'s children is on ${X.text}`);
+      }
+    }
+    const bi = lay.bunches.indexOf(b);
+    const br = pieces.find((p) => p.kind === 'branch' && p.bunch === bi);
+    if (b.father) {
     const K = b.knot;
     for (const X of items) {
       if (X === b.father) continue;
@@ -318,9 +363,9 @@ export function strictReport(lay, { clear = 1.5, knot = 4, fan = 78, tol = 0 } =
       if (pip && hyp(K[0] - pip.x, K[1] - pip.y) - pip.r < knot - tol) out.r6.push(`the knot of ${b.father.text}'s children is ${(hyp(K[0] - pip.x, K[1] - pip.y) - pip.r).toFixed(1)} from ${X.text}'s pip`);
       else if (polyDist(K, shapes.get(X)) < 2 - tol) out.r6.push(`the knot of ${b.father.text}'s children is on ${X.text}`);
     }
-    const bi = lay.bunches.indexOf(b);
-    const br = pieces.find((p) => p.kind === 'branch' && p.bunch === bi);
-    if (!br) return;
+    }
+    // r7: from every bunch's knot — a father's, or a mother's (her pill on the trunk included) — the way her branch arrives
+    if (!br || !(b.father || b.origin || b.mother)) return;
     const dirOf = (a, c) => { const l = hyp(c[0] - a[0], c[1] - a[1]) || 1; return [(c[0] - a[0]) / l, (c[1] - a[1]) / l]; };
     const arrive = dirOf(bez(br.c, 0.97), br.c[3]);
     for (const P of pieces) {
@@ -351,7 +396,8 @@ export function strictReport(lay, { clear = 1.5, knot = 4, fan = 78, tol = 0 } =
     if (P.kind !== 'branch' || !P.from) continue;
     const F = P.from;
     const H = F.fused || F;
-    const unit = [H, ...(H.wives || []).filter((w) => w.fused === H && w.kind === 'pill')];
+    // (a wife on the trunk: her husband is the bark itself — only her co-wives' pills count)
+    const unit = [...(H.kind === 'trunk' ? [] : [H]), ...(H.wives || []).filter((w) => w.fused === H && w.kind === 'pill')];
     if (unit.length < 2) continue;
     for (const X of unit) {
       if (X === F) continue;
@@ -495,7 +541,162 @@ export function forkReport(lay, { clear = 1.5, rtl = null } = {}) {
   return out;
 }
 
-/** Every report of a laid-out tree, forked or not: each part's woodReport and strictReport, and forkReport. */
+// ---------------------------------------------------------------------------------------------------------
+// r13 «attachments»: the one rule of how the drawing's shapes join (see the header of js/views/home-tree.js). It reads
+// what is drawn — the shapes of the items (shapeOf), the centre lines of the wood, the trunk's drawn outline — never
+// the layout's own trunk edge:
+//   (a) a piece starts inside the shape it leaves: a tag or a pill (a mother's — on the trunk as in the crown), a knot
+//       (its bunch's; at the top of the trunk, a knot on one of a mother's ways into her leaves), a side shoot's tip — or, leaving the trunk (from: null), inside the drawn trunk, in the band of
+//       the trunk man it grows from (`root`: his index in the chain; his band: from his name down to the next man's);
+//   (a″) no piece passes under a wife's pill on the trunk but the wood out of her or into her (it would read as hers);
+//   (b) it ends inside the shape it reaches: at a leaf's stem, inside a tag (a couple's: inside his own half), at its
+//       bunch's knot (a mother's branch at the top of the trunk: at a knot on her way, where a twig of hers leaves it);
+//   (c) a wife touches her husband: her pill shares his tag's edge — or, his wife on the trunk, it lies on the bark
+//       of his band (touching, biting at most BITE into it, its middle outside), level with no other man's name;
+//   (d) the wood into a child whose mother is drawn starts at her pill (his bunch's branch, his own twig or limb at the
+//       top of the trunk, his side shoot's stalk); a child of the top man by no drawn mother grows from the trunk;
+//   (e) the feet of each trunk of a fork stand inside the trunk it rises from.
+export const BITE = 1.5;
+/** Signed distance from p to a polygon (negative inside). */
+const sdist = (p, P) => { let b = Infinity; for (let i = 0; i < P.length; i++) b = Math.min(b, segDist(p, P[i], P[(i + 1) % P.length])); return inPoly(p, P) ? -b : b; };
+/** The band of each trunk man of a part — [from, to] in y — by his index in the chain (from his name down to the next man's). */
+export function bandsOf(lay) {
+  const names = lay.names || [];
+  const top = (n) => (n.band ? n.band[0] : n.couple ? n.y - n.h / 2 : n.y - n.fs * 0.6);
+  const out = new Map();
+  names.forEach((n, row) => {
+    const index = names.length - 1 - row;
+    out.set(index, [row ? top(n) : -Infinity, row < names.length - 1 ? top(names[row + 1]) : Infinity]);
+  });
+  return out;
+}
+export function attachReport(lay, outline, { tol = 0.6 } = {}) {
+  const out = [];
+  const T = typeof outline === 'string' ? outlineOf(outline) : outline;
+  const items = lay.items.filter((it) => it.x !== undefined || it.base);
+  const shapes = new Map(items.map((it) => [it, shapeOf(it)]));
+  const pieces = [...lay.wood, ...lay.twigs];
+  const bands = bandsOf(lay);
+  const chain = lay.fam?.chain || [];
+  const topIndex = chain.length - 1;
+  const who = (P) => `${P.kind} ${P.from ? nm(P.from) : 'trunk'}→${P.to ? nm(P.to) : 'knot'}`;
+  const inBand = (y, index, e = 0) => { const b = bands.get(index); return !!b && y >= b[0] - e && y <= b[1] + e; };
+  const onBark = items.filter((it) => it.onTrunk);
+  const knotOfBunch = (P) => { const b = lay.bunches[P.bunch]; return b && b.father && b.knot ? b : null; };
+  // (the knots on a mother's ways into her leaves, at the top of the trunk: where her branch ends and the twig leaves it)
+  const knotsOf = (P) => lay.bunches[P.bunch]?.knots || [];
+  for (const P of pieces) {
+    const S = P.c[0];
+    const E = P.c[3];
+    const F = P.from;
+    // (a): where it starts
+    const K = (P.kind === 'twig' || P.kind === 'limb') && F ? knotOfBunch(P) : null;
+    const k = !K && F && (P.kind === 'twig' || P.kind === 'limb') ? knotsOf(P).find((x) => hyp(S[0] - x.at[0], S[1] - x.at[1]) <= x.r * 1.08 + 0.05) : null;
+    if (K) {
+      const d = hyp(S[0] - K.knot[0], S[1] - K.knot[1]) - (K.knotR || 0) * 1.08;
+      if (d > 0.05) out.push(`${who(P)} starts ${d.toFixed(1)} off its knot`);
+    } else if (k) {
+      // (at a knot of its bunch: the end of its mother's branch — see (b))
+    } else if (F && F.onTrunk && !inBand(F.y, F.fused.index)) {
+      out.push(`${who(P)} leaves ${nm(F)}, whose pill is not beside her husband's name`);
+    } else if (F) {
+      const sh = shapes.get(F);
+      if (!sh) out.push(`${who(P)} leaves ${nm(F)}, who is not drawn`);
+      else if (sdist(S, sh) > 0.05) out.push(`${who(P)} starts ${sdist(S, sh).toFixed(1)} outside ${nm(F)}`);
+    } else {
+      const d = sdist(S, T);
+      if (d > 0.05) out.push(`${who(P)} starts ${d.toFixed(1)} outside the trunk`);
+      if (P.root === undefined || !chain[P.root]) out.push(`${who(P)} leaves the trunk with no trunk man of its own`);
+      else if (!inBand(S[1], P.root)) out.push(`${who(P)} leaves the trunk outside the band of ${chain[P.root].name?.ar || '?'}`);
+    }
+    // (a″) the wood of no one passes under a wife's pill on the bark (it would read as hers)
+    for (const X of onBark) {
+      if (X === F || X === P.to) continue;
+      const B = shapes.get(X);
+      for (let i = 1; i < 64; i++) if (inPoly(bez(P.c, i / 64), B)) { out.push(`${who(P)} passes under ${X.text}'s pill`); break; }
+    }
+    // (b) where it ends
+    if (!P.to) {
+      const b = lay.bunches[P.bunch];
+      // (its bunch's knot — or, a mother's branch at the top of the trunk, one of the knots on her ways, a twig leaving it)
+      const atKnot = (K) => hyp(E[0] - K[0], E[1] - K[1]) <= tol;
+      const onWay = (b?.knots || []).some((x) => atKnot(x.at) && pieces.some((Q) => Q !== P && Q.from === F && Q.bunch === P.bunch && Q.to && hyp(Q.c[0][0] - x.at[0], Q.c[0][1] - x.at[1]) <= tol));
+      if (!onWay && (!b?.knot || !atKnot(b.knot))) out.push(`${who(P)} ends off its knot`);
+    } else if (P.to.kind === 'leaf') {
+      if (!P.to.base || hyp(E[0] - P.to.base[0], E[1] - P.to.base[1]) > tol) out.push(`${who(P)} ends off the stem of ${nm(P.to)}`);
+    } else {
+      const sh = shapes.get(P.to);
+      if (!sh || sdist(E, sh) > tol) out.push(`${who(P)} ends ${sh ? sdist(E, sh).toFixed(1) : '?'} outside ${nm(P.to)}`);
+    }
+  }
+  // (c) a wife touches her husband's shape
+  for (const w of items) {
+    if (!w.fused || w.kind !== 'pill') continue;
+    const B = shapes.get(w);
+    if (w.fused.kind === 'trunk') {
+      const H = w.fused;
+      // (the edge of her pill on the bark's side: how deep it lies in the bark, at its shallowest — touching, at most a bite)
+      const inner = B.filter(([x]) => Math.abs(x) < Math.abs(w.x));
+      const depth = Math.min(...inner.map((p) => -sdist(p, T)));
+      if (depth < -tol) out.push(`${w.text} does not touch the trunk (${(-depth).toFixed(1)} away)`);
+      if (Math.max(...inner.map((p) => -sdist(p, T))) > BITE + tol + 6) out.push(`${w.text} lies deep in the bark`);
+      if (depth > BITE + tol) out.push(`${w.text} bites ${depth.toFixed(1)} into the bark`);
+      if (sdist([w.x, w.y], T) <= 0) out.push(`${w.text}'s middle is on the trunk`);
+      if (!inBand(w.y - w.h / 2, H.index, 4) || !inBand(w.y + w.h / 2, H.index, 4)) out.push(`${w.text} is not beside her husband's name on the trunk`);
+      continue;
+    }
+    const A = shapes.get(w.fused);
+    if (!A) { out.push(`${w.text}'s husband is not drawn`); continue; }
+    let g = Infinity;
+    for (const p of B) g = Math.min(g, sdist(p, A));
+    for (const p of A) g = Math.min(g, sdist(p, B));
+    // (sharing an edge: neither apart nor overlapping by more than tol)
+    let o = 0;
+    for (const p of B) o = Math.max(o, -sdist(p, A));
+    if (g > tol) out.push(`${w.text} does not touch ${nm(w.fused)} (${g.toFixed(1)} apart)`);
+    else if (o > tol + 1.5) out.push(`${w.text} lies over ${nm(w.fused)} (${o.toFixed(1)})`);
+  }
+  // (d) a child's wood from his mother, when she is drawn — else from his father
+  const intoOf = new Map();
+  for (const P of pieces) if (P.to && P.kind !== 'branch') intoOf.set(P.to, P);
+  for (const c of items) {
+    if (c.cat === 'wife') continue;
+    const into = intoOf.get(c);
+    if (!into) continue;
+    let first = into;
+    const b = lay.bunches[into.bunch];
+    if (into.kind !== 'side' && b && b.father) first = pieces.find((P) => P.kind === 'branch' && P.bunch === into.bunch) || into;
+    const M = c.mother && shapes.has(c.mother) ? c.mother : null;
+    if (M) {
+      if (first.from !== M) out.push(`${nm(c)}'s wood is not from his mother ${nm(M)} (from ${first.from ? nm(first.from) : 'the trunk'})`);
+    } else if (into.kind === 'side') {
+      if (!c.shoots && into.from === null && into.root !== undefined && into.root !== c.sideOf) out.push(`${nm(c)}'s shoot leaves another man's band`);
+    } else if (b && !b.father) {
+      // (a child of the man at the top of the trunk, by no drawn mother: from the trunk, in his band)
+      if (first.from !== null) out.push(`${nm(c)}'s wood is not from the trunk (from ${nm(first.from)})`);
+      else if (first.root !== undefined && first.root !== topIndex) out.push(`${nm(c)}'s wood leaves another man's band`);
+    }
+  }
+  return out;
+}
+/** r13 of a whole laid-out tree (each part against its own drawn trunk), with (e): the fork's feet in their parent trunk. */
+export function attachOf(lay, opts = {}) {
+  if (!lay.parts) return attachReport(lay, lay.trunk, opts);
+  const out = [];
+  const moveD = (d, dx, dy) => { let k = 0; return d.replace(/-?\d*\.?\d+(?:e-?\d+)?/g, (v) => String(Number(v) + (k++ % 2 ? dy : dx))); };
+  lay.parts.forEach((pt, i) => {
+    for (const x of attachReport(pt.lay, moveD(lay.trunks[i], -pt.dx, -pt.dy), opts)) out.push(`[part ${i}] ${x}`);
+    if (!i) return;
+    // (e) its feet: the first point of its outline and the end of its last curve
+    const toks = lay.trunks[i].match(/-?\d*\.?\d+(?:e-?\d+)?/g).map(Number);
+    const feet = [[toks[0], toks[1]], [toks[toks.length - 2], toks[toks.length - 1]]];
+    const parent = outlineOf(lay.trunks[pt.from ?? 0]);
+    for (const f of feet) if (sdist(f, parent) > (opts.tol ?? 0.6)) out.push(`[part ${i}] a foot of its trunk stands ${sdist(f, parent).toFixed(1)} outside the trunk of part ${pt.from ?? 0}`);
+  });
+  return out;
+}
+
+/** Every report of a laid-out tree, forked or not: each part's woodReport and strictReport, r13, and forkReport. */
 export function treeReport(lay, opts = {}) {
   const out = {};
   partsOf(lay).forEach(({ lay: part }, i) => {
@@ -503,5 +704,6 @@ export function treeReport(lay, opts = {}) {
     for (const [k, v] of Object.entries(r)) (out[k] ||= []).push(...v.map((x) => (lay.parts ? `[part ${i}] ${typeof x === 'string' ? x : JSON.stringify(x)}` : x)));
   });
   for (const [k, v] of Object.entries(forkReport(lay, opts))) out[k] = v;
+  out.r13 = attachOf(lay);
   return out;
 }
