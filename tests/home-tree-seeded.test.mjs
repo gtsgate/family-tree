@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 
 import { familyTrees, layoutFamily, hasCrown } from '../js/views/home-tree.js';
 import { ALL, overlaps, checkBunches, checkWood, woodBroken, seededFamily, multiWifeFamily, checkUnits } from './home-tree-helpers.mjs';
+import { crownReport } from './home-tree-wood.mjs';
 
 describe('seeded synthetic families', () => {
   test('14 (GFT_SLOW=1: 32) seeded synthetic families (1–8 children, 1–5 generations, daughters and wives), both directions: every rule, but for the KNOWN layouts', () => {
@@ -49,6 +50,10 @@ describe('seeded synthetic families', () => {
     const families = new Set();
     const broken = {};
     let laid = 0;
+    // (rule 2 of the tall crown, measured — crownReport, r14: members of the crown below the top of the trunk, long flat
+    // branches — summed over these layouts; an open issue, a ratchet: never more than this round's)
+    const crown = { low: 0, flat: 0 };
+    const CROWN = SLOW ? { low: 712, flat: 112 } : { low: 165, flat: 30 };
     for (let seed = 1; families.size < (SLOW ? 32 : 14); seed++) {
       const g = seededFamily(seed);
       for (const [opt, show, langs] of [['men', {}, [['ar', true]]], ['all', ALL, [...(SLOW ? [['ar', true]] : []), ['en', false]]]]) {
@@ -59,6 +64,7 @@ describe('seeded synthetic families', () => {
           const where = `${seed} ${lang} ${opt}`;
           const lay = layoutFamily(fam, { rtl, lang });
           laid++;
+          { const r = crownReport(lay); crown.low += r.low.length; crown.flat += r.flat.length; }
           assert.deepEqual(overlaps(lay), [], `synthetic ${where}`);
           const bad = woodBroken(lay);
           // (the bunches' rules — bands 8 apart, a wife nearest her husband… — are waived last, in the same layouts)
@@ -69,7 +75,8 @@ describe('seeded synthetic families', () => {
       }
     }
     assert.ok(laid >= (SLOW ? 64 : 28), `${laid} layouts`);
-    if (process.env.GFT_PRINT) console.log('KNOWN1', JSON.stringify(broken));
+    if (process.env.GFT_PRINT) console.log('KNOWN1', JSON.stringify(broken), 'CROWN', JSON.stringify(crown));
+    assert.ok(crown.low <= CROWN.low && crown.flat <= CROWN.flat, `rule 2 of the tall crown: ${JSON.stringify(crown)} (known ${JSON.stringify(CROWN)})`);
     assert.deepEqual(broken, Object.fromEntries(Object.entries(KNOWN).filter(([k]) => families.has(Number(k.split(' ')[0])))));
   });
 
@@ -86,19 +93,24 @@ describe('seeded synthetic families', () => {
     // tag (r4, r6: 8, 12, 16, 17, 18), a mother's branch leaves her pill under her husband or a man's own branch under
     // a wife's pill (r9), a twig leaves her knot on the trunk more than 78° off her branch (r7: 2, English); and the
     // bunches' rules (checkBunches) break in 4 (English, both views) and 7 (with both options), as main's do in four
-    // layouts)
+    // layouts. With the leader — a top man with two or more wives with children: their families up a leader, each
+    // one-sided on her side (layoutLeader), in 38 of these layouts —: 35 of the 64, 121 broken rules (127 before it);
+    // fewer in r1 (26 to 23), r2 (20 to 19), r5 (28 to 25) and the bunches' rules (4 to none), more in r3 (9 to 12: in
+    // a one-sided crown a bunch pushed aside passes a brother's), r4 (11 to 12) and r9 (18 to 19); 2, 6 en wives, 13 now
+    // clean, 7 en wives, 9 en all, 11 newly broken — 19 of the 35 grow a leader, every rule between its parts kept (r10,
+    // r11))
     const SLOW = !!process.env.GFT_SLOW;
     const KNOWN = {
-      '2 en wives': 'r7', '2 en all': 'r7', '4 ar wives': 'r1 r2 r5', '4 en wives': 'r1 r2 r5 bunches',
-      '4 ar all': 'r1 r2 r5', '4 en all': 'r1 r2 r5 bunches', '6 en wives': 'r3', '6 ar all': 'r1 r5 r9',
-      '7 ar all': 'r1 r2 r5 bunches', '7 en all': 'r1 r5 bunches', '8 ar wives': 'r1 r3 r4 r5 r9',
-      '8 en wives': 'r1 r2 r4 r5 r6 r9', '8 ar all': 'r1 r2 r5 r9', '8 en all': 'r1 r2 r4 r5 r9', '10 ar wives': 'r3',
-      '10 en wives': 'r2', '10 ar all': 'r3', '10 en all': 'r1 r2 r3 r5 r9', '12 ar wives': 'r1 r4 r5 r6 r9',
-      '12 en wives': 'r1 r4 r5 r6 r9', '12 ar all': 'r1 r4 r5 r6 r9', '12 en all': 'r1 r4 r5 r6 r9',
-      '13 en wives': 'r2', '14 ar all': 'r5', '14 en all': 'r5', '16 ar wives': 'r1 r2 r3 r5 r9',
-      '16 en wives': 'r1 r2 r3 r4 r5 r6 r9', '16 ar all': 'r1 r2 r3 r5', '16 en all': 'r1 r2 r3 r5 r9',
-      '17 ar all': 'r1 r4 r5 r6 r9', '17 en all': 'r1 r2 r4 r5 r6 r9', '18 ar wives': 'r1 r2 r4 r5 r6 r9',
-      '18 en wives': 'r1 r2 r5', '18 ar all': 'r1 r2 r5 r9', '18 en all': 'r1 r2 r5 r9',
+      '4 ar wives': 'r2 r3', '4 en wives': 'r2', '4 ar all': 'r2 r3', '4 en all': 'r2', '6 ar all': 'r1 r5',
+      '7 en wives': 'r1 r2 r5 r9', '7 ar all': 'r1 r2 r4 r5 r9', '7 en all': 'r1 r4 r5',
+      '8 ar wives': 'r1 r3 r4 r5 r9', '8 en wives': 'r1 r2 r4 r5 r6 r9', '8 ar all': 'r1 r2 r5 r9',
+      '8 en all': 'r1 r2 r4 r5 r9', '9 en all': 'r3', '10 ar wives': 'r3', '10 en wives': 'r2', '10 ar all': 'r3',
+      '10 en all': 'r1 r2 r3 r5 r9', '11 ar all': 'r3', '11 en all': 'r3', '12 ar wives': 'r1 r4 r5 r6 r9',
+      '12 en wives': 'r1 r4 r5 r6 r9', '12 ar all': 'r1 r4 r5 r6 r9', '12 en all': 'r1 r5 r6 r9', '14 ar all': 'r5',
+      '14 en all': 'r5', '16 ar wives': 'r1 r5', '16 en wives': 'r1 r2 r3 r5 r9', '16 ar all': 'r1 r2 r3 r5 r7 r9',
+      '16 en all': 'r1 r2 r3 r4 r5 r6 r7 r9', '17 ar all': 'r1 r4 r5 r6 r9', '17 en all': 'r1 r2 r4 r5 r6 r9',
+      '18 ar wives': 'r1 r2 r4 r5 r6 r9', '18 en wives': 'r1 r2 r5', '18 ar all': 'r1 r2 r5 r9',
+      '18 en all': 'r1 r2 r5 r9',
     };
     const broken = {};
     let laid = 0;

@@ -24,6 +24,12 @@
 //        of the trunk man it grows from) and ends inside the one it reaches; a wife touches her husband's shape (his
 //        tag, or the bark of his band on the trunk); a child whose mother is drawn has his wood from her pill; the feet
 //        of a fork's trunks stand in the trunk they rise from.
+// crownReport measures rule 2 of tall-spec (the crown sits ON the trunk and fills upward) — reported, not yet held
+// (an open issue: the crown still grows down the sides beside the trunk, see docs/SPEC.md §7.2):
+//   r14 low  — a member of the crown (a tag, a leaf, a wife's pill: not a trunk man's side shoot nor a pill on the
+//              bark) beside the trunk below its top (its shape reaches more than 2 units below y = 0);
+//   r14 flat — a branch or limb flatter than 20° for more than 120 units in one stretch (a family flung out to a
+//              far side on a long near-horizontal branch).
 // A piece touching by less than `tol` units does not count. Pure geometry: no browser.
 const hyp = Math.hypot;
 
@@ -401,7 +407,9 @@ export function strictReport(lay, { clear = 1.5, knot = 4, fan = 78, tol = 0 } =
     if (unit.length < 2) continue;
     for (const X of unit) {
       if (X === F) continue;
+      // (a co-wife drawn in another part — a leader's: her pill on the leader, with her own family — is that part's)
       const sh = shapes.get(X);
+      if (!sh) continue;
       if (P.s.some((q) => polyDist([q.x, q.y], sh) < 0 && polyDist([q.x, q.y], shapes.get(F)) >= 0)) out.r9.push(`${who(P)} under ${X.kind} ${X.text}`);
     }
   }
@@ -451,7 +459,7 @@ export function foldReport(lay, { min = 3 } = {}) {
 //         part it rises from) with its own trunks too.
 
 /** The parts of a laid-out tree: [{lay, dx, dy}] — itself (0, 0) unless it is forked. */
-export const partsOf = (lay) => (lay.parts ? lay.parts.map((p) => ({ lay: p.lay, dx: p.dx, dy: p.dy })) : [{ lay, dx: 0, dy: 0 }]);
+export const partsOf = (lay) => (lay.parts ? lay.parts.map((p) => ({ lay: p.lay, dx: p.dx, dy: p.dy, foot: p.foot ?? 0 })) : [{ lay, dx: 0, dy: 0, foot: 0 }]);
 
 /** An SVG outline of absolute M / L / C / Q commands (the trunks') as a polygon. */
 export function outlineOf(d) {
@@ -499,15 +507,17 @@ export function forkReport(lay, { clear = 1.5, rtl = null } = {}) {
       }
     }
   }
-  // the trunks: trunks[0] is the base's (part 0), trunks[i] the fork's part i
-  const trunks = (lay.trunks || []).map((d, i) => { const P = outlineOf(d); return { i, P, box: bboxOf(P) }; });
+  // the trunks: trunks[0] is the base's (part 0), trunks[i] the fork's part i — a leader: ONE trunk, the base's with its
+  // leader, which the parts' pills stand on (r13 holds how) and the crown of the children of no drawn mother leaves
+  const trunks = (lay.trunks || (lay.leader ? [lay.trunk] : [])).map((d, i) => { const P = outlineOf(d); return { i, P, box: bboxOf(P) }; });
   for (const T of trunks) {
     for (const A of all) {
       const ia = all.indexOf(A);
       if (ia === T.i) continue;
-      for (const x of A.shapes) if (near(x.box, T.box, clear) && x.P.some((p) => polyDist(p, T.P) <= clear)) out.r11.push(`${name(x.it)} (part ${ia}) on the trunk of part ${T.i}`);
+      for (const x of A.shapes) if (!(lay.leader && x.it.onTrunk) && near(x.box, T.box, clear) && x.P.some((p) => polyDist(p, T.P) <= clear)) out.r11.push(`${name(x.it)} (part ${ia}) on the trunk of part ${T.i}`);
       for (const w of A.wood) {
         if (!near(w.box, T.box, 8)) continue;
+        if (lay.leader && !w.pc.from) continue; // (it leaves the trunk: r13 holds where)
         // (a part's own wood starts inside its own trunk: only the other trunks count)
         if (w.S.some((s) => inPoly([s.x, s.y], T.P))) out.r11.push(`${w.pc.kind} →${name(w.pc.to)} (part ${ia}) over the trunk of part ${T.i}`);
       }
@@ -523,7 +533,7 @@ export function forkReport(lay, { clear = 1.5, rtl = null } = {}) {
       if (!inPoly(p, T.P)) out.r11.push(`the name ${n.p?.name?.ar || '?'} (part ${i}) is not on its trunk`);
     }
   });
-  if (rtl !== null && parts.length > 2) {
+  if (rtl !== null && parts.length > 2 && !lay.leader) {
     // (each fork of the family's model, by the head of the trunk it forks from)
     const forkAt = new Map();
     const walk = (f) => { if (f?.forks?.length) { forkAt.set(f.head.id, f.forks); f.forks.forEach(walk); } };
@@ -685,13 +695,43 @@ export function attachOf(lay, opts = {}) {
   const out = [];
   const moveD = (d, dx, dy) => { let k = 0; return d.replace(/-?\d*\.?\d+(?:e-?\d+)?/g, (v) => String(Number(v) + (k++ % 2 ? dy : dx))); };
   lay.parts.forEach((pt, i) => {
-    for (const x of attachReport(pt.lay, moveD(lay.trunks[i], -pt.dx, -pt.dy), opts)) out.push(`[part ${i}] ${x}`);
-    if (!i) return;
+    // (a part of a leader: the whole tree's one trunk, whose leader its pill stands on)
+    for (const x of attachReport(pt.lay, moveD(lay.trunks ? lay.trunks[i] : lay.trunk, -pt.dx, -pt.dy), opts)) out.push(`[part ${i}] ${x}`);
+    if (!i || !lay.trunks) return;
     // (e) its feet: the first point of its outline and the end of its last curve
     const toks = lay.trunks[i].match(/-?\d*\.?\d+(?:e-?\d+)?/g).map(Number);
     const feet = [[toks[0], toks[1]], [toks[toks.length - 2], toks[toks.length - 1]]];
     const parent = outlineOf(lay.trunks[pt.from ?? 0]);
     for (const f of feet) if (sdist(f, parent) > (opts.tol ?? 0.6)) out.push(`[part ${i}] a foot of its trunk stands ${sdist(f, parent).toFixed(1)} outside the trunk of part ${pt.from ?? 0}`);
+  });
+  return out;
+}
+
+/** Rule 2 (the crown on the trunk), measured: → { low: [...], flat: [...] } (see the header; a forked tree's parts
+ *  each in its own coordinates, its own trunk's top at y = 0). */
+export function crownReport(lay, { flatDeg = 20, flatLen = 120 } = {}) {
+  const out = { low: [], flat: [] };
+  partsOf(lay).forEach(({ lay: part, dy, foot }, i) => {
+    const at = lay.parts ? `[part ${i}] ` : '';
+    for (const it of part.items) {
+      if (it.side || it.onTrunk) continue;
+      const deep = Math.max(...shapeOf(it).map((q) => q[1]));
+      // (a part of a leader: below the foot of its part — its mother's pill — or, where it stands, below the top of
+      // the trunk)
+      if (deep > foot + 2) out.low.push(`${at}${it.text} reaches ${Math.round(deep - foot)} below the ${foot ? 'foot of its part' : 'top of the trunk'}`);
+      else if (lay.leader && deep + dy > 2) out.low.push(`${at}${it.text} reaches ${Math.round(deep + dy)} below the top of the trunk`);
+    }
+    for (const P of piecesOf(part)) {
+      if (P.kind !== 'branch' && P.kind !== 'limb') continue;
+      const S = sampleOf(P, 4);
+      let run = 0;
+      for (let k = 1; k < S.length; k++) {
+        const dx = S[k].x - S[k - 1].x;
+        const dy = S[k].y - S[k - 1].y;
+        run = Math.abs(dy) < Math.abs(dx) * Math.tan(flatDeg * Math.PI / 180) ? run + hyp(dx, dy) : 0;
+        if (run > flatLen) { out.flat.push(`${at}${P.kind} ${nm(P.from)}→${P.to ? nm(P.to) : 'knot'} runs flatter than ${flatDeg}° for over ${flatLen} units`); break; }
+      }
+    }
   });
   return out;
 }

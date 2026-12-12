@@ -1113,15 +1113,21 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
       hussein: fromOf(mahmoud, keyOf(mahmoud, '.ht-tag.ht-gen-1', 'حسين')), unknown: pills.find((g) => g.querySelector('.ht-tag-text')?.textContent === '؟')?.getAttribute('data-k'),
       jamil: fromOf(mahmoud, keyOf(mahmoud, '.ht-tag.ht-gen-1', 'جميل')), alawiya: pills.find((g) => /^علوية/.test(g.getAttribute('aria-label') || ''))?.getAttribute('data-k'),
       lujain: lujain?.getAttribute('data-k') || null, faisal: special && fromOf(special, keyOf(special, '.ht-item', 'فيصل')),
+      // (THE LEADER: محمد علي has two wives or more with children — his families grow up the trunk's leader, each
+      // wife's pill on it above his name; آل عالم has none)
+      leader: mahmoud.getAttribute('data-leader'), alamLeader: document.querySelector('.ht-tree:not(.ht-special) .ht-svg').getAttribute('data-leader'),
+      above: (() => { const n = mahmoud.querySelector('[data-k="t0"] text')?.getBoundingClientRect(); return !!n && pills.every((g) => g.getBoundingClientRect().bottom < n.top); })(),
     };
   });
   const tu = trunkUnits;
+  check(Number(tu.leader) >= 5 && tu.alamLeader === null && tu.above, W, `آل محمود grows a leader, its wives' pills on it above محمد علي's name: ${JSON.stringify({ leader: tu.leader, alam: tu.alamLeader, above: tu.above })}`);
   check(tu.n === 5 && tu.units.join() === 't0' && tu.labels.every((x) => /زوجة محمد علي/.test(x || '')) && tu.tabs.every((x) => x === '0') && tu.order.join() === '1,2,3,4,5', W, `محمد علي's wives on the trunk: ${JSON.stringify(tu)}`);
   check(tu.unknown && tu.hussein === tu.unknown && tu.alawiya && tu.jamil === tu.alawiya, W, `the sons of the trunk's wives grow from their mothers' pills: ${JSON.stringify(tu)}`);
   check(tu.lujain && tu.faisal === tu.lujain, W, `آل البيت: لجين on the trunk, فيصل from her: ${JSON.stringify(tu)}`);
   await shot(page, 'home-trees-1b-couples');
   await page.locator('.ht-chip[data-cat="wives"]').click();
   check(await page.locator('.ht-leaf:not(.ht-c-man)').count() === 0, W, 'options do not switch off');
+  check(await page.locator('.ht-svg[data-leader]').count() === 0, W, 'a leader without «الأمهات والزوجات»');
   // The same drawn-wood check in English (the trees are laid out again, with other names), both options on — in a
   // context of its own: this one's start-up script puts every page it loads back into Arabic.
   {
@@ -1367,6 +1373,16 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
     check(await page.locator('dialog.ht-viewer').count() === 0, W, `phone: the viewer stays in front after «${label}»`);
     check(!(await page.evaluate(() => document.body.classList.contains('modal-open'))), W, `phone: the page stays locked (modal-open) after «${label}»`);
     if (route === '#/p/') check(await page.locator('.person-hero').count() === 1 && await page.locator('.person-hero').isVisible(), W, 'phone: the person page is not shown after «فتح الصفحة الشخصية»');
+  }
+  // THE CARD: on a phone every tree — not only a tall one — is fitted to the width of its card (as tall as that needs,
+  // never more than 1.5× its own size): each family on the switch, as wide as its card or 1.5× its width in tree units
+  {
+    await load(page, '#/');
+    for (const head of await page.locator('.ht-switch button').evaluateAll((bs) => bs.map((b) => b.dataset.head))) {
+      await page.locator(`.ht-switch button[data-head="${head}"]`).click();
+      const [w, room, vbw] = await page.locator('.ht-tree.is-selected .ht-svg').evaluate((svg) => [svg.getBoundingClientRect().width, svg.parentElement.clientWidth, svg.viewBox.baseVal.width]);
+      check(Math.abs(w - Math.min(room, vbw * 1.5)) < 2, W, `phone: the tree ${head} is not fitted to its card's width (${Math.round(w)} of ${Math.round(room)}, ${Math.round(vbw)} units)`);
+    }
   }
   // «شجرة السادة آل البيت» on the phone: on the family switch (by its short name); a tall card, as wide as the screen;
   // a tap on a name opens its popover right there (no viewer, no zooming in); «تكبير» opens the viewer, at the foot of

@@ -2,8 +2,9 @@
 // with his wives' pills stuck to its rim — and every piece of wood joins two shapes at their ports. The geometry core
 // (ATTACH, trunkEdge, portOf, wifeSlots / aroundKey, the one producer of the wood), the units of the trunk's men (their
 // wives' pills on its bark beside their names), where each child's wood starts (his mother's pill when she is drawn),
-// the order of a man's children round the crown (by their mothers' places round his rim), and the checker (r13) seeing
-// what it must.
+// the order of a man's children round the crown (by their mothers' places round his rim), the leader (a top man with
+// two or more wives with children: each wife's pill on the leader at the foot of her family's part, her children on her
+// side only), and the checker (r13) seeing what it must.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -13,19 +14,22 @@ import { normalizeData } from '../js/core/schema.js';
 import { buildGraph } from '../js/core/graph.js';
 import { personName } from '../js/core/names.js';
 import { familyTrees, layoutFamily, homeSpecials, hasCrown, trunkEdge, portOf, wifeSlots, aroundKey, placeAround, segRows, ATTACH } from '../js/views/home-tree.js';
-import { attachOf, outlineOf, shapeOf } from './home-tree-wood.mjs';
-import { raw, G, ALL, woodBroken, overlaps } from './home-tree-helpers.mjs';
+import { attachOf, outlineOf, shapeOf, treeReport } from './home-tree-wood.mjs';
+import { raw, G, ALL, woodBroken, overlaps, woodOf, leadParts } from './home-tree-helpers.mjs';
 
 const CONFIG = JSON.parse(readFileSync(fileURLToPath(new URL('../config.json', import.meta.url)), 'utf8'));
 const ar = (p) => personName(p, 'ar');
 const rnd = (() => { let s = 7; return () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; }; })();
 const inPoly = ([x, y], P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i]; const [p, q] = P[j]; if ((b > y) !== (q > y) && x < (p - a) * (y - b) / (q - b) + a) c = !c; } return c; };
-/** All the wood of a laid-out tree (one part). */
-const woodOf = (lay) => [...lay.wood, ...lay.twigs];
-/** The piece of wood that ends in this child (his limb, his twig — or, on a side shoot of the trunk, the shoot). */
+/** The piece of wood that ends in this child (his limb, his twig — or, on a side shoot of the trunk, the shoot) — in
+ *  whichever part of the tree it is drawn (woodOf: every part's, each in its own frame). */
 const into = (lay, k) => woodOf(lay).find((p) => p.to === k && ['limb', 'twig', 'side'].includes(p.kind));
 /** A child's piece p from his mother w on the trunk: out of her pill — or out of the knot where her one branch ends. */
 const fromPill = (lay, w, p) => inPoly(p.c[0], shapeOf(w)) || woodOf(lay).some((b) => b.kind === 'branch' && b.from === w && !b.to && inPoly(b.c[0], shapeOf(w)) && Math.hypot(b.c[3][0] - p.c[0][0], b.c[3][1] - p.c[0][1]) < 0.5);
+/** The part of a laid-out tree an item is drawn in ({lay, dx, dy}: the tree itself unless it is composed). */
+const partOf = (lay, it) => (lay.parts || [{ lay, dx: 0, dy: 0 }]).find((pt) => pt.lay.items.includes(it));
+/** Where an item stands in the whole tree: its y moved by its part's dy. */
+const yOf = (lay, it) => it.y + partOf(lay, it).dy;
 
 describe('the geometry core', () => {
   test('trunkEdge: its half-width table follows the drawn outline, for every kind of trunk', () => {
@@ -316,10 +320,13 @@ function trunkFamily({ wives = 3, sonsOf = (i) => 1 + (i % 2), orphans = 1, form
 describe('the units of the trunk', () => {
   for (const [lang, rtl] of [['ar', true], ['en', false]]) {
     for (const wives of [1, 2, 3, 5]) {
-      test(`${lang}: a top man with ${wives} wife(s) and his father with two — their pills on the bark beside their names, each son's wood from his mother`, () => {
+      test(`${lang}: a top man with ${wives} wife(s) and his father with two — their pills on the bark beside their names (${wives > 1 ? 'his on the leader, each at the foot of her family' : 'his at the top'}), each son's wood from his mother`, () => {
         const [fam] = familyTrees(trunkFamily({ wives }), { wives: true });
         assert.ok(hasCrown(fam));
         const lay = layoutFamily(fam, { rtl, lang });
+        // (two wives or more with children: the top man's band grows on up, a leader — see layoutLeader)
+        assert.equal(!!lay.leader, wives > 1);
+        assert.equal(new Set(lay.items).size, lay.items.length, 'an item laid out twice');
         const pills = lay.items.filter((it) => it.onTrunk);
         const top = fam.trunk[fam.chain.length - 1];
         const grand = fam.trunk[0];
@@ -331,19 +338,31 @@ describe('the units of the trunk', () => {
         }
         // (in the order of the marriages: the first on the side read first — the right in Arabic —, the second on the
         // other, then on down; each side's pills one width; the rows down the trunk from his name)
+        // (a leader: the top man's wives on it, the same sides, each pill above the one before it on her side — at the
+        // foot of her family's part; every child of hers in that part, on her side of the leader)
         for (const T of [top, grand]) {
           const own = pills.filter((w) => w.fused === T);
+          const up = lay.leader && T === top;
           assert.deepEqual(own, T.wives);
           own.forEach((w, i) => {
             assert.equal(Math.sign(w.x), (i % 2 ? -1 : 1) * (rtl ? 1 : -1), `${w.text}: on the wrong side`);
+            if (up) {
+              if (i >= 2) assert.ok(yOf(lay, w) < yOf(lay, own[i - 2]) - w.h, `${w.text}: not above the pill before her on her side`);
+              const pt = partOf(lay, w);
+              assert.ok(pt.lead, `${w.text}: not in a part of the leader`);
+              const kids = pt.lay.items.filter((it) => !it.onTrunk && !it.fused && it.depth === 1);
+              assert.deepEqual(kids, top.children.filter((k) => k.mother === w), `${w.text}'s part: not her children, in birth order`);
+              for (const it of pt.lay.items) if (!it.onTrunk) assert.equal(Math.sign(it.x), Math.sign(w.x), `${it.text}: not on his mother ${w.text}'s side`);
+              return;
+            }
             assert.equal(w.row, Math.floor(i / 2));
             if (i >= 2) assert.ok(w.y > own[i - 2].y, `${w.text}: not below the pill before her on her side`);
           });
-          for (const sd of [1, -1]) assert.equal(new Set(own.filter((w) => Math.sign(w.x) === sd).map((w) => w.w)).size <= 1, true);
+          if (!up) for (const sd of [1, -1]) assert.equal(new Set(own.filter((w) => Math.sign(w.x) === sd).map((w) => w.w)).size <= 1, true);
         }
         // (two men's pills apart: the father's band below his son's)
-        const lowTop = Math.max(...pills.filter((w) => w.fused === top).map((w) => w.y + w.h / 2));
-        const highGrand = Math.min(...pills.filter((w) => w.fused === grand).map((w) => w.y - w.h / 2));
+        const lowTop = Math.max(...pills.filter((w) => w.fused === top).map((w) => yOf(lay, w) + w.h / 2));
+        const highGrand = Math.min(...pills.filter((w) => w.fused === grand).map((w) => yOf(lay, w) - w.h / 2));
         assert.ok(highGrand - lowTop >= ATTACH.MAN_GAP - 1e-6, `the two men's pills ${highGrand - lowTop} apart`);
         // every son of the top man: his wood from his mother — or, of no drawn mother, from the cap of the trunk
         for (const k of fam.items) {
@@ -368,20 +387,30 @@ describe('the units of the trunk', () => {
         assert.deepEqual(attachOf(lay), []);
       });
     }
-    test(`${lang}: the sons of each mother side by side in birth order, the mothers in the order of their places round the trunk`, () => {
-      const [fam] = familyTrees(trunkFamily({ wives: 4, sonsOf: () => 2 }), { wives: true });
-      const lay = layoutFamily(fam, { rtl, lang });
-      const top = fam.trunk[fam.chain.length - 1];
-      const ang = (it) => Math.atan2((it.x - lay.crown.center[0]) / lay.crown.kx, -(it.y - lay.crown.center[1]));
-      // (read round the crown from the side read first: the angle falls in Arabic, rises in English)
-      const read = fam.items.slice().sort((a, b) => (rtl ? ang(b) - ang(a) : ang(a) - ang(b)));
-      const key = (k) => aroundKey('seg', k.mother?.onTrunk ? { side: Math.sign(k.mother.x) === (rtl ? 1 : -1) ? 'first' : 'other', row: k.mother.row } : null);
-      for (let i = 1; i < read.length; i++) assert.ok(key(read[i - 1]) <= key(read[i]), `${read[i - 1].text} before ${read[i].text}`);
-      for (const w of top.wives) {
-        const sons = read.filter((k) => k.mother === w);
-        assert.deepEqual(sons, top.children.filter((k) => k.mother === w), `the sons of ${w.text} out of birth order`);
+    test(`${lang}: the sons of each mother side by side in birth order, the mothers in the order of their places round the trunk — on a leader, each mother's sons in her part, the parts in the order of the marriages`, () => {
+      // (two wives, only the first with children — three sons —, and a son of no recorded mother: one crown round the
+      // trunk; four wives with two sons each: a leader)
+      for (const fam of [familyTrees(trunkFamily({ wives: 2, sonsOf: (i) => (i ? 0 : 3) }), { wives: true })[0], familyTrees(trunkFamily({ wives: 4, sonsOf: () => 2 }), { wives: true })[0]]) {
+        const lay = layoutFamily(fam, { rtl, lang });
+        const top = fam.trunk[fam.chain.length - 1];
+        assert.equal(!!lay.leader, top.wives.length === 4);
+        for (const pt of leadParts(lay)) {
+          const L = pt.lay;
+          if (!L.fam.items.length) continue;
+          const ang = (it) => Math.atan2((it.x - L.crown.center[0]) / L.crown.kx, -(it.y - L.crown.center[1]));
+          // (read round the crown from the side read first: the angle falls in Arabic, rises in English)
+          const read = L.fam.items.slice().sort((a, b) => (rtl ? ang(b) - ang(a) : ang(a) - ang(b)));
+          const key = (k) => aroundKey('seg', k.mother?.onTrunk ? { side: Math.sign(k.mother.x) === (rtl ? 1 : -1) ? 'first' : 'other', row: k.mother.row } : null);
+          for (let i = 1; i < read.length; i++) assert.ok(key(read[i - 1]) <= key(read[i]), `${read[i - 1].text} before ${read[i].text}`);
+          for (const w of top.wives) {
+            const sons = read.filter((k) => k.mother === w);
+            assert.deepEqual(sons, L.fam.items.filter((k) => k.mother === w), `the sons of ${w.text} out of birth order`);
+            if (sons.length) assert.deepEqual(sons, top.children.filter((k) => k.mother === w), `the sons of ${w.text} not all in one part`);
+          }
+        }
+        if (lay.leader) assert.deepEqual(lay.parts.filter((pt) => pt.lead).map((pt) => pt.lay.items.find((it) => it.onTrunk)).filter(Boolean), top.wives);
+        assert.deepEqual(woodBroken(lay), []);
       }
-      assert.deepEqual(woodBroken(lay), []);
     });
     test(`${lang}: a former wife's pill — on the bark like the others, her sons from her`, () => {
       const [fam] = familyTrees(trunkFamily({ wives: 2, former: 1 }), { wives: true });
@@ -438,12 +467,19 @@ describe('the units of the trunk', () => {
 describe('the real trees (fixtures)', () => {
   const at = (lay, name, f = () => true) => lay.items.find((it) => it.p && ar(it.p) === name && f(it));
   for (const [lang, rtl] of [['ar', true], ['en', false]]) {
-    test(`آل محمود (${lang}, «الأمهات والزوجات»): محمد علي's five wives on the bark beside his name, each son from his mother`, () => {
+    test(`آل محمود (${lang}, «الأمهات والزوجات»): محمد علي's five wives on the leader, each at the foot of her family, each son from his mother`, () => {
       const fam = familyTrees(G, { wives: true }).find((f) => f.family.ar === 'آل محمود');
       const lay = layoutFamily(fam, { rtl, lang });
+      assert.ok(lay.leader);
       const pills = lay.items.filter((it) => it.onTrunk);
       assert.equal(pills.length, 5);
       assert.ok(pills.every((w) => w.fused === fam.trunk[fam.chain.length - 1] && ar(w.fused.p) === 'محمد علي'));
+      // (each in a part of her own, in the order of the marriages, on the sides of the rule — up the leader on each side)
+      assert.deepEqual(lay.parts.filter((pt) => pt.lead && pt.lay.items.some((it) => it.onTrunk)).map((pt) => pt.lay.items.find((it) => it.onTrunk)), pills);
+      pills.forEach((w, i) => {
+        assert.equal(Math.sign(w.x), (i % 2 ? -1 : 1) * (rtl ? 1 : -1), `${w.text}: on the wrong side`);
+        if (i >= 2) assert.ok(yOf(lay, w) < yOf(lay, pills[i - 2]), `${w.text}: not above ${pills[i - 2].text}`);
+      });
       const from = (name) => into(lay, at(lay, name, (it) => it.depth === 1))?.from;
       const pill = (name) => pills.find((w) => ar(w.p).startsWith(name));
       assert.equal(from('حسين'), pills.find((w) => /^[؟?]$/.test(w.text)), 'حسين from «؟» (his mother\'s name not recorded)');
@@ -472,9 +508,10 @@ describe('the real trees (fixtures)', () => {
       assert.deepEqual(attachOf(lay), []);
     });
   }
-  test('a man of the trunk keeps the name he has without his wives: محمد علي (آل محمود) with his five below it, محمد الزواوي (آل البيت) with لجين beside it', () => {
+  test('a man of the trunk keeps the name he has without his wives: محمد علي (آل محمود) with his five above it on the leader, محمد الزواوي (آل البيت) with لجين beside it', () => {
     // (his name at its own size, as in the view without them: their first row beside it where it clears their joint
-    // rings by NAME_AIR, else every row of them below it — never his name shrunk to fit between them)
+    // rings by NAME_AIR, else every row of them below it — never his name shrunk to fit between them; a top man whose
+    // wives stand on a leader: his name as without them, each of their pills above it)
     const key = (f) => (f.special ? f.special.id : f.family.ar);
     const partsOf = (lay) => (lay.parts ? lay.parts.map((pt) => pt.lay) : [lay]);
     const seen = new Set();
@@ -483,8 +520,18 @@ describe('the real trees (fixtures)', () => {
         const bare = { daughters: !!show.daughters };
         const without = new Map([...familyTrees(G, bare).filter(hasCrown), ...homeSpecials(G, CONFIG, bare)].map((f) => [key(f), f]));
         for (const fam of [...familyTrees(G, show).filter(hasCrown), ...homeSpecials(G, CONFIG, show)]) {
-          const parts = partsOf(layoutFamily(fam, { rtl, lang }));
+          const lay = layoutFamily(fam, { rtl, lang });
+          const parts = partsOf(lay);
           const before = partsOf(layoutFamily(without.get(key(fam)), { rtl, lang }));
+          if (lay.leader) {
+            const where = `${key(fam)} (${lang}, ${show.daughters ? 'both' : 'wives'})`;
+            assert.equal(before.length, 1, `${where}: forked without his wives`);
+            assert.deepEqual(lay.names.map((n) => [n.lines, n.fs, n.y]), before[0].names.map((n) => [n.lines, n.fs, n.y]), `${where}: the names of the trunk are not as without his wives`);
+            const n = lay.names[0];
+            for (const w of lay.items.filter((it) => it.onTrunk && it.fused === lay.unit)) assert.ok(yOf(lay, w) + w.h / 2 < n.y - n.fs * 0.6, `${where}: ${w.text} not above his name`);
+            seen.add('leader');
+            continue;
+          }
           parts.forEach((L, j) => {
             for (const w of L.items.filter((it) => it.onTrunk)) {
               const T = w.fused;
@@ -502,7 +549,7 @@ describe('the real trees (fixtures)', () => {
         }
       }
     }
-    assert.deepEqual([...seen].sort(), ['below', 'beside']);
+    assert.deepEqual([...seen].sort(), ['beside', 'leader']);
   });
   test('a mother on the trunk: her wood into a leaf (or a couple with no children) is her branch to a knot — short of him, her only child; of her bunch, her children together —, then his twig — حسين from «؟», فايزة from إحسان, عاصم from فاطمة', () => {
     // (the crown's rule — a mother's branch to a knot, then twigs —, so no long thin twig crosses the crown from the
@@ -538,6 +585,34 @@ describe('the real trees (fixtures)', () => {
       }
     }
     for (const k of ['حسين', 'فايزة', 'عاصم']) assert.ok(named.has(k), `${k}: no twig of his from a knot of his mother's branch`);
+  });
+  test('the leader only where it belongs: آل محمود with «الأمهات والزوجات» (alone or with «البنات») — محمد علي\'s families up it, none below the foot of its part; no other tree, no view without the wives', () => {
+    for (const [lang, rtl] of [['ar', true], ['en', false]]) {
+      for (const show of [{}, { daughters: true }, { wives: true }, ALL]) {
+        for (const fam of [...familyTrees(G, show).filter(hasCrown), ...homeSpecials(G, CONFIG, show)]) {
+          const lay = layoutFamily(fam, { rtl, lang });
+          const where = `${fam.special ? 'special' : fam.family.ar} (${lang}, ${JSON.stringify(show)})`;
+          const want = !!show.wives && !fam.special && fam.family.ar === 'آل محمود';
+          assert.equal(!!lay.leader, want, where);
+          if (!want) { assert.ok(!(lay.parts || []).some((pt) => pt.lead), `${where}: a part laid out one-sided`); continue; }
+          // (every part of the leader: its pill on the leader — the trunk's outline holds it, r13 — and nothing of it below
+          // that pill; the parts' pills on each side in the order of the marriages, upward; the crown of the children of
+          // no drawn mother on top)
+          const lead = lay.parts.filter((pt) => pt.lead);
+          // (a part for each of his wives — one with no child on the tree too: her pill alone —, then one for his children of
+          // no drawn mother)
+          assert.equal(lead.length, lay.unit.wives.length + (lay.unit.children.some((c) => !lay.unit.wives.includes(c.mother)) ? 1 : 0), where);
+          for (const pt of lead) {
+            const w = pt.lay.items.find((it) => it.onTrunk);
+            const floor = w ? w.y + w.h / 2 : 0;
+            for (const it of pt.lay.items) if (it !== w) assert.ok(Math.max(...shapeOf(it).map((q) => q[1])) <= floor + 2, `${where}: ${it.text} below the foot of its part`);
+          }
+          const top = lead.at(-1);
+          if (!top.lay.items.some((it) => it.onTrunk)) for (const pt of lead.slice(0, -1)) { const w = pt.lay.items.find((it) => it.onTrunk); assert.ok(w.y + pt.dy > top.dy, `${where}: the crown of the children of no drawn mother below ${w.text}`); }
+          assert.deepEqual(woodBroken(lay), [], where);
+        }
+      }
+    }
   });
   test('every real tree, every option, both languages: r13 — no piece of wood starts in the air, or passes under a pill', () => {
     for (const [lang, rtl] of [['ar', true], ['en', false]]) {
@@ -575,16 +650,27 @@ describe('the checker sees what it must (r13)', () => {
     p.from = lay.items.find((it) => it.onTrunk && it !== p.from);
     assert.ok(attachOf(lay).length > 0);
   });
-  test("a piece passing under a co-wife's pill", () => {
+  // (its middle, B(½) = (S + 3·c1 + 3·c2 + E) / 8, moved right onto [x, y])
+  const bendTo = (p, xy) => { const [S, E] = [p.c[0], p.c[3]]; const c = [0, 1].map((i) => (8 * xy[i] - S[i] - E[i]) / 6); p.c[1] = c; p.c[2] = c; };
+  test("a piece passing under a co-wife's pill on the same band of the trunk", () => {
+    // (a man with two wives on his band — the father of a top man with one wife: no leader)
+    const [fam] = familyTrees(trunkFamily({ wives: 1 }), { wives: true });
+    const lay = layoutFamily(fam, { rtl: true, lang: 'ar' });
+    assert.ok(!lay.leader);
+    assert.deepEqual(attachOf(lay), []);
+    const p = woodOf(lay).find((x) => x.from?.onTrunk && x.from.fused.wives.length > 1);
+    const other = lay.items.find((it) => it.onTrunk && it !== p.from && it.fused === p.from.fused);
+    bendTo(p, [other.x, other.y]);
+    assert.ok(attachOf(lay).some((x) => /under/.test(x)), attachOf(lay).join(' · '));
+  });
+  test("a piece passing under a co-wife's pill on the leader (her pill in another part: r10)", () => {
     const lay = base();
     const p = woodOf(lay).find((x) => x.from?.onTrunk);
-    const other = lay.items.find((it) => it.onTrunk && it !== p.from);
-    // (its middle, B(½) = (S + 3·c1 + 3·c2 + E) / 8, right on her pill's centre)
-    const [S, E] = [p.c[0], p.c[3]];
-    const c = [0, 1].map((i) => (8 * [other.x, other.y][i] - S[i] - E[i]) / 6);
-    p.c[1] = c;
-    p.c[2] = c;
-    assert.ok(attachOf(lay).some((x) => /under/.test(x)), attachOf(lay).join(' · '));
+    const [A, B] = [lay.parts.find((pt) => pt.lay.items.includes(p.from)), lay.parts.find((pt) => pt.lead && !pt.lay.items.includes(p.from) && pt.lay.items.some((it) => it.onTrunk))];
+    const other = B.lay.items.find((it) => it.onTrunk);
+    assert.deepEqual(treeReport(lay).r10, []);
+    bendTo(p, [other.x + B.dx - A.dx, other.y + B.dy - A.dy]);
+    assert.ok(treeReport(lay).r10.length > 0);
   });
   test('the men-only views and every other rule are untouched by it (woodBroken lists r13 with the others)', () => {
     const fam = familyTrees(G, {}).find((f) => f.family.ar === 'آل محمود');

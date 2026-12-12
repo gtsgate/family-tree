@@ -9,7 +9,7 @@ import { normalizeData } from '../js/core/schema.js';
 import { buildGraph } from '../js/core/graph.js';
 import { personName } from '../js/core/names.js';
 import { motherGroups, genClass } from '../js/views/home-tree.js';
-import { woodReport, strictReport, attachOf, piecesOf, shapeOf } from './home-tree-wood.mjs';
+import { woodReport, strictReport, attachOf, piecesOf, shapeOf, treeReport } from './home-tree-wood.mjs';
 
 export const raw = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/family.json', import.meta.url)), 'utf8'));
 export const G = buildGraph(normalizeData(raw));
@@ -28,8 +28,22 @@ export const names = (list) => list.map((x) => personName(x.p || x, 'ar'));
 /** A man and a wife fused to him (or two wives of one man): one unit, their shapes share an edge by design. */
 export const oneUnit = (a, b) => (!!a.fused && (a.fused === b || a.fused === b.fused)) || (!!b.fused && b.fused === a);
 
+/**
+ * The parts of a laid-out tree that grows a leader (layoutLeader: each part in its own frame, moved up by dy) — or the
+ * tree itself, whole. Checks of one family's bunches, units and wood run in each part's own frame.
+ */
+export const leadParts = (lay) => (lay.leader ? lay.parts : [{ lay, dx: 0, dy: 0 }]);
+/** Every piece of wood of a laid-out tree — of every part of a composed one (each in its part's own frame). */
+export const woodOf = (lay) => (lay.parts ? lay.parts.flatMap((pt) => woodOf(pt.lay)) : [...lay.wood, ...lay.twigs]);
+
 /** Oriented boxes exactly as the layout reserves them; true when two of them intersect (but within one unit). */
 export function overlaps(lay) {
+  // (a tree that grows a leader: every part's items where they stand)
+  if (lay.leader) {
+    const moved = lay.parts.flatMap((pt) => pt.lay.items.filter((it) => it.x !== undefined).map((it) => ({ ...it, y: it.y + pt.dy, x: it.x + pt.dx, src: it })));
+    for (const m of moved) if (m.fused) m.fused = moved.find((o) => o.src === m.fused) || m.fused;
+    return overlaps({ items: moved });
+  }
   const box = (it) => {
     const leaf = it.kind === 'leaf';
     const w = leaf ? it.L * 0.94 + 3 : it.w + 6;
@@ -145,6 +159,17 @@ export const RIM = 1.6;
 
 /** Every generation / bunch invariant of a laid-out tree; `where` names it in the messages. */
 export function checkBunches(fam, lay, rtl, where) {
+  // (a tree that grows a leader: each wife's part a family of its own — the top man with her alone and her children)
+  if (lay.leader) {
+    lay.parts.forEach((pt, i) => checkBunches(pt.lay.fam, pt.lay, rtl, `${where} [part ${i}]`));
+    // every child of the top man in one part, and only one
+    // (counted and looked up, not compared deep: the items are cyclic — a deep compare's message would not end)
+    const inParts = lay.parts.flatMap((pt) => pt.lay.fam.items);
+    assert.equal(inParts.length, fam.items.length, `${where}: the top man's children are not shared out among the parts`);
+    const missing = fam.items.filter((it) => !inParts.includes(it)).map((it) => it.text);
+    assert.deepEqual(missing, [], `${where}: the top man's children are not shared out among the parts`);
+    return;
+  }
   const crown = lay.items.filter((it) => !it.side);
   const wivesOf = new Map();
   for (const it of crown) for (const w of it.wives || []) wivesOf.set(w, it);
@@ -285,6 +310,12 @@ export const OPTION_SETS = [['men', {}], ['daughters', { daughters: true }], ['w
 
 /** The wood rules of a laid-out tree (and the shape of its wood); `where` names it in the messages. */
 export function checkWood(lay, where) {
+  // (a tree that grows a leader: the shape of each part's wood; then every rule on the whole tree)
+  if (lay.leader) {
+    for (const [i, pt] of lay.parts.entries()) checkWood({ ...pt.lay, own: true }, `${where} [part ${i}]`);
+    assert.deepEqual(woodBroken(lay), [], where);
+    return;
+  }
   const pieces = piecesOf(lay);
   // every piece of wood carries its centre line, width, kind, bunch and ends; one branch per father, one piece to each child
   for (const p of pieces) {
@@ -300,6 +331,7 @@ export function checkWood(lay, where) {
       if (b.father) assert.deepEqual(to[0].c[0].map(Math.round), b.knot.map(Math.round), `${where}: ${k.text}'s twig does not start at his father's knot`);
     }
   });
+  if (lay.own) return; // (a part: its rules are checked on the whole tree)
   const r = { ...woodReport(lay), ...strictReport(lay), r13: attachOf(lay) };
   for (const k of WOOD_RULES) assert.deepEqual(r[k], [], `${where}: ${k}`);
 }
@@ -309,8 +341,15 @@ export function checkWood(lay, where) {
  * and ends in its child's; it passes under no other pill on the bark).
  */
 export const WOOD_RULES = ['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'r8', 'r9', 'r13'];
-/** The names of the rules a layout breaks. */
-export const woodBroken = (lay) => { const r = { ...woodReport(lay), ...strictReport(lay), r13: attachOf(lay) }; return WOOD_RULES.filter((k) => r[k].length); };
+/**
+ * The names of the rules a layout breaks — a composed one (a forked tree, a tree that grows a leader): each part's, and
+ * between its parts r10 (nothing of one part on another's) and r11 (nothing on another part's trunk).
+ */
+export const woodBroken = (lay) => {
+  if (lay.parts) { const r = treeReport(lay); return [...WOOD_RULES, 'r10', 'r11'].filter((k) => r[k]?.length); }
+  const r = { ...woodReport(lay), ...strictReport(lay), r13: attachOf(lay) };
+  return WOOD_RULES.filter((k) => r[k].length);
+};
 
 
 /**

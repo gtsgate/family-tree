@@ -272,7 +272,18 @@
 }
 .ht-viewer-bar .ht-gens { flex: 1 1 100%; justify-content: flex-start; margin: 0; order: 3; }
 .ht-stage { position: relative; direction: ltr; margin-block-start: auto; padding-block-start: var(--s2); }
-.ht-svg { display: block; inline-size: 100%; block-size: auto; max-block-size: min(74vh, 680px); overflow: visible; -webkit-tap-highlight-color: transparent; }
+/* A phone scrolls down, not sideways: EVERY tree is fitted to the width of its card, the card as tall as that needs
+   (as «شجرة السادة آل البيت» always was) — never drawn bigger than --ht-maxw (home-tree.js THE CARD: its width in tree
+   units × CARD_MAX). On a wide screen a tree is drawn at most 1.25× its size, a little in from the card's edges, and one
+   that is not much taller than wide (no .is-tall) at most as tall as the screen (less the page's bars): the whole tree
+   in view, as before (the old card was at most 680 px tall, often less than the screen); a tall one — and one that grows
+   a leader — scrolls, as a tall one always did. */
+.ht-svg { display: block; inline-size: 100%; block-size: auto; max-inline-size: var(--ht-maxw, none); margin-inline: auto; overflow: visible; -webkit-tap-highlight-color: transparent; }
+@media (min-width: 701px) {
+  .ht-stage { padding-inline: var(--s3); }
+  .ht-svg { max-inline-size: calc(var(--ht-vbw, 600) * 1.25px); }
+  .ht-svg:not(.is-tall) { max-block-size: max(20rem, 100vh - 9rem); }
+}
 .ht-tree-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s2); }
 .ht-hint { margin: var(--s3) 0 0; text-align: center; }
 .ht-bridges { display: flex; flex-direction: column; gap: 4px; margin-block-start: var(--s3); }
@@ -330,9 +341,6 @@
 .ht-couple-half:focus-visible .ht-focus-ring { stroke: var(--accent); }
 .ht-couple-half.is-me .ht-tag-bg { stroke: var(--ht-me-ring); stroke-width: 2.4; }
 @media (hover: hover) { .ht-couple-half:hover .ht-tag-bg { stroke-width: 2.4; } }
-/* A tree much taller than wide (long trunks, a fork): scaled by its width — its card as tall as that needs — but
-   never drawn bigger than a little over its own size on a wide screen */
-.ht-svg.is-tall { max-block-size: none; max-inline-size: calc(var(--ht-vbw) * 1.15px); margin-inline: auto; }
 
 /* ---- Owner mode: «تخصيص الصفحة الرئيسية» (only the keeper sees these; js/views/home-customise.js) ---- */
 .ht-customise {
