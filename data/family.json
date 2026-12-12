@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 121,
-    "updatedAt": "2026-12-07T01:17:34.064Z"
+    "revision": 122,
+    "updatedAt": "2026-12-12T03:20:37.487Z"
   },
   "people": {
     "pg8caja6": {
@@ -8090,6 +8090,20 @@
           "action": "add-person"
         }
       ]
+    },
+    "pjl93z2g": {
+      "id": "pjl93z2g",
+      "nameStatus": "unknown",
+      "gender": "f",
+      "deceased": true,
+      "history": [
+        {
+          "issue": null,
+          "rev": 122,
+          "at": "2026-12-12T03:20:37.487Z",
+          "action": "add-person"
+        }
+      ]
     }
   },
   "unions": {
@@ -8376,7 +8390,8 @@
     "u5naa4pt": {
       "id": "u5naa4pt",
       "partners": [
-        "pptg72ck"
+        "pptg72ck",
+        "pjl93z2g"
       ],
       "children": [
         "p2zdrzmh"

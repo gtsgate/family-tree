@@ -2,6 +2,45 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "ni5hfbfo7r",
+      "hash": "",
+      "commit": "",
+      "rev": 122,
+      "at": "2026-12-12T03:20:37.487Z",
+      "title": "Add a mother of Ibrahim Muhammad Ali Mahmoud (deceased; name not known)",
+      "summary": {
+        "en": [
+          "Add a mother of Ibrahim Muhammad Ali Mahmoud (deceased; name not known)"
+        ],
+        "ar": [
+          "إضافة والدة لـ إبراهيم محمد علي محمود (متوفاة؛ الاسم غير معروف)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pjl93z2g"
+      ],
+      "touched": {
+        "people": [
+          "pjl93z2g"
+        ],
+        "unions": [
+          "u5naa4pt"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new142": "pjl93z2g",
+        "newu143": "u5naa4pt"
+      }
+    },
+    {
+      "issue": null,
       "proposalId": "jq3cdpil97",
       "hash": "",
       "commit": "",
