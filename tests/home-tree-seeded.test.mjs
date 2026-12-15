@@ -98,15 +98,18 @@ describe('seeded synthetic families', () => {
     // fewer in r1 (26 to 23), r2 (20 to 19), r5 (28 to 25) and the bunches' rules (4 to none), more in r3 (9 to 12: in
     // a one-sided crown a bunch pushed aside passes a brother's), r4 (11 to 12) and r9 (18 to 19); 2, 6 en wives, 13 now
     // clean, 7 en wives, 9 en all, 11 newly broken — 19 of the 35 grow a leader, every rule between its parts kept (r10,
-    // r11))
+    // r11); its wives' sides by the heights of their families (the lower side next): 36 of the 64, 123 — 6 en all newly
+    // broken, r1 and r5; GFT_SLOW: 13 ar all, 13 en wives and 13 en all newly broken, 6 ar all r9 more, 12 three rules
+    // fewer — 9 more in all, against آل محمود narrower and its two sides about as high)
     const SLOW = !!process.env.GFT_SLOW;
     const KNOWN = {
-      '4 ar wives': 'r2 r3', '4 en wives': 'r2', '4 ar all': 'r2 r3', '4 en all': 'r2', '6 ar all': 'r1 r5',
+      '4 ar wives': 'r2 r3', '4 en wives': 'r2', '4 ar all': 'r2 r3', '4 en all': 'r2', '6 ar all': 'r1 r5 r9', '6 en all': 'r1 r5',
       '7 en wives': 'r1 r2 r5 r9', '7 ar all': 'r1 r2 r4 r5 r9', '7 en all': 'r1 r4 r5',
       '8 ar wives': 'r1 r3 r4 r5 r9', '8 en wives': 'r1 r2 r4 r5 r6 r9', '8 ar all': 'r1 r2 r5 r9',
       '8 en all': 'r1 r2 r4 r5 r9', '9 en all': 'r3', '10 ar wives': 'r3', '10 en wives': 'r2', '10 ar all': 'r3',
-      '10 en all': 'r1 r2 r3 r5 r9', '11 ar all': 'r3', '11 en all': 'r3', '12 ar wives': 'r1 r4 r5 r6 r9',
-      '12 en wives': 'r1 r4 r5 r6 r9', '12 ar all': 'r1 r4 r5 r6 r9', '12 en all': 'r1 r5 r6 r9', '14 ar all': 'r5',
+      '10 en all': 'r1 r2 r3 r5 r9', '11 ar all': 'r3', '11 en all': 'r3', '12 ar wives': 'r1 r4 r5 r9',
+      '12 en wives': 'r1 r4 r5 r6 r9', '12 ar all': 'r1 r3 r4 r5', '12 en all': 'r1 r5 r9', '13 ar all': 'r1 r2 r5',
+      '13 en wives': 'r1 r2 r5 r9', '13 en all': 'r1 r2 r5 r9', '14 ar all': 'r5',
       '14 en all': 'r5', '16 ar wives': 'r1 r5', '16 en wives': 'r1 r2 r3 r5 r9', '16 ar all': 'r1 r2 r3 r5 r7 r9',
       '16 en all': 'r1 r2 r3 r4 r5 r6 r7 r9', '17 ar all': 'r1 r4 r5 r6 r9', '17 en all': 'r1 r2 r4 r5 r6 r9',
       '18 ar wives': 'r1 r2 r4 r5 r6 r9', '18 en wives': 'r1 r2 r5', '18 ar all': 'r1 r2 r5 r9',

@@ -1918,10 +1918,13 @@ function layoutLeader(fam, opts) {
   // The base: the trunk, its names and side shoots — as wide as the whole tree's trunk.
   const base = layoutFamily(sub({ side: fam.side.filter((sh) => sh.index !== top), trunk: trunkWith(unitOf([], []), false), items: [], honor: fam.honor, minTrunkW: Math.round(30 + Math.sqrt(total) * 4.6) }), opts);
   const W = base.trunkW;
-  // Each wife's part, in the order of the marriages; the crown of the children of no drawn mother last.
+  // Each wife's part, in the order of the marriages; the crown of the children of no drawn mother last. Its side: the
+  // one whose families so far stand less high (the heights of their parts, as laid out), so the two sides climb about
+  // as high; on a tie, the side of the rule (the first wife on the side read first, the second on the other).
+  const load = { first: 0, other: 0 };
   const parts = T.wives.map((w, i) => {
     const kids = T.children.filter((c) => c.mother === w);
-    const side = slots[i].side;
+    const side = load.first === load.other ? slots[i].side : load.first < load.other ? 'first' : 'other';
     const sd = side === 'first' ? first : -first;
     const f = sub({ side: [], trunk: trunkWith(unitOf([w], kids, [{ side, row: 0 }])), items: kids, minTrunkW: W, lead: { up: LEAD_UP, total } });
     // (the first of LEAD_WAYS whose every bunch kept every rule — a way that quits gives up at its first bunch that
@@ -1938,6 +1941,7 @@ function layoutLeader(fam, opts) {
       for (const key of Object.keys(it)) if (!(key in best.places[k])) delete it[key];
       Object.assign(it, best.places[k]);
     }
+    load[side] += best.lay.bbox.h;
     return { lay: best.lay, wife: w, sd, foot: w.y + w.h / 2 };
   });
   const orphans = T.children.filter((c) => !T.wives.includes(c.mother));

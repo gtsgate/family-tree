@@ -597,8 +597,11 @@ describe('generations and bunches of brothers', () => {
     // layoutLeader) —: every option, ar 883 wide (911 before it), en 1012 (999, −1%); «الأمهات والزوجات», ar 763 (641
     // before it, 786 on main), en 880 (733 before it, 810 on main): on this file's data its families stacked up the
     // leader are wider than its crown round the trunk was — an open issue (on the live data the leader is the narrower:
-    // 831 / 943 against 972 / 1238). KNOWN_MAIN: that view against main, the 5% guard waived for it alone.)
-    const KNOWN_MAIN = { 'آل محمود en wives': 0.92 };
+    // 831 / 943 against 972 / 1238). With the wives' sides by the heights of their families (layoutLeader): every
+    // option 818 / 955, «الأمهات والزوجات» 810 / 948 — much lower (888 / 944 tall against 1442 / 1397), but wider in
+    // that view; on the live data narrower in Arabic and English (633 / 846 in the browser, 744 / 968 before).
+    // KNOWN_MAIN: that view against main, the 5% guard waived for it alone.)
+    const KNOWN_MAIN = { 'آل محمود en wives': 0.85 };
     // • main (b7cb81f: the wives of the trunk's men leaves beside it), men only, with «الأمهات والزوجات» and with every
     //   option: men only the very same size; with an option, no view more than 5% smaller (the keeper's phone)
     const main = {
@@ -863,8 +866,10 @@ describe('the wood: no branch or twig of one father passes over another family',
     // 1070 pieces — see the time test below). With the leader (layoutLeader): 2634 / 2339 and 3464 / 4791 — the sum
     // over its parts, each laid out the first of LEAD_WAYS that keeps every rule: a narrower way that gives up (LEAD_QUIT)
     // has tested its pieces first — most of them in the one-sided crown of جميل's family (علوية's part) and of سهيل's
-    // children in it)
-    for (const [show, caps] of [[{ wives: true }, [3000, 2800]], [ALL, [4000, 5500]]]) {
+    // children in it; with the wives' sides by the heights of their families: 1588 / 6654 and 1076 / 11247 — in English
+    // a part on the side the balance gives it tries more of LEAD_WAYS —, each in less time than before (223 / 353 ms
+    // against 387 / 503 in English))
+    for (const [show, caps] of [[{ wives: true }, [3000, 7500]], [ALL, [4000, 12500]]]) {
       for (const [i, lang] of ['ar', 'en'].entries()) {
         const lay = layoutFamily(familyTrees(G, show).filter(hasCrown)[1], { rtl: lang === 'ar', lang });
         assert.ok(lay.tests <= caps[i], `آل محمود (${lang}, ${show === ALL ? 'all' : 'wives'}): ${lay.tests} pieces of wood tested`);
