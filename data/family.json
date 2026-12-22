@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 123,
-    "updatedAt": "2026-12-22T17:36:31.862Z"
+    "revision": 124,
+    "updatedAt": "2026-12-22T17:43:12.440Z"
   },
   "people": {
     "pg8caja6": {
@@ -8125,6 +8125,25 @@
           "action": "add-person"
         }
       ]
+    },
+    "p9p5cim0": {
+      "id": "p9p5cim0",
+      "name": {
+        "ar": "علي"
+      },
+      "gender": "m",
+      "birth": {
+        "date": "1996"
+      },
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 124,
+          "at": "2026-12-22T17:43:12.440Z",
+          "action": "add-person"
+        }
+      ]
     }
   },
   "unions": {
@@ -10080,6 +10099,9 @@
       "partners": [
         "pdmhjcfe",
         "pjg8l45w"
+      ],
+      "children": [
+        "p9p5cim0"
       ],
       "status": "married"
     }

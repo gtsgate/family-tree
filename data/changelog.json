@@ -2,6 +2,45 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "yr9z4vpl5e",
+      "hash": "",
+      "commit": "",
+      "rev": 124,
+      "at": "2026-12-22T17:43:12.440Z",
+      "title": "Add “Ali” as son of Tasaneem Ahmad Sidqi and Muhammad Khalid Al-Sheekh (b. 1996)",
+      "summary": {
+        "en": [
+          "Add “Ali” as son of Tasaneem Ahmad Sidqi and Muhammad Khalid Al-Sheekh (b. 1996)"
+        ],
+        "ar": [
+          "إضافة «علي» ابناً لـ تسنيم أحمد صدقي ومحمد خالد الشيخ (م 1996)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "p9p5cim0"
+      ],
+      "touched": {
+        "people": [
+          "p9p5cim0"
+        ],
+        "unions": [
+          "u4ii0uvu"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new286": "p9p5cim0",
+        "newu287": "u4ii0uvu"
+      }
+    },
+    {
+      "issue": null,
       "proposalId": "epkj587t2k",
       "hash": "",
       "commit": "",
