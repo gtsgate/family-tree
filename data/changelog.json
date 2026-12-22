@@ -2,6 +2,45 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "epkj587t2k",
+      "hash": "",
+      "commit": "",
+      "rev": 123,
+      "at": "2026-12-22T17:36:31.862Z",
+      "title": "Add “Muhammad Khalid Al-Sheekh” as husband of Tasaneem Ahmad Sidqi (b. 1968)",
+      "summary": {
+        "en": [
+          "Add “Muhammad Khalid Al-Sheekh” as husband of Tasaneem Ahmad Sidqi (b. 1968)"
+        ],
+        "ar": [
+          "إضافة «محمد خالد الشيخ» زوجاً لـ تسنيم أحمد صدقي (م 1968)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pjg8l45w"
+      ],
+      "touched": {
+        "people": [
+          "pjg8l45w"
+        ],
+        "unions": [
+          "u4ii0uvu"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new144": "pjg8l45w",
+        "newu145": "u4ii0uvu"
+      }
+    },
+    {
+      "issue": null,
       "proposalId": "ni5hfbfo7r",
       "hash": "",
       "commit": "",
