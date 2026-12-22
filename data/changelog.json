@@ -2,6 +2,57 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "r7kq2ss23m",
+      "hash": "",
+      "commit": "",
+      "rev": 125,
+      "at": "2026-12-22T17:44:15.560Z",
+      "title": "Add “Nawal”, “Lyal” and “Iba” to the family of Tasaneem Ahmad Sidqi",
+      "summary": {
+        "en": [
+          "Add “Nawal” as daughter of Tasaneem Ahmad Sidqi and Muhammad Khalid Al-Sheekh (b. 1999)",
+          "Add “Lyal” as daughter of Tasaneem Ahmad Sidqi and Muhammad Khalid Al-Sheekh (b. 2000)",
+          "Add “Iba” as son of Tasaneem Ahmad Sidqi and Muhammad Khalid Al-Sheekh (b. 2003)"
+        ],
+        "ar": [
+          "إضافة «نوال» ابنةً لـ تسنيم أحمد صدقي ومحمد خالد الشيخ (م 1999)",
+          "إضافة «ليال» ابنةً لـ تسنيم أحمد صدقي ومحمد خالد الشيخ (م 2000)",
+          "إضافة «إباء» ابناً لـ تسنيم أحمد صدقي ومحمد خالد الشيخ (م 2003)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "p08l9n34",
+        "pust5kah",
+        "pnv5mm2d"
+      ],
+      "touched": {
+        "people": [
+          "p08l9n34",
+          "pust5kah",
+          "pnv5mm2d"
+        ],
+        "unions": [
+          "u4ii0uvu"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new290": "p08l9n34",
+        "new292": "pust5kah",
+        "new294": "pnv5mm2d",
+        "newu291": "u4ii0uvu",
+        "newu293": "u4ii0uvu",
+        "newu295": "u4ii0uvu"
+      }
+    },
+    {
+      "issue": null,
       "proposalId": "yr9z4vpl5e",
       "hash": "",
       "commit": "",
