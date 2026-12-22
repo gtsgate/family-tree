@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 125,
-    "updatedAt": "2026-12-22T17:44:15.560Z"
+    "revision": 126,
+    "updatedAt": "2026-12-22T17:45:20.145Z"
   },
   "people": {
     "pg8caja6": {
@@ -8201,6 +8201,25 @@
           "action": "add-person"
         }
       ]
+    },
+    "pnm4qzmb": {
+      "id": "pnm4qzmb",
+      "name": {
+        "ar": "ريان"
+      },
+      "gender": "m",
+      "birth": {
+        "date": "1996"
+      },
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 126,
+          "at": "2026-12-22T17:45:20.145Z",
+          "action": "add-person"
+        }
+      ]
     }
   },
   "unions": {
@@ -10159,6 +10178,7 @@
       ],
       "children": [
         "p9p5cim0",
+        "pnm4qzmb",
         "p08l9n34",
         "pust5kah",
         "pnv5mm2d"

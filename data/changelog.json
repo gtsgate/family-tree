@@ -2,6 +2,45 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "edc7j1nqbp",
+      "hash": "",
+      "commit": "",
+      "rev": 126,
+      "at": "2026-12-22T17:45:20.145Z",
+      "title": "Add “Rayan” as son of Tasaneem Ahmad Sidqi and Muhammad Khalid Al-Sheekh (b. 1996)",
+      "summary": {
+        "en": [
+          "Add “Rayan” as son of Tasaneem Ahmad Sidqi and Muhammad Khalid Al-Sheekh (b. 1996)"
+        ],
+        "ar": [
+          "إضافة «ريان» ابناً لـ تسنيم أحمد صدقي ومحمد خالد الشيخ (م 1996)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pnm4qzmb"
+      ],
+      "touched": {
+        "people": [
+          "pnm4qzmb"
+        ],
+        "unions": [
+          "u4ii0uvu"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new288": "pnm4qzmb",
+        "newu289": "u4ii0uvu"
+      }
+    },
+    {
+      "issue": null,
       "proposalId": "r7kq2ss23m",
       "hash": "",
       "commit": "",
