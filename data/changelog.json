@@ -2,6 +2,37 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "lprfc5em9w",
+      "hash": "",
+      "commit": "",
+      "rev": 143,
+      "at": "2026-12-23T20:16:36.020Z",
+      "title": "Edit the marriage of Abdullah Talal Al-Aqeel and Ghaida Al-Tasan: marriage status: married",
+      "summary": {
+        "en": [
+          "Edit the marriage of Abdullah Talal Al-Aqeel and Ghaida Al-Tasan: marriage status: married"
+        ],
+        "ar": [
+          "تعديل بيانات زواج عبدالله طلال العقيل وغيداء الطاسان: حالة الزواج: زواج قائم"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [],
+      "touched": {
+        "people": [],
+        "unions": [
+          "uinwbuxj"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "u2nt7spsk6",
       "hash": "",
       "commit": "",

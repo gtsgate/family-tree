@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 142,
-    "updatedAt": "2026-12-23T20:15:38.873Z"
+    "revision": 143,
+    "updatedAt": "2026-12-23T20:16:36.020Z"
   },
   "people": {
     "pg8caja6": {
@@ -9901,7 +9901,8 @@
       "children": [
         "p9s9zfao",
         "pwz3ejta"
-      ]
+      ],
+      "status": "married"
     },
     "uddfgwyf": {
       "id": "uddfgwyf",
