@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 151,
-    "updatedAt": "2026-12-23T20:22:39.631Z"
+    "revision": 152,
+    "updatedAt": "2026-12-23T20:22:57.281Z"
   },
   "people": {
     "pg8caja6": {
@@ -9284,8 +9284,8 @@
         "p4ir3fj1"
       ],
       "children": [
-        "ps6tfskb",
-        "peonred7"
+        "peonred7",
+        "ps6tfskb"
       ]
     },
     "udobz0xw": {

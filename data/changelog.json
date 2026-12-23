@@ -2,6 +2,37 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "fd4wxqylbs",
+      "hash": "",
+      "commit": "",
+      "rev": 152,
+      "at": "2026-12-23T20:22:57.281Z",
+      "title": "Reorder the children of Abdulrazzaq Nasser Al-Fawaz: Abdulaziz, Adnan Al-Fawaz (Abu Sultan)",
+      "summary": {
+        "en": [
+          "Reorder the children of Abdulrazzaq Nasser Al-Fawaz: Abdulaziz, Adnan Al-Fawaz (Abu Sultan)"
+        ],
+        "ar": [
+          "إعادة ترتيب أبناء عبدالرزاق ناصر الفواز: عبدالعزيز، عدنان الفواز (أبو سلطان)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [],
+      "touched": {
+        "people": [],
+        "unions": [
+          "uzk7hcb6"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "kb7huy32s1",
       "hash": "",
       "commit": "",
