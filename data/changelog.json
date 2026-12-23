@@ -2,6 +2,45 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "59djyfbg12",
+      "hash": "",
+      "commit": "",
+      "rev": 131,
+      "at": "2026-12-23T20:04:06.228Z",
+      "title": "Add “Khaleefa” as brother of Abdullah Talal Al-Aqeel (same father and mother)",
+      "summary": {
+        "en": [
+          "Add “Khaleefa” as brother of Abdullah Talal Al-Aqeel (same father and mother)"
+        ],
+        "ar": [
+          "إضافة «خليفة» شقيقاً لـ عبدالله طلال العقيل"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pfp9gzpo"
+      ],
+      "touched": {
+        "people": [
+          "pfp9gzpo"
+        ],
+        "unions": [
+          "uobz5r8o"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new298": "pfp9gzpo",
+        "newu299": "uobz5r8o"
+      }
+    },
+    {
+      "issue": null,
       "proposalId": "4dc32td448",
       "hash": "",
       "commit": "",

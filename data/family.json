@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 130,
-    "updatedAt": "2026-12-23T20:03:16.402Z"
+    "revision": 131,
+    "updatedAt": "2026-12-23T20:04:06.228Z"
   },
   "people": {
     "pg8caja6": {
@@ -8248,6 +8248,22 @@
           "action": "add-person"
         }
       ]
+    },
+    "pfp9gzpo": {
+      "id": "pfp9gzpo",
+      "name": {
+        "ar": "خليفة"
+      },
+      "gender": "m",
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 131,
+          "at": "2026-12-23T20:04:06.228Z",
+          "action": "add-person"
+        }
+      ]
     }
   },
   "unions": {
@@ -9713,7 +9729,8 @@
         "pgolidhq"
       ],
       "children": [
-        "p4un24wu"
+        "p4un24wu",
+        "pfp9gzpo"
       ]
     },
     "uinwbuxj": {
