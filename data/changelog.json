@@ -2,6 +2,45 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "mwpwt9xj09",
+      "hash": "",
+      "commit": "",
+      "rev": 133,
+      "at": "2026-12-23T20:04:41.929Z",
+      "title": "Add “Al-Hanouf” as wife of Abdullah Talal Al-Aqeel",
+      "summary": {
+        "en": [
+          "Add “Al-Hanouf” as wife of Abdullah Talal Al-Aqeel"
+        ],
+        "ar": [
+          "إضافة «الهنوف» زوجةً لـ عبدالله طلال العقيل"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "p52w6sb4"
+      ],
+      "touched": {
+        "people": [
+          "p52w6sb4"
+        ],
+        "unions": [
+          "uswl05du"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new302": "p52w6sb4",
+        "newu303": "uswl05du"
+      }
+    },
+    {
+      "issue": null,
       "proposalId": "yoo1bi49t3",
       "hash": "",
       "commit": "",
