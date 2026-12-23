@@ -2,6 +2,39 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "kb7huy32s1",
+      "hash": "",
+      "commit": "",
+      "rev": 151,
+      "at": "2026-12-23T20:22:39.631Z",
+      "title": "Edit Abdulzaraq Nasser Al-Fawaz: Arabic name: “عبدالرزاق”",
+      "summary": {
+        "en": [
+          "Edit Abdulzaraq Nasser Al-Fawaz: Arabic name: “عبدالرزاق”"
+        ],
+        "ar": [
+          "تعديل بيانات عبدالزراق ناصر الفواز: الاسم بالعربية: «عبدالرزاق»"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "p4ir3fj1"
+      ],
+      "touched": {
+        "people": [
+          "p4ir3fj1"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "sdklnaxkdx",
       "hash": "",
       "commit": "",
