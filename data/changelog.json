@@ -2,6 +2,45 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "lsba8qhyw1",
+      "hash": "",
+      "commit": "",
+      "rev": 144,
+      "at": "2026-12-23T20:17:14.459Z",
+      "title": "Add “Myada” as mother of Ghaida Al-Tasan",
+      "summary": {
+        "en": [
+          "Add “Myada” as mother of Ghaida Al-Tasan"
+        ],
+        "ar": [
+          "إضافة «ميادة» والدةً لـ غيداء الطاسان"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "phw5nfo6"
+      ],
+      "touched": {
+        "people": [
+          "phw5nfo6"
+        ],
+        "unions": [
+          "u5ym35l4"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new316": "phw5nfo6",
+        "newu317": "u5ym35l4"
+      }
+    },
+    {
+      "issue": null,
       "proposalId": "lprfc5em9w",
       "hash": "",
       "commit": "",
