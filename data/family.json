@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 140,
-    "updatedAt": "2026-12-23T20:14:26.271Z"
+    "revision": 141,
+    "updatedAt": "2026-12-23T20:15:14.383Z"
   },
   "people": {
     "pg8caja6": {
@@ -8288,6 +8288,20 @@
       },
       "gender": "f",
       "privacy": "year",
+      "removed": {
+        "at": "2026-12-23T20:15:14.383Z",
+        "reasonCode": "duplicate",
+        "issue": null,
+        "by": "gtsgate",
+        "mergedInto": "p9khx3g9",
+        "merge": {
+          "unions": [
+            "uswl05du"
+          ],
+          "birthUnion": "uobz5r8o",
+          "parents": null
+        }
+      },
       "history": [
         {
           "issue": null,
@@ -8300,6 +8314,12 @@
           "rev": 136,
           "at": "2026-12-23T20:06:06.826Z",
           "action": "move-person"
+        },
+        {
+          "issue": null,
+          "rev": 141,
+          "at": "2026-12-23T20:15:14.383Z",
+          "action": "merge-person"
         }
       ]
     },
@@ -9859,7 +9879,6 @@
         "psoigqc5",
         "px8ljwqf",
         "pem8bfz7",
-        "p52w6sb4",
         "p9khx3g9"
       ]
     },
@@ -10366,7 +10385,7 @@
       "id": "uswl05du",
       "partners": [
         "p4un24wu",
-        "p52w6sb4"
+        "p9khx3g9"
       ],
       "status": "married"
     }

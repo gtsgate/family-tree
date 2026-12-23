@@ -2,6 +2,40 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "q8zrb217vk",
+      "hash": "",
+      "commit": "",
+      "rev": 141,
+      "at": "2026-12-23T20:15:14.383Z",
+      "title": "Merge Al-Hanouf Talal Al-Aqeel (p52w6sb4) into Al-Hanouf Talal Al-Aqeel (p9khx3g9) (the same person…",
+      "summary": {
+        "en": [
+          "Merge Al-Hanouf Talal Al-Aqeel (p52w6sb4) into Al-Hanouf Talal Al-Aqeel (p9khx3g9) (the same person; reason: duplicate entry)"
+        ],
+        "ar": [
+          "دمج الهنوف طلال العقيل (p52w6sb4) في الهنوف طلال العقيل (p9khx3g9) (الشخص نفسه؛ السبب: إدخال مكرر)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [],
+      "touched": {
+        "people": [
+          "p52w6sb4"
+        ],
+        "unions": [
+          "uobz5r8o",
+          "uswl05du"
+        ]
+      },
+      "destructive": true,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "2d58qdo95r",
       "hash": "",
       "commit": "",
