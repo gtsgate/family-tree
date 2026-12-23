@@ -2,6 +2,39 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "qhglksp68r",
+      "hash": "",
+      "commit": "",
+      "rev": 128,
+      "at": "2026-12-23T19:59:29.302Z",
+      "title": "Edit Adnan Abdulzaraq Al-Fawaz: Arabic nickname: “أبو سلطان”",
+      "summary": {
+        "en": [
+          "Edit Adnan Abdulzaraq Al-Fawaz: Arabic nickname: “أبو سلطان”"
+        ],
+        "ar": [
+          "تعديل بيانات عدنان عبدالزراق الفواز: الكنية أو اللقب بالعربية: «أبو سلطان»"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "ps6tfskb"
+      ],
+      "touched": {
+        "people": [
+          "ps6tfskb"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "32mrqaohxn",
       "hash": "",
       "commit": "",
