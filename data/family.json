@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 141,
-    "updatedAt": "2026-12-23T20:15:14.383Z"
+    "revision": 142,
+    "updatedAt": "2026-12-23T20:15:38.873Z"
   },
   "people": {
     "pg8caja6": {
@@ -8395,17 +8395,27 @@
     },
     "p9khx3g9": {
       "id": "p9khx3g9",
-      "name": {
-        "ar": "الهنوف"
-      },
+      "nameStatus": "withheld",
       "gender": "f",
-      "privacy": "year",
+      "privacy": "hidden",
+      "removed": {
+        "at": "2026-12-23T20:15:38.873Z",
+        "reasonCode": "entered-by-mistake",
+        "issue": null,
+        "by": "gtsgate"
+      },
       "history": [
         {
           "issue": null,
           "rev": 140,
           "at": "2026-12-23T20:14:26.271Z",
           "action": "add-person"
+        },
+        {
+          "issue": null,
+          "rev": 142,
+          "at": "2026-12-23T20:15:38.873Z",
+          "action": "remove-person"
         }
       ]
     }
@@ -10387,7 +10397,14 @@
         "p4un24wu",
         "p9khx3g9"
       ],
-      "status": "married"
+      "status": "married",
+      "removed": {
+        "at": "2026-12-23T20:15:38.873Z",
+        "reasonCode": "entered-by-mistake",
+        "issue": null,
+        "by": "gtsgate",
+        "with": "p9khx3g9"
+      }
     }
   }
 }

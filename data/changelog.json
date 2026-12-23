@@ -2,6 +2,39 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "u2nt7spsk6",
+      "hash": "",
+      "commit": "",
+      "rev": 142,
+      "at": "2026-12-23T20:15:38.873Z",
+      "title": "Remove Al-Hanouf Talal Al-Aqeel and erase their personal details (reason: entered by mistake)",
+      "summary": {
+        "en": [
+          "Remove Al-Hanouf Talal Al-Aqeel and erase their personal details (reason: entered by mistake)"
+        ],
+        "ar": [
+          "حذف الهنوف طلال العقيل مع مسح بياناتها الشخصية (السبب: إدخال عن طريق الخطأ)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [],
+      "touched": {
+        "people": [
+          "p9khx3g9"
+        ],
+        "unions": [
+          "uswl05du"
+        ]
+      },
+      "destructive": true,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "q8zrb217vk",
       "hash": "",
       "commit": "",
