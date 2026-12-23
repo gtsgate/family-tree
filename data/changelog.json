@@ -2,6 +2,45 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "2d58qdo95r",
+      "hash": "",
+      "commit": "",
+      "rev": 140,
+      "at": "2026-12-23T20:14:26.271Z",
+      "title": "Add “Al-Hanouf” as sister of Abdullah Talal Al-Aqeel (same father and mother)",
+      "summary": {
+        "en": [
+          "Add “Al-Hanouf” as sister of Abdullah Talal Al-Aqeel (same father and mother)"
+        ],
+        "ar": [
+          "إضافة «الهنوف» شقيقةً لـ عبدالله طلال العقيل"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "p9khx3g9"
+      ],
+      "touched": {
+        "people": [
+          "p9khx3g9"
+        ],
+        "unions": [
+          "uobz5r8o"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new314": "p9khx3g9",
+        "newu315": "uobz5r8o"
+      }
+    },
+    {
+      "issue": null,
       "proposalId": "vrcvl0nrci",
       "hash": "",
       "commit": "",
