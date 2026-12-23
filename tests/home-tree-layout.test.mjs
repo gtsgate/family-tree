@@ -113,7 +113,7 @@ describe('couples: children grow from their mother — a daughter\'s from their 
         assert.ok(G.unionsOf(essam.p.id).some((u) => u.partners.includes(zulfa.p.id) && u.status === 'divorced'));
         assert.ok(zulfa.kind === 'pill' && zulfa.cat === 'wife' && zulfa.fused === essam && zulfa.divorced);
         assert.deepEqual(essam.wives, [zulfa]);
-        assert.ok(Math.max(...apart(essam, zulfa)) >= 6, 'a gap');
+        assert.ok(Math.max(...apart(essam, zulfa)) >= 3.5, 'a gap');
         assert.equal(zulfa.ring, null);
         for (const it of [essam, zulfa]) assert.ok(it.corners.every((r) => r > 0), 'no straight edge, as if the two were one');
         assert.ok(lay.wood.some((w) => w.from === zulfa) && !lay.wood.some((w) => !w.to && w.from === essam), 'their children grow from her');
@@ -126,8 +126,8 @@ describe('couples: children grow from their mother — a daughter\'s from their 
       const lay = layoutFamily(realTrees(ALL)[SADAH], o);
       const zulfa = lay.parts.map((pt) => named(pt.lay, 'زلفى')).find(Boolean);
       assert.deepEqual(zulfa.wives.map(ar), ['عصام', 'عبدالرحمن']);
-      for (const him of zulfa.wives) assert.ok(him.divorced && !him.ring && Math.max(...apart(zulfa, him)) >= 6, ar(him));
-      assert.ok(Math.max(...apart(...zulfa.wives)) >= 6);
+      for (const him of zulfa.wives) assert.ok(him.divorced && !him.ring && Math.max(...apart(zulfa, him)) >= 3.5, ar(him));
+      assert.ok(Math.max(...apart(...zulfa.wives)) >= 3.5);
     }
   });
 
@@ -365,9 +365,9 @@ describe('the check of the rules is not blind: each of them, kept by the tree, i
     ['couple', 'round corners where the two halves meet', (lay) => { const w = wife(lay); w.corners = w.corners.map(() => 6); }, { tree: ANCESTOR, says: /corners/ }],
     ['couple', 'the ring of an ancestor\'s wife beside the trunk', (lay) => { const w = lay.items.find((it) => it.onTrunk); w.ring = [-w.ring[0], w.ring[1]]; }, { tree: ANCESTOR, says: /off the trunk/ }],
     ['couple', 'an Arabic tree read from the left: the wives before their husbands', () => {}, { read: EN }],
-    ['couple', 'two whose marriage ended, joined as if it went on', (lay) => { const w = former(lay); move(w, Math.sign(w.fused.x - w.x) * 8, 0); }, { tree: ALAM, says: /stand 0.0 apart/ }],
+    ['couple', 'two whose marriage ended, joined as if it went on', (lay) => { const w = former(lay); move(w, Math.sign(w.fused.x - w.x) * 4, 0); }, { tree: ALAM, says: /stand 0.0 apart/ }],
     ['couple', 'a ring between two whose marriage ended', (lay) => { former(lay).ring = [0, 0]; }, { tree: ALAM, says: /ended, are joined by a ring/ }],
-    ['couple', 'two men, each once her husband, joined to each other', (lay) => { const [a, b] = former(lay).fused.wives; move(b, Math.sign(a.x - b.x) * 6, 0); }, { tree: SADAH, says: /stands as one with/ }],
+    ['couple', 'two men, each once her husband, joined to each other', (lay) => { const [a, b] = former(lay).fused.wives; move(b, Math.sign(a.x - b.x) * 3, 0); }, { tree: SADAH, says: /stands as one with/ }],
     ['fits', 'a name longer than its leaf', (lay) => { lay.items.find(leaf).text += ' بن عبدالرحمن بن عبدالله'; }],
     ['fits', 'an honorific wider than the trunk', (lay) => { const n = lay.parts[0].lay.names.at(-1); n.sub = [n.sub.join(' ').repeat(3)]; }, { tree: SADAH, says: /on the trunk/ }],
     ['trunk', 'somebody on the trunk', (lay) => { const it = lay.items.find(leaf); move(it, -it.x, lay.trunkH / 2 - it.y); }],

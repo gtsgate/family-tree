@@ -1154,7 +1154,7 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
   const hw = couples.hasan?.wives?.[0];
   check(couples.hasan && couples.hasan.wives.length === 1 && hw.name === 'إلهام' && Math.abs(hw.gap) < 1.5 && hw.ring && /زوجة حسن/.test(hw.label || '') && hw.tab === '0' && hw.branches >= 1 && hw.after, W, `the couple capsule حسن / إلهام: ${JSON.stringify(couples.hasan)}`);
   const z = couples.essam?.wives?.[0];
-  check(couples.essam && couples.essam.wives.length === 1 && z.name === 'زلفى' && z.gap > 4 && z.gap < 16 && !z.ring && /طليقة عصام/.test(z.label || '') && z.tab === '0' && z.branches >= 1, W, `عصام / زلفى, whose marriage ended: ${JSON.stringify(couples.essam)}`);
+  check(couples.essam && couples.essam.wives.length === 1 && z.name === 'زلفى' && z.gap > 3 && z.gap < 9 && !z.ring && /طليقة عصام/.test(z.label || '') && z.tab === '0' && z.branches >= 1, W, `عصام / زلفى, whose marriage ended: ${JSON.stringify(couples.essam)}`);
   const jw = couples.jamil?.wives || [];
   // (the first wife read first, on his right — or both on his top edge, she on the right —, the second after her)
   check(couples.jamil && jw.length === 2 && !jw[0].after && jw[1].after && jw[0].above === jw[1].above && jw.every((w) => Math.abs(w.gap) < 1.5 && w.branches >= 1 && /زوجة/.test(w.label || ''))
@@ -1264,7 +1264,7 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
       const others = [...g.ownerSVGElement.querySelectorAll(`[data-k="${g.dataset.unit}"], [data-unit="${g.dataset.unit}"]`)].filter((x) => x !== g).map(box);
       return [g.querySelector('title').textContent, Math.min(...others.map((b) => Math.max(a.left - b.right, b.left - a.right, a.top - b.bottom, b.top - a.bottom))), g.querySelectorAll('.ht-joint').length];
     }));
-    check(former.length === 3 && former.every(([, gap, rings]) => gap > 4 && !rings), W, `marriages that ended, on the trees: ${JSON.stringify(former)}`);
+    check(former.length === 3 && former.every(([, gap, rings]) => gap > 3 && gap < 9 && !rings), W, `marriages that ended, on the trees: ${JSON.stringify(former)}`);
     // A window made as narrow as a phone, and wide again: every tree is laid out for the screen it is on, and keeps the rules.
     const laid = () => page.locator('.ht-tree').evaluateAll((trees) => trees.map((x) => [x.dataset.fit, x.querySelector('.ht-svg')?.getAttribute('viewBox')]));
     const laidFor = (phone) => page.waitForFunction((p) => [...document.querySelectorAll('.ht-tree')].every((x) => x.dataset.fit && (x.dataset.fit === 'phone') === p), phone, { timeout: 8000 }).catch(() => {});

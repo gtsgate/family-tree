@@ -196,9 +196,9 @@ const NAME_AIR = 6;
 const BITE = 1.5;
 const ROW_GAP = 2;
 const MAN_GAP = 6;
-/** A marriage that ended: how far apart the two stand (in whole columns), and how round their corners are on that side. */
-const PARTED = 2 * BIN;
-const PARTED_R = 4;
+/** A marriage that ended: how far apart the two stand (in whole columns) — near, and still two —, and how round their corners are on that side. */
+const PARTED = BIN;
+const PARTED_R = 5;
 const partedBy = (w) => (w.divorced ? PARTED : 0);
 /** The end of a stem that is seen — under a wife whose marriage ended —: so much of it upright, and rounded off. */
 const TIP = 7;

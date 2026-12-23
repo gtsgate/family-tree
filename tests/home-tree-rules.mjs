@@ -276,13 +276,13 @@ const onWood = (p, w, m = 1) => w.pts.some((b, i) => i && ptSeg(p, w.pts[i - 1],
 
 /**
  * How much room each rule asks for, or lets be (tree units: a name is about 12 high). At least: apart, clear, cross; parted: the
- * gap between two whose marriage ended (and at most 4 more); lines: how much more there is between two names of a trunk than
+ * gap between two whose marriage ended (and at most 3 more); lines: how much more there is between two names of a trunk than
  * between the lines of one; fits: a shape is this much longer than its name; bends: the sharpest turn, its radius over the wood's
  * thickness. At most: bite, how deep the pill of a wife on the trunk stands in its bark; drawn, how far the outline of the wood
  * is off its strip; bare, the bark between two names of a trunk; ends, over the first of them and under the last; frame, what it
  * stands off the drawing.
  */
-const ROOM = { apart: 1.5, parted: 6, lines: 3, clear: 0.8, cross: 0, fits: 4, bends: 0.5, bite: 10, drawn: 0.15, bare: 30, ends: 70, frame: 15 };
+const ROOM = { apart: 1.5, parted: 3, lines: 3, clear: 0.8, cross: 0, fits: 4, bends: 0.5, bite: 10, drawn: 0.15, bare: 30, ends: 70, frame: 15 };
 
 /**
  * Every rule a laid-out tree breaks: {rule: [what]} — {} when it keeps them all. opts: rtl (the side read first), lang (the
@@ -341,7 +341,7 @@ export function treeProblems(lay, { rtl = true, lang = rtl ? 'ar' : 'en', only =
   /** Two whose marriage ended, so far from each other: a clear gap, no ring, no straight edges as of one shape. */
   const parted = (it, who, gap, corners) => {
     const say2 = (what) => say('couple', `${it.text} and ${who}, whose marriage ended, ${what}`);
-    if (!(gap >= ROOM.parted && gap <= ROOM.parted + 4)) say2(`stand ${gap.toFixed(1)} apart`);
+    if (!(gap >= ROOM.parted && gap <= ROOM.parted + 3)) say2(`stand ${gap.toFixed(1)} apart`);
     if (it.ring) say2('are joined by a ring');
     if (corners.some((c) => c?.some((r) => !r))) say2('have the corners of one capsule');
   };
@@ -400,7 +400,7 @@ export function treeProblems(lay, { rtl = true, lang = rtl ? 'ar' : 'en', only =
     if (!s.it.onTrunk) continue;
     if (s.it.divorced) {
       const stems = wood.filter((w) => w.role === 'stem' && w.part === s.part && !shapeOf.has(w.from));
-      parted(s.it, s.it.fused.text, Math.min(...trunks.map((t) => between(s.poly, t)), ...stems.map((w) => woodGap(w, s.poly, null, 20))), [s.it.corners]);
+      parted(s.it, 'the man on the trunk', Math.min(...trunks.map((t) => between(s.poly, t)), ...stems.map((w) => woodGap(w, s.poly, null, 20))), [s.it.corners]);
       for (const w of s.it.fused.wives) if (w !== s.it && between(s.poly, shapeOf.get(w).poly) < ROOM.parted) say('couple', `${s.name}, whose marriage ended, stands as one with ${w.text}`);
       continue;
     }
