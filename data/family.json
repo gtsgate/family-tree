@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 136,
-    "updatedAt": "2026-12-23T20:06:06.826Z"
+    "revision": 137,
+    "updatedAt": "2026-12-23T20:07:20.477Z"
   },
   "people": {
     "pg8caja6": {
@@ -8334,6 +8334,25 @@
           "action": "add-person"
         }
       ]
+    },
+    "p7j8xq9h": {
+      "id": "p7j8xq9h",
+      "name": {
+        "ar": "نورة"
+      },
+      "surname": {
+        "ar": "العيسى"
+      },
+      "gender": "f",
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 137,
+          "at": "2026-12-23T20:07:20.477Z",
+          "action": "add-person"
+        }
+      ]
     }
   },
   "unions": {
@@ -9796,7 +9815,8 @@
     "uobz5r8o": {
       "id": "uobz5r8o",
       "partners": [
-        "pgolidhq"
+        "pgolidhq",
+        "p7j8xq9h"
       ],
       "children": [
         "p4un24wu",

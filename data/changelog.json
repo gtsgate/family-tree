@@ -2,6 +2,45 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "7xmlma873e",
+      "hash": "",
+      "commit": "",
+      "rev": 137,
+      "at": "2026-12-23T20:07:20.477Z",
+      "title": "Add “Noura Al-Eisa” as mother of Al-Hanouf Talal Al-Aqeel (and also of Abdullah, Khaleefa, Abdulrah…",
+      "summary": {
+        "en": [
+          "Add “Noura Al-Eisa” as mother of Al-Hanouf Talal Al-Aqeel (and also of Abdullah, Khaleefa, Abdulrahman, Jumana and Hessa)"
+        ],
+        "ar": [
+          "إضافة «نورة العيسى» والدةً لـ الهنوف طلال العقيل (وكذلك عبدالله، خليفة، عبدالرحمن، جمانة وحصة)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "p7j8xq9h"
+      ],
+      "touched": {
+        "people": [
+          "p7j8xq9h"
+        ],
+        "unions": [
+          "uobz5r8o"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new308": "p7j8xq9h",
+        "newu309": "uobz5r8o"
+      }
+    },
+    {
+      "issue": null,
       "proposalId": "h74fligbgk",
       "hash": "",
       "commit": "",
