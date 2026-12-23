@@ -2,6 +2,45 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "pf4mh3csn2",
+      "hash": "",
+      "commit": "",
+      "rev": 129,
+      "at": "2026-12-23T20:03:03.974Z",
+      "title": "Add “Talal” as son of Abdullah Talal Al-Aqeel",
+      "summary": {
+        "en": [
+          "Add “Talal” as son of Abdullah Talal Al-Aqeel"
+        ],
+        "ar": [
+          "إضافة «طلال» ابناً لـ عبدالله طلال العقيل"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "p9s9zfao"
+      ],
+      "touched": {
+        "people": [
+          "p9s9zfao"
+        ],
+        "unions": [
+          "uinwbuxj"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new296": "p9s9zfao",
+        "newu297": "uinwbuxj"
+      }
+    },
+    {
+      "issue": null,
       "proposalId": "qhglksp68r",
       "hash": "",
       "commit": "",

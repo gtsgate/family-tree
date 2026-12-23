@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 128,
-    "updatedAt": "2026-12-23T19:59:29.302Z"
+    "revision": 129,
+    "updatedAt": "2026-12-23T20:03:03.974Z"
   },
   "people": {
     "pg8caja6": {
@@ -8232,6 +8232,22 @@
           "action": "add-person"
         }
       ]
+    },
+    "p9s9zfao": {
+      "id": "p9s9zfao",
+      "name": {
+        "ar": "طلال"
+      },
+      "gender": "m",
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 129,
+          "at": "2026-12-23T20:03:03.974Z",
+          "action": "add-person"
+        }
+      ]
     }
   },
   "unions": {
@@ -9706,7 +9722,8 @@
         "p4un24wu"
       ],
       "children": [
-        "pwz3ejta"
+        "pwz3ejta",
+        "p9s9zfao"
       ]
     },
     "uddfgwyf": {
