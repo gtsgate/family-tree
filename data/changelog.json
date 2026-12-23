@@ -2,6 +2,37 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "4dc32td448",
+      "hash": "",
+      "commit": "",
+      "rev": 130,
+      "at": "2026-12-23T20:03:16.402Z",
+      "title": "Reorder the children of Abdullah Talal Al-Aqeel: Talal, Khalid",
+      "summary": {
+        "en": [
+          "Reorder the children of Abdullah Talal Al-Aqeel: Talal, Khalid"
+        ],
+        "ar": [
+          "إعادة ترتيب أبناء عبدالله طلال العقيل: طلال، خالد"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [],
+      "touched": {
+        "people": [],
+        "unions": [
+          "uinwbuxj"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "pf4mh3csn2",
       "hash": "",
       "commit": "",
