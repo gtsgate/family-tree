@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 148,
-    "updatedAt": "2026-12-23T20:20:12.815Z"
+    "revision": 149,
+    "updatedAt": "2026-12-23T20:20:26.553Z"
   },
   "people": {
     "pg8caja6": {
@@ -10500,7 +10500,8 @@
       ],
       "children": [
         "p50baalh"
-      ]
+      ],
+      "status": "married"
     },
     "uji42s47": {
       "id": "uji42s47",

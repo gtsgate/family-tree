@@ -2,6 +2,37 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "ur3lsdyijg",
+      "hash": "",
+      "commit": "",
+      "rev": 149,
+      "at": "2026-12-23T20:20:26.553Z",
+      "title": "Edit the marriage of Myada Abdulaziz and Khalid Al-Tasan: marriage status: married",
+      "summary": {
+        "en": [
+          "Edit the marriage of Myada Abdulaziz and Khalid Al-Tasan: marriage status: married"
+        ],
+        "ar": [
+          "تعديل بيانات زواج ميادة عبدالعزيز وخالد الطاسان: حالة الزواج: زواج قائم"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [],
+      "touched": {
+        "people": [],
+        "unions": [
+          "u5ym35l4"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "tq3ektd2o8",
       "hash": "",
       "commit": "",
