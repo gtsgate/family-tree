@@ -2,6 +2,45 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "yoo1bi49t3",
+      "hash": "",
+      "commit": "",
+      "rev": 132,
+      "at": "2026-12-23T20:04:27.657Z",
+      "title": "Add “Abdulrahman” as brother of Abdullah Talal Al-Aqeel (same father and mother)",
+      "summary": {
+        "en": [
+          "Add “Abdulrahman” as brother of Abdullah Talal Al-Aqeel (same father and mother)"
+        ],
+        "ar": [
+          "إضافة «عبدالرحمن» شقيقاً لـ عبدالله طلال العقيل"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "psoigqc5"
+      ],
+      "touched": {
+        "people": [
+          "psoigqc5"
+        ],
+        "unions": [
+          "uobz5r8o"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new300": "psoigqc5",
+        "newu301": "uobz5r8o"
+      }
+    },
+    {
+      "issue": null,
       "proposalId": "59djyfbg12",
       "hash": "",
       "commit": "",
