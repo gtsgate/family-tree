@@ -12,40 +12,42 @@
   --ht-hill-1: #b9d29b;
   --ht-hill-2: #86ab6b;
   --ht-shade: rgba(60, 42, 22, .24);
-  --ht-canopy: #9cc48a;
+  --ht-canopy-0: #b4d39c;
+  --ht-canopy-1: #c8e0b2;
+  --ht-canopy-2: #d6e9c3;
+  --ht-grass: #7fa765;
   --ht-bark-dark: #4a3021;
   --ht-bark: #6d4a30;
   --ht-bark-light: #9a7150;
+  --ht-branch: var(--ht-bark);
+  --ht-branch-light: var(--ht-bark-light);
   --ht-twig: #775c3d;
   --ht-trunk-ink: #fff7e4;
   --ht-title: #234f3e;
   --ht-title-2: #4a5b52;
   --ht-frame-line: rgba(184, 146, 63, .45);
 
-  --ht-man-1: #5a9a4d;
+  /* (the leaves: white names on them at 4.5:1 and more, over the whole height of the letters) */
+  --ht-man-1: #458342;
   --ht-man-2: #2e6936;
   --ht-man-line: #22512a;
   --ht-man-ink: #ffffff;
   --ht-man-rib: rgba(255, 255, 255, .42);
-  --ht-daughter-1: #c9718a;
+  --ht-daughter-1: #b55a74;
   --ht-daughter-2: #983a54;
   --ht-daughter-line: #7e2e45;
   --ht-daughter-ink: #ffffff;
   --ht-daughter-inline: rgba(255, 255, 255, .85);
+  --ht-daughter-tag: #b0506b;
   --ht-mother-1: #f2cd73;
-  --ht-mother-2: #cf962c;
   --ht-mother-line: #6f4a0b;
   --ht-mother-ink: #3a2504;
-  --ht-wife-1: #f2f6e8;
-  --ht-wife-2: #cbdab3;
-  --ht-wife-line: #57773a;
-  --ht-wife-ink: #26381a;
-  --ht-wife-dots: rgba(74, 108, 42, .38);
-  --ht-other-1: #dde1ef;
-  --ht-other-2: #a8b1cf;
-  --ht-other-line: #4d5884;
-  --ht-other-ink: #1b2240;
-  --ht-other-hatch: rgba(58, 68, 112, .26);
+  --ht-kin-1: #6675b2;
+  --ht-kin-2: #47538f;
+  --ht-kin-line: #37427a;
+  --ht-kin-ink: #ffffff;
+  --ht-husband: #dbe1f3;
+  --ht-husband-ink: #262f57;
 
   --ht-tag-bg: #fffaf0;
   --ht-tag-line: #b8923f;
@@ -65,8 +67,8 @@
   --ht-gen4-line: #4c5fc4; --ht-gen4-fill: #e5e9ff; --ht-gen4-band: #8a9bf0;
   --ht-gen5-line: #5d8a12; --ht-gen5-fill: #edf6d6; --ht-gen5-band: #aed650;
   --ht-gen6-line: #b53a6e; --ht-gen6-fill: #fde2ee; --ht-gen6-band: #ea82ae;
-  --ht-band-opacity: .34;
-  --ht-rim-opacity: .7;
+  --ht-band-opacity: .32;
+  --ht-rim-opacity: .45;
 
   /* Special trees («شجرة السادة آل البيت»): deep green and gold — the card, the number discs, the honorific */
   --hs-sky-1: #dfe9dc;
@@ -74,7 +76,9 @@
   --hs-sky-3: #f6eed8;
   --hs-hill-1: #a9c896;
   --hs-hill-2: #6f9a62;
-  --hs-canopy: #86b48d;
+  --hs-canopy-0: #a3c9a4;
+  --hs-canopy-1: #b9d8b4;
+  --hs-canopy-2: #cbe3c3;
   --hs-frame: #c39a3f;
   --hs-title: #0f4a33;
   --hs-title-2: #5a5236;
@@ -91,37 +95,39 @@
   --ht-hill-1: #22412d;
   --ht-hill-2: #12271a;
   --ht-shade: rgba(0, 0, 0, .45);
-  --ht-canopy: #1f4a2c;
+  --ht-canopy-0: #17351f;
+  --ht-canopy-1: #1d4227;
+  --ht-canopy-2: #234c2e;
+  --ht-grass: #2b5135;
   --ht-bark-dark: #2a1b11;
-  --ht-bark: #5a3e2a;
-  --ht-bark-light: #81603f;
-  --ht-twig: #6c5336;
+  --ht-bark: #6b4b33;
+  --ht-bark-light: #97734c;
+  /* (the branches paler than the trunk, as in moonlight: they stand out from the dark crown at 3:1) */
+  --ht-branch: #b08a5e;
+  --ht-branch-light: #d9b98b;
+  --ht-twig: #d2b07f;
   --ht-trunk-ink: #fdf2d8;
   --ht-title: #e7cf92;
   --ht-title-2: #b5c0ba;
   --ht-frame-line: rgba(217, 178, 95, .3);
 
-  --ht-man-1: #529449;
+  --ht-man-1: #448341;
   --ht-man-2: #255a2e;
   --ht-man-line: #173d1d;
   --ht-man-ink: #f6faf1;
-  --ht-daughter-1: #c86d87;
+  --ht-daughter-1: #b75e78;
   --ht-daughter-2: #8a364f;
   --ht-daughter-line: #e9a2b6;
+  --ht-daughter-tag: #a34c66;
   --ht-mother-1: #dcb55e;
-  --ht-mother-2: #a77824;
   --ht-mother-line: #f3d68e;
   --ht-mother-ink: #241602;
-  --ht-wife-1: #52653f;
-  --ht-wife-2: #33442a;
-  --ht-wife-line: #b1cf8f;
-  --ht-wife-ink: #f0f6e6;
-  --ht-wife-dots: rgba(200, 228, 160, .32);
-  --ht-other-1: #626c8f;
-  --ht-other-2: #3f4866;
-  --ht-other-line: #b4bfe6;
-  --ht-other-ink: #f0f2fb;
-  --ht-other-hatch: rgba(214, 222, 250, .24);
+  --ht-kin-1: #6371b1;
+  --ht-kin-2: #39447a;
+  --ht-kin-line: #aab6ee;
+  --ht-kin-ink: #f3f5ff;
+  --ht-husband: #3b4570;
+  --ht-husband-ink: #eef1ff;
 
   --ht-tag-bg: #26302a;
   --ht-tag-line: #d9b25f;
@@ -138,7 +144,7 @@
   --ht-gen4-line: #a3b1ff; --ht-gen4-fill: #272d48; --ht-gen4-band: #cdd5ff;
   --ht-gen5-line: #b9df63; --ht-gen5-fill: #2d381d; --ht-gen5-band: #dcf3a6;
   --ht-gen6-line: #f290b9; --ht-gen6-fill: #3d2232; --ht-gen6-band: #ffc2db;
-  --ht-band-opacity: .24;
+  --ht-band-opacity: .18;
   --ht-rim-opacity: .75;
 
   --hs-sky-1: #08140f;
@@ -146,7 +152,9 @@
   --hs-sky-3: #15281d;
   --hs-hill-1: #1d3d29;
   --hs-hill-2: #0f2417;
-  --hs-canopy: #1b4a30;
+  --hs-canopy-0: #143523;
+  --hs-canopy-1: #1a422c;
+  --hs-canopy-2: #204c34;
   --hs-frame: rgba(217, 178, 95, .55);
   --hs-title: #ecd28f;
   --hs-title-2: #c2b894;
@@ -179,11 +187,8 @@
 .ht-swatch.ht-c-man .ht-sw-shape { fill: var(--ht-man-2); stroke: var(--ht-man-line); }
 .ht-swatch.ht-c-daughter .ht-sw-shape { fill: var(--ht-daughter-2); stroke: var(--ht-daughter-line); }
 .ht-swatch.ht-c-mother .ht-sw-shape { fill: var(--ht-mother-1); stroke: var(--ht-mother-line); stroke-width: 2; }
-.ht-swatch.ht-c-wife .ht-sw-shape { fill: var(--ht-wife-2); stroke: var(--ht-wife-line); }
-.ht-swatch.ht-c-other .ht-sw-shape { fill: var(--ht-other-2); stroke: var(--ht-other-line); }
+.ht-swatch.ht-c-kin .ht-sw-shape { fill: var(--ht-kin-2); stroke: var(--ht-kin-line); }
 .ht-sw-inline { fill: none; stroke: var(--ht-daughter-inline); stroke-width: 1.1; }
-.ht-sw-pat { fill: var(--ht-wife-line); }
-.ht-sw-hatch { fill: none; stroke: var(--ht-other-line); stroke-width: 1; }
 
 @media (max-width: 700px) {
   .ht-switch { display: flex; inline-size: 100%; }
@@ -272,17 +277,13 @@
 }
 .ht-viewer-bar .ht-gens { flex: 1 1 100%; justify-content: flex-start; margin: 0; order: 3; }
 .ht-stage { position: relative; direction: ltr; margin-block-start: auto; padding-block-start: var(--s2); }
-/* A phone scrolls down, not sideways: EVERY tree is fitted to the width of its card, the card as tall as that needs
-   (as «شجرة السادة آل البيت» always was) — never drawn bigger than --ht-maxw (home-tree.js THE CARD: its width in tree
-   units × CARD_MAX). On a wide screen a tree is drawn at most 1.25× its size, a little in from the card's edges, and one
-   that is not much taller than wide (no .is-tall) at most as tall as the screen (less the page's bars): the whole tree
-   in view, as before (the old card was at most 680 px tall, often less than the screen); a tall one — and one that grows
-   a leader — scrolls, as a tall one always did. */
+/* Every tree is laid out for the card it is shown in (home-tree.js fitOf, tree-layout.js FITS) and fitted to its width, the
+   card as tall as that needs — a phone scrolls down, not sideways —, never drawn bigger than --ht-maxw: its width in tree
+   units × CARD_MAX, on a wide screen × 1.25. */
 .ht-svg { display: block; inline-size: 100%; block-size: auto; max-inline-size: var(--ht-maxw, none); margin-inline: auto; overflow: visible; -webkit-tap-highlight-color: transparent; }
 @media (min-width: 701px) {
   .ht-stage { padding-inline: var(--s3); }
   .ht-svg { max-inline-size: calc(var(--ht-vbw, 600) * 1.25px); }
-  .ht-svg:not(.is-tall) { max-block-size: max(20rem, 100vh - 9rem); }
 }
 .ht-tree-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s2); }
 .ht-hint { margin: var(--s3) 0 0; text-align: center; }
@@ -309,7 +310,9 @@
   --ht-sky-3: var(--hs-sky-3);
   --ht-hill-1: var(--hs-hill-1);
   --ht-hill-2: var(--hs-hill-2);
-  --ht-canopy: var(--hs-canopy);
+  --ht-canopy-0: var(--hs-canopy-0);
+  --ht-canopy-1: var(--hs-canopy-1);
+  --ht-canopy-2: var(--hs-canopy-2);
   --ht-title: var(--hs-title);
   --ht-title-2: var(--hs-title-2);
 }
@@ -437,36 +440,33 @@
 .ht-hill-a { stop-color: var(--ht-hill-1); }
 .ht-hill-b { stop-color: var(--ht-hill-2); }
 .ht-shadow { fill: var(--ht-shade); opacity: .55; }
-.ht-canopy { fill: var(--ht-canopy); opacity: .62; }
+.ht-canopy-0 { fill: var(--ht-canopy-0); }
+.ht-canopy-1 { fill: var(--ht-canopy-1); }
+.ht-canopy-2 { fill: var(--ht-canopy-2); }
+.ht-canopy-leaves { fill: var(--ht-canopy-0); fill-opacity: .5; }
+.ht-grass { fill: var(--ht-grass); }
 .ht-bark-a { stop-color: var(--ht-bark-dark); }
 .ht-bark-b { stop-color: var(--ht-bark-light); }
-.ht-branch, .ht-knot { fill: var(--ht-bark); }
+.ht-bark-c { stop-color: var(--ht-bark); }
+.ht-branch { fill: var(--ht-branch); }
+.ht-root { fill: var(--ht-bark); }
+.ht-lit { fill: var(--ht-branch-light); opacity: .6; }
+.ht-dim { fill: var(--ht-bark-dark); opacity: .3; }
 .ht-twig { fill: var(--ht-twig); }
-.ht-twig.is-fork { stroke: var(--ht-bark-light); stroke-width: 1; paint-order: stroke; stroke-linejoin: round; }
 .ht-barkline { fill: none; stroke: var(--ht-bark-dark); stroke-width: 1.5; stroke-linecap: round; opacity: .4; }
 
 .ht-s1.ht-c-man { stop-color: var(--ht-man-1); }
 .ht-s2.ht-c-man { stop-color: var(--ht-man-2); }
 .ht-s1.ht-c-daughter { stop-color: var(--ht-daughter-1); }
 .ht-s2.ht-c-daughter { stop-color: var(--ht-daughter-2); }
-.ht-s1.ht-c-mother { stop-color: var(--ht-mother-1); }
-.ht-s2.ht-c-mother { stop-color: var(--ht-mother-2); }
-.ht-s1.ht-c-wife { stop-color: var(--ht-wife-1); }
-.ht-s2.ht-c-wife { stop-color: var(--ht-wife-2); }
-.ht-s1.ht-c-other { stop-color: var(--ht-other-1); }
-.ht-s2.ht-c-other { stop-color: var(--ht-other-2); }
+.ht-s1.ht-c-kin { stop-color: var(--ht-kin-1); }
+.ht-s2.ht-c-kin { stop-color: var(--ht-kin-2); }
 
 .ht-leaf.ht-c-man { --leaf-line: var(--ht-man-line); --leaf-ink: var(--ht-man-ink); --leaf-rib: var(--ht-man-rib); }
 .ht-leaf.ht-c-daughter { --leaf-line: var(--ht-daughter-line); --leaf-ink: var(--ht-daughter-ink); --leaf-rib: rgba(255, 255, 255, .4); }
-.ht-leaf.ht-c-mother { --leaf-line: var(--ht-mother-line); --leaf-ink: var(--ht-mother-ink); --leaf-rib: rgba(110, 70, 0, .35); }
-.ht-leaf.ht-c-wife { --leaf-line: var(--ht-wife-line); --leaf-ink: var(--ht-wife-ink); --leaf-rib: var(--ht-wife-dots); }
-.ht-leaf.ht-c-other { --leaf-line: var(--ht-other-line); --leaf-ink: var(--ht-other-ink); --leaf-rib: var(--ht-other-hatch); }
+.ht-leaf.ht-c-kin { --leaf-line: var(--ht-kin-line); --leaf-ink: var(--ht-kin-ink); --leaf-rib: rgba(255, 255, 255, .4); }
 .ht-leaf-shape { stroke: var(--leaf-line); stroke-width: .8; transition: filter .15s; }
-.ht-c-mother .ht-leaf-shape { stroke-width: 1.9; }
-.ht-c-wife .ht-leaf-shape, .ht-c-other .ht-leaf-shape { stroke-width: 1.1; }
-.ht-leaf-pat { stroke: none; pointer-events: none; }
-.ht-pat { fill: var(--ht-wife-dots); }
-pattern[id$="-hatch"] .ht-pat { fill: var(--ht-other-hatch); }
+.ht-leaf-light { fill: #fff; opacity: .05; pointer-events: none; }
 .ht-leaf-inline { fill: none; stroke: var(--ht-daughter-inline); stroke-width: 1; pointer-events: none; }
 .ht-leaf-rib { fill: none; stroke: var(--leaf-rib); stroke-width: .9; stroke-linecap: round; pointer-events: none; }
 .ht-leaf-text { fill: var(--leaf-ink); pointer-events: none; }
@@ -479,13 +479,7 @@ pattern[id$="-hatch"] .ht-pat { fill: var(--ht-other-hatch); }
 .ht-hue-4 { --gen-line: var(--ht-gen4-line); --gen-fill: var(--ht-gen4-fill); --gen-band: var(--ht-gen4-band); }
 .ht-hue-5 { --gen-line: var(--ht-gen5-line); --gen-fill: var(--ht-gen5-fill); --gen-band: var(--ht-gen5-band); }
 .ht-hue-6 { --gen-line: var(--ht-gen6-line); --gen-fill: var(--ht-gen6-fill); --gen-band: var(--ht-gen6-band); }
-.ht-band path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.ht-band-fill { stroke: var(--gen-band); opacity: var(--ht-band-opacity); }
-.ht-band-rim { stroke: var(--gen-line); opacity: var(--ht-rim-opacity); }
-.ht-band.is-wide .ht-band-fill { opacity: calc(var(--ht-band-opacity) * .62); } /* two rows: a big band, kept light */
-.ht-mask-on, .ht-mask-off { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.ht-mask-on { stroke: #fff; }
-.ht-mask-off { stroke: #000; }
+.ht-clump { fill: var(--gen-band); fill-opacity: var(--ht-band-opacity); stroke: var(--gen-line); stroke-opacity: var(--ht-rim-opacity); stroke-width: 1.1; }
 
 .ht-item { --gen-sw: 1.6; }
 .ht-gen-1 { --gen-sw: 2.8; }
@@ -500,7 +494,12 @@ pattern[id$="-hatch"] .ht-pat { fill: var(--ht-other-hatch); }
    gold, bordered in their generation's colour like him, a small ring where she is joined to him */
 .ht-pill .ht-tag-bg { fill: var(--ht-mother-1); }
 .ht-pill .ht-tag-text { fill: var(--ht-mother-ink); }
-.ht-joint { fill: var(--ht-tag-bg); stroke: var(--gen-line); stroke-width: 1.5; pointer-events: none; }
+.ht-c-husband .ht-tag-bg { fill: var(--ht-husband); }
+.ht-c-husband .ht-tag-text { fill: var(--ht-husband-ink); }
+/* a daughter with children on the tree: a tag like her brothers', in the daughters' colour */
+.ht-tag.ht-c-daughter .ht-tag-bg { fill: var(--ht-daughter-tag); }
+.ht-tag.ht-c-daughter .ht-tag-text { fill: var(--ht-daughter-ink); }
+.ht-joint { fill: var(--ht-tag-bg); stroke: var(--gen-line, var(--ht-tag-line)); stroke-width: 1.5; pointer-events: none; }
 
 .ht-trunk-name text {
   fill: var(--ht-trunk-ink);
@@ -534,18 +533,17 @@ pattern[id$="-hatch"] .ht-pat { fill: var(--ht-other-hatch); }
   .ht-leaf:hover .ht-leaf-shape { filter: brightness(1.1) saturate(1.1); }
   .ht-tag:hover .ht-tag-bg, .ht-pill:hover .ht-tag-bg { stroke-width: calc(var(--gen-sw) + .9); }
 }
-@media (max-width: 700px) { .ht-stage .ht-svg { cursor: zoom-in; } }
 
 /* Growth animation (first view only) */
 .ht-grow .ht-wood { transform-box: view-box; animation: ht-wood 1s var(--ease) both; }
 .ht-grow .ht-leaf-in { transform-box: fill-box; transform-origin: 0% 50%; animation: ht-leaf .5s var(--ease) both; animation-delay: calc(.4s + var(--d, 1) * 110ms); }
 .ht-grow .ht-tags, .ht-grow .ht-trunk-names { animation: gft-fade .6s .3s var(--ease) both; }
-.ht-grow .ht-band { animation: gft-fade .5s var(--ease) both; animation-delay: calc(.4s + var(--d, 1) * 110ms); } /* with its leaves */
+.ht-grow .ht-clump, .ht-grow .ht-canopy { animation: gft-fade .5s var(--ease) both; animation-delay: calc(.4s + var(--d, 1) * 110ms); } /* with its leaves */
 .ht-fade { animation: gft-fade .3s var(--ease); }
 @keyframes ht-wood { from { opacity: 0; transform: scale(.92); } }
 @keyframes ht-leaf { from { opacity: 0; transform: scale(.25) rotate(-12deg); } }
 @media (prefers-reduced-motion: reduce) {
-  .ht-grow .ht-wood, .ht-grow .ht-leaf-in, .ht-grow .ht-tags, .ht-grow .ht-trunk-names, .ht-grow .ht-band, .ht-fade { animation: none !important; }
+  .ht-grow .ht-wood, .ht-grow .ht-leaf-in, .ht-grow .ht-tags, .ht-grow .ht-trunk-names, .ht-grow .ht-clump, .ht-grow .ht-canopy, .ht-fade { animation: none !important; }
 }
 
 /* ---- Popover --------------------------------------------------------------- */
@@ -611,7 +609,8 @@ dialog.ht-viewer::backdrop { background: rgba(10, 16, 13, .55); }
   white-space: nowrap;
 }
 .ht-viewer-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.ht-viewer-surface { position: relative; flex: 1; overflow: hidden; direction: ltr; touch-action: none; cursor: grab; outline: none; }
+/* (clip: it never scrolls by itself to a name the keyboard reaches — the script moves the tree) */
+.ht-viewer-surface { position: relative; flex: 1; overflow: hidden; overflow: clip; direction: ltr; touch-action: none; cursor: grab; outline: none; }
 .ht-viewer-surface:active { cursor: grabbing; }
 .ht-viewer-canvas { position: absolute; inset-block-start: 0; inset-inline-start: 0; inline-size: max-content; transform-origin: 0 0; will-change: transform; }
 .ht-viewer-canvas .ht-svg { inline-size: auto; max-inline-size: none; max-block-size: none; }
@@ -630,7 +629,11 @@ dialog.ht-viewer::backdrop { background: rgba(10, 16, 13, .55); }
   .ht-viewer-detailed { inline-size: 36px; padding: 0; justify-content: center; }
 }
 
+/* On paper: every tree whole, each on a page of its own, whatever screen it was laid out for */
 @media print {
-  .ht-controls, .ht-tree-foot, .ht-hint, .ht-customise, .ht-own-note { display: none !important; }
-  .ht-tree:not(.is-selected) { display: flex !important; }
+  .ht-controls, .ht-tree-foot, .ht-hint, .ht-customise, .ht-own-note, .ht-pop, dialog.ht-viewer { display: none !important; }
+  .ht-grid { display: block !important; }
+  .ht-tree, .ht-tree:not(.is-selected) { display: block; break-before: page; break-inside: avoid; }
+  .ht-svg { max-block-size: 76vh; }
+  .ht-fade, .ht-grow * { animation: none !important; }
 }

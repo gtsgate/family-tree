@@ -109,7 +109,7 @@ export function personName(p, lang = 'ar') {
 }
 
 /** Arabic idafa / "bin" genitive of a kunya: أبو خالد → أبي خالد (English: Abu Khalid → Abi Khalid). */
-function genitive(text, lang) {
+export function genitive(text, lang) {
   if (!text) return text;
   if (lang === 'ar') return text.replace(/^([أا])بو(?=\s|[ء-ي])/, '$1بي');
   return text.replace(/^(a)bu\b/i, (m, a) => `${a}bi`);
