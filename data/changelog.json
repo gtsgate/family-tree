@@ -2,6 +2,41 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "h74fligbgk",
+      "hash": "",
+      "commit": "",
+      "rev": 136,
+      "at": "2026-12-23T20:06:06.826Z",
+      "title": "Change the parents of Al-Hanouf to Talal Khaleefa Al-Aqeel",
+      "summary": {
+        "en": [
+          "Change the parents of Al-Hanouf to Talal Khaleefa Al-Aqeel"
+        ],
+        "ar": [
+          "تغيير والدَي الهنوف إلى طلال خليفة العقيل"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "p52w6sb4"
+      ],
+      "touched": {
+        "people": [
+          "p52w6sb4"
+        ],
+        "unions": [
+          "uobz5r8o"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "847gcxv1y3",
       "hash": "",
       "commit": "",
