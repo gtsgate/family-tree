@@ -2,6 +2,39 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "32mrqaohxn",
+      "hash": "",
+      "commit": "",
+      "rev": 127,
+      "at": "2026-12-23T19:59:02.065Z",
+      "title": "Edit Adnan Abdulzaraq Al-Fawaz: Arabic nickname: (cleared)",
+      "summary": {
+        "en": [
+          "Edit Adnan Abdulzaraq Al-Fawaz: Arabic nickname: (cleared)"
+        ],
+        "ar": [
+          "تعديل بيانات عدنان عبدالزراق الفواز: الكنية أو اللقب بالعربية: (تُمسح القيمة)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "ps6tfskb"
+      ],
+      "touched": {
+        "people": [
+          "ps6tfskb"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "edc7j1nqbp",
       "hash": "",
       "commit": "",

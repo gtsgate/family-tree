@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 126,
-    "updatedAt": "2026-12-22T17:45:20.145Z"
+    "revision": 127,
+    "updatedAt": "2026-12-23T19:59:02.065Z"
   },
   "people": {
     "pg8caja6": {
@@ -3846,9 +3846,6 @@
       "surname": {
         "ar": "الفواز"
       },
-      "nickname": {
-        "ar": "أبو سلطان"
-      },
       "gender": "m",
       "birth": {
         "date": "1947"
@@ -3870,6 +3867,12 @@
           "rev": 12,
           "at": "2026-11-26T16:35:55.712Z",
           "action": "mark"
+        },
+        {
+          "issue": null,
+          "rev": 127,
+          "at": "2026-12-23T19:59:02.065Z",
+          "action": "edit-person"
         }
       ]
     },
