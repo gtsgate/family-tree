@@ -1589,11 +1589,11 @@ function grown(out, { thick }, { side = false } = {}) {
       const src = q.g.mother || it;
       const x = ox + q.x;
       if (arr.upright) {
-        // (out of the outer end of her half, level, then up beside him: an elbow as round as it is thick)
+        // (out of the outer end of her half, level, then up beside him: an elbow as round as it is thick, and clear of his corner)
         const s = Math.sign(B.lane) || 1;
         const y = uy - B.uh / 4;
         const x0 = cx + s * (B.uw / 2 - 12); const dy = 9 + w0 * 0.6;
-        const turn = bezier([[x0, y], [x0 + (x - x0) * 0.62, y], [x, y + dy * 0.35], [x, y + dy]], Math.min(w0 * 0.92, B.uh / 2 - 5), w0, 8);
+        const turn = bezier([[x0, y], [x0 + (x - x0) * 0.62, y], [x, y + dy * 0.35], [x, y + dy]], Math.min(w0 * 0.92, B.uh / 2 - 6), w0, 8);
         stem(q.st, ox + q.off * BIN, uy, depth + 1, [...turn, [x, Math.max(uy + B.uh / 2 - 1, y + dy + 3), w0]], src);
         continue;
       }
