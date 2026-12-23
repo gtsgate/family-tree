@@ -2,6 +2,45 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "6r9zqkgx85",
+      "hash": "",
+      "commit": "",
+      "rev": 146,
+      "at": "2026-12-23T20:18:40.168Z",
+      "title": "Add “Adnan” as brother of Abdulaziz (same father and mother)",
+      "summary": {
+        "en": [
+          "Add “Adnan” as brother of Abdulaziz (same father and mother)"
+        ],
+        "ar": [
+          "إضافة «عدنان» شقيقاً لـ عبدالعزيز"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "ptcb9lm1"
+      ],
+      "touched": {
+        "people": [
+          "ptcb9lm1"
+        ],
+        "unions": [
+          "uac8yo2q"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new320": "ptcb9lm1",
+        "newu321": "uac8yo2q"
+      }
+    },
+    {
+      "issue": null,
       "proposalId": "nr9kn2btzt",
       "hash": "",
       "commit": "",

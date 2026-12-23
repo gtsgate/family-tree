@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 145,
-    "updatedAt": "2026-12-23T20:18:11.665Z"
+    "revision": 146,
+    "updatedAt": "2026-12-23T20:18:40.168Z"
   },
   "people": {
     "pg8caja6": {
@@ -8450,6 +8450,22 @@
           "action": "add-person"
         }
       ]
+    },
+    "ptcb9lm1": {
+      "id": "ptcb9lm1",
+      "name": {
+        "ar": "عدنان"
+      },
+      "gender": "m",
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 146,
+          "at": "2026-12-23T20:18:40.168Z",
+          "action": "add-person"
+        }
+      ]
     }
   },
   "unions": {
@@ -10455,6 +10471,14 @@
       ],
       "children": [
         "phw5nfo6"
+      ]
+    },
+    "uac8yo2q": {
+      "id": "uac8yo2q",
+      "partners": [],
+      "children": [
+        "peonred7",
+        "ptcb9lm1"
       ]
     }
   }
