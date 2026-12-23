@@ -2,6 +2,37 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "4qybyqbpgf",
+      "hash": "",
+      "commit": "",
+      "rev": 138,
+      "at": "2026-12-23T20:07:52.933Z",
+      "title": "Reorder the children of Talal Khaleefa Al-Aqeel and Noura Al-Eisa: Khaleefa, Abdullah, Abdulrahman,…",
+      "summary": {
+        "en": [
+          "Reorder the children of Talal Khaleefa Al-Aqeel and Noura Al-Eisa: Khaleefa, Abdullah, Abdulrahman, Jumana, Hessa, Al-Hanouf"
+        ],
+        "ar": [
+          "إعادة ترتيب أبناء طلال خليفة العقيل ونورة العيسى: خليفة، عبدالله، عبدالرحمن، جمانة، حصة، الهنوف"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [],
+      "touched": {
+        "people": [],
+        "unions": [
+          "uobz5r8o"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "7xmlma873e",
       "hash": "",
       "commit": "",
