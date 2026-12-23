@@ -2,6 +2,39 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "gj1054k0vu",
+      "hash": "",
+      "commit": "",
+      "rev": 153,
+      "at": "2026-12-23T20:23:08.650Z",
+      "title": "Edit Abdulaziz Abdulrazzaq Al-Fawaz: living or deceased: deceased",
+      "summary": {
+        "en": [
+          "Edit Abdulaziz Abdulrazzaq Al-Fawaz: living or deceased: deceased"
+        ],
+        "ar": [
+          "تعديل بيانات عبدالعزيز عبدالرزاق الفواز: الحياة أو الوفاة: متوفى"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "peonred7"
+      ],
+      "touched": {
+        "people": [
+          "peonred7"
+        ],
+        "unions": []
+      },
+      "destructive": false,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "fd4wxqylbs",
       "hash": "",
       "commit": "",

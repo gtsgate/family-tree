@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 152,
-    "updatedAt": "2026-12-23T20:22:57.281Z"
+    "revision": 153,
+    "updatedAt": "2026-12-23T20:23:08.650Z"
   },
   "people": {
     "pg8caja6": {
@@ -8447,6 +8447,7 @@
         "ar": "عبدالعزيز"
       },
       "gender": "m",
+      "deceased": true,
       "privacy": "year",
       "history": [
         {
@@ -8460,6 +8461,12 @@
           "rev": 150,
           "at": "2026-12-23T20:22:25.068Z",
           "action": "move-person"
+        },
+        {
+          "issue": null,
+          "rev": 153,
+          "at": "2026-12-23T20:23:08.650Z",
+          "action": "edit-person"
         }
       ]
     },
