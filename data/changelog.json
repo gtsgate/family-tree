@@ -2,6 +2,45 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "tq3ektd2o8",
+      "hash": "",
+      "commit": "",
+      "rev": 148,
+      "at": "2026-12-23T20:20:12.815Z",
+      "title": "Add “Khalid Al-Tasan” as father of Ghaida Al-Tasan",
+      "summary": {
+        "en": [
+          "Add “Khalid Al-Tasan” as father of Ghaida Al-Tasan"
+        ],
+        "ar": [
+          "إضافة «خالد الطاسان» والداً لـ غيداء الطاسان"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "p8m0eonw"
+      ],
+      "touched": {
+        "people": [
+          "p8m0eonw"
+        ],
+        "unions": [
+          "u5ym35l4"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new322": "p8m0eonw",
+        "newu323": "u5ym35l4"
+      }
+    },
+    {
+      "issue": null,
       "proposalId": "boosvq3e4w",
       "hash": "",
       "commit": "",
