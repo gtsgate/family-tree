@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 133,
-    "updatedAt": "2026-12-23T20:04:41.929Z"
+    "revision": 134,
+    "updatedAt": "2026-12-23T20:04:56.054Z"
   },
   "people": {
     "pg8caja6": {
@@ -8296,6 +8296,22 @@
           "action": "add-person"
         }
       ]
+    },
+    "px8ljwqf": {
+      "id": "px8ljwqf",
+      "name": {
+        "ar": "جمانة"
+      },
+      "gender": "f",
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 134,
+          "at": "2026-12-23T20:04:56.054Z",
+          "action": "add-person"
+        }
+      ]
     }
   },
   "unions": {
@@ -9763,7 +9779,8 @@
       "children": [
         "p4un24wu",
         "pfp9gzpo",
-        "psoigqc5"
+        "psoigqc5",
+        "px8ljwqf"
       ]
     },
     "uinwbuxj": {
