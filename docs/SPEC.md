@@ -24,7 +24,8 @@ A bilingual (Arabic / English) collaborative family-tree portal:
   sets up the **e-mail relay** (§5, §6.8), "Send to {owner}" posts the proposal for them and the owner approves by replying to an
   e-mail — nobody copies codes; WhatsApp then becomes one of the other ways.
 * Privacy & culture: living people's birth dates default to year-only and are *stored* truncated; names may be withheld
-  (shown as kunya or polite relational label); divorce is not displayed by default; no crosses for the deceased.
+  (shown as kunya or polite relational label); divorce is not displayed by default, but on the home page's trees; no crosses for the
+  deceased.
 * Zero build step, zero runtime dependencies: plain HTML + CSS + ES modules. Node ≥ 20 (CI uses 22) for scripts/tests.
 
 ## 1. Repository layout
@@ -153,7 +154,8 @@ All site paths are relative. GitHub automation & the issue form only work once m
 Compact drops empty `marriage`/`divorce`/`note`, `status:"unknown"`, empty `children`, `removed:null`.
 Remarriage to the same person = the same union (status back to `married`; earlier divorce in `note`).
 Widowhood is *derived*: status `married` + a deceased partner → UI shows أرملة/أرمل (widow/widower), kinship says "late husband".
-`config.showDivorce` (default `false`): when false, divorced unions display like any marriage and kinship never says "former".
+`config.showDivorce` (default `false`): when false, divorced unions display like any marriage and kinship never says "former" — but on
+the family trees of the home page, where a marriage that ended always shows (§7.2).
 
 ### 2.3 Invariants — `validateData(data, {allowTempIds = false})` → `{ok, errors:[Issue], warnings:[Issue]}`
 Errors:
@@ -749,14 +751,14 @@ Any route with `?rev=N` where N > loaded `meta.revision` shows "Publishing your 
   name («؟» when unknown). Three option chips (off at first, remembered on the device: `gft.hometree.wives` / `.daughters` /
   `.grand`; a chip shows its new state at once, and the trees follow, the grid `aria-busy` till then) add to them, each in its own
   colour and outline:
-  * «الأمهات والزوجات»: the wives of the men, mothers included, each joined to her husband, her children growing from her. A
-    divorced wife with children from that marriage stays, like any other wife; only with `config.showDivorce` is she «طليقة …», and
-    the joint without its ring (a daughter's divorced husband the same: «طليق …»). Without children she is neither drawn nor
-    counted. A married man with no children on the tree is a tag like the others.
+  * «الأزواج»: the wives of the men, mothers included, each joined to her husband, her children growing from her. The ring where
+    two meet says that the marriage stands. One that ended always shows, whatever `config.showDivorce` says for the rest of the site:
+    a clear gap between the two and no ring, she «طليقة …», a daughter's former husband «طليق …» — with children from it: without,
+    the former wife or husband is neither drawn nor counted. A married man with no children on the tree is a tag like the others.
   * «البنات»: the daughters of the line.
   * «أبناء البنات»: the children of the daughters. Each daughter with children is a name tag, like her brothers with families, and
     her children stand on her own branch, in their own colour — one generation: they are of their father's line, and go on in his
-    tree. With «الأمهات والزوجات» her husband is joined to her; of several husbands, each one's children grow from him, and those of
+    tree. With «الأزواج» her husband is joined to her; of several husbands, each one's children grow from him, and those of
     a father who is not drawn from her. It works without «البنات» (then only these daughters are drawn). The children of a daughter
     and a man of the same line are drawn once, under him: she and her daughters by him come with «البنات», like the line's other
     daughters. While it is on, the counts and the summary for screen readers name the daughters' children too: «… · 38 من أبناء
@@ -842,7 +844,10 @@ its own.
    reader takes it to hang from.
 5. A couple is ONE unit, read husband first. One marriage: a capsule in two halves, or upright, his half on top. Several: the pills
    round his tag, or all on its top edge, in the order of the marriages. The children of each marriage grow from their own mother —
-   those of a daughter's several husbands, each from their own father —, those of a mother not drawn from his own tag.
+   those of a daughter's several husbands, each from their own father —, those of a mother not drawn from his own tag. A marriage
+   that ended is in the same places, but as two: a gap between the shapes, a man's or a daughter's own and each former partner's —
+   and between two pills, where either of the two marriages ended. The wood of their father reaches the family's own member, never
+   across the gap: the former partner stands beyond.
 6. The trunk is the first stem. Where the man at its top has wives with children on the tree it grows on, and they stand up it in the
    order of the marriages, in turn on the side read first and on the other, the last on its top (or the mother of all his children, or
    his children of no drawn mother). An ancestor's wives stand on the bark beside his name, each with her children, and his other
@@ -1093,10 +1098,10 @@ links) and "weekly family news" generator from the changelog · photo tool: pick
     screen keeps every rule with everybody on it once, أحمد (آل عالم) always on the side read first of علي, the crowns of «شجرة
     السادة آل البيت» clear of each other; on the phone no name is drawn smaller than the listed least;
   - `tests/home-tree-layout.test.mjs`: the family by name (أحمد keeps his side when his mother is added to the data, one or two
-    of them; the capsule عصام / زلفى; زلفى's children each from their own father; men with several wives; the founder of آل محمود
-    and his five), 1 to 6 wives, the width of a trunk, the crown's full shape and its small leaves, the same places when laid out
-    again — and that the checker sees a fault: a table of trees broken on purpose, one or more for each rule, each clean before
-    and caught after, for that fault;
+    of them; the capsule حسن / إلهام; عصام and زلفى a gap apart; زلفى's children each from their own father; men with several wives;
+    the founder of آل محمود and his five), a marriage that ended in every place a couple can stand in, 1 to 6 wives, the width of a
+    trunk, the crown's full shape and its small leaves, the same places when laid out again — and that the checker sees a fault: a
+    table of trees broken on purpose, one or more for each rule, each clean before and caught after, for that fault;
   - `tests/home-tree-big.test.mjs`: 300 men, lopsided and deep families, in time; no tree comes out empty;
   - `tests/home-tree-{seeded,wives,mixed}.test.mjs`: made-up families — random ones, men with several wives or with many, everything
     at once, many people beside the trunk, trunks that fork — keep the same rules, each kind in two ways of showing it (options,

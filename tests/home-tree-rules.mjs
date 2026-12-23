@@ -8,12 +8,15 @@
 //   apart   no two names touch — leaves, tags, pills, names on the trunk —, but the two of a couple; the lines of one name on a
 //           trunk stand closer together than two names do.
 //   couple  a partner's pill shares an edge with the tag it belongs to, and overlaps no part of it; their ring lies on that
-//           edge, their corners are square there and round elsewhere — a wife's on a trunk, on its bark or on its stem —; a
-//           couple is read husband first; several partners, wherever they stand, in the order of the marriages from the side
-//           read first; on the top of the trunk's stem the last of them, or the mother of all his children.
+//           edge, their corners are square there and round elsewhere — a wife's on a trunk, on its bark or on its stem —; two
+//           whose marriage ended stand face to face across a clear gap, with no ring; a couple is read husband first (one whose
+//           marriage ended the other way round, where the family's wood comes to its own member from there); several partners,
+//           wherever they stand, in the order of the marriages from the side read first; on the top of the trunk's stem the last
+//           of them, or the mother of all his children.
 //   fits    every name fits inside its own shape, and inside the trunk where it is written on it.
 //   trunk   nobody stands on a trunk, but its own people; the trunks of a fork meet nowhere but in the one they rise from.
-//   joined  every piece of wood starts in what it grows from and ends in the one it carries; every child has one.
+//   joined  every piece of wood starts in what it grows from and ends in the one it carries, or in the partner joined to them —
+//           never beyond the gap of a marriage that ended —; every child has one.
 //   clear   no wood passes over (or under) a name it does not join.
 //   cross   the wood of two families never meets; two branches of one stem never cross.
 //   climbs  wood only rises, and every child stands higher than where his wood leaves, and than his parent.
@@ -219,6 +222,8 @@ function trunkOf(lay) {
 /** The family of a drawn person: with whom they are one unit. */
 const unitOf = (it) => { const m = it.fused && it.fused.kind !== 'trunk' ? it.fused : it; return [m, ...(m.wives || [])]; };
 const oneUnit = (a, b) => unitOf(a).includes(b) || (!!a.fused && a.fused === b.fused);
+/** Those of them whom the wood that carries the family's own member may meet: not a partner whose marriage ended. */
+const joinedTo = (it) => unitOf(it).filter((x) => !x.divorced);
 
 const label = (w) => (w.role === 'stem' ? `the stem of ${w.from?.text || 'the trunk'}` : `the ${w.role} of ${w.to.text}`);
 /** The two edges of a piece of wood, half its thickness to each side of its line: [[one, the other] at each of its points]. */
@@ -270,13 +275,14 @@ const placeOn = (w, p) => {
 const onWood = (p, w, m = 1) => w.pts.some((b, i) => i && ptSeg(p, w.pts[i - 1], b) <= Math.max(b[2], w.pts[i - 1][2]) / 2 + m);
 
 /**
- * How much room each rule asks for, or lets be (tree units: a name is about 12 high). At least: apart, clear, cross; lines: how
- * much more there is between two names of a trunk than between the lines of one; fits: a shape is this much longer than its
- * name; bends: the sharpest turn, its radius over the wood's thickness. At most: bite, how deep the pill of a wife on the trunk
- * stands in its bark; drawn, how far the outline of the wood is off its strip; bare, the bark between two names of a trunk;
- * ends, over the first of them and under the last; frame, what it stands off the drawing.
+ * How much room each rule asks for, or lets be (tree units: a name is about 12 high). At least: apart, clear, cross; parted: the
+ * gap between two whose marriage ended (and at most 4 more); lines: how much more there is between two names of a trunk than
+ * between the lines of one; fits: a shape is this much longer than its name; bends: the sharpest turn, its radius over the wood's
+ * thickness. At most: bite, how deep the pill of a wife on the trunk stands in its bark; drawn, how far the outline of the wood
+ * is off its strip; bare, the bark between two names of a trunk; ends, over the first of them and under the last; frame, what it
+ * stands off the drawing.
  */
-const ROOM = { apart: 1.5, lines: 3, clear: 0.8, cross: 0, fits: 4, bends: 0.5, bite: 10, drawn: 0.15, bare: 30, ends: 70, frame: 15 };
+const ROOM = { apart: 1.5, parted: 6, lines: 3, clear: 0.8, cross: 0, fits: 4, bends: 0.5, bite: 10, drawn: 0.15, bare: 30, ends: 70, frame: 15 };
 
 /**
  * Every rule a laid-out tree breaks: {rule: [what]} — {} when it keeps them all. opts: rtl (the side read first), lang (the
@@ -332,6 +338,13 @@ export function treeProblems(lay, { rtl = true, lang = rtl ? 'ar' : 'en', only =
   };
   /** Are the corners of a shape square at that side of it (−1: at none), and round elsewhere? */
   const squareAt = (it, at) => [0, 1, 2, 3].every((k) => (it.corners?.[k] === 0) === (k === at || (at >= 0 && k === (at + 1) % 4)));
+  /** Two whose marriage ended, so far from each other: a clear gap, no ring, no straight edges as of one shape. */
+  const parted = (it, who, gap, corners) => {
+    const say2 = (what) => say('couple', `${it.text} and ${who}, whose marriage ended, ${what}`);
+    if (!(gap >= ROOM.parted && gap <= ROOM.parted + 4)) say2(`stand ${gap.toFixed(1)} apart`);
+    if (it.ring) say2('are joined by a ring');
+    if (corners.some((c) => c?.some((r) => !r))) say2('have the corners of one capsule');
+  };
   for (const s of all) {
     const { it, poly } = s;
     if (!it.fused || it.onTrunk) continue;
@@ -340,22 +353,30 @@ export function treeProblems(lay, { rtl = true, lang = rtl ? 'ar' : 'en', only =
     const [A, B] = [boxOf(poly), host.box];
     const ox = Math.min(A[1], B[1]) - Math.max(A[0], B[0]); const oy = Math.min(A[3], B[3]) - Math.max(A[2], B[2]);
     // (they share an edge: in one direction they just touch, along the other they stand face to face)
-    if (Math.abs(Math.min(ox, oy)) > 0.6 || Math.max(ox, oy) < Math.min(it.h, it.w) * 0.6) say('couple', `${it.text} does not touch ${it.fused.text} (${ox.toFixed(1)}, ${oy.toFixed(1)})`);
+    const facing = Math.max(ox, oy) >= Math.min(it.h, it.w) * 0.6;
+    if (it.divorced) parted(it, it.fused.text, facing ? between(poly, host.poly) : 0, [it.corners, it.fused.corners]);
+    else if (Math.abs(Math.min(ox, oy)) > 0.6 || !facing) say('couple', `${it.text} does not touch ${it.fused.text} (${ox.toFixed(1)}, ${oy.toFixed(1)})`);
     // (… the ring on that edge, which is straight: the pill's corners there are square, those of a tag with one pill, too, all others round)
-    const [[rx, ry], at] = ringOf(s);
-    if (rx < Math.max(A[0], B[0]) - 0.6 || rx > Math.min(A[1], B[1]) + 0.6 || ry < Math.max(A[2], B[2]) - 0.6 || ry > Math.min(A[3], B[3]) + 0.6) say('couple', `the ring of ${it.text} and ${it.fused.text} is not where they meet`);
-    else if (!squareAt(it, at) || !squareAt(it.fused, it.fused.wives.length > 1 ? -1 : (at + 2) % 4)) say('couple', `the corners of ${it.text} and ${it.fused.text} do not make one capsule`);
+    if (!it.divorced) {
+      const [[rx, ry], at] = ringOf(s);
+      if (rx < Math.max(A[0], B[0]) - 0.6 || rx > Math.min(A[1], B[1]) + 0.6 || ry < Math.max(A[2], B[2]) - 0.6 || ry > Math.min(A[3], B[3]) + 0.6) say('couple', `the ring of ${it.text} and ${it.fused.text} is not where they meet`);
+      else if (!squareAt(it, at) || !squareAt(it.fused, it.fused.wives.length > 1 ? -1 : (at + 2) % 4)) say('couple', `the corners of ${it.text} and ${it.fused.text} do not make one capsule`);
+    }
     for (const w of it.fused.wives) {
       if (w === it) continue;
       const C = shapeOf.get(w).box;
       if (Math.min(A[1], C[1]) - Math.max(A[0], C[0]) > 0.2 && Math.min(A[3], C[3]) - Math.max(A[2], C[2]) > 0.2) say('couple', `${it.text} lies over ${w.text}`);
+      if (it.divorced && between(poly, shapeOf.get(w).poly) < ROOM.parted) say('couple', `${it.text}, whose marriage ended, stands as one with ${w.text}`);
     }
     // (read in order: his half first — on the side read first, or on top —; of several, the first marriage before the second)
     if (it.fused.wives.length === 1) {
       const [[hx, hy], [px, py]] = [inner(B), inner(A)];
       const husband = it.cat === 'husband';
       const his = husband ? [px, py] : [hx, hy]; const hers = husband ? [hx, hy] : [px, py];
-      if (Math.abs(ox) < 0.6 ? (his[0] - hers[0]) * first < 0 : his[1] > hers[1]) say('couple', `${it.text} is read out of order with ${it.fused.text}`);
+      // (turned, a marriage that ended: the wood comes from the side where its own member stands)
+      const w = it.divorced && ox < oy && branch(it.fused);
+      const turned = w && (w.pts[0][0] - (hx + px) / 2) * (hx - px) > 0;
+      if ((ox < oy ? (his[0] - hers[0]) * first < 0 : his[1] > hers[1]) && !turned) say('couple', `${it.text} is read out of order with ${it.fused.text}`);
     }
   }
 
@@ -377,6 +398,12 @@ export function treeProblems(lay, { rtl = true, lang = rtl ? 'ar' : 'en', only =
   const inTrunk = (p) => trunks.some((t) => inside(p, t));
   for (const s of all) {
     if (!s.it.onTrunk) continue;
+    if (s.it.divorced) {
+      const stems = wood.filter((w) => w.role === 'stem' && w.part === s.part && !shapeOf.has(w.from));
+      parted(s.it, s.it.fused.text, Math.min(...trunks.map((t) => between(s.poly, t)), ...stems.map((w) => woodGap(w, s.poly, null, 20))), [s.it.corners]);
+      for (const w of s.it.fused.wives) if (w !== s.it && between(s.poly, shapeOf.get(w).poly) < ROOM.parted) say('couple', `${s.name}, whose marriage ended, stands as one with ${w.text}`);
+      continue;
+    }
     const [p, at] = ringOf(s);
     if (at < 0 || !(inTrunk(p) || wood.some((w) => w.role === 'stem' && w.part === s.part && !shapeOf.has(w.from) && onWood(p, w)))) say('couple', `the ring of ${s.name} is off the trunk`);
     else if (!squareAt(s.it, at)) say('couple', `the corners of ${s.name} are not square on the trunk`);
@@ -444,7 +471,7 @@ export function treeProblems(lay, { rtl = true, lang = rtl ? 'ar' : 'en', only =
   }
 
   // joined
-  const inUnit = (p, it, m = 0.5) => unitOf(it).some((x) => { const s = shapeOf.get(x); return s && segPoly(p, p, s.poly) <= m; });
+  const inUnit = (p, it, m = 0.5) => joinedTo(it).some((x) => { const s = shapeOf.get(x); return s && segPoly(p, p, s.poly) <= m; });
   for (const b of bunches) {
     const who = b.father?.text || 'the trunk';
     if (!b.stem) { say('joined', `${who} has children and no stem`); continue; }
@@ -455,8 +482,8 @@ export function treeProblems(lay, { rtl = true, lang = rtl ? 'ar' : 'en', only =
     for (const c of b.members) {
       const to = woodTo.get(c) || [];
       if (c.trunkPill) {
-        // (a wife on the trunk's own stem: her inner end on its bark, or the stem comes up into her)
-        if (woodGap(b.stem, shapeOf.get(c).poly) !== 0) say('joined', `${c.text} does not touch the trunk`);
+        // (a wife on the trunk's own stem: her inner end on its bark, or the stem comes up into her — or a gap: couple)
+        if (!c.divorced && woodGap(b.stem, shapeOf.get(c).poly) !== 0) say('joined', `${c.text} does not touch the trunk`);
       } else if (to.length > 1 || (!to.length && !inside(last(b.stem), shapeOf.get(c).poly))) say('joined', `${c.text} has ${to.length} branches`);
     }
   }
@@ -484,7 +511,7 @@ export function treeProblems(lay, { rtl = true, lang = rtl ? 'ar' : 'en', only =
   }
 
   // clear, cross, climbs
-  const ends = (w) => (w.role === 'stem' ? [w.from, topOf.get(w)] : w.role === 'shoot' ? [w.from, ...unitOf(w.to)] : unitOf(w.to)).filter((x) => shapeOf.has(x));
+  const ends = (w) => (w.role === 'stem' ? [w.from, topOf.get(w)] : w.role === 'shoot' ? [w.from, ...joinedTo(w.to)] : joinedTo(w.to)).filter((x) => shapeOf.has(x));
   for (const w of wood) {
     const mine = new Set(ends(w));
     for (const s of all) {

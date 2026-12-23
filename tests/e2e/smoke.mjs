@@ -1118,11 +1118,12 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
   await woodClear('both options');
   await shot(page, 'home-trees-1-wives-daughters');
   await tapChips(page, 'daughters');
-  await woodClear('«الأمهات والزوجات»');
-  // A man and his wives are one unit: عصام and زلفى (آل عالم) one capsule — his half and hers touching, each its own
-  // target («زوجة …»); a man with two wives (جميل, آل محمود) a bigger tag with two wife pills stuck to it, and each wife's
-  // children's wood starting at her (a branch named after her pill); a married man with no children on the tree the
-  // same (خالد and عهود, آل محمود: one capsule, not two leaves).
+  await woodClear('«الأزواج»');
+  // A man and his wives are one unit: حسن and إلهام (آل عالم) one capsule — his half and hers touching, joined by the ring,
+  // each its own target («زوجة …»); عصام and زلفى, whose marriage ended, with a gap between them and no ring («طليقة …»); a
+  // man with two wives (جميل, آل محمود) a bigger tag with two wife pills stuck to it, and each wife's children's wood
+  // starting at her (a branch named after her pill); a married man with no children on the tree the same (خالد and عهود,
+  // آل محمود: one capsule, not two leaves).
   const couples = await page.evaluate(() => {
     const trees = [...document.querySelectorAll('.ht-tree:not(.ht-special) .ht-svg')];
     const unitOf = (svg, name) => {
@@ -1146,13 +1147,14 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
     };
     const leafNamed = (svg, names) => [...svg.querySelectorAll('.ht-leaf .ht-leaf-text')].some((t) => names.includes(t.textContent));
     return {
-      essam: trees[0] ? unitOf(trees[0], 'عصام') : null, jamil: trees[1] ? unitOf(trees[1], 'جميل') : null,
+      hasan: trees[0] ? unitOf(trees[0], 'حسن') : null, essam: trees[0] ? unitOf(trees[0], 'عصام') : null, jamil: trees[1] ? unitOf(trees[1], 'جميل') : null,
       khalid: trees[1] ? { ...unitOf(trees[1], 'خالد'), leaf: leafNamed(trees[1], ['خالد', 'عهود']) } : null,
     };
   });
+  const hw = couples.hasan?.wives?.[0];
+  check(couples.hasan && couples.hasan.wives.length === 1 && hw.name === 'إلهام' && Math.abs(hw.gap) < 1.5 && hw.ring && /زوجة حسن/.test(hw.label || '') && hw.tab === '0' && hw.branches >= 1 && hw.after, W, `the couple capsule حسن / إلهام: ${JSON.stringify(couples.hasan)}`);
   const z = couples.essam?.wives?.[0];
-  // (زلفى: divorced, which the keeper's setting does not show: «زوجة عصام», joined to him by the ring, read after him)
-  check(couples.essam && couples.essam.wives.length === 1 && z.name === 'زلفى' && Math.abs(z.gap) < 1.5 && z.ring && /زوجة عصام/.test(z.label || '') && z.tab === '0' && z.branches >= 1 && z.after, W, `the couple capsule عصام / زلفى: ${JSON.stringify(couples.essam)}`);
+  check(couples.essam && couples.essam.wives.length === 1 && z.name === 'زلفى' && z.gap > 4 && z.gap < 16 && !z.ring && /طليقة عصام/.test(z.label || '') && z.tab === '0' && z.branches >= 1, W, `عصام / زلفى, whose marriage ended: ${JSON.stringify(couples.essam)}`);
   const jw = couples.jamil?.wives || [];
   // (the first wife read first, on his right — or both on his top edge, she on the right —, the second after her)
   check(couples.jamil && jw.length === 2 && !jw[0].after && jw[1].after && jw[0].above === jw[1].above && jw.every((w) => Math.abs(w.gap) < 1.5 && w.branches >= 1 && /زوجة/.test(w.label || ''))
@@ -1191,7 +1193,7 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
   check(await page.locator('.ht-leaf:not(.ht-c-man)').count() === 0, W, 'options do not switch off');
   // «أبناء البنات»: the children of the family's daughters, every one of them (one generation: theirs belong to their own
   // fathers' trees), on the branch of their mother: a daughter with children is a name tag. The counts of the family stay as
-  // they are, with the daughters' children after them. With «الأمهات والزوجات» too, her husband's half is read before hers;
+  // they are, with the daughters' children after them. With «الأزواج» too, her husband's half is read before hers;
   // زلفى's children (آل البيت), of two marriages, grow each out of their own father's half.
   const counts = () => page.locator('.ht-count').allInnerTexts();
   const before = await counts();
@@ -1215,7 +1217,9 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
         if (hs.length !== 1) return hs.every((x) => m.compareDocumentPosition(x) & Node.DOCUMENT_POSITION_FOLLOWING);
         return h.nextElementSibling === m && (box(h).left > box(m).left + 1 || box(h).top < box(m).top - 1);
       }),
-      rings: mothers.every((m) => m.parentNode.querySelectorAll(`[data-k="${m.dataset.k}"] .ht-joint, [data-unit="${m.dataset.k}"] .ht-joint`).length === tree.querySelectorAll(`.ht-pill.ht-c-husband[data-unit="${m.dataset.k}"]`).length),
+      // (a ring for each marriage that has not ended)
+      rings: mothers.every((m) => m.parentNode.querySelectorAll(`[data-k="${m.dataset.k}"] .ht-joint, [data-unit="${m.dataset.k}"] .ht-joint`).length
+        === [...tree.querySelectorAll(`.ht-pill.ht-c-husband[data-unit="${m.dataset.k}"]`)].filter((h) => !/طليق/.test(h.getAttribute('aria-label'))).length),
       // (زلفى's: whom each one's branch grows out of)
       zulfa: Object.fromEntries(['علي', 'علياء', 'علاء', 'نوف'].map((x) => [x, tree.querySelector(`.ht-wood path[data-to="${keyOf('.ht-leaf.ht-c-kin', x)}"]`)?.getAttribute('data-from')])),
       hers: keyOf('.ht-tag.ht-c-daughter', 'زلفى'), isam: keyOf('.ht-pill.ht-c-husband', 'عصام'), abdulrahman: keyOf('.ht-pill.ht-c-husband', 'عبدالرحمن'),
@@ -1243,22 +1247,24 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
   await load(page, '#/');
   check((await page.locator('.ht-chip[data-cat]').evaluateAll((bs) => bs.map((b) => b.getAttribute('aria-pressed')))).join() === 'true,true,true', W, 'the three options are lost after a reload');
   // The same checks in English (the trees are laid out again, with other names), every option on — in a context of its own:
-  // this one's start-up script puts every page it loads back into Arabic. Here the keeper's setting shows divorces.
+  // this one's start-up script puts every page it loads back into Arabic.
   {
     const enContext = await newContext(browser, { lang: 'en', width: 1280, height: 800, storage: { 'gft.hometree.wives': '1', 'gft.hometree.daughters': '1', 'gft.hometree.grand': '1' } });
-    await serveBaseConfig(enContext, { showDivorce: true });
+    await serveBaseConfig(enContext);
     const arPage = page;
     page = await enContext.newPage();
     const enProblems = watch(page);
     await load(page, '#/');
     check(await page.evaluate(() => document.documentElement.lang) === 'en' && (await page.locator('.ht-name').first().innerText()).includes('tree'), W, 'the English check is not in English');
     await woodClear('English, every option');
-    // (a former wife stays joined to her husband, without the ring)
-    const former = await page.locator('.ht-pill[aria-label*="former wife of"]').evaluateAll((gs) => gs.map((g) => {
-      const [a, b] = [g, g.ownerSVGElement.querySelector(`[data-k="${g.dataset.unit}"]`)].map((x) => x.querySelector('.ht-tag-bg').getBoundingClientRect());
-      return [g.querySelector('title').textContent, Math.max(a.left - b.right, b.left - a.right, a.top - b.bottom, b.top - a.bottom), g.querySelectorAll('.ht-joint').length];
+    // (each former wife and husband, a gap from the family's own and from the next one, and no ring: زلفى and عصام on two trees, عبدالرحمن)
+    const former = await page.locator('.ht-pill[aria-label*="former wife of"], .ht-pill[aria-label*="former husband of"]').evaluateAll((gs) => gs.map((g) => {
+      const box = (x) => x.querySelector('.ht-tag-bg').getBoundingClientRect();
+      const a = box(g);
+      const others = [...g.ownerSVGElement.querySelectorAll(`[data-k="${g.dataset.unit}"], [data-unit="${g.dataset.unit}"]`)].filter((x) => x !== g).map(box);
+      return [g.querySelector('title').textContent, Math.min(...others.map((b) => Math.max(a.left - b.right, b.left - a.right, a.top - b.bottom, b.top - a.bottom))), g.querySelectorAll('.ht-joint').length];
     }));
-    check(former.length >= 1 && former.every(([, gap, rings]) => Math.abs(gap) < 1.5 && !rings), W, `a divorce shown on the trees: ${JSON.stringify(former)}`);
+    check(former.length === 3 && former.every(([, gap, rings]) => gap > 4 && !rings), W, `marriages that ended, on the trees: ${JSON.stringify(former)}`);
     // A window made as narrow as a phone, and wide again: every tree is laid out for the screen it is on, and keeps the rules.
     const laid = () => page.locator('.ht-tree').evaluateAll((trees) => trees.map((x) => [x.dataset.fit, x.querySelector('.ht-svg')?.getAttribute('viewBox')]));
     const laidFor = (phone) => page.waitForFunction((p) => [...document.querySelectorAll('.ht-tree')].every((x) => x.dataset.fit && (x.dataset.fit === 'phone') === p), phone, { timeout: 8000 }).catch(() => {});
@@ -1919,11 +1925,10 @@ const BASE_CONFIG = (() => { const { home: _home, ...rest } = JSON.parse(fs.read
  */
 /**
  * The page loads BASE_CONFIG instead of the live config.json: the keeper's own home settings (the trees and lines they
- * hid, their order) change whenever they use «تخصيص الصفحة الرئيسية» and must not change what a flow checks. `more`: other
- * settings of the keeper's to serve with it.
+ * hid, their order) change whenever they use «تخصيص الصفحة الرئيسية» and must not change what a flow checks.
  */
-async function serveBaseConfig(context, more = {}) {
-  const baseText = `${JSON.stringify({ ...BASE_CONFIG, ...more }, null, 2)}\n`;
+async function serveBaseConfig(context) {
+  const baseText = `${JSON.stringify(BASE_CONFIG, null, 2)}\n`;
   await context.route((url) => url.hostname === 'localhost' && url.pathname.endsWith('/config.json'),
     (route) => route.fulfill({ status: 200, contentType: 'application/json; charset=utf-8', body: baseText }));
 }

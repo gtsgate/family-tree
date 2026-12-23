@@ -10,13 +10,13 @@
 // Who is on a tree: the men of the family's line, always. Three options add to them (LEAF_CATS; each device remembers its
 // own; a chip shows its new state at once, the trees follow), each in its own colour (and outline or pattern, for
 // colour-blind readers):
-//   • «الأمهات والزوجات»: each wife a pill stuck to her husband, her children growing from her. A divorced wife with children
-//     from that marriage stays, like any other wife — named as his former wife, with no ring where they meet, only when the
-//     keeper lets the site show divorces (config "showDivorce") —; without children she is left out.
+//   • «الأزواج»: each wife a pill stuck to her husband, a ring where they meet, her children growing from her. A divorced wife
+//     with children from that marriage stays, as his former wife: a gap between the two, and no ring — on the trees a marriage
+//     that ended always shows, whatever the rest of the site says of it (config "showDivorce") —; without children she is left out.
 //   • «البنات»: the daughters of the line.
 //   • «أبناء البنات»: each daughter with children is a tag, as her brothers with families are, and her children stand round a
 //     stem of her own — ONE generation: they are of their father's line, and go on in his tree —, in a colour of their own;
-//     with «الأمهات والزوجات» her husband is joined to her — of several husbands, each with his own children growing from
+//     with «الأزواج» her husband is joined to her, too — of several husbands, each with his own children growing from
 //     him, those of a father who is not drawn from her. It works without «البنات»: then only these daughters are drawn.
 //     The children of a daughter and a man of this line are drawn once, under him; she and her daughters by him come with
 //     «البنات», like the line's other daughters.
@@ -97,19 +97,19 @@ import { treeSvg, genKey, genName, imamRole, relationOf, swatch } from './tree-d
 register({
   en: {
     'ht.sectionTitle': 'The family trees',
-    'ht.lead': 'Each family grows from its founding grandfather: his sons and grandsons are the branches and leaves. Mothers and wives, daughters, and the daughters’ husbands and children can be added, each in their own colour.',
+    'ht.lead': 'Each family grows from its founding grandfather: his sons and grandsons are the branches and leaves. Spouses, daughters, and the daughters’ children can be added, each in their own colour.',
     'ht.hintTap': 'Tap a name for details; “Enlarge” makes the tree bigger.',
     'ht.hintClick': 'Select a name for details.',
     'ht.treeOf': '{family} tree',
     'ht.show': 'Show on the trees',
     'ht.cat.men': 'Sons',
-    'ht.cat.wives': 'Mothers & wives',
+    'ht.cat.wives': 'Spouses',
     'ht.cat.daughters': 'Daughters',
     'ht.cat.grand': 'Daughters’ children',
     'ht.tip.men': 'Sons and grandsons — the branches and leaves of the tree (always shown)',
-    'ht.tip.wives': 'The wives of the men in the line, mothers included (a divorced wife with no children is not shown)',
+    'ht.tip.wives': 'The wives of the men in the line, mothers included; with “Daughters’ children”, the daughters’ husbands too. A divorce with no children is not shown.',
     'ht.tip.daughters': 'Daughters, on their father’s branch',
-    'ht.tip.grand': 'The sons and daughters of the family’s daughters, on their mother’s own branch; with “Mothers & wives”, the daughters’ husbands too',
+    'ht.tip.grand': 'The sons and daughters of the family’s daughters, on their mother’s own branch; with “Spouses”, the daughters’ husbands too',
     'ht.families': 'Family',
     'ht.enlarge': 'Enlarge',
     'ht.enlargeTree': 'Enlarge {tree}',
@@ -139,19 +139,19 @@ register({
   },
   ar: {
     'ht.sectionTitle': 'أشجار العائلة',
-    'ht.lead': 'تنمو كل عائلة من جدّها المؤسّس، فأبناؤه وأحفاده هم أغصانها وأوراقها. ويمكن إضافة الأمهات والزوجات، والبنات، وأبناء البنات وأزواجهنّ، لكلٍّ منهم لونه.',
+    'ht.lead': 'تنمو كل عائلة من جدّها المؤسّس، فأبناؤه وأحفاده هم أغصانها وأوراقها. ويمكن إضافة الأزواج، والبنات، وأبناء البنات، لكلٍّ منهم لونه.',
     'ht.hintTap': 'النقر على أي اسم يعرض التفاصيل، وزرّ «تكبير» يكبّر الشجرة.',
     'ht.hintClick': 'النقر على أي اسم يعرض التفاصيل.',
     'ht.treeOf': 'شجرة {family}',
     'ht.show': 'الإظهار في الشجرة',
     'ht.cat.men': 'الأبناء',
-    'ht.cat.wives': 'الأمهات والزوجات',
+    'ht.cat.wives': 'الأزواج',
     'ht.cat.daughters': 'البنات',
     'ht.cat.grand': 'أبناء البنات',
     'ht.tip.men': 'الأبناء والأحفاد: أغصان الشجرة وأوراقها (يظهرون دائماً)',
-    'ht.tip.wives': 'زوجات رجال العائلة، ومنهنّ الأمهات (ولا تظهر المطلّقة التي لم تُنجب)',
+    'ht.tip.wives': 'زوجات رجال العائلة، ومنهنّ الأمهات، ومع «أبناء البنات» يظهر أزواج البنات أيضاً (ولا يظهر زواجٌ انتهى بالطلاق دون أبناء)',
     'ht.tip.daughters': 'البنات على غصن الأب',
-    'ht.tip.grand': 'أبناء بنات العائلة وبناتهنّ، على غصن الأم، ومع «الأمهات والزوجات» يظهر أزواج البنات أيضاً',
+    'ht.tip.grand': 'أبناء بنات العائلة وبناتهنّ، على غصن الأم، ومع «الأزواج» يظهر أزواج البنات أيضاً',
     'ht.families': 'العائلة',
     'ht.enlarge': 'تكبير',
     'ht.enlargeTree': 'تكبير {tree}',
@@ -275,7 +275,7 @@ const sonsOf = (graph, id) => (graph.children(id) || []).filter((c) => c && c.ge
  * Crown item: { kind:'tag'|'leaf', p, cat:'man'|'wife'|'daughter'|'grandson'|'granddaughter'|'husband', rel (related
  *   person), children (drawn children, in birth order), wives (his wives — of a daughter with children: her husbands —,
  *   with the option), mother (the drawn wife a child was born to — of a daughter's children: the husband who is its father,
- *   unless they are all her one husband's), divorced (a wife or husband: shown as a former one), line (a man with sons: a
+ *   unless they are all her one husband's), divorced (a wife or husband: the marriage ended), line (a man with sons: a
  *   branch whatever the options) }
  *   side = the trunk men's own leaves: an ancestor's wives and other children, the top man's wives.
  */
@@ -304,8 +304,6 @@ export function familyTrees(graph, show = {}) {
 
 /** A divorce with no children: the wife is not drawn or counted in her former husband's family. */
 const leftTheFamily = (graph, u) => !!u && u.status === 'divorced' && !(graph.childrenOfUnion(u.id) || []).length;
-/** A divorce is shown only when the keeper's setting says so (config "showDivorce"), as everywhere on the site: else it looks like any marriage. */
-const shownDivorced = (u) => u.status === 'divorced' && !!store.config?.showDivorce;
 
 /**
  * Everyone in a family's circle, whatever the options: the men of its line, their wives and their daughters. A special
@@ -355,12 +353,12 @@ function buildFamily(graph, fam, show, { through = null } = {}) {
    * the sons whose own trunks fork from his). Wives are the same generation as their husband, so they are not among
    * his children: the layout puts each one beside him. With «أبناء البنات», a daughter with children is a tag like her
    * brothers, her children — one generation: theirs are on their own fathers' trees — leaves on her own branch, and with
-   * «الأمهات والزوجات» too her husband is joined to her — of several husbands, each one's children grow from him, and
+   * «الأزواج» too her husband is joined to her — of several husbands, each one's children grow from him, and
    * those of a father who is not drawn from her.
    */
   const motherTag = (d, J, mother, kin) => {
     const husbands = !show.wives ? [] : (graph.unionsOf(d.id) || []).filter((u) => !leftTheFamily(graph, u))
-      .map((u) => ({ p: (u.partners || []).map((id) => graph.person(id)).find((q) => q && q.id !== d.id), divorced: shownDivorced(u) }))
+      .map((u) => ({ p: (u.partners || []).map((id) => graph.person(id)).find((q) => q && q.id !== d.id), divorced: u.status === 'divorced' }))
       .filter(({ p }) => p && p.gender !== 'f' && !circle.line.has(p.id))
       .map((x) => ({ kind: 'leaf', p: x.p, cat: 'husband', rel: d, divorced: x.divorced }));
     // (one husband, the father of them all: they grow from her; else each one's grow from him, as a man's do from their
@@ -377,13 +375,13 @@ function buildFamily(graph, fam, show, { through = null } = {}) {
     const kids = [];
     const wives = [];
     const used = new Set();
-    // (mother: the drawn wife the child was born to — with «الأمهات والزوجات» on; else null)
+    // (mother: the drawn wife the child was born to — with «الأزواج» on; else null)
     const childItems = (c, mother = null) => {
       if (!c || used.has(c.id) || skip?.has(c.id)) return;
       used.add(c.id);
       if (c.gender === 'm') {
         const sub = familyOf(c);
-        // a name tag when children hang from him — or, with «الأمهات والزوجات», when he is married: every couple is one
+        // a name tag when children hang from him — or, with «الأزواج», when he is married: every couple is one
         // fused unit, with or without children (the keeper: «they should follow the same pattern») — or numbered (an Imam
         // of a special tree is a name tag wherever he stands)
         const it = sub.kids.length || sub.wives.length || fam.numbers?.has(c.id) ? { kind: 'tag', p: c, cat: 'man', rel: J, children: sub.kids } : { kind: 'leaf', p: c, cat: 'man', rel: J };
@@ -405,7 +403,7 @@ function buildFamily(graph, fam, show, { through = null } = {}) {
       let wife = null;
       if (isMan && partner && partner.gender !== 'm' && show.wives && !leftTheFamily(graph, u)) {
         // (a divorced mother stays on the tree: her children's branch grows from her)
-        wife = { kind: 'leaf', p: partner, cat: 'wife', rel: J, divorced: shownDivorced(u) };
+        wife = { kind: 'leaf', p: partner, cat: 'wife', rel: J, divorced: u.status === 'divorced' };
         wives.push(wife);
       }
       for (const c of graph.childrenOfUnion(u.id) || []) childItems(c, wife);

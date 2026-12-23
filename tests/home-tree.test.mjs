@@ -1,5 +1,5 @@
 // Tests for js/views/home-tree.js — the family trees of the home page, what stands on them: who appears on each tree for
-// each option («الأمهات والزوجات», «البنات», «أبناء البنات»), the trunk (founder + single line of ancestors), which families
+// each option («الأزواج», «البنات», «أبناء البنات»), the trunk (founder + single line of ancestors), which families
 // are drawn (a crown) and which are only named, marriages joining two families, the home-page settings and the order.
 // How a tree is laid out and drawn: ./home-tree-layout.test.mjs; the rules every drawn tree keeps, on every screen:
 // ./home-tree-{phone,half,wide}.test.mjs, on made-up families: ./home-tree-{seeded,wives,mixed}.test.mjs.
@@ -229,7 +229,7 @@ describe('«أبناء البنات»: the children of the family\'s daughters',
     assert.ok(G.children(essam.p.id).length > 0);
     assert.ok(itemsOf(alam).find((it) => it.p.id === essam.p.id).children.length > 0, 'and on آل عالم with his children');
   });
-  test('with «الأمهات والزوجات» too, her husband is joined to her — read first; without it he is not drawn', () => {
+  test('with «الأزواج» too, her husband is joined to her — read first; without it he is not drawn', () => {
     for (const fam of realTrees(ALL)) {
       for (const it of mothersOf(fam)) {
         assert.deepEqual(it.wives.map((w) => w.p.id).sort(), G.spouses(it.p.id).map((s) => s.person.id).sort(), it.p.id);
@@ -271,18 +271,22 @@ describe('«أبناء البنات»: the children of the family\'s daughters',
     assert.deepEqual(m.wives.map((w) => w.p.id), [zayd]);
     assert.deepEqual(m.children.map((c) => [c.p.id, c.mother?.p.id ?? null]), [[other, null], [his, zayd]]);
   });
-  test('a divorce shows only when the keeper\'s setting (config "showDivorce") says so: else a wife is «زوجة», a husband «زوج», as everywhere on the site', () => {
+  test('a marriage that ended always shows on the trees — «طليقة», «طليق» —, whatever the keeper\'s setting for the rest of the site (config "showDivorce")', () => {
     const couples = () => realTrees(ALL).flatMap(itemsOf).filter((it) => it.cat === 'wife' || it.cat === 'husband');
     const parted = (it) => G.unionsOf(it.p.id).some((u) => u.partners.includes(it.rel.id) && u.status === 'divorced');
     const words = () => couples().filter(parted).map((it) => `${personName(it.p, 'ar')} ${relationOf(it)}`).sort();
-    assert.equal(CONFIG.showDivorce, false);
-    assert.ok(couples().every((it) => !it.divorced));
-    // (زلفى: a wife on her husband's tree; the mother of four on her own family's, beside both men)
-    assert.deepEqual(words(), ['زلفى wife', 'عبدالرحمن husband', 'عصام husband']);
-    withStore({ config: { ...CONFIG, showDivorce: true } }, () => {
-      assert.ok(couples().every((it) => it.divorced === parted(it)));
-      assert.deepEqual(words(), ['زلفى exWife', 'عبدالرحمن exHusband', 'عصام exHusband']);
-    });
+    for (const showDivorce of [false, true]) {
+      withStore({ config: { ...CONFIG, showDivorce } }, () => {
+        assert.ok(couples().every((it) => it.divorced === parted(it)));
+        // (زلفى: once a wife on عصام's tree; the mother of four on her own family's, with both men)
+        assert.deepEqual(words(), ['زلفى exWife', 'عبدالرحمن exHusband', 'عصام exHusband']);
+      });
+    }
+  });
+  test('the options of the trees, by name', () => {
+    const names = () => LEAF_CATS.map((c) => t(`ht.cat.${c}`));
+    inLang('ar', () => assert.deepEqual(names(), ['الأزواج', 'البنات', 'أبناء البنات']));
+    inLang('en', () => assert.deepEqual(names(), ['Spouses', 'Daughters', 'Daughters’ children']));
   });
   test('the relation («زوج …», «ابن …») is left out only when the name shown says it already: neither a name nor a kunya', () => {
     const [g, ids] = madeUp((person, union) => {
@@ -304,8 +308,8 @@ describe('«أبناء البنات»: the children of the family\'s daughters',
         assert.equal(said[ids.wife], 'wife', '«أم مريم»');
         assert.deepEqual([said[ids.khalid], said[ids.zayd]], ['son', 'husband']);
       }));
-      // (a divorce that is shown is always said: the name shown has «زوج مريم سالم»)
-      withStore({ working: g, config: { ...CONFIG, showDivorce: true } }, () => inLang(l, () => {
+      // (that a marriage ended is always said: the name shown has «زوج مريم سالم»)
+      withStore({ working: g }, () => inLang(l, () => {
         const [him] = itemsOf(familyTrees(g, ALL)[0]).filter((it) => it.p.id === ids.him);
         assert.equal(relationOf({ ...him, divorced: true }), 'exHusband');
       }));

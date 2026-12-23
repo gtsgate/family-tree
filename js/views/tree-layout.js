@@ -22,7 +22,9 @@
 //      upright, his half on top. Several: the pills round his tag, or all on its top edge, by the order of the marriages;
 //      of their families the biggest may climb between the others and spread over them (grove). A daughter with children on
 //      the tree is a tag like her brothers', her husband's half read before hers, her children's stem out of her own; several
-//      husbands stand over her, and each one's children grow out of him: whose they are is seen at once.
+//      husbands stand over her, and each one's children grow out of him: whose they are is seen at once. A marriage that
+//      ended: the two stand PARTED, a gap where they would touch and no ring — only a marriage that goes on has one —, and
+//      the wood of the family reaches its own member, never the other across that gap.
 //   6. The trunk is the first stem: the founder's line is written on it. Where the man at its top has wives with children on
 //      the tree it grows on, and they stand up it by the order of the marriages, in turn on the side read first and on the
 //      other, the last on its top — or, there, the one who is the mother of all his children; or his children of no drawn
@@ -194,6 +196,14 @@ const NAME_AIR = 6;
 const BITE = 1.5;
 const ROW_GAP = 2;
 const MAN_GAP = 6;
+/** A marriage that ended: how far apart the two stand (in whole columns), and how round their corners are on that side. */
+const PARTED = 2 * BIN;
+const PARTED_R = 4;
+const partedBy = (w) => (w.divorced ? PARTED : 0);
+/** The end of a stem that is seen — under a wife whose marriage ended —: so much of it upright, and rounded off. */
+const TIP = 7;
+/** The air between two pills that stand next to each other: one whose marriage ended is nobody's half, the next pill's neither. */
+const airOf = (a, b) => (a && b ? Math.max(ROW_GAP, partedBy(a), partedBy(b)) : 0);
 /** The end of a big tag left free of the pills above it, where his own children's stem (so thick) leaves it. */
 const ownRoom = (thick) => Math.max(14, thick + 4);
 
@@ -225,7 +235,7 @@ function sizeAround(hostKind, host, ws) {
     return;
   }
   if (ws.length === 1) {
-    // (the halves of a capsule: a little less padding on the edge they share)
+    // (the halves of a capsule: a little less padding on the edge where they meet)
     host.w -= 5;
     ws[0].fs = host.fs - 1.5;
     ws[0].w = textWidth(ws[0].text, ws[0].fs) + 14;
@@ -244,16 +254,18 @@ function sizeAround(hostKind, host, ws) {
 
 /**
  * ONE function puts a man's wives round his tag: each pill touches it (no stalk, no gap), its corners square where they
- * meet, round outside, the ring of the marriage on the edge they share. host: {w, h}; ws: [{w, h}]; slots: wifeSlots';
+ * meet, round outside, the ring of the marriage on the edge they share — but one whose marriage ended (divorced) stands
+ * PARTED from it, with no ring. host: {w, h}; ws: [{w, h, divorced}]; slots: wifeSlots';
  * first: the side read first (1: the right); own: how thick the stem is of the children who grow from his own tag, past the
  * pills above it (a daughter's, those of no drawn mother; 0: none): room for it at the tag's end read first — room: {own: so much
  * of it, each: how wide the place is in whose middle each pill stands above him}. → {mw: his width,
- * corners: his, wives: [{dx, dy, w, corners, ring: from her own centre, slot}] (from his centre, y down), uw × uh: the unit's
+ * corners: his, wives: [{dx, dy, w, corners, ring: from her own centre | null, slot}] (from his centre, y down), uw × uh: the unit's
  * box, centred at ucx, ucy from his centre, free: that room}.
  */
 function placeAround(host, ws, slots, first = 1, own = 0, room = null) {
   const n = ws.length;
   const H = host.h;
+  const inner = (w) => (w.divorced ? PARTED_R : 0); // (the corners on the side where the two meet, or part)
   const box = (a) => {
     let x0 = -a.mw / 2; let x1 = a.mw / 2; let y0 = -H / 2; let y1 = H / 2;
     a.wives.forEach((p, i) => { const w = ws[i]; x0 = Math.min(x0, p.dx - p.w / 2); x1 = Math.max(x1, p.dx + p.w / 2); y0 = Math.min(y0, p.dy - w.h / 2); y1 = Math.max(y1, p.dy + w.h / 2); });
@@ -262,37 +274,39 @@ function placeAround(host, ws, slots, first = 1, own = 0, room = null) {
   if (n === 1 && (slots[0].side === 'B' || slots[0].side === 'A')) {
     // upright: his half on top (read first in either language), hers below, one width
     const W = Math.max(host.w + 5, ws[0].w + 6);
-    const r = H / 2;
-    const [k, top, foot] = [slots[0].side === 'B' ? 1 : -1, [r, r, 0, 0], [0, 0, r, r]];
-    return box({ mw: W, corners: k > 0 ? top : foot, wives: [{ dx: 0, dy: k * H, w: W, corners: k > 0 ? foot : top, ring: [0, -k * H / 2], slot: slots[0].side }], upright: true });
+    const r = H / 2; const e = inner(ws[0]); const gap = partedBy(ws[0]);
+    const [k, top, foot] = [slots[0].side === 'B' ? 1 : -1, [r, r, e, e], [e, e, r, r]];
+    return box({ mw: W, corners: k > 0 ? top : foot, wives: [{ dx: 0, dy: k * (H + gap), w: W, corners: k > 0 ? foot : top, ring: gap ? null : [0, -k * H / 2], slot: slots[0].side }], upright: true });
   }
   const rr = n === 1 ? H / 2 : Math.min(11, H / 2);
-  // (the pills above him lie side by side along his edge, ROW_GAP apart: his tag at least as wide as their row)
-  const wide = (i) => (room ? room.each[i] : ws[i].w + ROW_GAP);
-  const rowW = ws.reduce((s, w, i) => s + (slots[i].side === 'T' ? wide(i) : 0), 0) - (room ? 0 : ROW_GAP);
+  // (the pills above him lie side by side along his edge, a little apart: his tag at least as wide as their row)
+  const wide = (i) => (room ? room.each[i] : ws[i].w + airOf(ws[i], ws[i + 1]));
+  const rowW = ws.reduce((s, w, i) => s + (slots[i].side === 'T' ? wide(i) : 0), 0);
   const free = room ? room.own : own && rowW > 0 ? ownRoom(own) : 0;
   const W = Math.max(host.w, rowW + free);
   let cursor = first * (rowW - free) / 2;
   const wives = ws.map((w, i) => {
-    const r = w.h / 2;
+    const r = w.h / 2; const e = inner(w); const gap = partedBy(w);
     if (slots[i].side !== 'T') {
       const sd = slots[i].side === 'first' ? first : -first;
-      return { dx: sd * (W + w.w) / 2, dy: 0, w: w.w, corners: sd > 0 ? [0, r, r, 0] : [r, 0, 0, r], ring: [-sd * w.w / 2, 0], slot: sd > 0 ? 'R' : 'L' };
+      return { dx: sd * ((W + w.w) / 2 + gap), dy: 0, w: w.w, corners: sd > 0 ? [e, r, r, e] : [r, e, e, r], ring: gap ? null : [-sd * w.w / 2, 0], slot: sd > 0 ? 'R' : 'L' };
     }
     const off = cursor - first * (room ? wide(i) : w.w) / 2; // (from the side read first: the earlier marriage first)
     cursor -= first * wide(i);
-    return { dx: off, dy: -(H + w.h) / 2, w: w.w, corners: [r, r, 0, 0], ring: [0, w.h / 2], slot: 'T' };
+    return { dx: off, dy: -(H + w.h) / 2 - gap, w: w.w, corners: [r, r, e, e], ring: gap ? null : [0, w.h / 2], slot: 'T' };
   });
-  const corners = n === 1 ? (wives[0].slot === 'R' ? [rr, 0, 0, rr] : [0, rr, rr, 0]) : [rr, rr, rr, rr];
+  const e = n === 1 ? inner(ws[0]) : rr;
+  const corners = n === 1 && wives[0].slot === 'R' ? [rr, e, e, rr] : [e, rr, rr, e];
   return box({ mw: W, corners, wives, free });
 }
 
-/** The rows of a trunk man's pills: each as tall as its tallest, ROW_GAP apart → {pitch, band: [top, foot] from his name's line}. */
+/** The rows of a trunk man's pills: each as tall as its tallest, a little apart → {pitch: from each to the next, band: [top, foot] from his name's line}. */
 function segRows(ws, slots) {
   const rows = [];
   ws.forEach((w, i) => { rows[slots[i].row] = Math.max(rows[slots[i].row] || 0, w.h); });
-  const pitch = rows.map((h) => h + ROW_GAP);
-  return { pitch, band: [-pitch[0] / 2, -pitch[0] / 2 + pitch.reduce((t, x) => t + x, 0)] };
+  const pitch = rows.map((h, k) => h + Math.max(ROW_GAP, ...ws.map((w, i) => (slots[i].row === k ? airOf(w, ws[i + 2]) : 0))));
+  const top = -(rows[0] + ROW_GAP) / 2;
+  return { pitch, band: [top, top + pitch.reduce((t, x) => t + x, 0)] };
 }
 
 const FOOT = 1.04; // (a trunk of a fork at its foot, for its width: a little wider than its column)
@@ -662,7 +676,8 @@ function grower({ first, thick: thickAt, spread = false }) {
     const mid = B.uw ? ux - B.arr.ucx : ux;
     const tx = clamp(ax, mid - r, mid + r); // (where the stem meets the man himself: not a wife's pill beside him)
     const lean = Math.abs(tx - ax);
-    let y = Math.max(from + 5, y0 + 8) + B.uh / 2;
+    const into = B.it.trunkPill && B.it.divorced ? -PARTED - TIP : B.uh ? INTO : 0; // (how far inside their shape it leans: short of a wife's whose marriage ended)
+    let y = Math.max(from + 5, y0 + 8) + B.uh / 2 + Math.max(0, -into);
     const { lo } = B;
     for (let b = 0, i = off; b < B.n; b++, i++) if (lo[b] < FAR) { const v = (i < ab ? left[i] : right[i - ab]) + GAP - lo[b]; if (v > y) y = v; }
     if (lean < 3) return { y, cost: 0, lean, from, tx };
@@ -673,15 +688,15 @@ function grower({ first, thick: thickAt, spread = false }) {
       const sky = i < ab ? left[i] : right[i - ab];
       if (sky === undefined || d > lean + w / 2 + 2) break;
       const t = (d - w / 2 - 2) / lean; const need = sky + 3.5;
-      if (t < 0.25) from = Math.max(from, need); else y = Math.max(y, from + (need - from) / topRise(t) - (B.uh ? INTO : 0) + B.uh / 2);
+      if (t < 0.25) from = Math.max(from, need); else y = Math.max(y, from + (need - from) / topRise(t) - into + B.uh / 2);
     }
     let rise = Math.max(lean * 1.7, leanRise(lean, w));
     for (const [i, p] of B.uw ? B.arr.wives.entries() : []) {
-      const d = B.arr.mw / 2 - Math.abs(tx - mid) - w / 2 - 1; // (how far from there the stem's edge is from the pill's end when it stands under the tag)
+      const d = Math.abs(p.dx) - p.w / 2 - Math.abs(tx - mid) - w / 2 - 1; // (how far from there the stem's edge is from the pill's end when it stands under the tag)
       if (p.slot !== (s > 0 ? 'L' : 'R') || lean <= d) continue;
       rise = Math.max(rise, (INTO + w / 2 + 1.5 - (B.uh - B.it.wives[i].h) / 2) / Math.max(0.04, 1 - topRise(1 - d / lean)));
     }
-    y = Math.max(y, from + rise - (B.uh ? INTO : 0) + B.uh / 2);
+    y = Math.max(y, from + rise - into + B.uh / 2);
     return { y, cost: lean * 0.4 + Math.max(0, lean - 30) * 0.8, lean, from, tx };
   };
   /** The empty sky an act shuts in under it, over what grows there already (not over the bare ground: floor). */
@@ -944,21 +959,23 @@ function grower({ first, thick: thickAt, spread = false }) {
   /**
    * A unit as wide as the families out of it need, each with columns of its own: whatever they are, there is room for them all —
    * the two halves of a capsule so wide, or the pills of several so far apart on the tag. spots: by the mother (null: his own
-   * children), [how many columns from the left, how many]; row: how wide they are all together.
+   * children), [how many columns from the left, how many]; row: how wide they are all together. turned: the partner on the
+   * side that is read last (unit).
    */
-  const apart = (it, groups) => keep(it, 'apart', () => {
-    const ws = it.wives; const two = ws.length === 1; const hers = it.cat === 'daughter';
+  const apart = (it, groups, turned = false) => keep(it, turned ? 'turned' : 'apart', () => {
+    const ws = it.wives; const two = ws.length === 1; const hers = (it.cat === 'daughter') !== turned;
     const top = (it.h + (two ? 0 : Math.max(...ws.map((w) => w.h)))) / 2;
     const cols = (m, w) => { const g = groups.find((q) => q.mother === m); return Math.max(g ? WIDTHS.find((n) => freely(several(it, g, top), n)) + 1 : 0, Math.ceil(w / BIN)); };
     const own = cols(null, two ? it.w : 0);
-    const each = ws.map((w) => cols(w, w.w + ROW_GAP));
+    const each = ws.map((w) => cols(w, w.w + Math.max(ROW_GAP, two ? 0 : 2 * partedBy(w))));
     const arr = two ? placeAround({ ...it, w: own * BIN }, [{ ...ws[0], w: each[0] * BIN }], wifeSlots('tag', 1, { hers }), first)
       : placeAround(it, ws, wifeSlots('tag', ws.length, { over: true }), first, 0, { own: own * BIN, each: each.map((n) => n * BIN) });
     const spots = new Map(); let at = 0;
+    const gap = two ? partedBy(ws[0]) / BIN : 0;
     const list = ws.map((w, i) => [w, each[i]]);
     if (two && hers) list.push([null, own]); else list.unshift([null, own]); // (from the side read first)
-    for (const [m, n] of first > 0 ? list.reverse() : list) { spots.set(m, [at, n]); at += n; }
-    return { ...arr, spots, row: at * BIN };
+    for (const [m, n] of first > 0 ? list.reverse() : list) { spots.set(m, [at, n]); at += n + gap; }
+    return { ...arr, spots, row: (at - gap) * BIN };
   });
 
   /**
@@ -976,19 +993,22 @@ function grower({ first, thick: thickAt, spread = false }) {
       const onStem = !!it.trunkPill;
       const groups = onStem || it.kind === 'stem' ? (it.kidsOf?.length ? [{ mother: onStem ? it : null, kids: it.kidsOf }] : []) : motherGroups(it);
       const lw = thick(weight(it));
-      const near = onStem ? 0 : LIMB + lw * 0.55;
+      const near = onStem ? partedBy(it) : LIMB + lw * 0.55;
       // (no wider than it is better for: at least as good as in the next narrower frame, nearer to their father's stem)
       const loose = spread && it.depth === 1 && it.children?.length > 0;
       let best = entry !== 'B' && n > WIDTHS[0] && !loose ? unit(it, n - 1, entry) : null;
+      // (one whose marriage ended never stands between the family's own member and the wood that reaches them: the couple turned, there)
+      const between = ({ wives }) => wives.some((p, i) => it.wives[i].divorced && p.slot === entry);
       for (const way of groups.length > 1 ? [...it.arrs, null] : it.arrs) {
         // (several families that find no room side by side, or one over the others: the pills further apart)
         if (!way && best) break;
-        const arr = way || apart(it, groups);
+        const arr = way || [apart(it, groups), it.wives.length < 2 && apart(it, groups, true)].find((a) => a && !between(a));
+        if (!arr || between(arr) || (way?.turned && entry === 'B')) continue;
         if (arr.upright && (entry === 'B' || groups.some((g) => !g.mother && it.cat !== 'daughter'))) continue;
         const { uw, uh } = arr;
         // (upright: her half is the lower one — her children's stem leaves its outer end and climbs beside him)
         const beside = arr.upright && groups.length ? thick(groups.reduce((t, g) => t + g.kids.reduce((q, c) => q + weight(c), 0), 0)) : 0;
-        if (beside > uh / 2) continue; // (a stem thicker than the half that it leaves)
+        if (beside > it.h) continue; // (a stem thicker than the half that it leaves)
         const lane = beside ? Math.ceil(beside + 5 + Math.max(0, beside - 8) * 0.6) : 0;
         const out = entry === 'R' ? -1 : 1;
         let c0 = (entry === 'L' ? near : 1) + uw / 2 + (lane && out < 0 ? lane : 0);
@@ -997,7 +1017,7 @@ function grower({ first, thick: thickAt, spread = false }) {
         if (onStem && entry !== 'B') { if (entry === 'L') c1 = c0; else c0 = c1; } // (its inner end on the bark)
         const top = uh / 2;
         // (their own wood comes into the family's own half: an upright couple's upper one, his — a daughter's, the lower)
-        const enter = arr.upright ? (it.cat === 'daughter' ? -1 : 1) * uh / 4 : arr.ucy;
+        const enter = arr.upright ? (it.cat === 'daughter' ? -1 : 1) * (uh - it.h) / 2 : arr.ucy;
         const inner = entry === 'L' ? 1 : 0; // (a column kept clear beside the father's stem)
         const free = n - (entry === 'B' ? 0 : 1);
         const cxOf = (x) => clamp(x, c0, c1);
@@ -1294,9 +1314,10 @@ function sizer(fam, { rtl, lang: l, slim }) {
       if (!ws.length) { it.arrs = [{ mw: it.w, corners: null, wives: [], uw: it.w, uh: it.h, ucx: 0, ucy: 0 }]; continue; }
       const hers = it.cat === 'daughter';
       const own = (it.children || []).filter((c) => !ws.includes(c.mother)).reduce((s, c) => s + c.weight, 0);
-      // (a daughter's husbands stand over her, side by side: her father's wood reaches herself, never one of them)
-      const ways = ws.length === 1 ? [{ hers }, { hers, upright: true }] : hers ? [{ over: true }] : [{}, { over: true }];
-      it.arrs = ways.map((way) => placeAround(it, ws, wifeSlots('tag', ws.length, way), first, own ? thick(own) : 0));
+      // (a daughter's husbands stand over her, side by side: her father's wood reaches herself, never one of them; one couple
+      // whose marriage ended may be turned: the other half read first — see unit)
+      const ways = ws.length === 1 ? [{ hers }, { hers, upright: true }, ...(ws[0].divorced ? [{ hers: !hers, turned: true }] : [])] : hers ? [{ over: true }] : [{}, { over: true }];
+      it.arrs = ways.map((way) => ({ ...placeAround(it, ws, wifeSlots('tag', ws.length, way), first, own ? thick(own) : 0), turned: way.turned }));
     }
   };
   return { all, prep, arrange, fresh, one, first };
@@ -1454,7 +1475,8 @@ function grown(out, { thick }, { side = false } = {}) {
       level = oy + st.run[0][1] < p0[1] + 1;
       if (level && owner) p0[2] = Math.min(p0[2], owner.h * 0.86);
       const y1 = st.run[st.run.length - 1][1]; const w1 = Math.min(st.w0, last && !st.part ? ws[0] + Math.max(0, st.acts[0].a - y1) * TAPER : widthTo(st.acts[0]));
-      const line = st.run.map(([x, y], i) => [ox + x, oy + y, p0[2] + (w1 - p0[2]) * i / (st.run.length - 1)]);
+      // (one that starts thinner than it is — out of the side of a pill — has swollen to that before it stands upright)
+      const line = st.run.map(([x, y], i) => [ox + x, oy + y, p0[2] + (w1 - p0[2]) * Math.min(1, i / (st.run.length - 1) * (w1 > p0[2] ? 1.25 : 1))]);
       if (level) nodes.pop();
       nodes.push(...(st.part ? line.slice(0, st.part + 1) : line));
       if (st.part) limb0 = line.slice(st.part);
@@ -1505,21 +1527,23 @@ function grown(out, { thick }, { side = false } = {}) {
       const ux = ox + a.off * BIN + B.cx;
       let arm = [a.s ? [x, y] : [ox + a.tx, uy - B.uh / 2], [ux, uy]];
       if (a.s === 0) {
-        // (on top: the stem itself rises into it)
-        const ty = uy - B.uh / 2;
+        // (on top: the stem itself rises into it — of a wife whose marriage ended, up to the gap under her)
+        const short = a.c.trunkPill ? partedBy(a.c) : 0;
+        const ty = uy - B.uh / 2 - short;
         const w = a.c.trunkPill ? a.t * 0.9 : thick(a.c.weight || 1);
         const p = nodes[nodes.length - 1];
         const leans = Math.abs(a.tx - st.ax) >= 3; // (else it comes up as it runs)
-        const jog = leans ? FAR : jogOf(ty - p[1], w);
+        const jog = leans ? FAR : jogOf(ty - (short ? 4 : 0) - p[1], w);
         const tx = clamp(ox + a.tx, p[0] - jog, p[0] + jog);
         if (leans && Math.abs(tx - p[0]) > 3) {
           const y0 = Math.max(p[1], oy + a.from);
           const w0 = p[2] + (w - p[2]) * clamp((y0 - p[1]) / (ty - p[1]), 0, 1);
           if (y0 > p[1] + 4) nodes.push([clamp(ax, p[0] - jogOf(y0 - p[1], w0), p[0] + jogOf(y0 - p[1], w0)), y0, w0]);
           const q = nodes[nodes.length - 1];
-          nodes.push(...bezier(topLine(q[0], q[1], tx, ty + (B.uh ? INTO : 0)), q[2], w, 12).slice(1));
+          nodes.push(...bezier(topLine(q[0], q[1], tx, ty + (short ? -TIP : B.uh ? INTO : 0)), q[2], w, 12).slice(1));
         }
-        if (B.uh || nodes[nodes.length - 1][1] < ty - 1) nodes.push([tx, ty + (B.uh ? 7 : 0), w * (B.uh ? 0.96 : 1)]);
+        if (short) nodes.push(...[[4, 1], [1.2, 0.88], [0, 0.66]].map(([d, k]) => [tx, ty - d, w * k]));
+        else if (B.uh || nodes[nodes.length - 1][1] < ty - 1) nodes.push([tx, ty + (B.uh ? 7 : 0), w * (B.uh ? 0.96 : 1)]);
       } else if (!a.c.trunkPill) {
         const lw = widthTo(a);
         const x0 = i === last ? x : x + a.s * Math.max(0, (ws[i] - lw) / 2 - 0.5);
@@ -1569,16 +1593,16 @@ function grown(out, { thick }, { side = false } = {}) {
       // (a wife of an ancestor: on the bark beside his name already — trunkPart)
       it.bunch = bi;
     } else if (it.trunkPill) {
-      // (a wife of the man at the top of the trunk: her pill on his stem — its inner end on its bark — or on its top)
+      // (a wife of the man at the top of the trunk: her pill on his stem — its inner end on its bark, or PARTED from it — or on its top)
       const s = act.s;
       let w = it.w; let x = cx;
       if (s) {
-        const bark = sx + s * (sw / 2 - BITE);
+        const bark = sx + s * (sw / 2 + (partedBy(it) || -BITE));
         const outer = cx + s * it.w / 2;
         w = Math.abs(outer - bark); x = (outer + bark) / 2;
       }
-      const r = it.h / 2;
-      Object.assign(it, { x, y: -uy, w, bunch: bi, corners: s > 0 ? [0, r, r, 0] : s < 0 ? [r, 0, 0, r] : [r, r, 0, 0], ring: s ? [-s * w / 2, 0] : [clamp(sx - x, r - w / 2, w / 2 - r), it.h / 2] });
+      const r = it.h / 2; const e = it.divorced ? PARTED_R : 0;
+      Object.assign(it, { x, y: -uy, w, bunch: bi, corners: s > 0 ? [e, r, r, e] : s < 0 ? [r, e, e, r] : [r, r, e, e], ring: it.divorced ? null : s ? [-s * w / 2, 0] : [clamp(sx - x, r - w / 2, w / 2 - r), it.h / 2] });
     } else {
       const X = cx - arr.ucx; const Y = -uy - arr.ucy;
       Object.assign(it, { x: X, y: Y, w: arr.mw, corners: arr.corners, arr, bunch: bi, side });
@@ -1591,15 +1615,15 @@ function grown(out, { thick }, { side = false } = {}) {
       if (arr.upright) {
         // (out of the outer end of her half, level, then up beside him: an elbow as round as it is thick, and clear of his corner)
         const s = Math.sign(B.lane) || 1;
-        const y = uy - B.uh / 4;
+        const y = uy - (B.uh - it.h) / 2;
         const x0 = cx + s * (B.uw / 2 - 12); const dy = 9 + w0 * 0.6;
-        const turn = bezier([[x0, y], [x0 + (x - x0) * 0.62, y], [x, y + dy * 0.35], [x, y + dy]], Math.min(w0 * 0.92, B.uh / 2 - 6), w0, 8);
+        const turn = bezier([[x0, y], [x0 + (x - x0) * 0.62, y], [x, y + dy * 0.35], [x, y + dy]], Math.min(w0 * 0.92, it.h - 6), w0, 8);
         stem(q.st, ox + q.off * BIN, uy, depth + 1, [...turn, [x, Math.max(uy + B.uh / 2 - 1, y + dy + 3), w0]], src);
         continue;
       }
       // (out of the top of her pill — of the several round a big tag, a lower one than the tag itself —, or of his own tag)
       const pill = src.kind === 'pill' && !it.trunkPill ? arr.wives[it.wives.indexOf(src)] : null;
-      const y = pill?.slot === 'T' || it.trunkPill ? uy + B.uh / 2 : uy + arr.ucy + src.h / 2;
+      const y = uy + arr.ucy - (pill?.dy || 0) + src.h / 2;
       stem(q.st, ox + q.off * BIN, uy, depth + 1, [[x, y - 4, w0]], src);
     }
   };
@@ -1748,12 +1772,11 @@ function trunkPart(fam, { rtl, lang: l, slim }, S, { total, pills, stretch = 0 }
         for (const w of t.wives) wide.set(w.sd, Math.max(wide.get(w.sd) || 0, textWidth(w.text, w.fs) + 16));
         for (const w of t.wives) {
           const y = n.y + dropOf(n, t) + t.rowsOf.pitch.slice(0, w.row).reduce((s, x) => s + x, 0);
-          // (on the bark: touching it all along her height — at its narrowest, biting BITE into it)
-          let inner = Infinity;
-          for (let k = -4; k <= 4; k++) inner = Math.min(inner, T.edge.half(y + k * w.h / 8));
-          inner -= BITE;
-          const W = wide.get(w.sd); const r = w.h / 2;
-          Object.assign(w, { x: w.sd * (inner + W / 2), y, w: W, corners: w.sd > 0 ? [0, r, r, 0] : [r, 0, 0, r], ring: [-w.sd * W / 2, 0] });
+          // (on the bark: touching it all along her height — at its narrowest, biting BITE into it —, or PARTED from it, at its widest)
+          const at = [-4, -3, -2, -1, 0, 1, 2, 3, 4].map((k) => T.edge.half(y + k * w.h / 8));
+          const inner = w.divorced ? Math.max(...at) + PARTED : Math.min(...at) - BITE;
+          const W = wide.get(w.sd); const r = w.h / 2; const e = w.divorced ? PARTED_R : 0;
+          Object.assign(w, { x: w.sd * (inner + W / 2), y, w: W, corners: w.sd > 0 ? [e, r, r, e] : [r, e, e, r], ring: w.divorced ? null : [-w.sd * W / 2, 0] });
         }
       }
       const misfits = [...rows].filter(([row, t]) => !t.below && !nameFits(names[row], t));

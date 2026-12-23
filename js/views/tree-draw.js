@@ -195,7 +195,7 @@ function nameAria(n, founder) {
  * What a wife, a husband or a daughter's child is to the one they stand beside (`rel`): 'wife', 'exWife', 'husband',
  * 'exHusband', 'son', 'daughter' (the strings ht.role.*) — '' for everybody else, and when the name shown says it already:
  * somebody with neither a name nor a kunya is called by a relation («زوجة عصام محمد»), not said twice when it is this one
- * (a divorce that is shown is: «طليقة …»).
+ * (that the marriage ended is said: «طليقة …»).
  */
 export function relationOf({ p, cat, rel, divorced }) {
   const relation = { wife: divorced ? 'exWife' : 'wife', husband: divorced ? 'exHusband' : 'husband', grandson: 'son', granddaughter: 'daughter' }[cat];
@@ -349,8 +349,8 @@ export function treeSvg(lay, { focusAll = false, animate = false, label = '' } =
   /** The one husband of a daughter, whose half stands before hers: read before her. (Several come after her, as wives do after a man.) */
   const hisFirst = (it) => it.cat === 'husband' && it.fused.wives.length === 1;
   /**
-   * ONE renderer for every item: a name tag or a pill (its corners, the ring where the couple is joined — none where a
-   * divorce is shown), or a leaf. k: its data-k.
+   * ONE renderer for every item: a name tag or a pill (its corners, the ring where the couple is joined — none where their
+   * marriage ended), or a leaf. k: its data-k.
    */
   const itemSvg = (it, k, pt) => {
     const kind = store.isCreated(it.p.id) ? (store.pendingKind(it.p.id) || 'draft') : null;
@@ -384,7 +384,7 @@ export function treeSvg(lay, { focusAll = false, animate = false, label = '' } =
           // (a numbered tag — an Imam on a side branch: his disc at the end read first)
           disc: num && !pill ? numDisc(num, sd * (it.w / 2 - NUM_W / 2 - 3), 0) : null,
         }),
-        joined?.ring && !joined.divorced ? jointRing(joined.x - it.x + joined.ring[0], joined.y - it.y + joined.ring[1]) : null);
+        joined?.ring ? jointRing(joined.x - it.x + joined.ring[0], joined.y - it.y + joined.ring[1]) : null);
     }
     const deg = Math.atan2(it.axis[1], it.axis[0]) / DEG;
     const flip = Math.abs(deg) > 90;
