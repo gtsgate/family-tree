@@ -2,6 +2,44 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "sdklnaxkdx",
+      "hash": "",
+      "commit": "",
+      "rev": 150,
+      "at": "2026-12-23T20:22:25.068Z",
+      "title": "Change the parents of Abdulaziz to Abdulzaraq Nasser Al-Fawaz",
+      "summary": {
+        "en": [
+          "Change the parents of Abdulaziz to Abdulzaraq Nasser Al-Fawaz"
+        ],
+        "ar": [
+          "تغيير والدَي عبدالعزيز إلى عبدالزراق ناصر الفواز"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "peonred7"
+      ],
+      "touched": {
+        "people": [
+          "peonred7"
+        ],
+        "unions": [
+          "uzk7hcb6"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "newu324": "uzk7hcb6"
+      }
+    },
+    {
+      "issue": null,
       "proposalId": "ur3lsdyijg",
       "hash": "",
       "commit": "",
