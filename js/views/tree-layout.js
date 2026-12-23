@@ -30,13 +30,11 @@
 //      other, the last on its top — or, there, the one who is the mother of all his children; or his children of no drawn
 //      mother —, each with her children's stem: the crown grows from the middle. An ancestor's
 //      wives stand on the bark beside his name, each with her children's stem, and his other children beside it (shoots).
-//      Where long lines part, the trunk forks: a trunk for each, with its own crown (layoutForked).
 //   7. Wood is as thick as the people it carries (thick): it thins at every child that leaves it, and nobody's tag is narrower
 //      than the wood that comes into it.
 //   8. Round everybody on a trunk stands ONE crown (crownFor): a dome, its sides straight down, rounded in under to the trunk
 //      it stands on — always that full shape, green where nobody stands too, whoever grows where, and no wider than high where
-//      that costs no name its size. Each trunk of a fork has its own, clear of its neighbours' where the screen has the room:
-//      its trunk stands taller for that.
+//      that costs no name its size.
 //   9. A long name takes two lines on a trunk of many names, rather than make it — and so the whole tree — wider.
 // Of all the trees these rules allow, it takes the one whose names read best, its crown round it, on the screen it is for
 // (FITS, worth): a phone scrolls down, not sideways, so there a tree climbs; on a wide screen its main branches spread.
@@ -60,7 +58,8 @@ const CANOPY = EDGE + LOBE;
 export const NUM_W = 17;
 export const NUM_R = 7;
 const COUPLE_H = 24;
-const LONG_TRUNK = 8; // (a trunk of so many names stands beside others: its long names on two lines, never the trunk wider for them)
+const LONG_TRUNK = 8; // (a trunk of so many names is a column: its long names on two lines, never the trunk wider for them)
+const LONG_NAME = 110; // (a tag no wider than this for its name, where that can be broken before an epithet)
 const SUB_FS = 9.5;
 const READS = 11.5; // (a name of a long trunk breaks rather than be written smaller)
 /** Never drawn more than this times its own size on a phone. */
@@ -81,6 +80,7 @@ const LEAN_RISE = 0.3; // (how far a stem that leans over to its axis rises firs
 const INTO = 4; // (a stem that leans over to the child on its top ends so far inside their tag)
 const VOID = 0.5; // (empty sky shut in between the children of a stem: its height, over the frame's width)
 const COUNT = 0.7; // (how much of what a tree's shape costs counts against the size of its names)
+export const DEEP = 12; // (a tree of more generations than this is one of long lines, son after son: a tall narrow crown is its shape)
 const FAR_OFF = 0.5; // (what each unit costs that a family stands further off its father's stem than it need)
 const EXACT = 3; // (the candidates of a stem worked out in full: see solve)
 
@@ -150,7 +150,7 @@ function wrapTo(text, size, room, weight = 700) {
 const EPITHET = /^(ال(?!له$).+|أبو|أبي|أبا|بن|ابن|al-.+|el-.+|abu|bin|ibn)$/i;
 const BINDS = /^(عبد|عبيد|أبو|أبي|أبا|أم|بن|ابن|بنت|abd|abu|umm|bin|ibn)$/i;
 /** The type of the further lines of such a name, for its first. */
-export const MORE = 0.9;
+const MORE = 0.9;
 /** The ways to write a name one under the other, the shortest first: whole, then broken before an epithet, on two lines or three. */
 function waysToWrite(text) {
   const words = String(text).split(/\s+/).filter(Boolean);
@@ -309,76 +309,39 @@ function segRows(ws, slots) {
   return { pitch, band: [top, top + pitch.reduce((t, x) => t + x, 0)] };
 }
 
-const FOOT = 1.04; // (a trunk of a fork at its foot, for its width: a little wider than its column)
-const FADE = 34; // (the top of the base trunk fades over the feet of the fork down to this depth)
-/** The half-width of a trunk where its first name is written, for its width: 'plain' trunks taper more than the columns of a fork. */
-const nameHalf = (kind, W) => W * (kind === 'plain' ? 0.41 : 0.45);
-/** How far the foot of a plain trunk, and then its roots, spread beyond half its width. */
+/** The half-width of a trunk where its first name is written, for its width. */
+const nameHalf = (W) => W * 0.41;
+/** How far the foot of a trunk, and then its roots, spread beyond half its width. */
 const flare = (W) => Math.min(W * 0.45, 28);
 const rootsReach = (W) => Math.min(W * 1.05, 58);
 /** How far below its top a trunk is as wide as that: it narrows gently into the stem it grows on as (tip wide). */
-const shoulder = (kind, W, tip) => clamp((nameHalf(kind, W) - tip / 2) * 2.2, 8, 60);
+const shoulder = (W, tip) => clamp((nameHalf(W) - tip / 2) * 2.2, 8, 60);
 const NECK = 9; // (how far it runs up inside that stem)
 /** How far down a trunk of this height the stem it grows on as may be seen, fading into its bark. */
 const fadeEnd = (H) => Math.min(H * 0.4, 76);
 /**
- * The drawn outline of a trunk: 'plain' (a tree with no fork: narrowing at its top into its stem, flared at its foot), 'base'
- * (the base of a fork: its top a collar under the fork's feet), 'fork' (a trunk of a fork: a column, its top as a plain
- * one's) and 'carrier' (a trunk of a fork that forks again: a column with a collar at its top). tip: how wide its top is.
- * → { kind, W, H, d() — the outline at its own place: axis x = 0, top y = 0 (y down) —, column(x, y, G), rising(from, x,
- * y, G, s0, s1) — a trunk of a fork whole, its feet standing in the trunk below —, half(y) — its half-width at y }.
+ * The drawn outline of a trunk: narrowing at its top into its stem (tip: how wide it is there), flared at its foot.
+ * → { W, H, d() — the outline: axis x = 0, top y = 0 (y down) —, half(y) — its half-width at y }.
  */
-export function trunkEdge(kind, W, H, tip = W * 0.5) {
+export function trunkEdge(W, H, tip = W * 0.5) {
   const P = (x, y) => `${r1(x)} ${r1(y)}`;
-  const nh = nameHalf(kind, W);
-  const S = shoulder(kind, W, tip);
+  const nh = nameHalf(W);
+  const S = shoulder(W, tip);
   const t = tip / 2;
-  const column = (x, y, G) => {
-    const c = W / 2 * 1.12;
-    return kind === 'carrier' ? [
-      `C${P(x - W * 0.49, y + H * 0.5)} ${P(x - c, y + H * 0.3)} ${P(x - c, y - 3)}`,
-      `L${P(x + c, y - 3)}`,
-      `C${P(x + c, y + H * 0.3)} ${P(x + W * 0.49, y + H * 0.5)} ${P(x + W * FOOT / 2, -G)}`,
-    ] : [
-      `C${P(x - W * 0.5, y + H * 0.7)} ${P(x - W * 0.47, y + H * 0.34)} ${P(x - nh, y + S)}`,
-      `C${P(x - nh * 0.97, y + S * 0.55)} ${P(x - t * 1.04, y + S * 0.42)} ${P(x - t * 0.94, y)}`,
-      `L${P(x - t * 0.6, y - NECK)}`,
-      `L${P(x + t * 0.6, y - NECK)}`,
-      `L${P(x + t * 0.94, y)}`,
-      `C${P(x + t * 1.04, y + S * 0.42)} ${P(x + nh * 0.97, y + S * 0.55)} ${P(x + nh, y + S)}`,
-      `C${P(x + W * 0.47, y + H * 0.34)} ${P(x + W * 0.5, y + H * 0.7)} ${P(x + W * FOOT / 2, -G)}`,
-    ];
-  };
-  const d = () => {
-    const hw = W / 2;
-    const fl = flare(W);
-    if (kind === 'plain') {
-      return [
-        `M${P(-t * 0.6, -NECK)}`,
-        `L${P(-t * 0.94, 0)}`,
-        `C${P(-t * 1.04, S * 0.42)} ${P(-nh * 0.97, S * 0.55)} ${P(-nh, S)}`,
-        `C${P(-hw * 0.87, S + (H - S) * 0.3)} ${P(-hw * 0.92, H * 0.62)} ${P(-hw * 1.04, H * 0.84)}`,
-        `C${P(-hw - fl * 0.3, H * 0.96)} ${P(-hw - fl * 0.8, H)} ${P(-hw - fl, H + 2)}`,
-        `L${P(hw + fl, H + 2)}`,
-        `C${P(hw + fl * 0.8, H)} ${P(hw + fl * 0.3, H * 0.96)} ${P(hw * 1.04, H * 0.84)}`,
-        `C${P(hw * 0.92, H * 0.62)} ${P(hw * 0.87, S + (H - S) * 0.3)} ${P(nh, S)}`,
-        `C${P(nh * 0.97, S * 0.55)} ${P(t * 1.04, S * 0.42)} ${P(t * 0.94, 0)}`,
-        `L${P(t * 0.6, -NECK)}Z`,
-      ].join('');
-    }
-    if (kind === 'base') {
-      const top = hw * 1.12;
-      return [
-        `M${P(-top, -3)}`,
-        `C${P(-top, H * 0.3)} ${P(-hw * 0.98, H * 0.5)} ${P(-hw * 1.08, H * 0.84)}`,
-        `C${P(-hw * 1.14, H * 0.95)} ${P(-hw * 1.25, H)} ${P(-hw * 1.36, H + 2)}`,
-        `L${P(hw * 1.36, H + 2)}`,
-        `C${P(hw * 1.25, H)} ${P(hw * 1.14, H * 0.95)} ${P(hw * 1.08, H * 0.84)}`,
-        `C${P(hw * 0.98, H * 0.5)} ${P(top, H * 0.3)} ${P(top, -3)}Z`,
-      ].join('');
-    }
-    return `M${P(-W * FOOT / 2, H)}${column(0, 0, -H).join('')}Z`;
-  };
+  const hw = W / 2;
+  const fl = flare(W);
+  const d = () => [
+    `M${P(-t * 0.6, -NECK)}`,
+    `L${P(-t * 0.94, 0)}`,
+    `C${P(-t * 1.04, S * 0.42)} ${P(-nh * 0.97, S * 0.55)} ${P(-nh, S)}`,
+    `C${P(-hw * 0.87, S + (H - S) * 0.3)} ${P(-hw * 0.92, H * 0.62)} ${P(-hw * 1.04, H * 0.84)}`,
+    `C${P(-hw - fl * 0.3, H * 0.96)} ${P(-hw - fl * 0.8, H)} ${P(-hw - fl, H + 2)}`,
+    `L${P(hw + fl, H + 2)}`,
+    `C${P(hw + fl * 0.8, H)} ${P(hw + fl * 0.3, H * 0.96)} ${P(hw * 1.04, H * 0.84)}`,
+    `C${P(hw * 0.92, H * 0.62)} ${P(hw * 0.87, S + (H - S) * 0.3)} ${P(nh, S)}`,
+    `C${P(nh * 0.97, S * 0.55)} ${P(t * 1.04, S * 0.42)} ${P(t * 0.94, 0)}`,
+    `L${P(t * 0.6, -NECK)}Z`,
+  ].join('');
   // (the half-width at every unit of height, from the outline as a polygon)
   const poly = outlinePoly(d());
   let y0 = Infinity; let y1 = -Infinity;
@@ -401,24 +364,7 @@ export function trunkEdge(kind, W, H, tip = W * 0.5) {
     const i = Math.min(Math.floor(k), tab.length - 2);
     return tab[i] + (tab[i + 1] - tab[i]) * (k - i);
   };
-  const rising = (from, x, y, G, s0, s1) => {
-    // Its foot stands in the trunk below, which fades out over it: along that trunk's own edge there, to end inside it — no
-    // sliver of a pale trunk beside it —, and a little over its neighbour's foot — no line of sky between the two.
-    // → a side's x (s: −1 the left one, 1 the right) at the foot's end, at the lower trunk's top and just above it
-    const sideOf = (v, s) => (v * s > from.half(FADE) - 0.5 ? [from.half(FADE) - 0.5, from.half(0) + 0.4, from.half(0) + 0.4].map((m) => s * m) : [v + s * 0.8, v + s * 0.8, v]);
-    const [a, b] = [sideOf(s0, -1), sideOf(s1, 1)];
-    return [
-      `M${P(a[0], FADE)}`,
-      `L${P(a[1], 0)}`,
-      `L${P(a[2], -2.5)}`,
-      `C${P(a[2], -G * 0.3)} ${P(x - W * FOOT / 2, -G * 0.55)} ${P(x - W * FOOT / 2, -G)}`,
-      ...column(x, y, G),
-      `C${P(x + W * FOOT / 2, -G * 0.55)} ${P(b[2], -G * 0.3)} ${P(b[2], -2.5)}`,
-      `L${P(b[1], 0)}`,
-      `L${P(b[0], FADE)}Z`,
-    ].join('');
-  };
-  return { kind, W, H, tip, S, d, column, rising, half, y0, y1 };
+  return { W, H, tip, S, d, half, y0, y1 };
 }
 /** An outline of absolute M / L / C / Q commands as a polygon (each curve in 24 steps). */
 function outlinePoly(d) {
@@ -558,9 +504,10 @@ const isLeaf = (c) => c.kind === 'leaf';
 
 /**
  * The grower: lays out families as branches, each in a frame of columns (y up, from its own centre or foot).
- * thick(weight): how thick the wood that carries so many people is.
+ * thick(weight): how thick the wood that carries so many people is; fine: more places are tried for the child on a stem's
+ * top (a tree of long lines: beside the last line, not over it).
  */
-function grower({ first, thick: thickAt, spread = false }) {
+function grower({ first, thick: thickAt, spread = false, fine = false }) {
   // (what is worked out once is kept: by whom it is for, then by a number or a word)
   const memo = new Map();
   const keep = (o, key, make) => {
@@ -655,7 +602,7 @@ function grower({ first, thick: thickAt, spread = false }) {
   /** The places a child may have on the top of a stem: a unit in the whole frame, or in a part of it on either side. → [{B, off}] */
   const seats = (c, n) => keep(c, SEATS + n, () => {
     const out = [];
-    for (const k of [1, 0.82, 0.66, 0.5]) {
+    for (const k of fine ? [1, 0.91, 0.82, 0.74, 0.66, 0.58, 0.5] : [1, 0.82, 0.66, 0.5]) {
       const w = widthOf(Math.round(n * k));
       if (!w || (k < 1 && out.some((v) => v.B.n === w))) continue;
       const B = unit(c, w, 'B');
@@ -945,7 +892,7 @@ function grower({ first, thick: thickAt, spread = false }) {
       const line = !s ? bezier(leanLine(p.from[0], p.from[1], one.tx, a, p.out), 0, 0, 16) : (far[0] - p.from[0]) * s > 12 ? bezier(limbLine(p.from[0], p.from[1], far[0], far[1], s), 0, 0, 18) : null;
       if (line && !runsOver(line, thickOf(def, def.weight))) { run = line; whole = true; if (s) part = 5; }
     }
-    return { n, ab, ax: ab * BIN, f, acts, sky, lo, h, cost, w0: thickOf(def, def.weight), def, run, part, whole };
+    return { n, ab, ax: ab * BIN, f, acts, sky, lo, h, cost, w0: thickOf(def, def.weight), def, run, part, whole, level: !!p.out };
   };
 
   const stemOf = (owner, kids, extra = {}) => keep(owner, `d${kids[0]?.p?.id}:${extra.floor}`, () => ({
@@ -1242,23 +1189,22 @@ function tallest(w, v, fit) {
 
 /**
  * Lay out one family tree. Coordinates: the trunk's top at (0, 0), y down, the ground at y = trunkH.
- * fam: a family of home-tree.js (familyTrees, homeSpecials) — chain, trunk, items, forks …; opts: {rtl, lang, fit: a key of FITS}.
+ * fam: a family of home-tree.js (familyTrees, homeSpecials) — chain, trunk, items …; opts: {rtl, lang, fit: a key of FITS}.
  * → { items: [placed: a leaf {base, axis, L, H, text}, a tag or a pill {x, y, w, h, corners, ring, fs, text}; each with
  *     depth, bunch, x, y], bunches: [{depth, father, members, line, arms}], wood: [{kind: 'stem' | 'limb' | 'twig' | 'side',
- *     pts, d, depth, bunch, from, to}], trunk, edge, roots, bark, names, trunkW, trunkH, crown (crownFor), bbox, fam } — a
- *     forked tree: parts, each a layout with a crown of its own, and where it stands.
+ *     pts, d, depth, bunch, from, to}], trunk, edge, roots, bark, names, trunkW, trunkH, crown (crownFor), bbox, fam }.
  */
 export function layoutFamily(fam, opts = {}) {
   const o = { rtl: true, lang: 'ar', ...opts, fit: FITS[opts.fit] || FITS.phone };
   o.slim = o.fit === FITS.phone; // (width is what makes its names small: whatever can stand upright does)
-  return fam.forks?.length ? layoutForked(fam, o) : layoutTree(fam, o);
+  return layoutTree(fam, o);
 }
 
 /** The items of a crown sized: their generation, text, box, weight (how many people their wood carries), arrangements. */
-function sizer(fam, { rtl, lang: l, slim }) {
+function sizer(fam, { rtl, lang: l, slim, fit }) {
   const first = rtl ? 1 : -1;
   const all = [];
-  const STATE = ['x', 'y', 'base', 'axis', 'ang', 'bunch', 'arr', 'arrs', 'corners', 'ring', 'side', 'onTrunk', 'trunkPill', 'kidsOf', 'heads', 'lines', 'pitch', 'fs', 'w', 'h', 'L', 'H', 'num'];
+  const STATE = ['x', 'y', 'base', 'axis', 'ang', 'bunch', 'arr', 'arrs', 'corners', 'ring', 'side', 'onTrunk', 'trunkPill', 'kidsOf', 'heads', 'lines', 'more', 'pitch', 'fs', 'w', 'h', 'L', 'H', 'num'];
   const fresh = (it) => { for (const k of STATE) delete it[k]; };
   const one = (it) => {
     it.text = leafName(it.p, l);
@@ -1279,13 +1225,16 @@ function sizer(fam, { rtl, lang: l, slim }) {
     it.fs = bare ? Math.min(fs, LEAF_FS + 0.5) : fs;
     it.w = textWidth(it.text, it.fs) + (bare ? 16 : 22) + (num ? NUM_W : 0);
     it.h = bare ? Math.min(h, 19) : h;
-    // (an Imam beside a trunk that has others beside it: his name on two lines, as on the trunk)
-    const ways = slim && num ? waysToWrite(it.text) : [];
-    if (ways.length > 1) {
-      it.lines = ways[1];
+    // (a long name one line under the other, rather than a column of names wider for it: an Imam's on a phone, his number
+    // beside it, and anybody's wider than LONG_NAME, but where a tree has a wide screen for itself)
+    const ways = (slim && num) || (!bare && it.w > LONG_NAME && fit !== FITS.wide) ? waysToWrite(it.text).slice(1) : [];
+    if (ways.length) {
+      const wide = (lines) => widthOfLines(lines, it.fs) + 20 + (num ? NUM_W : 0);
+      it.lines = ways.find((lines) => num || wide(lines) <= LONG_NAME) || ways.reduce((a, b) => (wide(b) < wide(a) ? b : a));
       it.pitch = it.fs + 1;
-      it.w = widthOfLines(it.lines, it.fs) + 20 + NUM_W;
-      it.h += it.pitch - 2;
+      it.more = it.fs * MORE;
+      it.w = wide(it.lines);
+      it.h += (it.lines.length - 1) * it.pitch - 2;
     }
     it.corners = null;
   };
@@ -1323,8 +1272,7 @@ function sizer(fam, { rtl, lang: l, slim }) {
   return { all, prep, arrange, fresh, one, first };
 }
 
-/** stretch: how much taller its trunk stands than its names need (a trunk of a fork whose crown clears its neighbour's: layoutForked); above: what else stands over it (shoots). */
-function layoutTree(fam, o, { stretch = 0, above = null } = {}) {
+function layoutTree(fam, o) {
   const { lang: l, fit } = o;
   const S = sizer(fam, o);
   const { first } = S;
@@ -1337,7 +1285,7 @@ function layoutTree(fam, o, { stretch = 0, above = null } = {}) {
   const loose = fam.items.filter((c) => !mothers.includes(c.mother));
   const onStem = mothers.length > 0;
   const heavy = total + (onStem ? wives.length : 0);
-  const T = trunkPart(fam, o, S, { total: heavy, pills: !onStem, stretch });
+  const T = trunkPart(fam, o, S, { total: heavy, pills: !onStem });
   const { tip } = T.edge;
   const thick = (w) => 2.3 + (tip - 2.3) * Math.pow(clamp(w / Math.max(heavy, 6), 0, 1), 0.9);
   S.arrange(thick);
@@ -1373,8 +1321,8 @@ function layoutTree(fam, o, { stretch = 0, above = null } = {}) {
   const search = (grow, easy) => defsOf(easy).forEach((def) => {
     def.easy = easy;
     // (his lowest limbs may leave the trunk beside his name — not over it: a sprout rises off the top of a trunk — and his
-    // children without a family a little lower still, off its bark)
-    const beside = !onStem && fam.items.length > 1 && !T.beside && T.kind === 'plain';
+    // children without a family a little lower still, off its bark; none beside a couple's box, wider than the trunk)
+    const beside = !onStem && fam.items.length > 1 && !T.beside && !T.names[0].couple;
     def.root = true;
     def.y0 = beside ? -Math.max(0, T.names[0].y - 8) : 0;
     def.low = beside ? -(T.names[0].y + 6) : 0;
@@ -1396,7 +1344,7 @@ function layoutTree(fam, o, { stretch = 0, above = null } = {}) {
       const round = [];
       for (let b = 0; b < n; b++) if (st.lo[b] < FAR) round.push(...cornersOf([b * BIN - st.ax, (b + 1) * BIN - st.ax, -st.sky[b], -st.lo[b]]));
       if (!round.length) return false;
-      round.push(...cornersOf(trunkTop(T.edge)));
+      round.push(...cornersOf(TRUNK_TOP));
       const { v } = crownFor(round, fit, { below: T.trunkH + GROUND, more: st.cost * COUNT + PAD, least: base });
       if (best && v <= best.v) return false;
       best = { v, st, n };
@@ -1410,7 +1358,7 @@ function layoutTree(fam, o, { stretch = 0, above = null } = {}) {
     for (const [i, n] of frames.entries()) if (look(n, i ? frames[i - 1] : 0)) miss = 0; else if (best && ++miss > 14) break;
     if (mine) for (const n of [best.n - 1, best.n + 1]) look(n, n - 1);
   });
-  const growing = () => grower({ first, thick, spread: fit !== FITS.phone && !fam.trunkKind });
+  const growing = () => grower({ first, thick, spread: fit !== FITS.phone, fine: fam.stats.gens > DEEP });
   let grow = growing();
   search(grow, false);
   // (no tree keeps his sons' sides, or its trunk under its middle: one that does not, rather than none)
@@ -1420,7 +1368,7 @@ function layoutTree(fam, o, { stretch = 0, above = null } = {}) {
   }
   const out = drawing();
   if (best) growOut(best.st, out, { grow, T, topMan: onStem ? topMan : null });
-  shoots(fam, o, S, T, out, above);
+  shoots(fam, o, S, T, out);
   return Object.assign(finish(fam, T, S, out, fit), { cost: best ? best.st.cost * COUNT : 0 });
 }
 
@@ -1469,15 +1417,14 @@ function grown(out, { thick }, { side = false } = {}) {
     const sway = (x, w) => { const m = st.def.root ? 6 : Math.max(0, (st.w0 - w) / 2 + 0.2); return clamp(x, ax - m, ax + m); };
     // (it leans over to its axis first — to a lone child, all the way)
     let limb0 = null; // (that child's limb: the rest of the curve)
-    let level = false; // (out of the side of a pill on the trunk's stem, from its middle: not up out of its top)
     if (st.run && last >= 0) {
       const p0 = nodes[nodes.length - 1];
-      level = oy + st.run[0][1] < p0[1] + 1;
-      if (level && owner) p0[2] = Math.min(p0[2], owner.h * 0.86);
+      // (out of the side of a pill on the trunk's stem, from its middle, level: no thicker there than the pill is high)
+      if (st.level && owner) p0[2] = Math.min(p0[2], owner.h * 0.86);
       const y1 = st.run[st.run.length - 1][1]; const w1 = Math.min(st.w0, last && !st.part ? ws[0] + Math.max(0, st.acts[0].a - y1) * TAPER : widthTo(st.acts[0]));
       // (one that starts thinner than it is — out of the side of a pill — has swollen to that before it stands upright)
       const line = st.run.map(([x, y], i) => [ox + x, oy + y, p0[2] + (w1 - p0[2]) * Math.min(1, i / (st.run.length - 1) * (w1 > p0[2] ? 1.25 : 1))]);
-      if (level) nodes.pop();
+      if (oy + st.run[0][1] < p0[1] + 1) nodes.pop();
       nodes.push(...(st.part ? line.slice(0, st.part + 1) : line));
       if (st.part) limb0 = line.slice(st.part);
     }
@@ -1494,6 +1441,7 @@ function grown(out, { thick }, { side = false } = {}) {
       if (y < p[1] + STEP) {
         if (i === last && y > p[1]) {
           if (nodes.length > bare) { nodes.pop(); nodes.push([p[0], Math.max(nodes[nodes.length - 1][1] + 1, y - STEP), p[2]]); }
+          else if (bare > 1 && y < p[1] + 1) nodes.pop(); // (just above where it has come upright: there, not a step beside it)
           nodes.push([p[0], y, w]);
         }
         return p[0];
@@ -1557,7 +1505,7 @@ function grown(out, { thick }, { side = false } = {}) {
     });
     if (nodes.length > 1) {
       // (one that leans at once out of the top of a pill starts deeper in it: its cut end is never seen)
-      if (run.length === 1 && owner && !level) {
+      if (run.length === 1 && owner && !(st.run && st.level)) {
         const [p, q] = nodes;
         const t = clamp((q[0] - p[0]) / Math.max(1, q[1] - p[1]), -1.3, 1.3);
         const deep = p[2] / 2 * Math.abs(Math.sin(Math.atan(t)));
@@ -1632,19 +1580,17 @@ function grown(out, { thick }, { side = false } = {}) {
 
 /**
  * The trunk: the names of the line, the man at its top first (from the top down), each with the pills of his wives on the
- * bark beside it (pills: the man at the top's too), its outline, roots and bark. stretch: how much taller than its names need.
+ * bark beside it (pills: the man at the top's too), its outline, roots and bark.
  */
-function trunkPart(fam, { rtl, lang: l, slim }, S, { total, pills, stretch = 0 }) {
+function trunkPart(fam, { rtl, lang: l, slim }, S, { total, pills }) {
   const first = rtl ? 1 : -1;
-  const kind = fam.trunkKind || 'plain';
   const chainTop = fam.chain.slice().reverse();
   // A compound name («محمد علي») stays on ONE line — two on the trunk would read as a son and his father: the trunk widens
-  // for it (up to its limit) and the line shrinks before it ever wraps. A long trunk stands beside others, its width is what
-  // makes every name small: there a name breaks before an epithet («محمد / الفقيه المقدم») — on a phone rather than the
-  // trunk wider for it, on a wide screen only the longest.
+  // for it (up to its limit) and the line shrinks before it ever wraps. On a long trunk — a column of names — a name breaks
+  // before an epithet («محمد / الفقيه المقدم»): on a phone rather than the trunk wider for it, on a wide screen only the longest.
   const long = chainTop.length >= LONG_TRUNK;
   const MAX = 150;
-  const [part, air] = kind === 'plain' ? [0.82, 6] : [0.9, 9]; // (of its width, written on)
+  const [part, air] = [0.82, 6]; // (of its width, written on)
   const maxRoom = MAX * part - air;
   const numW = (p, fs) => (fam.numbers?.has(p.id) ? NUM_W * fs / TRUNK_FS2 : 0);
   const coupleOf = (p) => (fam.husbands?.has(p.id) ? fam.husbands.get(p.id) : undefined);
@@ -1662,10 +1608,10 @@ function trunkPart(fam, { rtl, lang: l, slim }, S, { total, pills, stretch = 0 }
     const one = textWidth(text, least) + numW(p, least);
     return one <= maxRoom ? one : Math.max(...wrap(text, 12.5).map((x) => textWidth(x, 12.5)));
   }));
-  const trunkW = Math.round(clamp(Math.max(kind === 'plain' ? 34 + Math.sqrt(total || 1) * 3.4 : 0, (minLine + air) / part, fam.minTrunkW || 0), 54, Math.max(MAX, fam.minTrunkW || 0)));
+  const trunkW = Math.round(clamp(Math.max(34 + Math.sqrt(total || 1) * 3.4, (minLine + air) / part), 54, MAX));
   const room = trunkW * part - air;
   // (as wide at its top as the stem it grows on as: what it carries)
-  const tip = clamp(5 + Math.sqrt(total || 1) * 4.2, kind === 'plain' ? trunkW * 0.28 : 8, trunkW * 0.56);
+  const tip = clamp(5 + Math.sqrt(total || 1) * 4.2, trunkW * 0.28, trunkW * 0.56);
   // A daughter the line passes through and her husband: one couple box across the trunk (his half on the side read first).
   const coupleName = (wife, husband, fs) => {
     const halves = [husband, wife].filter(Boolean).map((q) => {
@@ -1728,16 +1674,15 @@ function trunkPart(fam, { rtl, lang: l, slim }, S, { total, pills, stretch = 0 }
     t.below = false;
   }
   const nameFoot = (n) => (n.lines.length - 1) * n.pitch + n.fs * 0.6 + (n.sub ? n.sub.length * (n.subFs + 4) + 2 : 0);
-  const dropOf = (n, t) => (t.below ? nameFoot(n) + ROW_GAP + t.rowsOf.pitch[0] / 2 : 0);
+  const dropOf = (n, t) => (t.below ? nameFoot(n) + ROW_GAP - t.rowsOf.band[0] : 0); // (however far below them the next row stands: see shoots)
   /** y of every name from the top down; T.push: how much lower a row stands than it would, T.foot: how far below its name its side shoots start (see shoots). */
   const layNames = () => {
     const { push, foot } = T;
-    let y = kind === 'base' || kind === 'carrier' ? 32 : Math.max(25, shoulder(kind, trunkW, T.tip) * 0.8 + 14);
-    const spread = names.length > 1 ? stretch / (names.length - 1) : 0;
-    let bandEnd = kind === 'base' || kind === 'carrier' ? FADE : -Infinity; // (the feet of a fork fade into its top)
+    let y = Math.max(25, shoulder(trunkW, T.tip) * 0.8 + 14);
+    let bandEnd = -Infinity;
     names.forEach((n, row) => {
       if (foot[row - 1]) y = Math.max(y, names[row - 1].y + foot[row - 1] + n.fs + 2);
-      y += (push[row] || 0) + (row ? spread : names.length > 1 ? 0 : stretch);
+      y += push[row] || 0;
       if (n.couple) { n.y = Math.max(y + 4, bandEnd + MAN_GAP + n.h / 2); y = n.y + n.h / 2 + 14; return; }
       const t = rows.get(row);
       const drop = t ? dropOf(n, t) : 0;
@@ -1752,20 +1697,20 @@ function trunkPart(fam, { rtl, lang: l, slim }, S, { total, pills, stretch = 0 }
       if (t) { n.band = [n.y + top, n.y + drop + t.rowsOf.band[1]]; bandEnd = n.band[1]; y = Math.max(y, bandEnd + 8); }
     });
     const lastFoot = foot[names.length - 1] ? names[names.length - 1].y + foot[names.length - 1] : 0;
-    return Math.max(kind === 'plain' ? 96 : 60, Math.round(Math.max(y, lastFoot + 8) + (kind === 'plain' ? 26 : 22)));
+    return Math.max(96, Math.round(Math.max(y, lastFoot + 8) + 26));
   };
   const nameFits = (n, t) => {
     if (n.couple) return true;
     const clear = Math.min(...t.wives.filter((w) => w.row === 0).map((w) => Math.abs(w.x) - w.w / 2)) - JOINT_R - NAME_AIR;
     return (Math.max(...n.lines.map((x, i) => textWidth(x, i ? n.more : n.fs))) + (n.num ? NUM_W * n.fs / TRUNK_FS2 : 0)) / 2 <= clear;
   };
-  const T = { names, trunkW, rows, onBark, kind, beside: rows.has(0), tip, push: [], foot: [] };
+  const T = { names, trunkW, rows, onBark, beside: rows.has(0), tip, push: [], foot: [] };
   /** The trunk with its names where they stand (again, once its top has its width, or a side shoot has pushed some down). */
   T.set = (top = T.tip) => {
     T.tip = top;
     for (let pass = 0; pass <= rows.size; pass++) {
       T.trunkH = layNames();
-      T.edge = trunkEdge(kind, trunkW, T.trunkH, T.tip);
+      T.edge = trunkEdge(trunkW, T.trunkH, T.tip);
       for (const [row, t] of rows) {
         const n = names[row];
         const wide = new Map();
@@ -1795,13 +1740,11 @@ function trunkPart(fam, { rtl, lang: l, slim }, S, { total, pills, stretch = 0 }
  * on the side read first, the second on the other … Row by row from the top down: a name comes down until everything
  * beside it finds its place under what stands above it — and that makes the trunk taller, its bark leaner beside the names
  * above, where a pill may have to leave its name's side: from the top again, until nothing moves.
- * above: what stands over the trunk (its outline) besides its own crown — the trunks of a fork, and all that grows on them
- * (layoutForked) —, as boxes [x0, x1, y0, y1].
  */
-function shoots(fam, o, S, T, out, above = null) {
+function shoots(fam, o, S, T, out) {
   const first = o.rtl ? 1 : -1;
   const N = 260;
-  const men = (fam.trunk || []).slice().reverse().filter((t) => t && (!t.top || t.shootsHere)).map((t) => {
+  const men = (fam.trunk || []).slice().reverse().filter((t) => t && !t.top).map((t) => {
     const row = T.names.length - 1 - t.index;
     return { t, row, kids: t.children || [], pills: T.rows.has(row) ? t.wives : [] };
   });
@@ -1826,11 +1769,6 @@ function shoots(fam, o, S, T, out, above = null) {
       const s = b >= root.ab ? 1 : -1; const i = s > 0 ? b - root.ab : root.ab - 1 - b;
       if (i < N) crown[s][i] = root.lo[b];
       reach[s] = Math.max(reach[s], i);
-    }
-  }
-  for (const [x0, x1, , y] of above?.(T.edge) || []) {
-    for (const [s, a, b] of [[1, x0, x1], [-1, -x1, -x0]]) {
-      for (let i = Math.max(0, Math.floor(a / BIN)); i <= Math.min(N - 1, b / BIN); i++) { crown[s][i] = Math.min(crown[s][i], -y); reach[s] = Math.max(reach[s], i); }
     }
   }
   /** What grows beside the trunk, column by column out from x0 on side s: {n, hi, lo} from its own height. */
@@ -1861,7 +1799,7 @@ function shoots(fam, o, S, T, out, above = null) {
   const inner = (w) => Math.abs(w.x) - w.w / 2;
   /** Half the width of the trunk at height y, or of the couple box across it there. */
   const halfAt = (y) => Math.max(T.edge.half(-y), ...T.names.map((n) => (n.couple && Math.abs(n.y + y) < n.h / 2 + GAP ? n.w / 2 + GAP : 0)));
-  /** Where what leaves the trunk itself at height y starts, out from its axis: at its edge there — a branch clear of it all the way up (the base of a fork widens at its top). */
+  /** Where what leaves the trunk itself at height y starts, out from its axis: at its edge there — a branch clear of it, and of a couple's box across it, all the way up. */
   const edgeAt = (y, f = null) => {
     let e = halfAt(y);
     if (f) for (let v = 4, up = Math.max(...Array.from({ length: f.n }, (_, b) => f.hi(b))); v < up; v += 4) e = Math.max(e, halfAt(y + v));
@@ -1873,8 +1811,15 @@ function shoots(fam, o, S, T, out, above = null) {
     let still = true;
     let under = crown;
     spots = [];
+    let seen = 0; // (how many of the names)
     for (const { t, row, kids, pills } of men) {
       const n = T.names[row];
+      // (a couple's box on the trunk above him, its ends out over the edge: nobody beside him under them)
+      under = { 1: under[1].slice(), [-1]: under[-1].slice() };
+      for (; seen < row; seen++) {
+        const c = T.names[seen];
+        if (c.couple) for (const s of [1, -1]) hang(under, s, 0, { n: Math.ceil(c.w / 2 / BIN), lo: () => -c.h / 2 }, -c.y);
+      }
       const own = kids.filter((c) => !pills.includes(c.mother));
       for (let pass = 0; pass < 16; pass++) {
         const low = { 1: under[1].slice(), [-1]: under[-1].slice() };
@@ -1988,20 +1933,10 @@ export function crownFor(points, fit, { below = 0, more = 0, least = 0 } = {}) {
 }
 /** The corners of a box, EDGE beyond it. */
 const cornersOf = ([a, b, c, d]) => [[a - EDGE, c - EDGE], [b + EDGE, c - EDGE], [a - EDGE, d + EDGE], [b + EDGE, d + EDGE]];
-/** The top of its trunk, in the crown however few its people are, however high they stand — of a fork's, a tall column, down to where it is as wide as that: its crown sits on it. */
-const trunkTop = ({ kind, W, S }) => (kind === 'fork' ? [-nameHalf(kind, W) * 0.9, nameHalf(kind, W) * 0.9, -30, S * 0.75] : [-10, 10, -14, 2]);
+/** The top of the trunk: in the crown however few its people are, however high they stand. */
+const TRUNK_TOP = [-10, 10, -14, 2];
 /** The points a layout's crown holds: everybody of it, its wood, the top of its trunk. */
-const crownPoints = (lay) => { const boxes = coverOf(lay, 0, true); return (boxes.length ? [...boxes, trunkTop(lay.edge)] : boxes).flatMap(cornersOf); };
-/** A crown in slices, as boxes [x0, x1, y0, y1], its lobes too. */
-const slicesOf = ({ x, a, top, up, foot, down, y0, y1 }) => {
-  const out = []; const N = 10;
-  const half = (y) => (y < top ? a * Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, (top - y) / up), DOME[0])), 1 / DOME[0]) : y > foot ? a * Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, (y - foot) / down), UNDER[0])), 1 / UNDER[0]) : a);
-  for (let i = 0; i < N; i++) { const [p, q] = [y0 + (y1 - y0) * i / N, y0 + (y1 - y0) * (i + 1) / N]; const w = Math.max(half(p), half(q), half((p + q) / 2)) + LOBE; out.push([x - w, x + w, p - (i ? 0 : LOBE), q + (i < N - 1 ? 0 : LOBE)]); }
-  return out;
-};
-/** The box of every crown of a layout, its lobes too: [x0, x1, y0, y1]. */
-const crownsOf = (lay) => (lay.parts || [{ lay, dx: 0, dy: 0 }]).filter((pt) => pt.lay.crown).map(({ lay: { crown: c }, dx, dy }) => [c.x - c.a - LOBE + dx, c.x + c.a + LOBE + dx, c.y0 - LOBE + dy, c.y1 + LOBE + dy]);
-
+const crownPoints = (lay) => { const boxes = coverOf(lay, 0, true); return (boxes.length ? [...boxes, TRUNK_TOP] : boxes).flatMap(cornersOf); };
 /** The layout: its bounds, the trunk's outline, roots and bark lines. */
 function finish(fam, T, S, out, fit) {
   const { trunkW, trunkH: H, edge } = T;
@@ -2018,18 +1953,18 @@ function finish(fam, T, S, out, fit) {
   const bark = [line(-0.78, Math.min(edge.S * 0.9, H * 0.4), H * 0.92), line(0.8, Math.min(edge.S * 1.1, H * 0.45), H * 0.95)];
   const items = [...S.all, ...T.onBark].filter((it) => it.x !== undefined);
   const lay = { fam, items, bunches: out.bunches, wood: out.wood, trunk: edge.d(), edge, roots, bark, names: T.names, trunkW, trunkH: H, root: out.root || null, fadeY: [-2, Math.min(edge.S + 16, fadeEnd(H))] };
-  const foot = edge.kind === 'plain' ? hw + rr + 2 : hw * 1.2;
+  const foot = hw + rr + 2;
   let [x0, x1, y0, y1] = [-foot, foot, -4, H + GROUND];
   for (const [a, b, c, d] of coverOf(lay)) { x0 = Math.min(x0, a); x1 = Math.max(x1, b); y0 = Math.min(y0, c); y1 = Math.max(y1, d); }
   const round = crownPoints(lay);
   if (round.length) lay.crown = crownFor(round, fit, { below: H + GROUND });
-  for (const [a, b, c, d] of crownsOf(lay)) { x0 = Math.min(x0, a); x1 = Math.max(x1, b); y0 = Math.min(y0, c); y1 = Math.max(y1, d); }
+  if (lay.crown) { const { crown: c } = lay; x0 = Math.min(x0, c.x - c.a - LOBE); x1 = Math.max(x1, c.x + c.a + LOBE); y0 = Math.min(y0, c.y0 - LOBE); y1 = Math.max(y1, c.y1 + LOBE); }
   lay.bbox = { x: x0 - PAD, y: y0 - PAD, w: x1 - x0 + PAD * 2, h: y1 - y0 + PAD };
   return lay;
 }
 
 /** What a layout covers, as boxes [x0, x1, y0, y1]: every name, leaf and pill — of the crown: with so much `air` round it —, the wood, the trunk's column. crown: only what its crown holds. */
-function coverOf(lay, air = 0, crown = false) {
+export function coverOf(lay, air = 0, crown = false) {
   const out = [];
   const add = (it, x0, x1, y0, y1) => { const m = it.side ? 1 : 1 + air; out.push([x0 - m, x1 + m, y0 - m, y1 + m]); };
   for (const it of lay.items) {
@@ -2047,176 +1982,5 @@ function coverOf(lay, air = 0, crown = false) {
   const hw = lay.trunkW / 2; const S = lay.edge.S || 0;
   out.push([-hw, hw, S - 2, lay.trunkH]);
   for (let k = 1; k <= 4 && S; k++) { const half = lay.edge.half(S * k / 4); out.push([-half, half, S * (k - 1) / 4, S * k / 4]); }
-  return out;
-}
-
-const FORK_GAP = 16;
-/**
- * A trunk that forks (two or more sons whose lines each go on long before they branch: forkOf): each of its trunks is laid
- * out as a tree of its own, then stood on the base side by side — the first-born on the side read first —, as near its
- * neighbour as what they cover allows, and joined to the base by its foot. A trunk that forks again carries its own fork.
- */
-function layoutForked(fam, o, { stretch = 0 } = {}) {
-  const sub = (f, extra = {}) => ({ index: fam.index, head: f.head, chain: f.chain, top: f.top, trunk: f.trunk, items: f.items, forks: f.forks, husbands: f.husbands, numbers: fam.numbers, ...extra });
-  const baseKind = fam.trunkKind ? 'carrier' : 'base';
-  // (its trunks stand side by side: each crown as narrow as its share of the screen)
-  const share = (m) => ({ ...o, fit: { ...o.fit, w: o.fit.w * 0.45 * m, h: o.fit.h * 0.6, tall: 0.25 } });
-  const half = { ...o, fit: { ...o.fit, w: o.fit.w * 0.6 } };
-  const grown1 = (f, k, m = 1) => (f.forks?.length ? layoutForked(sub(f, { trunkKind: 'fork' }), half, { stretch: k }) : layoutTree(sub(f, { trunkKind: 'fork' }), share(m), { stretch: k }));
-  const flip = (list) => (o.rtl ? list.slice().reverse() : list.slice());
-  const lines = flip(fam.forks); // (from the left)
-  /** What there is to know of a trunk laid out, taken at once: a layout writes its places on the people themselves, the next one over them. (low, deep: how far below its top its people reach, and its crown.) */
-  const shapeOf = (f, k = 0, m = 1) => {
-    const lay = grown1(f, k, m);
-    const low = Math.max(0, ...lay.items.filter((it) => !it.side).map((it) => it.y + (it.h || 24) / 2 + CANOPY));
-    const crowns = crownsOf(lay);
-    return { m, lay, trunkW: lay.trunkW, trunkH: lay.trunkH, cost: lay.cost || 0, cover: coverOfAll(lay, CANOPY * 0.5), crowns, deep: Math.max(0, ...crowns.map((c) => c[3])), leafy: (lay.parts || [{ lay, dx: 0, dy: 0 }]).flatMap((pt) => (pt.lay.crown ? slicesOf(pt.lay.crown).map(([a, b, c, d]) => [a + pt.dx, b + pt.dx, c + pt.dy, d + pt.dy]) : [])), low };
-  };
-  /** Where they stand, as near each other as what they cover allows — roomy: their crowns too —: the feet of all on one line, part i's top at −H_i − k[i]. */
-  const stand = (order, k, roomy = false) => {
-    const top = (i) => -order[i].trunkH - k[i];
-    const X = [];
-    let [x0, x1, y0] = [Infinity, -Infinity, Infinity];
-    order.forEach((s, i) => {
-      let x = 0;
-      for (let j = 0; j < i; j++) {
-        let need = (order[j].trunkW + s.trunkW) / 2 + FORK_GAP;
-        const meet = (A, B, air) => {
-          for (const a of A) for (const b of B) {
-            if (a[2] + top(j) - 4 > b[3] + top(i) || b[2] + top(i) - 4 > a[3] + top(j)) continue;
-            need = Math.max(need, a[1] - b[0] + air);
-          }
-        };
-        meet(order[j].cover, s.cover, 8);
-        if (roomy) { meet(order[j].leafy, s.leafy, 6); meet(order[j].leafy, s.cover, 2); meet(order[j].cover, s.leafy, 2); }
-        x = Math.max(x, X[j] + need);
-      }
-      X.push(x);
-      for (const [a, b, c] of [...s.cover, ...s.crowns]) { x0 = Math.min(x0, a + x); x1 = Math.max(x1, b + x); y0 = Math.min(y0, c + top(i)); }
-      if (k[i]) y0 = Math.min(y0, top(i));
-    });
-    return { X, w: x1 - x0, h: -y0 };
-  };
-  // A trunk whose crown spreads over its neighbour's place stands taller, its names a little further apart, so that its
-  // people clear the neighbour's, or its whole crown the other: on a phone the trunks then stand close together, and every
-  // name is bigger. (A crown of many people is tried narrow and wide.)
-  const none = lines.map(() => 0);
-  const shapes = lines.map((f) => { const s = shapeOf(f); return s.lay.parts || s.lay.items.length < 8 ? [s] : [s, shapeOf(f, 0, 1.6), shapeOf(f, 0, 2.4)]; });
-  const tight = { ...o.fit, tall: o.fit.tall * 0.4 }; // (names side by side in columns: width is what makes them small)
-  // (each crown clear of its neighbours — worth a taller trunk, and names a little smaller —, else one behind the other)
-  const judge = (pick, k) => [false, true].map((roomy) => {
-    const at = stand(pick, k, roomy);
-    return { pick, k, roomy, v: worth(at.w + PAD * 2, at.h + 200 + pick.reduce((t, { cost }) => t + cost, 0), tight) + (roomy ? 0.1 : 0) };
-  }).reduce((a, b) => (b.v > a.v ? b : a));
-  let best = judge(shapes.map(([s]) => s), none);
-  for (let round = 0; round < 3; round++) {
-    const from = best;
-    shapes.forEach((list, i) => {
-      for (const s of list) {
-        const pick = from.pick.slice(); pick[i] = s;
-        const lifts = [i - 1, i + 1].filter((j) => pick[j]).flatMap((j) => [[pick[j].cover, s.low + 8], [pick[j].crowns, s.deep + 6]].map(([over, y]) => Math.ceil(Math.max(0, ...over.map((c) => -c[2])) + pick[j].trunkH + from.k[j] + y - s.trunkH)));
-        for (const k of new Set([from.k[i], ...lifts])) {
-          if (k < from.k[i] || k > 220 || (k === from.k[i] && s === from.pick[i])) continue;
-          const ks = from.k.slice(); ks[i] = k;
-          const at = judge(pick, ks);
-          if (at.v > best.v + 0.02) best = at;
-        }
-      }
-    });
-    if (best === from) break;
-  }
-  // (laid out afresh as chosen — the last shape tried has left its places on the people)
-  const chosen = best.pick.map((s, i) => (best.k[i] || shapes[i].length > 1 ? shapeOf(lines[i], best.k[i], s.m) : s));
-  const order = chosen.map((s) => s.lay);
-  const { X } = stand(chosen, none, best.roomy);
-  const mid = (X[0] + X[X.length - 1]) / 2;
-  for (let i = 0; i < X.length; i++) X[i] = Math.round((X[i] - mid) * 10) / 10;
-  const foot = order.map((x) => x.trunkW * FOOT);
-  const sumW = foot.reduce((t, w) => t + w, 0);
-  /**
-   * How they stand on the base (its outline): it widens a little at its top (a collar), which carries their feet side by side
-   * (s: from where to where); each leans out from its foot to its place, then rises straight (the crotch: G high) — its top at `tops`.
-   */
-  const crotch = (edge) => {
-    const s = [-edge.W * 0.56];
-    for (const w of foot) s.push(s[s.length - 1] + edge.W * 1.12 * w / sumW);
-    const G = Math.round(clamp(Math.max(...X.map((x, i) => Math.abs(x - (s[i] + s[i + 1]) / 2))) * 2.6, 54, 200));
-    return { G, tops: order.map((x) => -G - x.trunkH), rising: order.map((x, i) => (x.parts ? trunkEdge('carrier', x.trunkW, x.trunkH) : x.edge).rising(edge, X[i], -G - x.trunkH, G, s[i], s[i + 1])) };
-  };
-  /** … and all they and their trees cover above it (what grows beside the base itself stays under them: shoots). */
-  const above = (edge) => {
-    const { tops, rising } = crotch(edge);
-    return [
-      ...chosen.flatMap((c, i) => c.cover.map(([a, b, y0, y1]) => [a + X[i], b + X[i], y0 + tops[i], y1 + tops[i]])),
-      ...rising.flatMap((d) => outlinePoly(d).filter((q) => q[1] <= 0).map((q, i, list) => { const p = list[i && i - 1]; return [Math.min(p[0], q[0]), Math.max(p[0], q[0]), Math.min(p[1], q[1]), Math.max(p[1], q[1])]; })),
-    ];
-  };
-  // (the base trunk: no crown of its own; as wide as the feet of the trunks it carries)
-  const own = sub(fam, { items: [], forks: null, honor: fam.honor, minTrunkW: Math.round(Math.min(340, sumW * 0.86)), trunkKind: baseKind });
-  const topMan = own.trunk[own.trunk.length - 1];
-  if (topMan) topMan.shootsHere = true;
-  const base = layoutTree(own, o, { stretch, above });
-  const hb = base.trunkW / 2;
-  const H = base.trunkH;
-  const { G, tops, rising } = crotch(base.edge);
-  const P = (x, y) => `${r1(x)} ${r1(y)}`;
-  // (the outlines of a trunk that forks again, laid out at its own origin: moved to its place — absolute M / L / C)
-  const moved = (d, dx, dy) => { let k = 0; return d.replace(/-?\d*\.?\d+(?:e-?\d+)?/g, (v) => String(r1(Number(v) + (k++ % 2 ? dy : dx)))); };
-  const trunks = [trunkEdge('base', base.trunkW, H).d()];
-  const root = (...p) => ribbon(bezier(p.slice(0, 4), p[4], p[5], 8));
-  const roots = [
-    root([-hb * 1.05, H - 2], [-hb * 1.3, H + 2], [-hb * 1.5, H + 4], [-hb * 1.75, H + 7], 7, 1.2),
-    root([hb * 1.05, H - 2], [hb * 1.3, H + 2], [hb * 1.5, H + 4], [hb * 1.75, H + 7], 7, 1.2),
-    root([-hb * 0.4, H], [-hb * 0.55, H + 4], [-hb * 0.75, H + 8], [-hb * 1.0, H + 10], 5, 1),
-    root([hb * 0.5, H], [hb * 0.62, H + 4], [hb * 0.82, H + 8], [hb * 1.06, H + 10], 5, 1),
-  ];
-  const bark = base.bark.slice();
-  const parts = [{ lay: base, dx: 0, dy: 0 }];
-  const fades = [null];
-  order.forEach((lay, i) => {
-    const W = lay.trunkW; const h = lay.trunkH;
-    const x = X[i]; const y = tops[i];
-    trunks.push(rising[i]);
-    bark.push(
-      `M${P(x - W * 0.24, y + h * 0.06)}C${P(x - W * 0.2, y + h * 0.4)} ${P(x - W * 0.3, y + h * 0.75)} ${P(x - W * 0.36, -G + 6)}`,
-      `M${P(x + W * 0.27, y + h * 0.1)}C${P(x + W * 0.23, y + h * 0.45)} ${P(x + W * 0.31, y + h * 0.78)} ${P(x + W * 0.38, -G + 4)}`);
-    if (!lay.parts) { parts.push({ lay, dx: x, dy: y, from: 0 }); fades.push(null); return; }
-    // A trunk that forks again: its own base is this trunk's part; the trunks of its fork follow, moved with it.
-    const k0 = parts.length;
-    parts.push({ lay: lay.parts[0].lay, dx: x, dy: y, from: 0, carrier: true });
-    fades.push([y - 3, y + FADE - 4]);
-    lay.parts.slice(1).forEach((pt, j) => {
-      parts.push({ lay: pt.lay, dx: x + pt.dx, dy: y + pt.dy, from: k0 + pt.from, ...(pt.carrier ? { carrier: true } : {}) });
-      trunks.push(moved(lay.trunks[j + 1], x, y));
-      fades.push(lay.fades[j + 1] ? [y + lay.fades[j + 1][0], y + lay.fades[j + 1][1]] : null);
-    });
-    bark.push(...lay.bark.slice(lay.parts[0].lay.bark.length).map((d) => moved(d, x, y)));
-  });
-  // The lists of the whole tree (each part's in order) and where each part's start.
-  const items = []; const names = []; const bunches = [];
-  for (const pt of parts) {
-    pt.k0 = items.length; pt.n0 = names.length; pt.b0 = bunches.length;
-    items.push(...pt.lay.items); names.push(...pt.lay.names); bunches.push(...pt.lay.bunches);
-  }
-  const lay = { fam, parts, forked: true, items, names, bunches, wood: [], trunk: trunks[0], trunks, fadeY: [-3, FADE - 4], fades, roots, bark, edge: base.edge, trunkW: base.trunkW, trunkH: H };
-  let [x0, x1, y0] = [-hb * 1.8, hb * 1.8, Infinity];
-  for (const [a, b, c] of [...coverOfAll(lay), ...crownsOf(lay)]) { x0 = Math.min(x0, a); x1 = Math.max(x1, b); y0 = Math.min(y0, c); }
-  lay.bbox = { x: x0 - PAD, y: y0 - PAD, w: x1 - x0 + PAD * 2, h: H + GROUND - y0 + PAD };
-  return lay;
-}
-/** What a layout covers, all its parts where they stand. */
-export const coverOfAll = (lay, air = 0) => (lay.parts ? [...lay.parts.flatMap((pt) => coverOf(pt.lay, air).map(([a, b, c, d]) => [a + pt.dx, b + pt.dx, c + pt.dy, d + pt.dy])), ...lay.trunks.slice(1).flatMap((d) => slicesOfTrunk(d))] : coverOf(lay, air));
-/** A trunk that leans out of the one it rises from, slice by slice. */
-function slicesOfTrunk(d, step = 8) {
-  const poly = outlinePoly(d); const ys = poly.map((q) => q[1]); const out = [];
-  for (let y = Math.min(...ys); y < Math.max(...ys); y += step) {
-    let [x0, x1] = [Infinity, -Infinity];
-    poly.forEach((p, i) => {
-      const q = poly[(i + 1) % poly.length]; const [lo, hi] = p[1] < q[1] ? [p, q] : [q, p];
-      if (hi[1] < y || lo[1] > y + step) return;
-      for (const t of [Math.max(lo[1], y), Math.min(hi[1], y + step)]) { const x = lo[0] + (hi[0] - lo[0]) * (t - lo[1]) / (hi[1] - lo[1] || 1); x0 = Math.min(x0, x); x1 = Math.max(x1, x); }
-    });
-    if (x1 > x0) out.push([x0, x1, y, y + step]);
-  }
   return out;
 }

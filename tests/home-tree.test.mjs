@@ -199,8 +199,17 @@ describe('«أبناء البنات»: the children of the family\'s daughters',
     // (without the option: no child of a daughter, no husband)
     for (const show of [{}, { wives: true }, { daughters: true }, { wives: true, daughters: true }]) assert.ok(realTrees(show).flatMap(itemsOf).every((it) => !['grandson', 'granddaughter', 'husband'].includes(it.cat)));
   });
-  test('the counts line says how many there are — the people the tree can show —, whatever the options', () => {
-    // (a second child of the root of «شجرة السادة آل البيت», with a family too long to stand beside the trunk: he is drawn, they are not)
+  test('the counts line says how many there are — the people the tree can show —, whatever the options; a special tree counts nobody', () => {
+    const all = (show) => [...mainOf(familyTrees(G, show)), ...[1, 2, 3, 4, 5, 6].flatMap((seed) => familyTrees(mixedFamily(seed), show))];
+    const count = (fam, ...cats) => new Set([...itemsOf(fam).filter((it) => cats.includes(it.cat)), ...(cats.includes('daughter') ? fam.chain.filter((p) => p.gender === 'f').map((p) => ({ p })) : [])].map((it) => it.p.id)).size;
+    for (const [i, fam] of all(ALL).entries()) {
+      assert.equal(fam.stats.grand, count(fam, 'grandson', 'granddaughter'), `${fam.family.ar}: the daughters' children`);
+      assert.equal(fam.stats.women, count(fam, 'wife', 'daughter'), `${fam.family.ar}: the women`);
+      for (const [opt, show] of OPTION_SETS) assert.deepEqual(all(show)[i].stats, fam.stats, `${fam.family.ar} ${opt}`);
+    }
+    for (const [opt, show] of OPTION_SETS) assert.deepEqual(homeSpecials(G, CONFIG, show)[0].stats, { gens: 41 }, opt);
+  });
+  test('beside the trunk of a special tree: a child of its root with a family too long to stand there is drawn, his children are not', () => {
     const data = structuredClone(raw);
     const { person, union } = adder(data);
     const { root, through } = CONFIG.specialTrees[0];
@@ -209,18 +218,9 @@ describe('«أبناء البنات»: the children of the family\'s daughters',
     union([qasim, person('هالة', 'f')], [son, daughter]);
     union([person('زيد', 'm'), daughter], [theirs]);
     const g = buildGraph(normalizeData(data));
-    const people = (fam) => new Set(itemsOf(fam).map((it) => it.p.id));
-    assert.ok(people(homeSpecials(g, CONFIG, ALL)[0]).has(qasim) && ![son, daughter, theirs].some((id) => people(homeSpecials(g, CONFIG, ALL)[0]).has(id)));
-    assert.ok(g.father(qasim).id === root);
-
-    const all = (show) => [...realTrees(show), ...homeSpecials(g, CONFIG, show), ...[1, 2, 3, 4, 5, 6].flatMap((seed) => familyTrees(mixedFamily(seed), show))];
-    const trunk = (fam) => [...fam.chain, ...(fam.forks || []).flatMap(trunk)];
-    const count = (fam, ...cats) => new Set([...itemsOf(fam).filter((it) => cats.includes(it.cat)), ...(cats.includes('daughter') ? trunk(fam).filter((p) => p.gender === 'f').map((p) => ({ p })) : [])].map((it) => it.p.id)).size;
-    for (const [i, fam] of all(ALL).entries()) {
-      assert.equal(fam.stats.grand, count(fam, 'grandson', 'granddaughter'), `${fam.family.ar}: the daughters' children`);
-      assert.equal(fam.stats.women, count(fam, 'wife', 'daughter'), `${fam.family.ar}: the women`);
-      for (const [opt, show] of OPTION_SETS) assert.deepEqual(all(show)[i].stats, fam.stats, `${fam.family.ar} ${opt}`);
-    }
+    const people = new Set(itemsOf(homeSpecials(g, CONFIG, ALL)[0]).map((it) => it.p.id));
+    assert.equal(g.father(qasim).id, root);
+    assert.deepEqual([qasim, son, daughter, theirs].map((id) => people.has(id)), [true, false, false, false]);
   });
   test('one generation: a daughter\'s child with a family of their own (عصام, son of فايزة) is still one leaf — that family is on their father\'s tree', () => {
     const [alam, mahmoud] = mainOf(familyTrees(G, ALL));

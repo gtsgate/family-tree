@@ -1,7 +1,7 @@
 // Special trees (config.json "specialTrees", docs/SPEC.md §6.1 / §7.2) — pure logic, no DOM.
 //
 // A special tree is a card of its own on the home page, drawn by the same engine as the family trees (home-tree.js:
-// its trunks, forks, side shoots and crowns follow the general rules) with a few things of its own from the config.
+// its trunk, side shoots and crown follow the general rules) with a few things of its own from the config.
 // The one in use, «شجرة السادة آل البيت» / "The Ahl al-Bayt tree", grows from the Prophet ﷺ (its root), passes through
 // his daughter فاطمة الزهراء, and numbers the Imams on their names:
 //
@@ -12,8 +12,8 @@
 //   through  the daughters the line passes through (the family trees follow sons): on the trunk, each is drawn with her
 //            husband — the father of the next man of the line — as ONE couple, both in the men's colours, always shown.
 //   imams    in order: the n-th id is Imam n (the number disc on his name). Adding the next id at the end is all it
-//            takes. An id missing from the data is left out; the others keep their numbers. (The header counts the
-//            line's men and women, as on every tree — not the Imams.)
+//            takes. An id missing from the data is left out; the others keep their numbers. (The card says nothing of
+//            how many people, Imams or generations are on the tree.)
 //   short    optional: the short name for the phone switch (absent: the title).
 //
 //   specialTreeConfigs(config) → normalized entries (malformed ones dropped)

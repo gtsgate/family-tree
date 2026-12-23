@@ -1,5 +1,5 @@
 // The rules every family tree of the home page keeps (docs/SPEC.md §7.2 «How the trees grow»), measured on a finished
-// layout — where every name stands, how big its shape is and what is written there, the outlines of the wood, the trunks, the
+// layout — where every name stands, how big its shape is and what is written there, the outlines of the wood, the trunk, the
 // grounds and the crowns that are drawn (js/views/tree-layout.js, tree-shapes.js) — and held against the family it is for
 // (js/views/home-tree.js). Whose wood it is, the layout says, and `joined` holds that against where it starts and ends; that
 // tags and leaves are drawn at these sizes, the browser checks see (./e2e/smoke.mjs). ONE list for every family, option,
@@ -14,7 +14,7 @@
 //           wherever they stand, in the order of the marriages from the side read first; on the top of the trunk's stem the last
 //           of them, or the mother of all his children.
 //   fits    every name fits inside its own shape, and inside the trunk where it is written on it.
-//   trunk   nobody stands on a trunk, but its own people; the trunks of a fork meet nowhere but in the one they rise from.
+//   trunk   nobody stands on the trunk, but its own people.
 //   joined  every piece of wood starts in what it grows from and ends in the one it carries, or in the partner joined to them —
 //           never beyond the gap of a marriage that ended —; every child has one.
 //   clear   no wood passes over (or under) a name it does not join.
@@ -30,18 +30,17 @@
 //   order   children run round their stem in birth order, from the side read first; an ancestor's others beside the trunk
 //           stand on the side read first and on the other in turn, each lower than the one before them there.
 //   sides   of the sons of the man at the top of the trunk whose lines go on, the first stands on the side read first, the
-//           last on the other (of two: on top, in the middle), whatever is shown: a branch keeps its side; the trunks of a
-//           fork stand in birth order, from the side read first.
-//   once    everybody of the family is drawn once: the men of a trunk's line on it, in order, all others off it.
+//           last on the other (of two: on top, in the middle), whatever is shown: a branch keeps its side.
+//   once    everybody of the family is drawn once: the men of the trunk's line on it, in order, all others off it.
 //   named   what is written is the person's own name, with the number and the honorific they have (without a name: the kunya,
 //           else «؟»); a shape has the look of the generation it stands in.
-//   tall    a trunk is no taller than its names and those who stand beside it need: no long stretch of bare bark.
+//   tall    the trunk is no taller than its names and those who stand beside it need: no long stretch of bare bark.
 //   bounds  the whole drawing lies inside its frame, and the frame is no bigger than it needs.
 //   clump   the ground behind a set of brothers holds all of them, and nobody else, in the colour of their generation.
-//   crown   every trunk with people on it carries ONE crown, whole and standing on it, and everybody of it is inside.
+//   crown   a trunk with people on it carries ONE crown, whole and standing on it, and everybody of it is inside.
 import { bi } from '../js/i18n.js';
 import { personName } from '../js/core/names.js';
-import { leafOutline, coverOfAll, textWidth, LEAF_FS, LOBE } from '../js/views/tree-layout.js';
+import { leafOutline, coverOf, textWidth, LEAF_FS, LOBE } from '../js/views/tree-layout.js';
 import { clumpsOf, canopyOf } from '../js/views/tree-shapes.js';
 
 // ---------------------------------------------------------------------------------------------------------
@@ -149,11 +148,9 @@ function outlineOf(it) {
 // ---------------------------------------------------------------------------------------------------------
 // The family that is to be drawn
 
-/** The trunks it stands on: the family itself, then those it forks into. */
-const trunksOf = (fam) => [fam, ...(fam.forks || []).flatMap(trunksOf)];
 /**
- * Everybody but the men on its trunks: {of: whose child they are (the tag, or the man of the trunk; a partner: nobody's),
- * depth: their generation (1: the children of the man at the top of a trunk; 0: beside a trunk), load: how many people their
+ * Everybody but the men on its trunk: {of: whose child they are (the tag, or the man of the trunk; a partner: nobody's),
+ * depth: their generation (1: the children of the man at the top of the trunk; 0: beside the trunk), load: how many people their
  * wood carries, they included}.
  */
 function kinOf(fam) {
@@ -164,60 +161,49 @@ function kinOf(fam) {
     for (const w of it.wives || []) kin.set(w, { of: null, depth, load: 0 });
     kin.set(it, { of, depth, load: 1 + (it.wives || []).length + loads(it.children || []) });
   };
-  for (const f of trunksOf(fam)) {
-    for (const t of (f.trunk || []).filter(Boolean)) {
-      for (const c of t.children) enter(c, t, t.children === f.items ? 1 : 0);
-      for (const w of t.wives) kin.set(w, { of: null, depth: 0, load: 1 + loads(t.children.filter((c) => c.mother === w)) });
-    }
+  for (const t of (fam.trunk || []).filter(Boolean)) {
+    for (const c of t.children) enter(c, t, t.children === fam.items ? 1 : 0);
+    for (const w of t.wives) kin.set(w, { of: null, depth: 0, load: 1 + loads(t.children.filter((c) => c.mother === w)) });
   }
   return kin;
 }
+/** The words of a text, one space between each two (as they are drawn, however they were typed). */
+const spaced = (text) => String(text || '').split(/\s+/).filter(Boolean).join(' ');
+const kunyaOf = (p, lang) => ((p.nameStatus || 'known') === 'known' && !p.hideKunya && bi(p.nickname, lang)) || '';
 /** What is written for a person: the name, else the kunya, else «؟». */
-const writtenFor = (p, lang) => personName(p, lang) || ((p.nameStatus || 'known') === 'known' && !p.hideKunya && bi(p.nickname, lang)) || (lang === 'ar' ? '؟' : '?');
+const writtenFor = (p, lang) => spaced(personName(p, lang) || kunyaOf(p, lang)) || (lang === 'ar' ? '؟' : '?');
 
 // ---------------------------------------------------------------------------------------------------------
-// What is drawn, in the tree's own place (a forked tree: each part moved to where it stands)
+// What is drawn
 
-const partsOf = (lay) => lay.parts || [{ lay, dx: 0, dy: 0 }];
-/** Everybody drawn: [{it, name, poly, box, part}]. */
+/** Everybody drawn: [{it, name, poly, box}]. */
 export function people(lay) {
-  return partsOf(lay).flatMap((pt, part) => pt.lay.items.map((it) => {
-    const poly = outlineOf(it).map(([x, y]) => [x + pt.dx, y + pt.dy]);
-    return { it, name: it.text, poly, box: boxOf(poly), part };
-  }));
+  return lay.items.map((it) => { const poly = outlineOf(it); return { it, name: it.text, poly, box: boxOf(poly) }; });
 }
 /**
- * Every piece of wood: {…as laid out, pts, box, part, role: 'stem' — of a family —, 'branch' — to one child: a limb, a twig —
+ * Every piece of wood: {…as laid out, box, role: 'stem' — of a family —, 'branch' — to one child: a limb, a twig —
  * or 'shoot' — from the trunk to an ancestor's other child —, stem: the one a branch leaves}.
  */
 function woodOf(lay) {
-  return partsOf(lay).flatMap((pt, part) => {
-    const list = pt.lay.wood.map((w) => { const pts = w.pts.map(([x, y, t]) => [x + pt.dx, y + pt.dy, t]); return { ...w, pts, part, box: boxOf(pts, Math.max(...pts.map((p) => p[2])) / 2) }; });
-    for (const w of list) w.role = !w.to ? 'stem' : w.bunch >= 0 ? 'branch' : 'shoot';
-    for (const w of list) if (w.role === 'branch') w.stem = list.find((s) => s.role === 'stem' && s.bunch === w.bunch);
-    return list;
-  });
+  const list = lay.wood.map((w) => ({ ...w, box: boxOf(w.pts, Math.max(...w.pts.map((p) => p[2])) / 2), role: !w.to ? 'stem' : w.bunch >= 0 ? 'branch' : 'shoot' }));
+  for (const w of list) if (w.role === 'branch') w.stem = list.find((s) => s.role === 'stem' && s.bunch === w.bunch);
+  return list;
 }
 /** How wide somebody's name is written, on one line or several (the further ones smaller, where they are). */
 const widthOf = ({ lines, text, fs = LEAF_FS, more = fs }) => Math.max(...(lines || [text]).map((x, i) => textWidth(x, i ? more : fs)));
-/** What is written on a trunk for one name — but a couple box —: its lines, and the honorific's under it: [{y, w, fs, honor}]. */
+/** What is written on the trunk for one name — but a couple box —: its lines, and the honorific's under it: [{y, w, fs, honor}]. */
 const linesOf = (n) => [
   ...n.lines.map((x, i) => ({ y: n.y + i * (n.pitch || n.fs + 2), w: textWidth(x, i ? n.more || n.fs : n.fs) + (n.num ? 17 * n.fs / 12.5 : 0), fs: i ? n.more || n.fs : n.fs })),
   ...(n.sub || []).map((x, i) => ({ y: n.subY[i], w: textWidth(x, n.subFs, 600), fs: n.subFs, honor: true })),
 ];
-/**
- * The outlines of its trunks, and the names written on them (each half of a couple box, an honorific of its own): {trunks:
- * [poly], names: [{name, poly, box, part, n: the trunk name it is of}]}.
- */
-function trunkOf(lay) {
-  const trunks = (lay.trunks || [lay.trunk]).map((d) => polysOf(d)[0]);
-  const names = partsOf(lay).flatMap((pt, part) => pt.lay.names.flatMap((n) => {
+/** The names written on its trunk (each half of a couple box, an honorific of its own): [{name, poly, box, n: the trunk name it is of}]. */
+function namesOn(lay) {
+  return lay.names.flatMap((n) => {
     const block = (name, list) => { const [p, q] = [list[0], list[list.length - 1]]; return [name, boxOutline(0, (p.y + q.y) / 2, Math.max(...list.map((l) => l.w)), q.y - p.y + p.fs - 2, [0, 0, 0, 0])]; };
     const shapes = n.couple ? n.couple.map((c) => [c.text, boxOutline(c.cx, n.y, c.w, n.h, null)])
       : [block(n.lines.join(' '), linesOf(n).filter((l) => !l.honor)), ...(n.sub ? [block(n.sub.join(' '), linesOf(n).filter((l) => l.honor))] : [])];
-    return shapes.map(([name, o]) => { const poly = o.map(([x, y]) => [x + pt.dx, y + pt.dy]); return { name, poly, box: boxOf(poly), part, n }; });
-  }));
-  return { trunks, names };
+    return shapes.map(([name, poly]) => ({ name, poly, box: boxOf(poly), n }));
+  });
 }
 /** The family of a drawn person: with whom they are one unit. */
 const unitOf = (it) => { const m = it.fused && it.fused.kind !== 'trunk' ? it.fused : it; return [m, ...(m.wives || [])]; };
@@ -280,9 +266,9 @@ const onWood = (p, w, m = 1) => w.pts.some((b, i) => i && ptSeg(p, w.pts[i - 1],
  * between the lines of one; fits: a shape is this much longer than its name; bends: the sharpest turn, its radius over the wood's
  * thickness. At most: bite, how deep the pill of a wife on the trunk stands in its bark; drawn, how far the outline of the wood
  * is off its strip; bare, the bark between two names of a trunk; ends, over the first of them and under the last; frame, what it
- * stands off the drawing.
+ * stands off the drawing; out, how far somebody's outline stands out of their ground; into, how far on another family's.
  */
-const ROOM = { apart: 1.5, parted: 3, lines: 3, clear: 0.8, cross: 0, fits: 4, bends: 0.5, bite: 10, drawn: 0.15, bare: 30, ends: 70, frame: 15 };
+const ROOM = { apart: 1.5, parted: 3, lines: 3, clear: 0.8, cross: 0, fits: 4, bends: 0.5, bite: 10, drawn: 0.15, bare: 30, ends: 70, frame: 15, out: 4, into: 8 };
 
 /**
  * Every rule a laid-out tree breaks: {rule: [what]} — {} when it keeps them all. opts: rtl (the side read first), lang (the
@@ -296,14 +282,14 @@ export function treeProblems(lay, { rtl = true, lang = rtl ? 'ar' : 'en', only =
   const all = people(lay);
   const wood = woodOf(lay);
   const shapeOf = new Map(all.map((s) => [s.it, s]));
-  const { trunks, names } = trunkOf(lay);
-  const parts = partsOf(lay);
+  const trunk = polysOf(lay.trunk)[0];
+  const names = namesOn(lay);
   const kin = kinOf(lay.fam);
   const woodTo = new Map(); // a child → the branches or the shoot that reach them
   for (const w of wood) if (w.to) woodTo.set(w.to, [...(woodTo.get(w.to) || []), w]);
   const branch = (c) => woodTo.get(c)?.[0];
   const last = (w) => w.pts[w.pts.length - 1];
-  const bunches = parts.flatMap((pt, part) => pt.lay.bunches.map((b, i) => ({ ...b, i, part, members: b.members.filter((c) => shapeOf.has(c)), stem: wood.find((w) => w.role === 'stem' && w.part === part && w.bunch === i) })));
+  const bunches = lay.bunches.map((b, i) => ({ ...b, i, members: b.members.filter((c) => shapeOf.has(c)), stem: wood.find((w) => w.role === 'stem' && w.bunch === i) }));
   const topOf = new Map(); // a stem → who stands on its top
   const under = new Map(); // … and the stem somebody stands on the top of
   for (const { stem, members } of bunches) {
@@ -323,18 +309,22 @@ export function treeProblems(lay, { rtl = true, lang = rtl ? 'ar' : 'en', only =
       if (gap < ROOM.apart) say('apart', `${a.name} | ${b.name}: ${gap.toFixed(1)}`);
     }
   }
-  for (const { n, name, part, box } of names) {
+  // (one line of writing under the other, not over it: on the trunk, in a tag)
+  const over = (list) => list.some((l, i) => i && l.y - list[i - 1].y < (l.fs + list[i - 1].fs) / 2);
+  for (const n of new Set(names.map((x) => x.n))) if (n.lines?.length && over(linesOf(n))) say('apart', `${n.lines.join(' ')}: its lines are written over each other`);
+  for (const { it } of all) if (it.lines && over(it.lines.map((_, i) => ({ y: i * it.pitch, fs: it.fs })))) say('apart', `${it.text}: its lines are written over each other`);
+  for (const { n, name, box } of names) {
     if (!(n.lines?.length > 1)) continue;
     const lines = linesOf(n).filter((l) => !l.honor);
     const within = Math.max(...lines.slice(1).map((l, i) => l.y - lines[i].y - (l.fs + lines[i].fs) / 2));
-    const next = names.find((o) => o.part === part && o.n !== n && apart(o.box, box) < within + ROOM.lines);
+    const next = names.find((o) => o.n !== n && apart(o.box, box) < within + ROOM.lines);
     if (next) say('apart', `${name}, on ${lines.length} lines, reads as one with ${next.name}`);
   }
   /** Where the ring of a couple is, and on which side of the pill (0: its top, 1: its right, 2: its bottom, 3: its left; −1: on none). */
-  const ringOf = ({ it, part }) => {
+  const ringOf = ({ it }) => {
     const [x, y] = it.ring;
     const at = [y + it.h / 2, x - it.w / 2, y - it.h / 2, x + it.w / 2].findIndex((d) => Math.abs(d) < 0.6);
-    return [[it.x + x + parts[part].dx, it.y + y + parts[part].dy], at];
+    return [[it.x + x, it.y + y], at];
   };
   /** Are the corners of a shape square at that side of it (−1: at none), and round elsewhere? */
   const squareAt = (it, at) => [0, 1, 2, 3].every((k) => (it.corners?.[k] === 0) === (k === at || (at >= 0 && k === (at + 1) % 4)));
@@ -395,39 +385,37 @@ export function treeProblems(lay, { rtl = true, lang = rtl ? 'ar' : 'en', only =
     if (row.some((p, i) => i && (row[i - 1].x - p.x) * first <= 0) || (row.length && at.findIndex((p) => p.over) < at.length - row.length)) say('couple', `the partners of ${it.text} are read out of order`);
   }
   // (… and on a trunk: a wife's pill with its ring on the bark or on the trunk's stem; a couple box, his half first)
-  const inTrunk = (p) => trunks.some((t) => inside(p, t));
+  const inTrunk = (p) => inside(p, trunk);
   for (const s of all) {
     if (!s.it.onTrunk) continue;
     if (s.it.divorced) {
-      const stems = wood.filter((w) => w.role === 'stem' && w.part === s.part && !shapeOf.has(w.from));
-      parted(s.it, 'the man on the trunk', Math.min(...trunks.map((t) => between(s.poly, t)), ...stems.map((w) => woodGap(w, s.poly, null, 20))), [s.it.corners]);
+      const stems = wood.filter((w) => w.role === 'stem' && !shapeOf.has(w.from));
+      parted(s.it, 'the man on the trunk', Math.min(between(s.poly, trunk), ...stems.map((w) => woodGap(w, s.poly, null, 20))), [s.it.corners]);
       for (const w of s.it.fused.wives) if (w !== s.it && between(s.poly, shapeOf.get(w).poly) < ROOM.parted) say('couple', `${s.name}, whose marriage ended, stands as one with ${w.text}`);
       continue;
     }
     const [p, at] = ringOf(s);
-    if (at < 0 || !(inTrunk(p) || wood.some((w) => w.role === 'stem' && w.part === s.part && !shapeOf.has(w.from) && onWood(p, w)))) say('couple', `the ring of ${s.name} is off the trunk`);
+    if (at < 0 || !(inTrunk(p) || wood.some((w) => w.role === 'stem' && !shapeOf.has(w.from) && onWood(p, w)))) say('couple', `the ring of ${s.name} is off the trunk`);
     else if (!squareAt(s.it, at)) say('couple', `the corners of ${s.name} are not square on the trunk`);
   }
-  for (const { couple, joint } of parts.flatMap((pt) => pt.lay.names)) {
+  for (const { couple, joint } of lay.names) {
     if (couple?.length !== 2) continue;
     const [his, hers] = couple;
     if (Math.abs(his.cx - first * his.w / 2 - joint) > 0.6 || Math.abs(hers.cx + first * hers.w / 2 - joint) > 0.6) say('couple', `${his.text} and ${hers.text} do not meet at their ring on the trunk, he first`);
   }
-  for (const pt of parts) {
-    for (const [i, T] of (pt.lay.fam.trunk || []).entries()) {
-      const ws = (T?.wives || []).map((w) => { const A = shapeOf.get(w)?.box; return A && { w, x: (A[0] + A[1]) / 2 - pt.dx, y: (A[2] + A[3]) / 2 }; }).filter(Boolean);
-      const name = T?.text || `the ${i + 1}. man of the trunk`;
-      // (an ancestor's, on the bark beside his name: from it downwards; the top man's, up the trunk's stem, the last on top)
-      const onStem = ws.filter(({ w }) => w.trunkPill && !w.side);
-      if (!onStem.length) { inTurn(name, ws, -1); continue; }
-      // (on its top: the trunk's stem ends under her — the last of them, or the mother of all his children)
-      const tip = wood.find((v) => v.part === parts.indexOf(pt) && v.role === 'stem' && (!v.from || v.from.top))?.pts.at(-1);
-      const top = tip && onStem.find(({ w, x, y }) => Math.abs(x + pt.dx - tip[0]) < w.w / 2 - 3 && y <= tip[1] + 2);
-      const round = onStem.filter((o) => o !== top);
-      const all = pt.lay.fam.items.length && pt.lay.fam.items.every((c) => c.mother === top?.w);
-      if (top && !all && top.w !== onStem[onStem.length - 1].w) say('couple', `${top.w.text} stands over later marriages of ${name}`);
-      if (!pt.lay.fam.items.some((c) => !ws.some(({ w }) => c.mother === w))) inTurn(name, round, 1);
-    }
+  for (const [i, T] of (lay.fam.trunk || []).entries()) {
+    const ws = (T?.wives || []).map((w) => { const A = shapeOf.get(w)?.box; return A && { w, x: (A[0] + A[1]) / 2, y: (A[2] + A[3]) / 2 }; }).filter(Boolean);
+    const name = T?.text || `the ${i + 1}. man of the trunk`;
+    // (an ancestor's, on the bark beside his name: from it downwards; the top man's, up the trunk's stem, the last on top)
+    const onStem = ws.filter(({ w }) => w.trunkPill && !w.side);
+    if (!onStem.length) { inTurn(name, ws, -1); continue; }
+    // (on its top: the trunk's stem ends under her — the last of them, or the mother of all his children)
+    const tip = wood.find((v) => v.role === 'stem' && (!v.from || v.from.top))?.pts.at(-1);
+    const top = tip && onStem.find(({ w, x, y }) => Math.abs(x - tip[0]) < w.w / 2 - 3 && y <= tip[1] + 2);
+    const round = onStem.filter((o) => o !== top);
+    const all = lay.fam.items.length && lay.fam.items.every((c) => c.mother === top?.w);
+    if (top && !all && top.w !== onStem[onStem.length - 1].w) say('couple', `${top.w.text} stands over later marriages of ${name}`);
+    if (!lay.fam.items.some((c) => !ws.some(({ w }) => c.mother === w))) inTurn(name, round, 1);
   }
 
   // fits
@@ -435,39 +423,26 @@ export function treeProblems(lay, { rtl = true, lang = rtl ? 'ar' : 'en', only =
     const w = widthOf(it) + (it.num ? 17 : 0);
     const room = it.kind === 'leaf' ? it.L : it.w;
     if (w + ROOM.fits > room) say('fits', `${it.text}: ${w.toFixed(0)} in ${room.toFixed(0)}`);
+    const [high, h] = [((it.lines?.length || 1) - 1) * (it.pitch || 0) + (it.fs || LEAF_FS), it.kind === 'leaf' ? it.H : it.h];
+    if (high + ROOM.fits > h) say('fits', `${it.text}: ${high.toFixed(0)} high in ${h.toFixed(0)}`);
   }
-  for (const pt of parts) {
-    for (const n of pt.lay.names) {
-      if (n.couple) continue;
-      const over = linesOf(n).find((l) => l.w / 2 > pt.lay.edge.half(l.y));
-      if (over) say('fits', `${(over.honor ? n.sub : n.lines).join(' ')} on the trunk: ${over.w.toFixed(0)} in ${(pt.lay.edge.half(over.y) * 2).toFixed(0)}`);
+  // (between the two edges of the trunk as it is drawn, at the height of the line)
+  const edgesAt = (poly, y) => poly.reduce(([a, b], p, i) => { const q = poly[(i + 1) % poly.length]; if ((p[1] > y) === (q[1] > y)) return [a, b]; const x = p[0] + (q[0] - p[0]) * (y - p[1]) / (q[1] - p[1]); return [Math.min(a, x), Math.max(b, x)]; }, [Infinity, -Infinity]);
+  for (const n of lay.names) {
+    if (n.couple) continue;
+    for (const l of linesOf(n)) {
+      const [a, b] = edgesAt(trunk, l.y);
+      if (-l.w / 2 < a || l.w / 2 > b) { say('fits', `${(l.honor ? n.sub : n.lines).join(' ')} on the trunk: ${[-l.w / 2, l.w / 2].map(Math.round)} in ${[a, b].map(Math.round)}`); break; }
     }
   }
 
   // trunk
-  const boxes = new Map(trunks.map((t) => [t, boxOf(t)]));
+  const trunkBox = boxOf(trunk);
   for (const s of all) {
-    for (const t of trunks) {
-      if (!near(s.box, boxes.get(t), 0)) continue;
-      const bite = s.it.onTrunk ? ROOM.bite : 0; // (a pill's inner end is upright, the bark beside it slants)
-      const deep = Math.max(0, ...s.poly.map((p) => depthIn(p, t)));
-      if (deep > bite || (!s.it.onTrunk && !s.it.trunkPill && between(s.poly, t) === 0)) say('trunk', `${s.name} stands on a trunk`);
-    }
-  }
-
-  /** The points of an outline, a few units apart. */
-  const along = (poly) => poly.flatMap((a, k) => { const b = poly[(k + 1) % poly.length]; const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 6)); return Array.from({ length: n }, (_, t) => [a[0] + (b[0] - a[0]) * t / n, a[1] + (b[1] - a[1]) * t / n]); });
-  // (the trunks of a fork meet nowhere but in the one they rise from, the eldest son's on the side read first)
-  const turn = new Map();
-  const forksOf = (f) => (f.forks || []).forEach((k, i) => { turn.set(k.head, i); forksOf(k); });
-  forksOf(lay.fam);
-  for (let i = 1; i < parts.length; i++) {
-    for (let j = 1; j < parts.length; j++) {
-      if (i === j || parts[i].from === j || parts[j].from === i) continue;
-      const [A, B] = [parts[i], parts[j]];
-      if (along(trunks[i]).some((q) => inside(q, trunks[j]) && !(A.from === B.from && inside(q, trunks[A.from])))) say('trunk', `the trunk of ${A.lay.fam.head.name?.ar} touches ${B.lay.fam.head.name?.ar}'s`);
-      if (A.from === B.from && turn.get(A.lay.fam.head) < turn.get(B.lay.fam.head) && (A.dx - B.dx) * first <= 0) say('sides', `the trunk of ${A.lay.fam.head.name?.ar} is read after his younger brother ${B.lay.fam.head.name?.ar}'s`);
-    }
+    if (!near(s.box, trunkBox, 0)) continue;
+    const bite = s.it.onTrunk ? ROOM.bite : 0; // (a pill's inner end is upright, the bark beside it slants)
+    const deep = Math.max(0, ...s.poly.map((p) => depthIn(p, trunk)));
+    if (deep > bite || (!s.it.onTrunk && !s.it.trunkPill && between(s.poly, trunk) === 0)) say('trunk', `${s.name} stands on the trunk`);
   }
 
   // joined
@@ -478,7 +453,7 @@ export function treeProblems(lay, { rtl = true, lang = rtl ? 'ar' : 'en', only =
     const p0 = b.stem.pts[0];
     // (a stem starts in the pill or the tag it grows from; the trunk's own, in the trunk; the one over the wives', on theirs)
     const own = shapeOf.get(b.father);
-    if (own ? !inside(p0, own.poly) : !inTrunk(p0) && !wood.some((w) => w !== b.stem && w.role === 'stem' && w.part === b.part && onWood(p0, w))) say('joined', `${label(b.stem)} starts outside ${who}`);
+    if (own ? !inside(p0, own.poly) : !inTrunk(p0) && !wood.some((w) => w !== b.stem && w.role === 'stem' && onWood(p0, w))) say('joined', `${label(b.stem)} starts outside ${who}`);
     for (const c of b.members) {
       const to = woodTo.get(c) || [];
       if (c.trunkPill) {
@@ -491,8 +466,10 @@ export function treeProblems(lay, { rtl = true, lang = rtl ? 'ar' : 'en', only =
     const p0 = w.pts[0]; const p1 = last(w); const c = w.to;
     if (w.role === 'branch' && !(w.stem && (onWood(p0, w.stem) || (!shapeOf.has(w.from) && inTrunk(p0))))) say('joined', `${label(w)} does not leave its stem`);
     if (w.role === 'shoot' && !inTrunk(p0) && !(shapeOf.has(w.from) && inUnit(p0, w.from))) say('joined', `${label(w)} starts nowhere`);
-    if (c && (c.kind === 'leaf' ? Math.hypot(p1[0] - c.base[0] - parts[w.part].dx, p1[1] - c.base[1] - parts[w.part].dy) > 3 : !inUnit(p1, c, 0))) say('joined', `${label(w)} does not reach them`);
+    if (c && (c.kind === 'leaf' ? Math.hypot(p1[0] - c.base[0], p1[1] - c.base[1]) > 3 : !inUnit(p1, c, 0))) say('joined', `${label(w)} does not reach them`);
   }
+
+  for (const s of all) if (kin.get(s.it)?.of && !branch(s.it) && !under.has(s.it)) say('joined', `${s.name} hangs in the air: no wood reaches them`);
 
   // mother
   for (const s of all) {
@@ -504,9 +481,9 @@ export function treeProblems(lay, { rtl = true, lang = rtl ? 'ar' : 'en', only =
     if (is !== want) { say('mother', `${s.name} grows from ${is?.name || 'the trunk'}, not from ${want?.name || 'the trunk'}`); continue; }
     // (out of the trunk itself an ancestor's other children grow beside his name, above the one under it)
     if (w?.role !== 'shoot') continue;
-    const line = names.filter((n) => n.part === s.part).sort((p, q) => p.box[2] - q.box[2]);
+    const line = names.slice().sort((p, q) => p.box[2] - q.box[2]);
     const his = line.find(({ n }) => n.p === of.p || n.husband === of.p);
-    const next = line.find((n) => his && n.box[2] > his.box[3]);
+    const next = line.find((x) => his && x.n !== his.n && x.box[2] > his.box[3]); // (his honorific is his)
     if (!his || from[1] < his.box[2] || (next && from[1] > next.box[2])) say('mother', `${s.name} does not grow beside ${his?.name}`);
   }
 
@@ -516,9 +493,9 @@ export function treeProblems(lay, { rtl = true, lang = rtl ? 'ar' : 'en', only =
     const mine = new Set(ends(w));
     for (const s of all) {
       if (mine.has(s.it) || !near(w.box, s.box, ROOM.clear)) continue;
-      const onIt = s.it.trunkPill && w.role === 'stem' && w.bunch === s.it.bunch && w.part === s.part;
-      // (a branch is seen from where it comes out of its stem: over the tag that stem grows from, only that counts)
-      const hidden = w.stem && ends(w.stem).flatMap(unitOf).includes(s.it) ? (p) => onWood(p, w.stem, -1) : null;
+      const onIt = s.it.trunkPill && w.role === 'stem' && w.bunch === s.it.bunch;
+      // (a branch is seen from where it comes out of its stem: over the tag that stem grows from, and over a wife on it, only that counts)
+      const hidden = w.stem && (ends(w.stem).flatMap(unitOf).includes(s.it) || (s.it.trunkPill && s.it.bunch === w.bunch)) ? (p) => onWood(p, w.stem, -1) : null;
       if (onIt) { const d = deepIn(w, s.poly); if (d > 4) say('clear', `${s.name} stands ${d.toFixed(1)} deep in ${label(w)}`); continue; }
       const g = woodGap(w, s.poly, hidden);
       if (g < ROOM.clear) say('clear', `${label(w)} passes over ${s.name}: ${g.toFixed(1)}`);
@@ -545,7 +522,7 @@ export function treeProblems(lay, { rtl = true, lang = rtl ? 'ar' : 'en', only =
     }
     if (w.to) {
       const c = w.to; const s = shapeOf.get(c);
-      const y = c.kind === 'leaf' ? Math.max(c.base[1], c.base[1] + c.axis[1] * c.L) + parts[w.part].dy : (s.box[2] + s.box[3]) / 2;
+      const y = c.kind === 'leaf' ? Math.max(c.base[1], c.base[1] + c.axis[1] * c.L) : (s.box[2] + s.box[3]) / 2;
       if (y >= w.pts[0][1]) say('climbs', `${c.text} hangs from where his wood leaves`);
     }
   }
@@ -573,8 +550,7 @@ export function treeProblems(lay, { rtl = true, lang = rtl ? 'ar' : 'en', only =
   // drawn
   if (asked('drawn')) {
     for (const w of wood) {
-      const { dx, dy } = parts[w.part];
-      const [edges, drawn] = [edgesOf(w), polysOf(w.d).map((o) => o.map(([a, b]) => [a + dx, b + dy]))];
+      const [edges, drawn] = [edgesOf(w), polysOf(w.d)];
       const strip = [...edges.map((e) => e[0]), ...edges.map((e) => e[1]).reverse()];
       // (each point of the one on the edge of the other: as a rule the two go round point by point)
       const off = (P, Q) => P.some((p, i) => !(Math.hypot(p[0] - Q[i]?.[0], p[1] - Q[i]?.[1]) <= ROOM.drawn) && !Q.some((q, k) => ptSeg(p, q, Q[(k + 1) % Q.length]) <= ROOM.drawn));
@@ -598,14 +574,14 @@ export function treeProblems(lay, { rtl = true, lang = rtl ? 'ar' : 'en', only =
     const stems = bunches.filter((b) => b.stem);
     for (const b of stems) {
       // (… and is thinner where the next child leaves it, higher by more than it is thick, than where this one did)
-      const at = b.members.map((c) => { const [p, q, r, t] = shapeOf.get(c).box; return { c, ...placeOn(b.stem, branch(c)?.pts[0] || (topOf.get(b.stem) === c ? last(b.stem) : [(p + q) / 2, (r + t) / 2])) }; }).sort((p, q) => q.y - p.y);
+      const at = b.members.map((c) => { const [p, q, r, t] = shapeOf.get(c).box; const w = branch(c); return { c, ...placeOn(b.stem, (w && (w.pts.find((x) => !onWood(x, b.stem, 0)) || last(w))) || (topOf.get(b.stem) === c ? last(b.stem) : [(p + q) / 2, (r + t) / 2])) }; }).sort((p, q) => q.y - p.y);
       const k = at.findIndex((p, i) => i && at[i - 1].y - p.y > Math.max(4, p.thick) && p.thick > at[i - 1].thick - 0.005);
       if (k > 0) say('thick', `${label(b.stem)} is no thinner above ${at[k - 1].c.text}: ${at[k - 1].thick.toFixed(2)}, ${at[k].thick.toFixed(2)}`);
       // (what carries four times the people is thicker at its foot; the trunk's own stem carries what grows on over it, too)
-      b.load = loadOf(b) + (shapeOf.has(b.father) ? 0 : stems.filter((o) => o !== b && o.part === b.part && !shapeOf.has(o.father) && onWood(o.stem.pts[0], b.stem) && o.stem.pts[0][1] < b.stem.pts[0][1]).reduce((n, o) => n + loadOf(o), 0));
+      b.load = loadOf(b) + (shapeOf.has(b.father) ? 0 : stems.filter((o) => o !== b && !shapeOf.has(o.father) && onWood(o.stem.pts[0], b.stem) && o.stem.pts[0][1] < b.stem.pts[0][1]).reduce((n, o) => n + loadOf(o), 0));
       b.beside = b.members.some((c) => !c.trunkPill && !kin.get(c)?.depth);
     }
-    for (const p of stems) for (const q of stems) if (p.part === q.part && p.beside === q.beside && p.load >= 4 * q.load && p.stem.pts[0][2] <= q.stem.pts[0][2]) say('thick', `${label(p.stem)}, ${p.load} people, is no thicker than ${label(q.stem)}, ${q.load}`);
+    for (const p of stems) for (const q of stems) if (p.beside === q.beside && p.load >= 4 * q.load && p.stem.pts[0][2] <= q.stem.pts[0][2]) say('thick', `${label(p.stem)}, ${p.load} people, is no thicker than ${label(q.stem)}, ${q.load}`);
   }
 
   // order
@@ -615,7 +591,7 @@ export function treeProblems(lay, { rtl = true, lang = rtl ? 'ar' : 'en', only =
     const at = b.members.map((c) => { const w = branch(c); const s = shapeOf.get(c); return { c, y: w ? (w.pts.find((p) => !onWood(p, b.stem, 0)) || last(w))[1] : -Infinity, s: w ? Math.sign((s.box[0] + s.box[1]) / 2 - w.pts[0][0]) * first : 0 }; });
     const round = [...at.filter((x) => x.s > 0).sort((p, q) => q.y - p.y), ...at.filter((x) => !x.s), ...at.filter((x) => x.s < 0).sort((p, q) => p.y - q.y)].map((x) => x.c);
     const father = shapeOf.has(b.father) ? (b.father.fused || b.father) : null;
-    const items = parts[b.part].lay.fam.items;
+    const { items } = lay.fam;
     const born = (father ? father.children || [] : items).filter((c) => b.members.includes(c));
     // (all the children of the man at the top of the trunk: out of its own top, or of their mother's pill there)
     const heads = !b.father || (b.father.onTrunk && !b.father.side && items.every((c) => c.mother === b.father));
@@ -630,14 +606,14 @@ export function treeProblems(lay, { rtl = true, lang = rtl ? 'ar' : 'en', only =
   }
 
   // (an ancestor's other children beside the trunk: in turn on the side read first and on the other, each lower than the one before them there)
-  for (const t of trunksOf(lay.fam).flatMap((f) => f.trunk || [])) {
-    const at = (t?.children || []).map(branch).filter((w) => w?.role === 'shoot').map((w) => { const { name, box } = shapeOf.get(w.to); return { name, x: (box[0] + box[1]) / 2 - parts[w.part].dx, y: w.pts[0][1] }; });
+  for (const t of lay.fam.trunk || []) {
+    const at = (t?.children || []).map(branch).filter((w) => w?.role === 'shoot').map((w) => { const { name, box } = shapeOf.get(w.to); return { name, x: (box[0] + box[1]) / 2, y: w.pts[0][1] }; });
     if (at.some((p, i) => Math.sign(p.x) !== (i % 2 ? -first : first) || (i > 1 && p.y <= at[i - 2].y))) say('order', `beside the trunk: ${at.map((p) => p.name).join('، ')} are not read in turn`);
   }
 
   // sides
   for (const b of bunches) {
-    const items = parts[b.part].lay.fam.items;
+    const { items } = lay.fam;
     if (!b.stem || (b.father && !(b.father.onTrunk && !b.father.side && items.every((c) => c.mother === b.father)))) continue;
     const lines = items.filter((c) => c.line && b.members.includes(c));
     if (lines.length < 2) continue;
@@ -652,97 +628,88 @@ export function treeProblems(lay, { rtl = true, lang = rtl ? 'ar' : 'en', only =
     for (const { it } of all) drawn.set(it, (drawn.get(it) || 0) + 1);
     const want = [];
     const walk = (items) => { for (const it of items || []) { want.push(it, ...(it.wives || [])); walk(it.children); } };
-    const fams = (f) => { for (const s of f.side || []) walk(s.items); walk(f.items); for (const k of f.forks || []) fams(k); };
-    fams(lay.fam);
+    for (const f of lay.fam.side || []) walk(f.items);
+    walk(lay.fam.items);
     for (const t of lay.fam.trunk || []) if (t) want.push(...(t.wives || []));
     const wanted = new Set(want);
     for (const it of wanted) if (drawn.get(it) !== 1) say('once', `${it.text || it.p?.name?.ar} is drawn ${drawn.get(it) || 0} times`);
     for (const it of drawn.keys()) if (!wanted.has(it)) say('once', `${it.text} is drawn and not in the family`);
   }
-  // (the men of a trunk's line, from its top down; a daughter it passes through beside her husband)
-  const read = (n) => (n.couple ? n.couple.map((c) => c.text) : [n.lines.join(' ')]).join(' + ');
-  for (const f of trunksOf(lay.fam)) {
-    const line = f.chain.map((p) => [f.husbands?.get(p.id), p].filter(Boolean).map((q) => writtenFor(q, lang)).join(' + ')).reverse();
-    const on = (parts.find((pt) => pt.lay.fam.head === f.head)?.lay.names || []).slice().sort((p, q) => p.y - q.y).map(read);
-    const k = Array.from({ length: Math.max(line.length, on.length) }).findIndex((_, i) => line[i] !== on[i]);
-    if (k >= 0) say('once', `the trunk reads ${on[k] || 'nothing'} where ${line[k] || 'nobody'} stands, the ${k + 1}. from its top`);
-  }
+  // (the men of the trunk's line, from its top down; a daughter it passes through beside her husband)
+  const read = (n) => (n.couple ? n.couple.map((c) => spaced(c.text)) : [spaced(n.lines.join(' '))]).join(' + ');
+  const line = lay.fam.chain.map((p) => [lay.fam.husbands?.get(p.id), p].filter(Boolean).map((q) => writtenFor(q, lang)).join(' + ')).reverse();
+  const on = lay.names.slice().sort((p, q) => p.y - q.y).map(read);
+  const k = Array.from({ length: Math.max(line.length, on.length) }).findIndex((_, i) => line[i] !== on[i]);
+  if (k >= 0) say('once', `the trunk reads ${on[k] || 'nothing'} where ${line[k] || 'nobody'} stands, the ${k + 1}. from its top`);
 
   // named
   const number = (p) => lay.fam.numbers?.get(p.id) || 0;
   for (const { it } of all) {
     const own = writtenFor(it.p, lang);
-    if (it.text !== own || (it.lines || [own]).join(' ') !== own || (it.num || 0) !== number(it.p)) say('named', `${it.num || ''} ${it.text} is written for ${number(it.p) || ''} ${own}`);
+    if (spaced(it.text) !== own || spaced((it.lines || [own]).join(' ')) !== own || (it.num || 0) !== number(it.p)) say('named', `${it.num || ''} ${it.text} is written for ${number(it.p) || ''} ${own}`);
     if (it.depth !== kin.get(it)?.depth) say('named', `${it.text} has the look of generation ${it.depth}, not ${kin.get(it)?.depth}`);
   }
-  for (const n of parts.flatMap((pt) => pt.lay.names)) {
+  for (const n of lay.names) {
     for (const { p, num = 0 } of n.couple || [n]) if (num !== number(p)) say('named', `${num} is written for ${writtenFor(p, lang)}, not ${number(p)}`);
-    const honor = (lay.fam.honor && n.p === lay.fam.chain[0] && bi(n.p.nickname, lang)) || '';
+    const honor = lay.fam.honor && n.p === lay.fam.chain[0] ? spaced(kunyaOf(n.p, lang)) : '';
     if ((n.sub || []).join(' ') !== honor) say('named', `${(n.sub || []).join(' ') || 'nothing'} is written under ${writtenFor(n.p, lang)}, not ${honor || 'nothing'}`);
   }
 
-  // tall
-  for (const [part, { from }] of parts.entries()) {
-    // (from the top of a trunk to its foot: its names, and whoever stands beside it with the wood that carries them)
-    const beside = (c) => kin.get(c)?.depth === 0;
-    const carries = (w) => (w.to ? beside(w.to) : shapeOf.has(w.from) && bunches.some((b) => b.stem === w && b.members.some(beside)));
-    const [, , top, foot] = boxes.get(trunks[part]);
-    // (one that rises from another ends at that one's top; the further apart the trunks of a fork stand, the higher they part,
-    // and the names of one stand up to three times as far apart, for its crown to clear the next one's)
-    const [end, reach] = part ? [boxes.get(trunks[from])[2], Math.max(...parts.map((p) => (p.from === from ? Math.abs(p.dx - parts[from].dx) : 0)))] : [foot, 0];
-    const taken = [...names, ...all.filter((s) => beside(s.it)), ...wood.filter(carries)].filter((s) => s.part === part)
-      .map((s) => ({ name: s.name || label(s), top: s.box[2], foot: s.box[3], room: s.box[2] < top ? ROOM.ends : ROOM.bare * (part ? 3 : 1) })).sort((p, q) => p.top - q.top);
-    let over = { name: 'its top', foot: top, room: ROOM.ends };
-    for (const s of [...taken, { name: 'its foot', top: end, foot: end, room: ROOM.ends + 2 * reach }]) {
-      const bare = s.top - over.foot;
-      if (bare > Math.max(over.room, s.room)) say('tall', `the trunk is bare for ${bare.toFixed(0)} units between ${over.name} and ${s.name}`);
-      if (s.foot > over.foot) over = s;
-    }
+  // tall (from the top of the trunk to its foot: its names, and whoever stands beside it with the wood that carries them)
+  const beside = (c) => kin.get(c)?.depth === 0;
+  const carries = (w) => (w.to ? beside(w.to) : shapeOf.has(w.from) && bunches.some((b) => b.stem === w && b.members.some(beside)));
+  const [, , top, foot] = trunkBox;
+  const taken = [...names, ...all.filter((s) => beside(s.it)), ...wood.filter(carries)]
+    .map((s) => ({ name: s.name || label(s), top: s.box[2], foot: s.box[3], room: s.box[2] < top ? ROOM.ends : ROOM.bare })).sort((p, q) => p.top - q.top);
+  let highest = { name: 'its top', foot: top, room: ROOM.ends };
+  for (const s of [...taken, { name: 'its foot', top: foot, foot, room: ROOM.ends }]) {
+    const bare = s.top - highest.foot;
+    if (bare > Math.max(highest.room, s.room)) say('tall', `the trunk is bare for ${bare.toFixed(0)} units between ${highest.name} and ${s.name}`);
+    if (s.foot > highest.foot) highest = s;
   }
 
   // bounds (all that is drawn lies in the frame, and it is no bigger than that needs)
   const { x, y, w, h } = lay.bbox;
-  const leaves = !asked('bounds') && !asked('crown') ? [] : parts.map((pt) => polysOf(canopyOf(pt.lay)[0]?.d || '').map((poly) => poly.map(([px, py]) => [px + pt.dx, py + pt.dy])));
+  const green = !asked('bounds') && !asked('crown') ? [] : polysOf(canopyOf(lay)[0]?.d || '');
   if (asked('bounds')) {
-    const drawn = [...all, ...names, ...wood.flatMap(stripsOf)].map((s) => s.box).concat([...trunks, ...leaves.flat(), ...lay.roots.flatMap(polysOf)].map((poly) => boxOf(poly)));
+    const drawn = [...all, ...names, ...wood.flatMap(stripsOf)].map((s) => s.box).concat([trunk, ...green, ...lay.roots.flatMap(polysOf)].map((poly) => boxOf(poly)));
     const [a, b, c, d] = drawn.reduce((p, q) => p.map((v, i) => (i % 2 ? Math.max(v, q[i]) : Math.min(v, q[i]))));
     const air = [a - x, x + w - b, c - y, y + h - d]; // (to its left, its right, over it, under it)
     if (!air.every((v) => v >= 0)) say('bounds', `the drawing, ${[a, b, c, d].map(Math.round)}, is cut off by its frame, ${[x, x + w, y, y + h].map(Math.round)}`);
     if (air.some((v) => v > ROOM.frame)) say('bounds', `the frame stands off the drawing by ${air.map(Math.round)}`);
-    if (coverOfAll(lay).some((q) => q.some((v) => !Number.isFinite(v)))) say('bounds', 'a place that is no number');
+    if (coverOf(lay).some((q) => q.some((v) => !Number.isFinite(v)))) say('bounds', 'a place that is no number');
   }
 
   // clump
   if (asked('clump')) {
-    for (const [part, pt] of parts.entries()) {
-      const mine = all.filter((s) => s.part === part);
-      const polys = clumpsOf(pt.lay).map((c) => ({ ...c, polys: polysOf(c.d).map((poly) => poly.map(([px, py]) => [px + pt.dx, py + pt.dy])) }));
-      for (const { b, depth, polys: ps } of polys) {
-        const members = new Set(pt.lay.bunches[b].members.flatMap((m) => [m, ...(m.wives || [])]));
-        const [other] = [...members].map((m) => kin.get(m)?.depth).filter((d) => d !== depth);
-        if (other !== undefined) say('clump', `the ground of ${pt.lay.bunches[b].father?.text || 'the trunk'}'s children has the colour of generation ${depth}, they are of ${other}`);
-        for (const s of mine) {
-          if (s.it === pt.lay.bunches[b].father) continue; // (whom they grow from: their wood leaves from there)
-          const [cx, cy] = s.it.kind === 'leaf' ? [s.it.x + pt.dx, s.it.y + pt.dy] : [s.it.x + pt.dx, s.it.y + pt.dy];
-          const holds = ps.filter((q) => inside([cx, cy], q)).length % 2 === 1; // (its outline, and any hole in it)
-          if (members.has(s.it) !== holds) say('clump', holds ? `${s.name} stands in the clump of ${pt.lay.bunches[b].father?.text}'s children` : `${s.name} is outside his own clump`);
-        }
+    const polys = clumpsOf(lay).map((c) => ({ ...c, polys: polysOf(c.d) }));
+    // (behind every set of brothers from the second generation of the crown on)
+    const without = lay.bunches.find((b, i) => b.members.some((m) => shapeOf.has(m) && kin.get(m)?.depth >= 2) && !polys.some((g) => g.b === i));
+    if (without) say('clump', `no ground behind ${without.father?.text}'s children`);
+    for (const { b, depth, polys: ps } of polys) {
+      const members = new Set(lay.bunches[b].members.flatMap((m) => [m, ...(m.wives || [])]));
+      const [other] = [...members].map((m) => kin.get(m)?.depth).filter((d) => d !== depth);
+      if (other !== undefined) say('clump', `the ground of ${lay.bunches[b].father?.text || 'the trunk'}'s children has the colour of generation ${depth}, they are of ${other}`);
+      for (const s of all) {
+        if (s.it === lay.bunches[b].father) continue; // (whom they grow from: their wood leaves from there)
+        const holds = (p) => ps.filter((q) => inside(p, q)).length % 2 === 1; // (its outline, and any hole in it)
+        const far = (p) => Math.min(...ps.flatMap((q) => q.map((v, i) => ptSeg(p, v, q[(i + 1) % q.length]))));
+        const hers = lay.bunches[b].father?.fused || lay.bunches[b].father;
+        if (members.has(s.it)) { if (s.poly.some((p) => !holds(p) && far(p) > ROOM.out)) say('clump', `${s.name} is outside his own clump`); } else if (!(hers && unitOf(hers).includes(s.it)) && s.poly.some((p) => holds(p) && far(p) > ROOM.into)) say('clump', `${s.name} stands in the clump of ${lay.bunches[b].father?.text}'s children`);
       }
     }
   }
 
-  // crown
+  // crown (everybody of its generations is in it; a wife of the man at the top of the trunk, where she stands over it)
   if (asked('crown')) {
-    for (const [part, pt] of parts.entries()) {
-      const mine = all.filter((s) => s.part === part && !s.it.side);
-      const green = leaves[part];
-      if (!mine.length) { if (green.length) say('crown', 'a crown of nobody'); continue; }
-      if (green.length !== 1) { say('crown', `${green.length} pieces of foliage`); continue; }
+    const mine = all.filter((s) => kin.get(s.it)?.depth > 0 || (kin.get(s.it) && !kin.get(s.it).of && s.it.onTrunk && (s.box[2] + s.box[3]) / 2 < 0));
+    if (green.length !== (mine.length ? 1 : 0)) say('crown', mine.length ? `${green.length} pieces of foliage` : 'a crown of nobody');
+    else if (mine.length) {
       for (const s of mine) if (!s.poly.every((p) => inside(p, green[0]))) say('crown', `${s.name} stands out of the crown`);
       // (over the trunk's top, its middle not far from it, and inside the frame)
-      const [a, b, c, d] = boxOf(green[0]);
-      if (!inside([pt.dx, pt.dy - 1], green[0])) say('crown', 'the crown does not stand on its trunk');
-      if (Math.abs((a + b) / 2 - pt.dx) > (b - a) * 0.22) say('crown', `the crown hangs over to one side: ${((a + b) / 2 - pt.dx).toFixed(0)} of ${(b - a).toFixed(0)}`);
+      const [a, b] = boxOf(green[0]);
+      if (!inside([0, -1], green[0])) say('crown', 'the crown does not stand on its trunk');
+      if (Math.abs(a + b) / 2 > (b - a) * 0.22) say('crown', `the crown hangs over to one side: ${((a + b) / 2).toFixed(0)} of ${(b - a).toFixed(0)}`);
       // (a whole shape, whatever stands where: no dent deeper than those between two of its lobes)
       const hull = hullOf(green[0]);
       const deep = Math.max(...green[0].filter((_, i) => i % 3 === 0).map((p) => Math.min(...hull.map((q, i) => ptSeg(p, q, hull[(i + 1) % hull.length])))));

@@ -3,7 +3,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { ALL, itemsOf, synthGraph, man, bigFamily, seededFamily, multiWifeFamily } from './home-tree-helpers.mjs';
+import { ALL, itemsOf, synthGraph, man, bigFamily, seededFamily, multiWifeFamily, mixedFamily } from './home-tree-helpers.mjs';
 import { treeProblems } from './home-tree-rules.mjs';
 import { familyTrees, hasCrown } from '../js/views/home-tree.js';
 import { layoutFamily } from '../js/views/tree-layout.js';
@@ -37,6 +37,16 @@ describe('big families', () => {
         const lay = layoutFamily(fam, AR);
         assert.equal(lay.items.length, itemsOf(fam).length, `family ${seed}`);
         assert.deepEqual(treeProblems(lay, AR), {}, `family ${seed}`);
+      }
+    }
+  });
+
+  test('no more bare trunk above an ancestor\'s wives than they need, and no notch where a stem ends in its last child', () => {
+    // (his first row of wives stood half of the way to the next one below his name, however far that had moved for their
+    // children; and a stem had two points at one place, where its last child leaves just above the bend at its foot)
+    for (const [make, seed, show, fit] of [[mixedFamily, 31, { wives: true, grand: true }, 'phone'], [multiWifeFamily, 74, { wives: true, daughters: true }, 'phone'], [multiWifeFamily, 89, { wives: true }, 'wide']]) {
+      for (const o of [{ ...AR, fit }, { rtl: false, lang: 'en', fit }]) {
+        assert.deepEqual(treeProblems(layoutFamily(familyTrees(make(seed), show).find(hasCrown), o), o), {}, `family ${seed}, ${o.lang}`);
       }
     }
   });

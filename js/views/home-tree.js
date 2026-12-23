@@ -45,27 +45,28 @@
 // home.order ("<kind>:<name>") name the special trees ("tree:ahl-al-bayt", below); one the panel does not list (a
 // special tree not in the data) is kept in its place by every save of the panel (homeOrderFor).
 //
-// Trunks: the founder and the single line of sons above him carry their names. A man whose other sons have no children
-// does not end the trunk — they grow beside his name, and it goes on through the one son whose line does (trunkLine); nor
-// does a short side family beside a line that goes on long: a son with a family of two generations at most and SHORT_MAX
-// people (shortFamily) grows beside his father's name with his children. Where the man at the top of a trunk has two or
-// more sons with children, each carrying a long single line on (FORK_MIN = 4 generations or more before it branches:
-// forkOf), the trunk forks: from the top of the base trunk a big trunk rises for each, carrying the names of its line up to
-// where it branches into a family, its own crown — or where it forks again the same way (nested forks).
+// Trunk and crown: the founder and the single line of sons above him are the trunk, their names on it. A man whose other sons
+// have no children does not end it — they grow beside his name, and it goes on through the one son whose line does (trunkLine);
+// nor does a short side family beside a line that goes on long: a son with a family of two generations at most and SHORT_MAX
+// people (shortFamily) grows beside his father's name with his children. Where two or more sons have lines that go on, the
+// crown begins: ONE crown, whoever is added and however long a line in it climbs — every man a tag over his father's
+// («شجرة السادة آل البيت»: 39 generations over فاطمة and علي).
 //
 // THE CARD: a tree is laid out for the screen that shows it (fitOf) — a phone's (or one of three columns), one of two
-// columns, or a wide one's — and again when that changes; its card is as tall as it needs. On a wide screen two or three
-// trees stand side by side, but each has a row of its own as soon as one of them has more names than its column would show
-// at a good size (columns): with more options on, the names stay readable. A phone scrolls down, not sideways: it fits
-// every tree to its width, never more than CARD_MAX = 1.5× its own size (--ht-maxw); a wide screen shows it at 1.25× at
-// the most (--ht-vbw). A layout is kept while nothing it depends on changes (layoutCached: it writes its
-// places on the family's own people, so a redraw starts from fresh families), and phones lay out the trees they do not show
-// yet later. On paper (css) every tree is whole, on a page of its own, as it was laid out for the screen.
+// columns, or a wide one's (a tree of more than DEEP generations is a column there, too) — and again when that changes; its
+// card is as tall as it needs. On a wide screen two or three trees stand side by side, but each has a row of its own as soon
+// as one of them has more names than its column would show at a good size (columns): with more options on, the names stay
+// readable. A phone scrolls down, not sideways: it fits every tree to its width, never more than CARD_MAX = 1.5× its own size
+// (--ht-maxw); a wide screen shows it at 1.25× at the most (--ht-vbw). A layout is kept while nothing it depends on changes
+// (layoutCached: it writes its places on the family's own people, so a redraw starts from fresh families), and phones lay out
+// the trees they do not show yet later. On paper (css) every tree is whole, on a page of its own, as it was laid out for the
+// screen.
 //
 // Special trees (config.json "specialTrees": js/core/special-trees.js): «شجرة السادة آل البيت» is built and drawn by the
 // same rules (homeSpecials), its line passing through the daughter of "through" (on the trunk, she and her husband are
 // one couple box in the men's colours, always shown), the Imams' numbers in discs on their names, the root's honorific
-// under his name. It is a card like the others — in the order (its "tree:<id>" entry, or its root's id), the phone
+// under his name. Its card, its viewer and its line of the summary count nobody and name no generations (the keeper's wish).
+// It is a card like the others — in the order (its "tree:<id>" entry, or its root's id), the phone
 // switch (by its short name), the panel (show / hide / reorder: home.hiddenTrees holds its id "ahl-al-bayt") — with a row
 // of its own on wide screens. Unlisted, it comes first. Its root's own family branch («السادة آل البيت», a single line of
 // men through a daughter) is the special tree on the page: never also named in «عائلات أخرى»; its «يلتقي» lines follow
@@ -91,7 +92,7 @@ import { nameOf, lineageOf, yearsOf, avatar, nameLabel, badges } from '../ui.js'
 import { familyName, familyTitleOverride } from '../core/names.js';
 import { specialTrees as resolveSpecialTrees, specialHideKeys } from '../core/special-trees.js';
 import { openHomeCustomise } from './home-customise.js';
-import { layoutFamily, clamp, r1, fontStack, resetFonts, textWidth } from './tree-layout.js';
+import { layoutFamily, DEEP, clamp, r1, fontStack, resetFonts, textWidth } from './tree-layout.js';
 import { treeSvg, genKey, genName, imamRole, relationOf, swatch } from './tree-draw.js';
 
 register({
@@ -207,35 +208,10 @@ function plural(base, n) {
   return t(`${base}.${cat}`, { n });
 }
 
-// The line of a special tree's fork in the summary.
 register({
-  en: {
-    'hs.summary': '{tree}: from {founder}, {men} and {women}.',
-    'ht.forkLine': '{from} … {to} ({gens})',
-    'ht.forkSummary': 'From {at} the trunk forks into {trunks}: {lines}.',
-  },
-  ar: {
-    'hs.summary': '{tree}: تبدأ من {founder}، وتضمّ {men} و{women}.',
-    'ht.forkLine': '{from} … {to} ({gens})',
-    'ht.forkSummary': 'ومن {at} يتفرّع الجذع إلى {trunks}: {lines}.',
-  },
+  en: { 'hs.summary': '{tree}: from {founder}.' },
+  ar: { 'hs.summary': '{tree}: تبدأ من {founder}.' },
 });
-registerPlural('ht.trunks', ['{n} trunk', '{n} trunks'],
-  { zero: 'لا جذوع', one: 'جذع واحد', two: 'جذعين', few: '{n} جذوع', many: '{n} جذعاً', other: '{n} جذع' });
-
-/** The sentences of the screen-reader summary for a forked tree: «ومن جعفر الصادق يتفرّع الجذع إلى جذعين: …». */
-function forkSummary(fam) {
-  const out = [];
-  const walk = (f) => {
-    if (!f.forks?.length) return;
-    const sep = currentLang() === 'ar' ? '؛ ' : '; ';
-    const lines = f.forks.map((k) => t('ht.forkLine', { from: nameOf(k.chain[0]), to: nameOf(k.top), gens: plural('ht.gens', k.chain.length) }));
-    out.push(t('ht.forkSummary', { at: nameOf(f.top), trunks: plural('ht.trunks', f.forks.length), lines: lines.join(sep) }));
-    for (const k of f.forks) walk(k);
-  };
-  walk(fam);
-  return out;
-}
 
 // ---------------------------------------------------------------------------------------------------------
 // Preferences (per device)
@@ -307,10 +283,10 @@ const leftTheFamily = (graph, u) => !!u && u.status === 'divorced' && !(graph.ch
 
 /**
  * Everyone in a family's circle, whatever the options: the men of its line, their wives and their daughters. A special
- * tree's line passes through the daughters of `through` (فاطمة): her children are the line's. Nobody below a man of
- * `shut`: his family is not drawn (sideShoot). → {line: ids, women: ids, daughters, gens}
+ * tree's line passes through the daughters of `through` (فاطمة): her children are the line's. → {line: ids, women: ids,
+ * daughters, gens}
  */
-function circleOf(graph, head, { through = null, shut = null } = {}) {
+function circleOf(graph, head, { through = null } = {}) {
   const line = new Set();
   const women = new Set();
   const daughters = new Set();
@@ -326,7 +302,6 @@ function circleOf(graph, head, { through = null, shut = null } = {}) {
         if (s.person && s.person.gender !== 'm' && !leftTheFamily(graph, s.union)) women.add(s.person.id);
       }
     }
-    if (shut?.has(p.id)) continue;
     for (const c of graph.children(p.id) || []) {
       if (c.gender === 'm') walk.push([c, depth + 1]);
       else if (c.gender === 'f') {
@@ -341,7 +316,6 @@ function circleOf(graph, head, { through = null, shut = null } = {}) {
 function buildFamily(graph, fam, show, { through = null } = {}) {
   const visited = new Set();
   const circle = circleOf(graph, fam.head, { through });
-  const shut = new Set(); // the men beside a trunk whose families are not drawn (sideShoot)
   const memo = new Map(); // (longLine)
   /** A daughter's children, by the order of her marriages — but those of a man of this family's own line: they stand on the tree under him. */
   const kinOf = (d) => [...new Set([...(graph.unionsOf(d.id) || []).flatMap((u) => graph.childrenOfUnion(u.id) || []), ...(graph.children(d.id) || [])])]
@@ -349,9 +323,9 @@ function buildFamily(graph, fam, show, { through = null } = {}) {
 
   /**
    * A man's family: his drawn children (`kids`: sons — a tag when something hangs from him, else a leaf — and, with
-   * the option, daughters) and his wives (`wives`, with the option), skipping `skip` (a Set of ids: the trunk son, or
-   * the sons whose own trunks fork from his). Wives are the same generation as their husband, so they are not among
-   * his children: the layout puts each one beside him. With «أبناء البنات», a daughter with children is a tag like her
+   * the option, daughters) and his wives (`wives`, with the option), but the one his trunk goes on through
+   * (`skip`: an id). Wives are the same generation as their husband, so they are not among his children: the layout puts
+   * each one beside him. With «أبناء البنات», a daughter with children is a tag like her
    * brothers, her children — one generation: theirs are on their own fathers' trees — leaves on her own branch, and with
    * «الأزواج» too her husband is joined to her — of several husbands, each one's children grow from him, and
    * those of a father who is not drawn from her.
@@ -377,7 +351,7 @@ function buildFamily(graph, fam, show, { through = null } = {}) {
     const used = new Set();
     // (mother: the drawn wife the child was born to — with «الأزواج» on; else null)
     const childItems = (c, mother = null) => {
-      if (!c || used.has(c.id) || skip?.has(c.id)) return;
+      if (!c || used.has(c.id) || c.id === skip) return;
       used.add(c.id);
       if (c.gender === 'm') {
         const sub = familyOf(c);
@@ -413,79 +387,36 @@ function buildFamily(graph, fam, show, { through = null } = {}) {
     return { kids, wives };
   };
 
-  // Trunks (see trunkLine, forkOf): the founder and the single line of sons above him; where the line forks into long
-  // single lines, a trunk of its own for each (fam.forks), each with its own crown.
-  const grow = (start, opts) => {
-    const chain = trunkLine(graph, start, { through, memo, ...opts });
-    const top = chain[chain.length - 1];
-    const node = { head: start, chain, top, side: [], items: [], crown: false };
-    // (a daughter the line passes through: drawn with her husband, the father of the next man, as one couple)
-    for (let i = 0; i < chain.length - 1; i++) {
-      if (chain[i].gender === 'f') (node.husbands ||= new Map()).set(chain[i].id, graph.father(chain[i + 1].id) || null);
-    }
-    // Every man of the trunk is a unit like any man of the crown (TrunkMan: his band of the trunk is his shape): his
-    // wives' pills on the bark beside his name, his children grouped by their mothers (fuseUnit). An ancestor's other
-    // children are his side shoots beside his name (his other sons have no children, or a short family — a side
-    // branch: the trunk goes on through the one whose line does); the children of the man at the top of the trunk are
-    // the crown. node.side — the trunk men's own shapes beside their names (their wives, their side shoots): an index
-    // of the same objects, built here once.
-    const unit = (i, { kids, wives }, crown = null) => {
-      const t = { kind: 'trunk', cat: 'man', p: chain[i], index: i, top: i === chain.length - 1, wives, children: crown || kids.map((k) => sideShoot(graph, k, shut, fam.numbers)) };
-      fuseUnit(t);
-      node.trunk[i] = t;
-      const items = [...t.wives, ...(crown ? [] : t.children)];
-      if (items.length) node.side.push({ person: chain[i], index: i, items });
-      return t;
-    };
-    node.trunk = [];
-    for (let i = 0; i < chain.length - 1; i++) unit(i, familyOf(chain[i], new Set([chain[i + 1].id])));
-    const forks = forkOf(graph, top, { through, memo });
-    if (forks) {
-      // (the man at the fork: his wives and his other children beside his name; each forking son a trunk of its own)
-      unit(chain.length - 1, familyOf(top, new Set(forks.map((s) => s.id))));
-      // (a daughter the line passes through, at the fork — her sons each a trunk: still one couple with their father)
-      if (top.gender === 'f') (node.husbands ||= new Map()).set(top.id, graph.father(forks[0].id) || null);
-      node.forks = forks.map((s) => grow(s, { crowned: true }));
-      node.crown = true;
-      return node;
-    }
-    const t0 = familyOf(top);
-    node.items = t0.kids;
-    unit(chain.length - 1, t0, node.items);
-    node.crown = sonsOf(graph, top.id).some((s) => !chain.some((x) => x.id === s.id));
-    return node;
-  };
-  const tree = grow(fam.head);
-  fam.chain = tree.chain;
-  fam.top = tree.top;
-  fam.crown = tree.crown;
-  fam.side = tree.side;
-  fam.trunk = tree.trunk;
-  fam.items = tree.items;
-  if (tree.husbands) fam.husbands = tree.husbands;
-  if (tree.forks) fam.forks = tree.forks;
-  // The counts, the same whatever the options (a family's men: familyTrees). A special tree's: the people it draws.
-  const { women, daughters, gens } = shut.size ? circleOf(graph, fam.head, { through, shut }) : circle;
-  Object.assign(fam.stats, { women: women.size, gens, grand: new Set([...daughters].flatMap(kinOf).map((c) => c.id)).size });
-  if (through) fam.stats.men = drawnMen(fam);
-}
-
-/**
- * The men of its line a tree draws — its trunks' men and the husbands of their couple boxes, its side shoots, its crowns,
- * its forks' — whatever the options (they add no man of the line): a special tree's count of men.
- */
-function drawnMen(fam) {
-  const men = new Set();
-  const add = (p) => { if (p && p.gender === 'm') men.add(p.id); };
-  const crown = (items) => { for (const it of items || []) if (it.cat === 'man') { add(it.p); crown(it.children); } };
-  const walk = (f) => {
-    for (const p of f.chain || []) { add(p); add(f.husbands?.get(p.id)); }
-    for (const s of f.side || []) crown(s.items);
-    crown(f.items);
-    for (const k of f.forks || []) walk(k);
-  };
-  walk(fam);
-  return men.size;
+  // The trunk (trunkLine): the founder and the single line of sons above him; the family of the man at its top is the crown.
+  const chain = trunkLine(graph, fam.head, { through, memo });
+  const top = chain[chain.length - 1];
+  Object.assign(fam, { chain, top, trunk: [], side: [] });
+  // (a daughter the line passes through: drawn with her husband, the father of her sons, as one couple)
+  chain.forEach((p, i) => {
+    if (p.gender !== 'f') return;
+    const son = chain[i + 1] || sonsOf(graph, p.id)[0];
+    (fam.husbands ||= new Map()).set(p.id, (son && graph.father(son.id)) || null);
+  });
+  // Every man of the trunk is a unit like any man of the crown (TrunkMan: his band of the trunk is his shape): his
+  // wives' pills on the bark beside his name, his children grouped by their mothers (fuseUnit). An ancestor's other
+  // children are his side shoots beside his name (his other sons have no children, or a short family — a side
+  // branch: the trunk goes on through the one whose line does); the children of the man at the top of the trunk are
+  // the crown. fam.side — the trunk men's own shapes beside their names (their wives, their side shoots): an index
+  // of the same objects, built here once.
+  chain.forEach((p, i) => {
+    const isTop = p === top;
+    const { kids, wives } = familyOf(p, isTop ? null : chain[i + 1].id);
+    if (isTop) fam.items = kids;
+    const unit = { kind: 'trunk', cat: 'man', p, index: i, top: isTop, wives, children: isTop ? kids : kids.map((k) => sideShoot(graph, k, fam.numbers)) };
+    fuseUnit(unit);
+    fam.trunk.push(unit);
+    const items = [...unit.wives, ...(isTop ? [] : unit.children)];
+    if (items.length) fam.side.push({ person: p, index: i, items });
+  });
+  fam.crown = sonsOf(graph, top.id).some((s) => !chain.some((x) => x.id === s.id));
+  // How many they are, the same whatever the options (a family's men: familyTrees) — a special tree says nothing of it.
+  const { women, daughters, gens } = circle;
+  Object.assign(fam.stats, { gens }, fam.special ? null : { women: women.size, grand: new Set([...daughters].flatMap(kinOf).map((c) => c.id)).size });
 }
 
 const hasChildren = (graph, p) => (graph.children(p.id) || []).length > 0;
@@ -503,25 +434,25 @@ export function shortFamily(graph, s) {
 }
 
 /**
- * Does the line of `s` go on long: FORK_MIN generations or more, he included, before it branches? Each answer is kept in
+ * Does the line of `s` go on long: LONG_LINE generations or more, he included, before it branches? Each answer is kept in
  * `memo` (id → yes or no): every man below him on the trunk asks again.
  */
+export const LONG_LINE = 4;
 function longLine(graph, s, { through, memo }) {
-  if (!memo.has(s.id)) memo.set(s.id, trunkLine(graph, s, { through, memo }).length >= FORK_MIN);
+  if (!memo.has(s.id)) memo.set(s.id, trunkLine(graph, s, { through, memo }).length >= LONG_LINE);
   return memo.get(s.id);
 }
 
 /**
- * A long single line of sons is ONE trunk carrying their names. From `start` up: a man's only son; else the one son
+ * The single line of sons from `start` up is the trunk, their names on it: a man's only son; else the one son
  * whose line goes on (has children of his own) — his brothers have none, and hang beside him as side shoots — or the
- * one whose line goes on long (FORK_MIN generations or more), his brothers' lines short families (shortFamily: side
+ * one whose line goes on long (LONG_LINE generations or more), his brothers' lines short families (shortFamily: side
  * branches beside him); else (a special tree) a daughter the line passes through (config "through"). The
  * trunk ends at the first man who has no son, or two or more sons whose lines go on (or only sons without children,
  * or only short families) — the crown. A line that runs out in a single man (no crown) ends instead at the last man
- * passed who had other sons, his sons the crown, as before; `crowned` (a trunk of a fork): one with no such man ends
- * one man early, the last man its crown.
+ * passed who had other sons, his sons the crown.
  */
-export function trunkLine(graph, start, { through = null, crowned = false, memo = new Map() } = {}) {
+export function trunkLine(graph, start, { through = null, memo = new Map() } = {}) {
   const chain = [start];
   let split = -1;
   for (let guard = 0; guard < 400; guard++) {
@@ -530,8 +461,7 @@ export function trunkLine(graph, start, { through = null, crowned = false, memo 
     let next = through ? (graph.children(m.id) || []).find((c) => c && through.has(c.id)) || null : null;
     if (!next) {
       const going = sons.length > 1 ? sons.filter((s) => hasChildren(graph, s)) : sons;
-      // (… or the one whose line goes on long, as for a fork, his brothers' families all short: they hang beside him as
-      // side branches)
+      // (… or the one whose line goes on long, his brothers' families all short: they hang beside him as side branches)
       const long = going.length > 1 ? going.filter((s) => !shortFamily(graph, s)) : going;
       next = long.length === 1 && (going.length === 1 || longLine(graph, long[0], { through, memo })) ? long[0] : null;
     }
@@ -539,23 +469,8 @@ export function trunkLine(graph, start, { through = null, crowned = false, memo 
     if (sons.length > 1) split = chain.length - 1;
     chain.push(next);
   }
-  if (!sonsOf(graph, chain[chain.length - 1].id).length) {
-    if (split >= 0) chain.length = split + 1;
-    else if (crowned && chain.length > 1) chain.length -= 1;
-  }
+  if (split >= 0 && !sonsOf(graph, chain[chain.length - 1].id).length) chain.length = split + 1;
   return chain;
-}
-
-/**
- * Where a trunk forks: the man at its top has two or more sons whose lines go on (short families aside: they hang
- * beside him), and each is a long single line — at least FORK_MIN generations (the son included) before it branches
- * (trunkLine). → those sons, or null (a crown).
- */
-export const FORK_MIN = 4;
-export function forkOf(graph, top, { through = null, memo = new Map() } = {}) {
-  const going = sonsOf(graph, top.id).filter((s) => hasChildren(graph, s) && !shortFamily(graph, s));
-  if (going.length < 2) return null;
-  return going.every((s) => longLine(graph, s, { through, memo })) ? going : null;
 }
 
 /**
@@ -584,12 +499,10 @@ export const hasCrown = (fam) => !!fam?.crown;
 
 /**
  * A trunk man's other child beside his name on the trunk: a leaf (a side shoot) — with a short family (shortFamily), a side
- * branch: a family like any other —, or a daughter with her children. (Through a daughter, a longer family is not drawn there:
- * he is one of `shut`, and nobody below him is counted.)
+ * branch: a family like any other —, or a daughter with her children. (Through a daughter, a longer family is not drawn there.)
  */
-function sideShoot(graph, item, shut, numbers = null) {
+function sideShoot(graph, item, numbers = null) {
   if (item.cat === 'daughter' || !hasChildren(graph, item.p) || shortFamily(graph, item.p)) return item;
-  shut.add(item.p.id);
   const { children, ...rest } = item;
   return item.wives || numbers?.has(item.p.id) ? rest : { ...rest, kind: 'leaf' };
 }
@@ -806,7 +719,7 @@ export function homeView(fams, bridges, home, specials = []) {
  * built by the same rules as the others (buildFamily; `show` = the leaf options) from their root — the line passing
  * through the daughters of "through" — with { index: "s-<id>", head: its root, family: its title, short: its short
  * name, special: the resolved tree, numbers: the Imams' numbers, honor: the root's honorific under his name, crown:
- * true, stats: like a family's, of the people it draws (nobody of a family left out beside a trunk) }, in config order
+ * true }, in config order
  * (homeView places them: home.order, else first).
  */
 export function homeSpecials(graph, config = store.config, show = {}) {
@@ -814,8 +727,8 @@ export function homeSpecials(graph, config = store.config, show = {}) {
   try { list = resolveSpecialTrees(graph, config); } catch { list = []; }
   const out = [];
   for (const sp of list) {
-    const fam = { index: `s-${sp.id}`, head: sp.root, family: sp.title, short: sp.short, special: sp, numbers: sp.numbers, honor: true, stats: { men: 0 } };
-    try { buildFamily(graph, fam, show, { through: new Set(sp.through.map((p) => p.id)) }); } catch { fam.chain = [sp.root]; fam.items = []; fam.side = []; fam.stats = { men: 1, women: 0, gens: 1 }; }
+    const fam = { index: `s-${sp.id}`, head: sp.root, family: sp.title, short: sp.short, special: sp, numbers: sp.numbers, honor: true, stats: {} };
+    try { buildFamily(graph, fam, show, { through: new Set(sp.through.map((p) => p.id)) }); } catch { Object.assign(fam, { chain: [sp.root], top: sp.root, trunk: [], items: [], side: [], stats: { gens: 1 } }); }
     fam.crown = true;
     out.push(fam);
   }
@@ -925,7 +838,7 @@ function openPop(host, anchor, item, fam, { focus = false, tap = null } = {}) {
   if (item.role) role = item.role; // (a special tree's: «الإمام الرابع», «ابن علي الهادي» …)
   else if (item.founder) role = t('ht.role.founder');
   else if (relation) role = t(`ht.role.${relation}`, { name: lineageOf(item.rel, { depth: 2 }) });
-  if (item.depth >= 1) role = [role, genName(item.depth, currentLang())].filter(Boolean).join(' · ');
+  if (item.depth >= 1 && !fam.special) role = [role, genName(item.depth, currentLang())].filter(Boolean).join(' · ');
   const bs = badges(p);
   const el = h('div', { class: 'ht-pop', dir: currentLang() === 'ar' ? 'rtl' : 'ltr', attrs: { role: 'dialog', 'aria-label': nameOf(p) } },
     h('div', { class: 'ht-pop-head' },
@@ -985,11 +898,10 @@ function itemOf(lay, el) {
     const n = lay.names[i];
     if (!n) return null;
     const p = k.endsWith('h') && n.husband ? n.husband : n.p;
-    const founder = lay.parts ? lay.parts[0].n0 + lay.parts[0].lay.names.length - 1 === i : i === lay.names.length - 1;
     const num = nums?.get(p.id);
     if (num) return { p, cat: 'man', role: imamRole(num) };
     if (n.husband && p === n.p) return { p, cat: 'wife', role: t('ht.role.wife', { name: nameOf(n.husband) }) };
-    return { p, cat: 'man', founder: founder && !lay.fam?.special };
+    return { p, cat: 'man', founder: i === lay.names.length - 1 && !lay.fam?.special };
   }
   const it = lay.items[Number(k)] || null;
   const num = it && nums?.get(it.p.id);
@@ -1010,7 +922,7 @@ function openViewer(lay, title, card) {
   const dlg = h('dialog', { class: ['ht-viewer', lay.fam?.special ? 'ht-special' : ''], attrs: { 'aria-label': title } },
     h('header', { class: 'ht-viewer-bar' },
       h('h2', { class: 'ht-viewer-title' }, title),
-      genKey(lay, currentLang()),
+      lay.fam?.special ? null : genKey(lay, currentLang()),
       h('div', { class: 'ht-viewer-tools' },
         zoomBtn('zoomOut', t('ht.zoomOut'), () => zoomBy(1 / 1.35)),
         zoomBtn('zoomIn', t('ht.zoomIn'), () => zoomBy(1.35)),
@@ -1194,9 +1106,8 @@ let grownOnce = false;
 const layouts = new WeakMap(); // head person → Map(key → layout)
 function layoutCached(fam, opts) {
   const sig = (items) => items.map((it) => `${it.p.id}:${it.kind}:${it.cat}:${it.text ?? ''}${it.wives ? `[${it.wives.map((w) => w.p.id + (w.divorced ? '-' : '')).join(',')}]` : ''}${it.children ? `(${sig(it.children)})` : ''}`).join(';');
-  // (a forked tree: each of its trunks, the same way)
-  const trunkSig = (f) => [f.chain.map((p) => p.id).join(','), sig(f.items), f.side.map((sh) => sig(sh.items)).join('|'), ...(f.forks || []).map((k) => `{${trunkSig(k)}}`)].join('\u0002');
-  const key = [opts.lang, opts.rtl, opts.fit, fontStack(), textWidth('محمد Ali 0', 13).toFixed(2), trunkSig(fam)].join('\u0001');
+  const people = [fam.chain.map((p) => p.id).join(','), sig(fam.items), fam.side.map((sh) => sig(sh.items)).join('|')].join('\u0002');
+  const key = [opts.lang, opts.rtl, opts.fit, fontStack(), textWidth('محمد Ali 0', 13).toFixed(2), people].join('\u0001');
   let m = layouts.get(fam.head);
   if (!m) layouts.set(fam.head, (m = new Map()));
   let lay = m.get(key);
@@ -1214,7 +1125,7 @@ const NAME_ROOM = 8.8;
 /** How many names a tree shows round its trunk. */
 const namesOf = (fam) => {
   const count = (list) => list.reduce((n, it) => n + 1 + (it.wives?.length || 0) + count(it.children || []), 0);
-  return count(fam.items || []) + (fam.trunk?.[fam.trunk.length - 1]?.wives?.length || 0) + (fam.forks || []).reduce((n, f) => n + namesOf(f), 0);
+  return count(fam.items || []) + (fam.trunk?.[fam.trunk.length - 1]?.wives?.length || 0);
 };
 
 /**
@@ -1367,10 +1278,11 @@ export function abstractTree(graph, { lang: l = currentLang(), home = store.conf
     const n = Math.min(nOrdinary(), 3);
     return n > 1 && broad() && fams.every((f) => f.special || namesOf(f) * NAME_ROOM <= cardOf(n)) ? n : 1;
   };
-  /** The screen a tree is laid out for (tree-layout.js FITS): the card it stands in. */
+  /** The screen a tree is laid out for (tree-layout.js FITS): the card it stands in — a tree of long lines is a column in a
+   *  wide one, too (a wide crown would only be emptier). */
   const fitOf = (fam) => {
     const w = narrow() ? 0 : cardOf(fam.special ? 1 : columns());
-    return w < 440 ? 'phone' : w < 800 ? 'half' : 'wide';
+    return w < 440 ? 'phone' : w < 800 || fam.stats.gens > DEEP ? 'half' : 'wide';
   };
   let lays = [];
 
@@ -1393,8 +1305,10 @@ export function abstractTree(graph, { lang: l = currentLang(), home = store.conf
     h('div', { class: 'ht-frame ht-sky' },
       h('header', { class: 'ht-banner' },
         h('h3', { id: `ht-t-${fam.index}`, class: 'ht-name' }, title),
-        h('p', { class: 'ht-count' }, [t('ht.counts', { men: plural('ht.men', fam.stats.men), women: plural('ht.women', fam.stats.women) }), ...grandOf(fam)].join(' · ')),
-        genKey(lay, l)),
+        // (a special tree: its title only)
+        ...(fam.special ? [] : [
+          h('p', { class: 'ht-count' }, [t('ht.counts', { men: plural('ht.men', fam.stats.men), women: plural('ht.women', fam.stats.women) }), ...grandOf(fam)].join(' · ')),
+          genKey(lay, l)])),
       stage),
     h('div', { class: 'ht-tree-foot' },
       enlarge,
@@ -1460,13 +1374,14 @@ export function abstractTree(graph, { lang: l = currentLang(), home = store.conf
           if (hold.isConnected) hold.replaceWith(frame);
         });
       }
-      lines.push(t(fam.special ? 'hs.summary' : 'ht.summary', {
-        tree: famTitle(fam),
+      const [tree, founder] = [famTitle(fam), nameOf(fam.head)];
+      if (fam.special) { lines.push(t('hs.summary', { tree, founder })); continue; }
+      lines.push(t('ht.summary', {
+        tree, founder,
         generations: plural('ht.gens', fam.stats.gens),
         men: plural('ht.men', fam.stats.men),
         women: plural('ht.women', fam.stats.women),
-        founder: nameOf(fam.head),
-      }), ...forkSummary(fam), ...grandOf(fam).map((grand) => t('ht.summaryGrand', { grand })));
+      }), ...grandOf(fam).map((grand) => t('ht.summaryGrand', { grand })));
     }
     summary.replaceChildren(...lines.map((x) => h('p', null, x)));
     hint.textContent = narrow() ? t('ht.hintTap') : t('ht.hintClick');

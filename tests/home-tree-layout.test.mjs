@@ -9,10 +9,10 @@ import assert from 'node:assert/strict';
 import { normalizeData } from '../js/core/schema.js';
 import { buildGraph } from '../js/core/graph.js';
 import { personName } from '../js/core/names.js';
-import { raw, G, ALL, names, realTrees, mixedFamily, ancestorsFamily } from './home-tree-helpers.mjs';
+import { raw, G, ALL, OPTION_SETS, names, realTrees, synthGraph, mixedFamily, ancestorsFamily } from './home-tree-helpers.mjs';
 import { treeProblems, people, polysOf, inside } from './home-tree-rules.mjs';
 import { familyTrees, hasCrown } from '../js/views/home-tree.js';
-import { layoutFamily, genClass, genHue, tagSize, motherGroups, coverOfAll, trunkEdge } from '../js/views/tree-layout.js';
+import { layoutFamily, genClass, genHue, tagSize, motherGroups, coverOf, trunkEdge } from '../js/views/tree-layout.js';
 import { canopyOf, clumpsOf } from '../js/views/tree-shapes.js';
 import { genOrdinal, treeGenerations } from '../js/views/tree-draw.js';
 
@@ -124,7 +124,7 @@ describe('couples: children grow from their mother — a daughter\'s from their 
   test('زلفى (آل البيت): a clear gap between her and each of the two men she was married to, and between the two; no ring', () => {
     for (const o of LANGS) {
       const lay = layoutFamily(realTrees(ALL)[SADAH], o);
-      const zulfa = lay.parts.map((pt) => named(pt.lay, 'زلفى')).find(Boolean);
+      const zulfa = named(lay, 'زلفى');
       assert.deepEqual(zulfa.wives.map(ar), ['عصام', 'عبدالرحمن']);
       for (const him of zulfa.wives) assert.ok(him.divorced && !him.ring && Math.max(...apart(zulfa, him)) >= 3.5, ar(him));
       assert.ok(Math.max(...apart(...zulfa.wives)) >= 3.5);
@@ -168,23 +168,21 @@ describe('couples: children grow from their mother — a daughter\'s from their 
       for (const o of LANGS) {
         for (const fam of realTrees(show)) {
           const lay = layoutFamily(fam, o);
-          const parts = lay.parts ? lay.parts.map((pt) => pt.lay) : [lay];
-          for (const { bunches, wood, fam: f } of parts) {
-            for (const [i, b] of bunches.entries()) {
-              const stem = wood.find((w) => w.bunch === i && !w.to);
-              assert.equal(stem.from ?? null, b.father ?? null);
-              if (!b.father || b.members.some((c) => c.trunkPill)) continue;
-              const from = b.father;
-              for (const c of b.members) {
-                const parents = G.parents(c.p.id).map((p) => p.id);
-                assert.ok(parents.includes(from.p.id), `${c.text} grows from ${from.text}`);
-                if (c.cat === 'grandson' || c.cat === 'granddaughter') {
-                  if (from.cat === 'husband') several++; else assert.ok((from.wives || []).length < 2, `${c.text}: which of her husbands is the father?`);
-                } else if (from.cat !== 'wife') {
-                  // (from the man himself: only where no mother of theirs is on the tree)
-                  const his = from.wives || f.trunk?.find((t) => t.p.id === from.p.id)?.wives || [];
-                  assert.ok(!his.some((w) => parents.includes(w.p.id)), `${c.text}'s mother is on the tree`);
-                }
+          const { bunches, wood } = lay;
+          for (const [i, b] of bunches.entries()) {
+            const stem = wood.find((w) => w.bunch === i && !w.to);
+            assert.equal(stem.from ?? null, b.father ?? null);
+            if (!b.father || b.members.some((c) => c.trunkPill)) continue;
+            const from = b.father;
+            for (const c of b.members) {
+              const parents = G.parents(c.p.id).map((p) => p.id);
+              assert.ok(parents.includes(from.p.id), `${c.text} grows from ${from.text}`);
+              if (c.cat === 'grandson' || c.cat === 'granddaughter') {
+                if (from.cat === 'husband') several++; else assert.ok((from.wives || []).length < 2, `${c.text}: which of her husbands is the father?`);
+              } else if (from.cat !== 'wife') {
+                // (from the man himself: only where no mother of theirs is on the tree)
+                const his = from.wives || fam.trunk.find((t) => t.p.id === from.p.id)?.wives || [];
+                assert.ok(!his.some((w) => parents.includes(w.p.id)), `${c.text}'s mother is on the tree`);
               }
             }
           }
@@ -250,15 +248,13 @@ describe('couples: children grow from their mother — a daughter\'s from their 
 });
 
 describe('the look', () => {
-  test('a trunk is as wide as its table says (names and pills are laid beside its bark by it), of every kind', () => {
-    for (const kind of ['plain', 'base', 'carrier', 'fork']) {
-      for (const [w, h] of [[60, 96], [110, 320], [150, 700]]) {
-        const edge = trunkEdge(kind, w, h, 30);
-        const [outline] = polysOf(edge.d());
-        // (as drawn: the widest place where a line at this height cuts the outline)
-        const half = (y) => Math.max(...outline.map((p, i) => [p, outline[(i + 1) % outline.length]]).filter(([p, q]) => (p[1] - y) * (q[1] - y) <= 0 && p[1] !== q[1]).map(([p, q]) => Math.abs(p[0] + (q[0] - p[0]) * (y - p[1]) / (q[1] - p[1]))));
-        for (let y = 2; y < h - 2; y += h / 23) assert.ok(Math.abs(edge.half(y) - half(y)) < 1.5, `${kind} ${w} × ${h} at ${Math.round(y)}: ${edge.half(y).toFixed(1)}, drawn ${half(y).toFixed(1)}`);
-      }
+  test('a trunk is as wide as its table says (names and pills are laid beside its bark by it)', () => {
+    for (const [w, h] of [[60, 96], [110, 320], [150, 700]]) {
+      const edge = trunkEdge(w, h, 30);
+      const [outline] = polysOf(edge.d());
+      // (as drawn: the widest place where a line at this height cuts the outline)
+      const half = (y) => Math.max(...outline.map((p, i) => [p, outline[(i + 1) % outline.length]]).filter(([p, q]) => (p[1] - y) * (q[1] - y) <= 0 && p[1] !== q[1]).map(([p, q]) => Math.abs(p[0] + (q[0] - p[0]) * (y - p[1]) / (q[1] - p[1]))));
+      for (let y = 2; y < h - 2; y += h / 23) assert.ok(Math.abs(edge.half(y) - half(y)) < 1.5, `${w} × ${h} at ${Math.round(y)}: ${edge.half(y).toFixed(1)}, drawn ${half(y).toFixed(1)}`);
     }
   });
 
@@ -278,22 +274,43 @@ describe('the look', () => {
   test('a crown is one full shape — three edges one inside the other, the widest round everybody —, always the same for the same tree', () => {
     const span = (poly) => { const [xs, ys] = [0, 1].map((k) => poly.map((p) => p[k])); return [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]; };
     for (const show of [{}, ALL]) {
-      realTrees(show).forEach((fam, i) => {
-        const whole = layoutFamily(fam, AR);
-        for (const lay of whole.parts ? whole.parts.map((pt) => pt.lay) : [whole]) {
-          const layers = canopyOf(lay);
-          if (!lay.crown) { assert.equal(layers.length, 0); continue; } // (a trunk that forks again carries no crown of its own)
-          assert.deepEqual(layers.map((x) => x.layer).slice(0, 3), [0, 1, 2]);
-          const edges = layers.slice(0, 3).map((x) => polysOf(x.d));
-          assert.ok(edges.every((e) => e.length === 1), 'each edge one closed line');
-          const [A, B, C] = edges.map((e) => span(e[0]));
-          for (const [P, Q] of [[A, B], [B, C]]) assert.ok(P[0] < Q[0] && P[1] > Q[1] && P[2] < Q[2] && P[3] > Q[3]);
-          for (const { poly } of people(lay).filter((x) => !x.it.side)) assert.ok(poly.every((p) => inside(p, edges[0][0])));
-          assert.deepEqual(canopyOf(lay), layers);
-        }
-        assert.equal(whole.parts ? whole.parts.filter((pt) => pt.lay.crown).length : 1, [1, 1, 3][i]);
-      });
+      for (const fam of realTrees(show)) {
+        const lay = layoutFamily(fam, AR);
+        const layers = canopyOf(lay);
+        assert.deepEqual(layers.map((x) => x.layer).slice(0, 3), [0, 1, 2]);
+        const edges = layers.slice(0, 3).map((x) => polysOf(x.d));
+        assert.ok(edges.every((e) => e.length === 1), 'each edge one closed line');
+        const [A, B, C] = edges.map((e) => span(e[0]));
+        for (const [P, Q] of [[A, B], [B, C]]) assert.ok(P[0] < Q[0] && P[1] > Q[1] && P[2] < Q[2] && P[3] > Q[3]);
+        for (const { poly } of people(lay).filter((x) => !x.it.side)) assert.ok(poly.every((p) => inside(p, edges[0][0])));
+        assert.deepEqual(canopyOf(lay), layers);
+      }
     }
+  });
+  test('long lines beside each other: each of the last one\'s stands as low as it can — no long bare pole up to them, on any screen', () => {
+    for (const { lang, rtl } of LANGS) {
+      for (const fit of ['phone', 'half']) {
+        for (const [opt, show] of OPTION_SETS) {
+          const lay = layoutFamily(realTrees(show)[SADAH], { rtl, lang, fit });
+          lay.bunches.forEach((b, i) => {
+            const [stem] = lay.wood.filter((w) => w.bunch === i && !w.to);
+            const at = [stem.pts[0][1], stem.pts.at(-1)[1], ...lay.wood.filter((w) => w.bunch === i && w.to).map((w) => w.pts[0][1])].sort((p, q) => p - q);
+            for (const [k, y] of at.slice(1).entries()) assert.ok(y - at[k] < 200, `${lang}, ${fit}, ${opt}: the stem of ${b.father?.text || 'the trunk'} is bare for ${Math.round(y - at[k])}`);
+          });
+        }
+      }
+    }
+  });
+  test('a long name takes two lines, broken before an epithet, where names stand in columns — on a wide screen, and a short one, one line', () => {
+    const lines = (fit, lang = 'en') => { const lay = layoutFamily(realTrees({})[SADAH], { rtl: lang === 'ar', lang, fit }); return (name) => { const it = named(lay, name); return [it.lines?.join(' | ') || it.text, it.w]; }; };
+    for (const fit of ['phone', 'half']) {
+      const of = lines(fit);
+      assert.equal(of('محمد الفقيه المقدم')[0], 'Muhammad | Al-Faqih | Al-Muqaddam');
+      assert.equal(of('عبدالرحمن السقاف')[0], 'Abdulrahman | Al-Saqqaf');
+      assert.equal(of('عقيل')[0], 'Aqeel');
+      assert.ok(of('محمد الفقيه المقدم')[1] < 120 && of('عبدالرحمن السقاف')[1] < 110);
+    }
+    assert.equal(lines('wide')('عبدالرحمن السقاف')[0], 'Abdulrahman Al-Saqqaf');
   });
   test('the small leaves strewn where nobody stands cover no name and no wood', () => {
     for (const show of [{}, ALL]) {
@@ -303,7 +320,7 @@ describe('the look', () => {
         assert.ok(strewn, 'some');
         // (each one a path of its own: M x y q…)
         const points = [...strewn.d.matchAll(/M(-?[\d.]+) (-?[\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
-        const taken = coverOfAll(lay);
+        const taken = coverOf(lay);
         for (const [x, y] of points) assert.ok(!taken.some(([a, b, c, d]) => x > a && x < b && y > c && y < d), `${fam.family.ar}: a leaf at ${x}, ${y}`);
       }
     }
@@ -342,24 +359,28 @@ describe('the check of the rules is not blind: each of them, kept by the tree, i
     [p.to, q.to] = [b, a];
   };
   const wife = (lay) => lay.items.find((it) => it.cat === 'wife' && it.fused?.kind === 'tag');
-  const former = (lay) => (lay.parts || [{ lay }]).flatMap((pt) => pt.lay.items).find((it) => it.divorced);
+  const former = (lay) => lay.items.find((it) => it.divorced);
   /** The stem of so many brothers, or more. */
   const stemOf = (lay, least) => lay.wood.find((w) => !w.to && lay.bunches[w.bunch].members.length >= least);
   const thickness = (w, t) => { for (const p of w.pts) p[2] = t; };
   // (a made-up family: beside its one ancestor's name his two wives with their children, and two sons of no recorded mother)
   const ANCESTOR = ancestorsFamily(1);
   const uncles = (lay) => lay.wood.filter((w) => w.to && w.bunch < 0);
+  // (… and one of a long trunk: eleven names on it, son after son, before its two leaves)
+  const LINE = synthGraph(['سالم', 'محمد علي', 'حسن', 'أحمد', 'علي', 'عبدالله الكامل', 'يوسف', 'محمد الثائر', 'عمر', 'خالد', 'فيصل'].reduceRight((kids, name) => [[name, kids]], [['طارق'], ['بدر']])[0]);
   // [the rule, how the tree breaks it, what is done to it — آل محمود with everything, unless another tree —, how it is read,
   // and what the check says of it]
   const broken = [
     ['apart', 'a leaf on another one', (lay) => { const [a, b] = lay.items.filter(leaf); move(a, b.x - a.x, b.y - a.y); }],
     ['apart', 'the two words of a name on a trunk as far from each other as the next name is', (lay) => {
-      const list = lay.parts.at(-1).lay.names;
+      const list = lay.names;
       const k = list.findIndex((n, i) => i > 4 && / /.test(n.lines.join(' ')));
       const step = list[k + 1].y - list[k].y;
       Object.assign(list[k], { lines: list[k].lines.join(' ').split(' '), pitch: step });
       for (const n of list.slice(k + 1)) n.y += step;
-    }, { tree: SADAH, says: /reads as one/ }],
+    }, { tree: LINE, says: /reads as one/ }],
+    ['apart', 'the two lines of a name on a trunk over each other', (lay) => { lay.names.find((n) => n.lines.length > 1).pitch = 4; }, { tree: LINE, says: /over each other/ }],
+    ['apart', 'the two lines of a tag over each other', (lay) => { lay.items.find((it) => it.lines?.length > 1).pitch = 4; }, { tree: SADAH, says: /over each other/ }],
     ['couple', 'a wife a little off her husband', (lay) => move(wife(lay), 5, 5), { says: /does not touch/ }],
     ['couple', 'their ring beside the edge they share', (lay) => { const w = wife(lay); w.ring = w.ring.map((v) => v * 0.5 + 3); }, { tree: ANCESTOR, says: /the ring/ }],
     ['couple', 'round corners where the two halves meet', (lay) => { const w = wife(lay); w.corners = w.corners.map(() => 6); }, { tree: ANCESTOR, says: /corners/ }],
@@ -369,11 +390,19 @@ describe('the check of the rules is not blind: each of them, kept by the tree, i
     ['couple', 'a ring between two whose marriage ended', (lay) => { former(lay).ring = [0, 0]; }, { tree: ALAM, says: /ended, are joined by a ring/ }],
     ['couple', 'two men, each once her husband, joined to each other', (lay) => { const [a, b] = former(lay).fused.wives; move(b, Math.sign(a.x - b.x) * 3, 0); }, { tree: SADAH, says: /stands as one with/ }],
     ['fits', 'a name longer than its leaf', (lay) => { lay.items.find(leaf).text += ' بن عبدالرحمن بن عبدالله'; }],
-    ['fits', 'an honorific wider than the trunk', (lay) => { const n = lay.parts[0].lay.names.at(-1); n.sub = [n.sub.join(' ').repeat(3)]; }, { tree: SADAH, says: /on the trunk/ }],
+    ['fits', 'a leaf lower than its letters', (lay) => { lay.items.find(leaf).H = 8; }, { says: /high in/ }],
+    ['fits', 'a tag too low for its two lines', (lay) => { lay.items.find((it) => it.lines?.length > 1).h = 16; }, { tree: SADAH, says: /high in/ }],
+    ['fits', 'a trunk drawn thinner than its names', (lay) => { lay.trunk = lay.trunk.replace(/(-?[\d.]+)( |,)(-?[\d.]+)/g, (v, x, by, y) => `${x / 3}${by}${y}`); }, { show: {}, says: /on the trunk/ }],
+    ['fits', 'an honorific wider than the trunk', (lay) => { const n = lay.names.at(-1); n.sub = [n.sub.join(' ').repeat(3)]; }, { tree: SADAH, says: /on the trunk/ }],
     ['trunk', 'somebody on the trunk', (lay) => { const it = lay.items.find(leaf); move(it, -it.x, lay.trunkH / 2 - it.y); }],
     ['joined', 'a limb that ends short of its leaf', (lay) => { const w = limbTo(lay, lay.items.find(high)); w.pts = w.pts.slice(0, 5); }],
     ['joined', 'the wood of a man that ends in the woman he was married to', (lay) => { const w = former(lay); const him = w.fused; [w.x, him.x] = [him.x, w.x]; }, { show: { wives: true }, tree: ALAM, says: /does not reach them/ }],
     ['joined', 'a leaf with no wood', (lay) => { const at = lay.wood.indexOf(limbTo(lay, lay.items.find(high))); lay.wood.splice(at, 1); }],
+    ['joined', 'a leaf in the air, one of no set of brothers', (lay) => {
+      const it = lay.items.find(leaf);
+      lay.wood.splice(lay.wood.indexOf(limbTo(lay, it)), 1);
+      lay.bunches[it.bunch].members.splice(lay.bunches[it.bunch].members.indexOf(it), 1);
+    }, { says: /hangs in the air/ }],
     ['clear', 'a limb by way of another family\'s leaf', (lay) => {
       const far = lay.items.find((it) => leaf(it) && it.depth > 2);
       const w = lay.wood.find((x) => x.kind === 'limb' && x.bunch !== far.bunch && x.to !== far.rel);
@@ -405,17 +434,19 @@ describe('the check of the rules is not blind: each of them, kept by the tree, i
     ['sides', 'an Arabic tree read from the left: أحمد\'s branch on the other side', () => {}, { show: {}, tree: ALAM, read: EN }],
     ['once', 'somebody missing', (lay) => lay.items.splice(lay.items.findIndex(leaf), 1)],
     ['once', 'somebody drawn twice', (lay) => lay.items.push(lay.items.find(leaf))],
-    ['once', 'a man missing on a trunk', (lay) => lay.parts.at(-1).lay.names.splice(9, 1), { tree: SADAH, says: /the trunk reads/ }],
-    ['once', 'a father and his son in each other\'s place on a trunk', (lay) => { const [a, b] = lay.parts.at(-1).lay.names; [a.y, b.y] = [b.y, a.y]; }, { tree: SADAH, says: /the trunk reads/ }],
+    ['once', 'a man missing on a trunk', (lay) => lay.names.splice(9, 1), { tree: LINE, says: /the trunk reads/ }],
+    ['once', 'a father and his son in each other\'s place on a trunk', (lay) => { const [a, b] = lay.names; [a.y, b.y] = [b.y, a.y]; }, { tree: LINE, says: /the trunk reads/ }],
     ['named', 'a name that is not his', (lay) => { lay.items.find(leaf).text = '؟'; }, { show: {} }],
     ['named', 'a son in the look of his father\'s generation', (lay) => { lay.items.find(high).depth -= 1; }, { show: {}, says: /generation/ }],
-    ['named', 'an Imam without his number', (lay) => { lay.parts.flatMap((pt) => pt.lay.names).find((n) => n.num).num = 0; }, { tree: SADAH }],
-    ['named', 'an honorific that is not written', (lay) => { lay.parts[0].lay.names.at(-1).sub = null; }, { tree: SADAH }],
-    ['tall', 'a stretch of trunk with nobody on it', (lay) => { for (const n of lay.parts.at(-1).lay.names.slice(9)) n.y += 100; }, { tree: SADAH }],
+    ['named', 'an Imam without his number', (lay) => { lay.items.find((it) => it.num).num = 0; }, { tree: SADAH }],
+    ['named', 'the first of them, on the trunk beside فاطمة, without his', (lay) => { lay.names.flatMap((n) => n.couple || []).find((c) => c.num).num = 0; }, { tree: SADAH }],
+    ['named', 'an honorific that is not written', (lay) => { lay.names.at(-1).sub = null; }, { tree: SADAH }],
+    ['tall', 'a stretch of trunk with nobody on it', (lay) => { for (const n of lay.names.slice(9)) n.y += 100; }, { tree: LINE }],
     ['tall', 'a trunk far taller than its names', (lay) => { lay.trunk = lay.trunk.replace(/-?[\d.]+( |,)(-?[\d.]+)/g, (v, by, y) => v.replace(y, y > 9 ? Number(y) + 50 : y)); }, { show: {}, says: /its foot/ }],
     ['bounds', 'a drawing cut off by its frame', (lay) => { lay.bbox = { ...lay.bbox, w: lay.bbox.w - 30 }; }, { says: /cut off/ }],
     ['bounds', 'a frame far bigger than the drawing', (lay) => { lay.bbox = { ...lay.bbox, h: lay.bbox.h + 60 }; }, { show: {}, says: /stands off/ }],
     ['clump', 'a ground in the colour of the next generation', (lay) => { const b = lay.bunches[lay.items.find(high).bunch]; for (const x of [b, ...b.members]) x.depth += 1; }, { show: {}, says: /colour/ }],
+    ['clump', 'brothers with no ground behind them', (lay) => { lay.bunches[lay.items.find(high).bunch].depth = 1; }, { show: {}, says: /no ground/ }],
     ['clump', 'somebody on the ground of another family', (lay) => {
       const mine = lay.items.find((it) => leaf(it) && lay.bunches[it.bunch].members.length > 2);
       const other = lay.items.find((it) => leaf(it) && it.bunch !== mine.bunch);
@@ -423,6 +454,7 @@ describe('the check of the rules is not blind: each of them, kept by the tree, i
     }],
     ['crown', 'a crown that leans to one side', (lay) => { lay.crown = { ...lay.crown, x: lay.crown.x + 60 }; }],
     ['crown', 'a crown too narrow for its people', (lay) => { lay.crown = { ...lay.crown, a: lay.crown.a * 0.7 }; }],
+    ['crown', 'a daughter\'s child out of the crown, as if it grew beside the trunk', (lay) => { const it = lay.items.find((x) => x.cat === 'grandson'); it.side = true; move(it, lay.crown.a * 3, 0); }, { says: /out of the crown/ }],
     ['crown', 'a deep dent in the crown', (lay) => { lay.crown = { ...lay.crown, down: -lay.crown.down }; }, { show: {}, says: /a dent/ }],
   ];
   for (const [rule, how, breakIt, { show = ALL, tree = MAHMOUD, read = AR, says = /./ } = {}] of broken) {

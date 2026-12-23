@@ -14,7 +14,7 @@ import { nameOf, lineageOf, yearsOf } from '../ui.js';
 import { personName, autoKunya, genitive } from '../core/names.js';
 import { numberText } from '../core/special-trees.js';
 import {
-  DEG, LEAF_FS, TAG_FS, TRUNK_FS2, NUM_W, NUM_R, JOINT_R, CARD_MAX, MORE, r1, textWidth, genClass, ribbon,
+  DEG, LEAF_FS, TAG_FS, TRUNK_FS2, NUM_W, NUM_R, JOINT_R, CARD_MAX, r1, textWidth, genClass, ribbon,
 } from './tree-layout.js';
 import { clumpsOf, canopyOf } from './tree-shapes.js';
 
@@ -142,7 +142,7 @@ const jointRing = (x, y) => sv('circle', { class: 'ht-joint', cx: r1(x), cy: r1(
  * The body of a name tag — its focus ring (and «is-me» ring), shadow, fill and name — ONE drawer for a man's tag, a wife's
  * pill and each half of a couple box: corners null for a full capsule, else [tl, tr, br, bl]; at: the shapes' offset.
  */
-function tagBody({ w, h: hh, corners, at = {}, me = false, text, lines = [text], pitch = 0, fs, tx, disc = null }) {
+function tagBody({ w, h: hh, corners, at = {}, me = false, text, lines = [text], pitch = 0, fs, more = fs, tx, disc = null }) {
   const shape = (g, cls, dy = 0) => (corners
     ? sv('path', { class: cls, ...at, d: roundRect(w + 2 * g, hh + 2 * g, corners.map((r) => (r ? r + g : 0)), dy) })
     : sv('rect', { class: cls, ...at, x: r1(-w / 2 - g), y: r1(-hh / 2 - g + dy), width: r1(w + 2 * g), height: r1(hh + 2 * g), rx: r1(hh / 2 + g) }));
@@ -153,7 +153,7 @@ function tagBody({ w, h: hh, corners, at = {}, me = false, text, lines = [text],
     shape(me ? 6.5 : 4, 'ht-focus-ring'),
     shape(0, 'ht-tag-shadow', 1.8),
     shape(0, 'ht-tag-bg'),
-    ...lines.map((line, i) => sv('text', { class: 'ht-tag-text', x: r1(tx), y: r1((i - (lines.length - 1) / 2) * pitch), dy: '0.34em', 'text-anchor': 'middle', 'font-size': r1(i ? fs * MORE : fs) }, line)),
+    ...lines.map((line, i) => sv('text', { class: 'ht-tag-text', x: r1(tx), y: r1((i - (lines.length - 1) / 2) * pitch), dy: '0.34em', 'text-anchor': 'middle', 'font-size': r1(i ? more : fs) }, line)),
     disc,
   ];
 }
@@ -206,13 +206,14 @@ export function relationOf({ p, cat, rel, divorced }) {
   return divorced || named || ![whose, genitive(whose, l)].some((x) => nameOf(p).includes(x)) ? relation : '';
 }
 
-/** «عصام، الجيل الثاني، ١٩٧٠–» / "Essam, 2nd generation, 1970–": the generation is heard, not only seen. */
-function ariaOf(it, num = 0) {
+/** «عصام، الجيل الثاني، ١٩٧٠–» / "Essam, 2nd generation, 1970–": the generation is heard, not only seen — but on a special
+ *  tree, which says nothing of generations. */
+function ariaOf(it, num = 0, special = false) {
   // («زوجة …» / "wife of …"; a daughter's child: whose)
   const relation = relationOf(it);
   const role = relation ? t(`ht.role.${relation}Of`, { name: nameOf(it.rel) }) : '';
   // (an Imam of a special tree: his place first — «الإمام الحادي عشر، الحسن العسكري»)
-  return [num ? imamRole(num) : '', nameOf(it.p), it.depth >= 1 ? genName(it.depth, currentLang()) : '', role, yearsOf(it.p)].filter(Boolean).join(currentLang() === 'ar' ? '، ' : ', ');
+  return [num ? imamRole(num) : '', nameOf(it.p), it.depth >= 1 && !special ? genName(it.depth, currentLang()) : '', role, yearsOf(it.p)].filter(Boolean).join(currentLang() === 'ar' ? '، ' : ', ');
 }
 
 /** How far to the left of a branch the light falls (−1 … 1), u: the unit normal on its left. */
@@ -228,11 +229,7 @@ function shadeRuns(pts) {
 
 let svgSeq = 0;
 
-/**
- * The SVG of a laid-out family. focusAll: every leaf is a tab stop (viewer); else tags + trunk names only.
- * A forked tree (tree-layout.js layoutForked) is drawn part by part, each moved to its place, in the same layers
- * (data-k and the names' t<i> count through all the parts).
- */
+/** The SVG of a laid-out family. focusAll: every leaf is a tab stop (viewer); else tags + trunk names only. */
 export function treeSvg(lay, { focusAll = false, animate = false, label = '' } = {}) {
   const id = `ht${++svgSeq}`;
   const { bbox } = lay;
@@ -243,8 +240,6 @@ export function treeSvg(lay, { focusAll = false, animate = false, label = '' } =
     width: r1(bbox.w), height: r1(bbox.h),
     preserveAspectRatio: 'xMidYMax meet',
     role: 'group', 'aria-label': label || null, focusable: 'false',
-    // (how many trunks of the tree's forks grow a crown — a trunk that forks again carries trunks instead)
-    'data-forks': lay.forked ? lay.parts.filter((pt, i) => i && !pt.carrier).length : null,
   });
   // (every tree is scaled by its width, in a card as tall as it needs: --ht-vbw bounds how big)
   svg.style.setProperty('--ht-vbw', r1(bbox.w));
@@ -259,13 +254,9 @@ export function treeSvg(lay, { focusAll = false, animate = false, label = '' } =
       sv('stop', { offset: '0%', class: `ht-s1 ht-c-${c}` }), sv('stop', { offset: '100%', class: `ht-s2 ht-c-${c}` }))));
   svg.appendChild(defs);
 
-  // The parts drawn (an ordinary tree: itself, in place) and, in each layer, the group a part draws into.
-  const flat = !lay.parts;
-  const parts = lay.parts || [{ lay, dx: 0, dy: 0, k0: 0, n0: 0, b0: 0 }];
-  const into = (layer, pt) => (flat ? layer : layer.appendChild(sv('g', { transform: `translate(${r1(pt.dx)} ${r1(pt.dy)})` })));
   const kOf = new Map(lay.items.map((it, k) => [it, k]));
   // (a man of the trunk is a unit too: his key is his trunk name's — his wives' pills carry it as their data-unit)
-  for (const pt of parts) for (const T of pt.lay.fam?.trunk || []) if (T) kOf.set(T, `t${pt.n0 + pt.lay.names.length - 1 - T.index}`);
+  for (const T of lay.fam?.trunk || []) if (T) kOf.set(T, `t${lay.names.length - 1 - T.index}`);
 
   // Ground: a wide gentle hill (the SVG overflows its viewBox sideways, the frame clips), the tree's shadow, some grass.
   const H = lay.trunkH;
@@ -278,29 +269,21 @@ export function treeSvg(lay, { focusAll = false, animate = false, label = '' } =
     sv('ellipse', { cx: 0, cy: H + 7, rx: r1(lay.trunkW * 2.1), ry: 5.5, class: 'ht-shadow' }),
     sv('path', { class: 'ht-grass', d: [-0.93, -0.66, -0.52, 0.47, 0.6, 0.86].map((k, i) => tuft(bbox.x + bbox.w / 2 + k * reach, 0.8 + 0.25 * ((i * 7) % 3))).join('') })));
 
-  // The canopy of each crown, then a clump round each set of brothers in their generation's colour: these are brothers.
-  const canopy = sv('g', { class: 'ht-canopy', 'aria-hidden': 'true' });
-  const clumps = sv('g', { class: 'ht-clumps', 'aria-hidden': 'true' });
-  // (where two crowns of a fork meet, the smaller one stands in front)
-  const wide = (pt) => (pt.lay.crown ? pt.lay.crown.a * (pt.lay.crown.y1 - pt.lay.crown.y0) : 0);
-  for (const pt of parts.slice().sort((a, b) => wide(b) - wide(a))) {
-    const gc = into(canopy, pt);
-    for (const c of canopyOf(pt.lay)) gc.appendChild(sv('path', { class: `ht-canopy-${c.layer}`, d: c.d }));
-  }
-  for (const pt of parts) {
-    const gb = into(clumps, pt);
-    for (const c of clumpsOf(pt.lay)) gb.appendChild(sv('path', { class: `ht-clump ${genClass(c.depth)}`, style: `--d:${c.depth}`, 'data-b': pt.b0 + c.b, d: c.d }));
-  }
+  // The canopy of the crown, then a clump round each set of brothers in their generation's colour: these are brothers.
+  const canopy = sv('g', { class: 'ht-canopy', 'aria-hidden': 'true' },
+    canopyOf(lay).map((c) => sv('path', { class: `ht-canopy-${c.layer}`, d: c.d })));
+  const clumps = sv('g', { class: 'ht-clumps', 'aria-hidden': 'true' },
+    clumpsOf(lay).map((c) => sv('path', { class: `ht-clump ${genClass(c.depth)}`, style: `--d:${c.depth}`, 'data-b': c.b, d: c.d })));
   svg.append(canopy, clumps);
 
   // The wood: the branches of every generation, the elder ones over the younger — a light down the left of each and a shade
   // down its right —, then the trunk, then the stem the trunk grows on as, over it: it fades into the trunk's bark, no seam.
   const wood = sv('g', { class: 'ht-wood', 'aria-hidden': 'true', style: `transform-origin: 0px ${H}px` });
   for (const d of lay.roots) wood.appendChild(sv('path', { d, class: 'ht-branch ht-root' }));
-  const branch = (pt, b) => sv('path', { d: b.d, class: b.kind === 'twig' || b.kind === 'side' ? 'ht-twig' : 'ht-branch', 'data-kind': b.kind, 'data-b': b.bunch >= 0 ? pt.b0 + b.bunch : -1, 'data-from': kOf.get(b.from) ?? null, 'data-to': kOf.get(b.to || b.top) ?? null });
+  const branch = (b) => sv('path', { d: b.d, class: b.kind === 'twig' || b.kind === 'side' ? 'ht-twig' : 'ht-branch', 'data-kind': b.kind, 'data-b': b.bunch >= 0 ? b.bunch : -1, 'data-from': kOf.get(b.from) ?? null, 'data-to': kOf.get(b.to || b.top) ?? null });
   // (the light comes from the upper left: on the left of a branch that climbs, on top of one that goes out to a side — and one
   // light all along a stem and the limb it bends into)
-  const goesOn = new Set(parts.flatMap((pt) => pt.lay.wood.map((b) => b.into).filter(Boolean)));
+  const goesOn = new Set(lay.wood.map((b) => b.into).filter(Boolean));
   const light = (list) => {
     const lines = list.filter((b) => (b.kind === 'stem' || b.kind === 'limb') && b.pts[0][2] > 3.6 && !goesOn.has(b)).map((b) => (b.into ? [...b.pts, ...b.into.pts.slice(2)] : b.pts));
     if (!lines.length) return [];
@@ -308,38 +291,21 @@ export function treeSvg(lay, { focusAll = false, animate = false, label = '' } =
     const dim = lines.flatMap((pts) => shadeRuns(pts).map((run) => ribbon(run, (u) => { const m = litSide(u); const s = m < 0 ? 1 : -1; return [s * 0.98, s * (0.98 - 0.53 * Math.min(1, Math.abs(m) / 0.5))]; })));
     return [sv('path', { class: 'ht-lit', d: lit.join('') }), sv('path', { class: 'ht-dim', d: dim.join('') })];
   };
-  const isRoot = (b) => b.kind === 'stem' && b.bunch === 0; // (the stem a trunk grows on as)
-  for (const pt of parts) {
-    const g = into(wood, pt);
-    // (each piece names its family and the people it starts / ends at: the e2e test checks the drawn wood with them)
-    const list = pt.lay.wood.filter((b) => !isRoot(b)).sort((a, b) => b.depth - a.depth || (a.kind === 'stem') - (b.kind === 'stem'));
-    g.append(...list.map((b) => branch(pt, b)), ...light(list));
-  }
-  /** A mask over all of the tree, from nothing at y0 to all at y1. */
-  const fadeMask = (key, [y0, y1]) => {
+  const isRoot = (b) => b.kind === 'stem' && b.bunch === 0; // (the stem the trunk grows on as)
+  // (each piece names its family and the people it starts / ends at: the e2e test checks the drawn wood with them)
+  const list = lay.wood.filter((b) => !isRoot(b)).sort((a, b) => b.depth - a.depth || (a.kind === 'stem') - (b.kind === 'stem'));
+  wood.append(...list.map(branch), ...light(list));
+  wood.appendChild(sv('path', { d: lay.trunk, fill: `url(#${id}-trunk)`, class: 'ht-trunk' }));
+  const root = lay.wood.filter(isRoot);
+  if (root.length) {
+    // (a mask over all of the tree: all of that stem above, nothing of it below)
+    const box = { x: r1(bbox.x - 40), y: r1(bbox.y - 40), width: r1(bbox.w + 80), height: r1(bbox.h + 100) };
     defs.append(
-      sv('linearGradient', { id: `${id}-fade${key}`, gradientUnits: 'userSpaceOnUse', x1: 0, y1: r1(y0), x2: 0, y2: r1(y1) },
+      sv('linearGradient', { id: `${id}-fade`, gradientUnits: 'userSpaceOnUse', x1: 0, y1: r1(lay.fadeY[1]), x2: 0, y2: r1(lay.fadeY[0]) },
         sv('stop', { offset: '0%', 'stop-color': '#000' }), sv('stop', { offset: '100%', 'stop-color': '#fff' })),
-      sv('mask', { id: `${id}-top${key}`, maskUnits: 'userSpaceOnUse', x: r1(bbox.x - 40), y: r1(bbox.y - 40), width: r1(bbox.w + 80), height: r1(bbox.h + 100) },
-        sv('rect', { x: r1(bbox.x - 40), y: r1(bbox.y - 40), width: r1(bbox.w + 80), height: r1(bbox.h + 100), fill: `url(#${id}-fade${key})` })));
-    return `url(#${id}-top${key})`;
-  };
-  const trunkSvg = (d, mask = null) => sv('path', { d, fill: `url(#${id}-trunk)`, class: 'ht-trunk', mask });
-  if (lay.trunks) {
-    // A forked tree: each trunk its own piece, shaded across itself — the trunks of the fork first, then the one that
-    // carries them over their feet, fading out at its top (the bark flows from one into the other, no seam).
-    const fades = lay.fades || [];
-    lay.trunks.forEach((d, i) => { if (i && !fades[i]) wood.appendChild(trunkSvg(d)); });
-    for (let i = lay.trunks.length - 1; i > 0; i--) if (fades[i]) wood.appendChild(trunkSvg(lay.trunks[i], fadeMask(i, fades[i])));
-    wood.appendChild(trunkSvg(lay.trunks[0], fadeMask(0, lay.fadeY)));
-  } else wood.appendChild(trunkSvg(lay.trunk));
-  parts.forEach((pt, i) => {
-    const root = pt.lay.wood.filter(isRoot);
-    if (!root.length) return;
-    // (in its own group, moved first: the mask is in the tree's own units)
-    const g = wood.appendChild(sv('g', { mask: fadeMask(`r${i}`, [pt.dy + pt.lay.fadeY[1], pt.dy + pt.lay.fadeY[0]]) }));
-    into(g, pt).append(...root.map((b) => branch(pt, b)), ...light(root));
-  });
+      sv('mask', { id: `${id}-top`, maskUnits: 'userSpaceOnUse', ...box }, sv('rect', { ...box, fill: `url(#${id}-fade)` })));
+    wood.appendChild(sv('g', { mask: `url(#${id}-top)` }, ...root.map(branch), ...light(root)));
+  }
   for (const d of lay.bark) wood.appendChild(sv('path', { d, class: 'ht-barkline' }));
   svg.appendChild(wood);
 
@@ -352,7 +318,7 @@ export function treeSvg(lay, { focusAll = false, animate = false, label = '' } =
    * ONE renderer for every item: a name tag or a pill (its corners, the ring where the couple is joined — none where their
    * marriage ended), or a leaf. k: its data-k.
    */
-  const itemSvg = (it, k, pt) => {
+  const itemSvg = (it, k) => {
     const kind = store.isCreated(it.p.id) ? (store.pendingKind(it.p.id) || 'draft') : null;
     const me = store.me === it.p.id;
     const pill = it.kind === 'pill';
@@ -362,13 +328,13 @@ export function treeSvg(lay, { focusAll = false, animate = false, label = '' } =
     const common = {
       class: cls,
       'data-k': k,
-      'data-b': it.side || it.bunch === undefined ? -1 : pt.b0 + it.bunch,
+      'data-b': it.side || it.bunch === undefined ? -1 : it.bunch,
       // (the unit a couple makes: the family member's data-k, on them and on each partner fused to them)
       'data-unit': it.fused ? kOf.get(it.fused) : it.wives?.length ? k : null,
       'data-num': num || null,
       tabindex: focusable ? 0 : null,
       role: focusable ? 'button' : null,
-      'aria-label': focusable ? ariaOf(it, num) : null,
+      'aria-label': focusable ? ariaOf(it, num, !!lay.fam?.special) : null,
       'aria-haspopup': focusable ? 'dialog' : null,
       'aria-hidden': focusable ? null : 'true',
     };
@@ -379,7 +345,7 @@ export function treeSvg(lay, { focusAll = false, animate = false, label = '' } =
       return sv('g', { ...common, transform: `translate(${r1(it.x)} ${r1(it.y)})` },
         sv('title', null, nameOf(it.p)),
         ...tagBody({
-          w: it.w, h: it.h, corners: it.corners, me, text: it.text, lines: it.lines, pitch: it.pitch, fs: it.fs || TAG_FS,
+          w: it.w, h: it.h, corners: it.corners, me, text: it.text, lines: it.lines, pitch: it.pitch, fs: it.fs || TAG_FS, more: it.more,
           tx: num && !pill ? -sd * NUM_W / 2 : 0,
           // (a numbered tag — an Imam on a side branch: his disc at the end read first)
           disc: num && !pill ? numDisc(num, sd * (it.w / 2 - NUM_W / 2 - 3), 0) : null,
@@ -413,49 +379,39 @@ export function treeSvg(lay, { focusAll = false, animate = false, label = '' } =
       it.depth >= 1 ? sv('circle', { class: 'ht-pip', cx: 1.2, cy: 0, r: 2.7 }) : null);
     return sv('g', { ...common, transform: `translate(${r1(it.base[0])} ${r1(it.base[1])}) rotate(${r1(deg)})` }, inner);
   };
-  for (const pt of parts) {
-    const gl = into(leaves, pt);
-    const gt = into(tags, pt);
-    pt.lay.items.forEach((it, j) => {
-      if (it.onTrunk) return; // (a wife on the trunk: drawn with her husband's name — see the names below)
-      const el = itemSvg(it, pt.k0 + j, pt);
-      // (the order of Tab and of a screen reader: a man, then his wives — a daughter after her one husband)
-      if (it.kind === 'leaf') gl.appendChild(el);
-      else gt.insertBefore(el, hisFirst(it) ? gt.lastChild : null);
-    });
-  }
+  lay.items.forEach((it, k) => {
+    if (it.onTrunk) return; // (a wife on the trunk: drawn with her husband's name — see the names below)
+    const el = itemSvg(it, k);
+    // (the order of Tab and of a screen reader: a man, then his wives — a daughter after her one husband)
+    if (it.kind === 'leaf') leaves.appendChild(el);
+    else tags.insertBefore(el, hisFirst(it) ? tags.lastChild : null);
+  });
   svg.append(leaves, tags);
 
-  // Names on the trunk: the top of the trunk (where it branches) first, then the earlier ancestors below (a forked
-  // tree: the base trunk's, then each trunk of the fork's).
+  // Names on the trunk: the top of the trunk (where it branches) first, then the earlier ancestors below.
   const names = sv('g', { class: 'ht-trunk-names' });
-  for (const pt of parts) {
-    const g = into(names, pt);
-    const tw = pt.lay.trunkW;
-    pt.lay.names.forEach((n, j) => {
-      const i = pt.n0 + j;
-      if (n.couple) { g.appendChild(coupleSvg(n, i, j === 0)); return; }
-      const founder = pt === parts[0] && j === pt.lay.names.length - 1;
-      // (a numbered name: its disc on the side read first, the name beside it)
-      const sd = ar ? 1 : -1;
-      const nw = n.num ? NUM_W * n.fs / TRUNK_FS2 : 0;
-      const size = (jj) => (jj ? n.more : n.fs);
-      const textW = n.num ? Math.max(...n.lines.map((line, jj) => textWidth(line, size(jj)))) : 0;
-      g.appendChild(sv('g', {
-        class: ['ht-item', 'ht-trunk-name', j === 0 ? 'is-top' : '', n.sub ? 'is-root' : ''].filter(Boolean).join(' '),
-        'data-k': `t${i}`, tabindex: 0, role: 'button', 'aria-haspopup': 'dialog',
-        'data-num': n.num || null,
-        'aria-label': nameAria(n, founder),
-      },
-      sv('title', null, nameOf(n.p)),
-      sv('rect', { class: 'ht-hit', x: r1(-tw * 0.4), y: r1(n.y - n.fs * 0.85), width: r1(tw * 0.8), height: r1((n.lines.length - 1) * n.pitch + n.fs + 8 + (n.sub ? n.sub.length * (n.subFs + 4) : 0)) }),
-      n.lines.map((line, jj) => sv('text', { x: r1(-sd * nw / 2), y: r1(n.y + jj * n.pitch), dy: '0.3em', 'text-anchor': 'middle', 'font-size': r1(size(jj)) }, line)),
-      n.num ? numDisc(n.num, sd * (textW / 2 + 2 - nw / 2 + NUM_W * n.fs / TRUNK_FS2 / 2), n.y + (n.lines.length - 1) * n.pitch / 2, 0, n.fs / TRUNK_FS2) : null,
-      (n.sub || []).map((line, jj) => sv('text', { class: 'ht-honor', x: 0, y: r1(n.subY[jj]), dy: '0.3em', 'text-anchor': 'middle', 'font-size': r1(n.subFs) }, line))));
-      // (his wives' pills on the bark beside his name — or up the trunk's stem: after him, in the order of the marriages)
-      for (const w of pt.lay.fam?.trunk?.[pt.lay.names.length - 1 - j]?.wives || []) if (w.onTrunk && w.x !== undefined) g.appendChild(itemSvg(w, kOf.get(w), pt));
-    });
-  }
+  const tw = lay.trunkW;
+  lay.names.forEach((n, i) => {
+    if (n.couple) { names.appendChild(coupleSvg(n, i, i === 0)); return; }
+    // (a numbered name: its disc on the side read first, the name beside it)
+    const sd = ar ? 1 : -1;
+    const nw = n.num ? NUM_W * n.fs / TRUNK_FS2 : 0;
+    const size = (jj) => (jj ? n.more : n.fs);
+    const textW = n.num ? Math.max(...n.lines.map((line, jj) => textWidth(line, size(jj)))) : 0;
+    names.appendChild(sv('g', {
+      class: ['ht-item', 'ht-trunk-name', i === 0 ? 'is-top' : '', n.sub ? 'is-root' : ''].filter(Boolean).join(' '),
+      'data-k': `t${i}`, tabindex: 0, role: 'button', 'aria-haspopup': 'dialog',
+      'data-num': n.num || null,
+      'aria-label': nameAria(n, i === lay.names.length - 1),
+    },
+    sv('title', null, nameOf(n.p)),
+    sv('rect', { class: 'ht-hit', x: r1(-tw * 0.4), y: r1(n.y - n.fs * 0.85), width: r1(tw * 0.8), height: r1((n.lines.length - 1) * n.pitch + n.fs + 8 + (n.sub ? n.sub.length * (n.subFs + 4) : 0)) }),
+    n.lines.map((line, jj) => sv('text', { x: r1(-sd * nw / 2), y: r1(n.y + jj * n.pitch), dy: '0.3em', 'text-anchor': 'middle', 'font-size': r1(size(jj)) }, line)),
+    n.num ? numDisc(n.num, sd * (textW / 2 + 2 - nw / 2 + NUM_W * n.fs / TRUNK_FS2 / 2), n.y + (n.lines.length - 1) * n.pitch / 2, 0, n.fs / TRUNK_FS2) : null,
+    (n.sub || []).map((line, jj) => sv('text', { class: 'ht-honor', x: 0, y: r1(n.subY[jj]), dy: '0.3em', 'text-anchor': 'middle', 'font-size': r1(n.subFs) }, line))));
+    // (his wives' pills on the bark beside his name — or up the trunk's stem: after him, in the order of the marriages)
+    for (const w of lay.fam?.trunk?.[lay.names.length - 1 - i]?.wives || []) if (w.onTrunk && w.x !== undefined) names.appendChild(itemSvg(w, kOf.get(w)));
+  });
   svg.appendChild(names);
   return svg;
 }

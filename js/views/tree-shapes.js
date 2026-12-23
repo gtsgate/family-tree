@@ -4,7 +4,7 @@
 //     leaves strewn over it where nobody stands;
 //   • the ground behind each set of brothers (clumpsOf), in their generation's colour: the outline of a distance field on a
 //     grid — so it is always ONE smooth outline round exactly these people, however they are placed.
-import { r1, DOME, UNDER, LOBE, coverOfAll, genHue } from './tree-layout.js';
+import { r1, DOME, UNDER, LOBE, coverOf, genHue } from './tree-layout.js';
 
 /** A distance field on a grid of `cell` units over a box: < 0 inside what was put in it (add). */
 class Field {
@@ -244,7 +244,7 @@ export function canopyOf(lay) {
   const out = [[0, 0, 0], [9, -2, -3], [23, -5, -8]].map(([inset, dx, dy], layer) => ({
     layer, d: lobesPath(crownLoop(c, inset * deep, dx * deep, dy * deep), size * (1 - layer * 0.07), LOBE * (1 - layer * 0.12)),
   }));
-  const taken = coverOfAll(lay, 7);
+  const taken = coverOf(lay, 7);
   const marks = [];
   const [sx, sy] = [46, 34];
   for (let j = 0, y = c.y0 + 34 * deep; y < c.y1 - 22 * deep; j++, y += sy) {

@@ -22,13 +22,12 @@ export const OPTION_SETS = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => {
 /** Every tree the home page draws: the families with a crown, then the special tree. */
 export const realTrees = (show) => [...familyTrees(G, show).filter(hasCrown), ...homeSpecials(G, CONFIG, show)];
 
-/** Everybody of a tree but the men on its trunks: its crown (depth-first, each one's partners after them), then the trunk's side shoots — of a forked tree, the same for each of its trunks. */
+/** Everybody of a tree but the men on its trunk: its crown (depth-first, each one's partners after them), then the trunk's side shoots. */
 export function itemsOf(fam) {
   const out = [];
   const walk = (items) => { for (const it of items || []) { out.push(it, ...(it.wives || [])); walk(it.children); } };
   walk(fam.items);
   for (const s of fam.side || []) walk(s.items);
-  for (const f of fam.forks || []) out.push(...itemsOf(f));
   return out;
 }
 export const names = (list) => list.map((x) => personName(x.p || x, 'ar'));
@@ -282,10 +281,11 @@ export function ancestorsFamily(seed) {
 }
 
 /**
- * A seeded family that forks: up to three generations, then two or three sons, each with a long line of his own before it
- * branches — or forks again, as that of «شجرة السادة آل البيت» does —, here and there with a brother or a sister beside it.
+ * A seeded family of long lines: up to three generations, then two or three sons, each with a long line of his own before it
+ * branches — or parts in two long lines again, as that of «شجرة السادة آل البيت» does —, here and there with a brother or a
+ * sister beside it.
  */
-export function forkedFamily(seed) {
+export function longLinesFamily(seed) {
   const { rnd, pick, person, union, graph } = maker(seed * 86028121 + 5);
   const int = (a, b) => a + Math.floor(rnd() * (b - a + 1));
   const him = () => person(pick(['علي', 'عمر', 'محمد', 'عبدالرحمن', 'إبراهيم', 'محمد علي', 'يوسف', 'عبدالله الرضا']), 'm');
@@ -293,6 +293,6 @@ export function forkedFamily(seed) {
   const father = (children) => { const man = him(); union([man, her()], children); return man; };
   const line = (generations, top) => (generations ? father([line(generations - 1, top), ...(rnd() < 0.2 ? [rnd() < 0.5 ? him() : her()] : [])]) : father(top()));
   const crown = () => Array.from({ length: int(2, 6) }, () => (rnd() < 0.5 ? father(rnd() < 0.5 ? [him()] : [him(), him()]) : him()));
-  const fork = () => [line(int(4, 6), crown), line(int(4, 6), crown)];
-  return graph(line(int(0, 3), () => Array.from({ length: int(2, 3) }, () => line(int(3, 9), rnd() < 0.3 ? fork : crown))));
+  const two = () => [line(int(4, 9), crown), line(int(4, 9), crown)];
+  return graph(line(int(0, 3), () => Array.from({ length: int(2, 3) }, () => line(int(3, 12), rnd() < 0.3 ? two : crown))));
 }

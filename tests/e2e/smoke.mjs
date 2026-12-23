@@ -15,9 +15,9 @@
 //   screen turns; no overlaps; the page narrowed to a phone's width and back; every tree on paper; the ring of «من أنت؟»,
 //   somebody pending; the generations key, the ground behind each set of brothers in their generation's colour, a father and
 //   his son in different ones; families without a crown named in the «عائلات أخرى» line instead of drawn; «شجرة السادة آل
-//   البيت» drawn by the same engine — every man of its line a name, nested forks (الحسن's trunk and الحسين's, which forks
-//   again: three trunks with crowns), the blue علي|فاطمة box topping the base with every option, the
-//   Imams' numbers, no link cards, its wood checked like the others', a name's popover on a phone tap, the viewer);
+//   البيت» drawn by the same engine — one trunk (the blue علي|فاطمة box on its top with every option) and one crown, every
+//   man of its line a name, the Imams' numbers, no link cards, no count and no generations key, its wood checked like the
+//   others', a name's popover on a phone tap, the viewer);
 //   owner mode (api.github.com routed to tests/fake-github-api.mjs): sign in, a child added from the person page is
 //   committed at once and shown without a proposal, "Apply now" on a preview; signed out → the proposal flow again;
 //   home-page settings (the «تخصيص الصفحة الرئيسية» panel: drag آل محمود first, hide آل عيد → one commit of
@@ -836,8 +836,9 @@ const OVERLAPS = () => [...document.querySelectorAll('.ht-tree .ht-svg')].map((s
  * In-page check: whatever a branch passes under, a reader takes it to hang from — so no drawn piece of wood (a stem, a limb,
  * a twig, a side shoot) passes over or under any leaf, pip or name tag but the two it joins ([data-from] / [data-to]: whom it
  * grows out of, whom it carries — a stem: who stands on its top), whether of another family, a brother, a sister or a
- * co-wife; the wives of the man at the top of the trunk stand on its own stem. Every wood path is sampled along its outline
- * (getPointAtLength), and each point is tested against the drawn shapes (isPointInFill, in each shape's own coordinates).
+ * co-wife; the wives of the man at the top of the trunk stand on its own stem (a branch of it is hidden as far as it is inside
+ * that). Every wood path is sampled along its outline (getPointAtLength), and each point is tested against the drawn shapes
+ * (isPointInFill, in each shape's own coordinates).
  * → per tree: the offending "piece → item" pairs.
  */
 const WOOD_CROSSINGS = () => {
@@ -853,17 +854,22 @@ const WOOD_CROSSINGS = () => {
       }
     }
     const bad = new Set();
+    const stemOf = new Map([...svg.querySelectorAll('.ht-wood path[data-kind="stem"]')].map((w) => [w.getAttribute('data-b'), w]));
+    const inside = (b, at) => [0, 1, -1].some((dx) => stemOf.get(b)?.isPointInFill(new DOMPoint(at.x + dx, at.y)));
     for (const path of svg.querySelectorAll('.ht-wood path[data-b]')) {
       const ends = [path.getAttribute('data-from'), path.getAttribute('data-to')];
       const m = path.getScreenCTM();
       const len = path.getTotalLength();
       for (let l = 0; l <= len; l += 1.5) {
-        const p = path.getPointAtLength(l).matrixTransform(m); // (screen)
+        const at = path.getPointAtLength(l);
+        const p = at.matrixTransform(m); // (screen)
         for (const it of shapes) {
           // (a piece into a man ends under the unit he and his wives make: their pills)
           if (ends.includes(it.k) || (it.unit && it.unit !== it.k && ends[1] === it.unit)) continue;
-          if (it.onStem && it.onStem === path.getAttribute('data-b') && path.getAttribute('data-kind') === 'stem') continue;
+          const hers = it.onStem && it.onStem === path.getAttribute('data-b');
+          if (hers && path.getAttribute('data-kind') === 'stem') continue;
           if (p.x < it.r.left || p.x > it.r.right || p.y < it.r.top || p.y > it.r.bottom) continue;
+          if (hers && inside(it.onStem, at)) continue;
           const q = p.matrixTransform(it.inv);
           if (it.shape.isPointInFill(new DOMPoint(q.x, q.y))) bad.add(`${path.getAttribute('data-kind')} of family ${path.getAttribute('data-b')} → ${it.name}`);
         }
@@ -873,6 +879,10 @@ const WOOD_CROSSINGS = () => {
   }
   return out;
 };
+
+/** In-page check: what is written in a leaf or a tag, in the page's own letters, is no longer than its shape. → [what is]. */
+const LONG_NAMES = () => [...document.querySelectorAll('.ht-tree .ht-svg :is(.ht-leaf-text, .ht-tag-text)')]
+  .filter((x) => x.getComputedTextLength() > x.closest('[data-k]').querySelector('.ht-leaf-shape, .ht-tag-bg').getBBox().width).map((x) => x.textContent);
 
 /** Waits till the home trees are drawn for the options that are on. (A phone draws those it does not show later.) */
 const treesDrawn = (page) => page.waitForFunction(() => !document.querySelector('.ht-grid[aria-busy]'), null, { timeout: 15000 });
@@ -946,23 +956,6 @@ function specialMen(sp) {
   return men;
 }
 
-/** The women of a special tree's line (its header's count): the daughters of its men and of its "through" daughters,
- * the wives of the men walked from its root (not the husband of a "through" daughter: his other wives are not of the
- * line); a divorced wife with no children from that marriage left the family. */
-function specialWomen(sp, men) {
-  const out = new Set();
-  const husbands = new Set(sp.through.flatMap((w) => (G.children(w.id) || []).map((c) => G.father(c.id)?.id)));
-  for (const id of [...men].filter((x) => !husbands.has(x)).concat(sp.through.map((w) => w.id))) {
-    for (const c of G.children(id) || []) if (c.gender === 'f') out.add(c.id);
-    if (sp.through.some((w) => w.id === id)) continue;
-    for (const s of G.spouses(id) || []) {
-      if (s.person?.gender !== 'f' || (s.union?.status === 'divorced' && !(G.childrenOfUnion(s.union.id) || []).length)) continue;
-      out.add(s.person.id);
-    }
-  }
-  return out;
-}
-
 flow('home family trees: options, popover, keyboard, viewer, other families (ar 1280px + 360px)', async (browser) => {
   const W = 'home-trees';
   // Only families with a crown are drawn; the others (a single line of men) are named under the trees.
@@ -1032,13 +1025,15 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
     await page.locator('.ht-others').scrollIntoViewIfNeeded();
     await shot(page, 'home-trees-0-other-families');
   }
-  // No piece of wood passes under anyone but its own two ends, the ground behind each set of brothers is in their generation's
-  // colour, and every rule of the trees is kept, with each set of options (men only, here).
+  // No piece of wood passes under anyone but its own two ends, every name fits its leaf or tag, the ground behind each set of
+  // brothers is in their generation's colour, and every rule of the trees is kept, with each set of options (men only, here).
   const woodClear = async (label) => {
     await grown(page, '.ht-grid');
     const crossings = await page.evaluate(WOOD_CROSSINGS);
     check(crossings.length >= 3, W, `${label}: the trees are not drawn`);
     check(crossings.every((c) => c.length === 0), W, `wood over someone it does not join (${label}): ${JSON.stringify(crossings)}`);
+    const long = await page.evaluate(LONG_NAMES);
+    check(!long.length, W, `names longer than their leaf or tag (${label}): ${long.join(', ')}`);
     const grounds = await page.evaluate(GROUNDS);
     check(!grounds.length, W, `grounds in another generation's colour than the people on them (${label}): ${grounds.join(', ')}`);
     const rules = await page.evaluate(TREE_RULES);
@@ -1164,7 +1159,7 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
   // The wives of the man at the top of the trunk: up the stem it grows on as — محمد علي (آل محمود) and his five, one unit
   // (data-unit: his trunk name's key), each «زوجة محمد علي …», read and tabbed after him; each son grows from his own
   // mother's pill (حسين from «؟» — his mother's name not recorded —, جميل from علوية).
-  // آل البيت: لجين on her husband محمد's trunk, and فيصل's wood out of her pill.
+  // آل البيت: لجين beside her husband محمد, and فيصل's wood out of her pill.
   const trunkUnits = await page.evaluate(() => {
     const mahmoud = document.querySelectorAll('.ht-tree:not(.ht-special) .ht-svg')[1];
     const special = document.querySelector('.ht-tree.ht-special .ht-svg');
@@ -1172,7 +1167,7 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
     const pills = [...mahmoud.querySelectorAll('.ht-pill.is-trunk')];
     const keyOf = (svg, sel, name) => [...svg.querySelectorAll(sel)].find((g) => g.querySelector('.ht-tag-text, .ht-leaf-text')?.textContent === name)?.getAttribute('data-k');
     const fromOf = (svg, k) => [...svg.querySelectorAll('.ht-wood path')].find((p) => p.getAttribute('data-to') === k)?.getAttribute('data-from');
-    const lujain = special && [...special.querySelectorAll('.ht-pill.is-trunk')].find((g) => /^لجين/.test(g.getAttribute('aria-label') || ''));
+    const lujain = special && [...special.querySelectorAll('.ht-pill')].find((g) => /^لجين/.test(g.getAttribute('aria-label') || ''));
     return {
       n: pills.length, units: [...new Set(pills.map((g) => g.getAttribute('data-unit')))],
       labels: pills.map((g) => g.getAttribute('aria-label')), tabs: pills.map((g) => g.getAttribute('tabindex')),
@@ -1187,7 +1182,7 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
   check(tu.above, W, `محمد علي's wives do not stand above his name: ${JSON.stringify(tu)}`);
   check(tu.n === 5 && tu.units.join() === 't0' && tu.labels.every((x) => /زوجة محمد علي/.test(x || '')) && tu.tabs.every((x) => x === '0') && tu.order.join() === '1,2,3,4,5', W, `محمد علي's wives on the trunk: ${JSON.stringify(tu)}`);
   check(tu.unknown && tu.hussein === tu.unknown && tu.alawiya && tu.jamil === tu.alawiya, W, `the sons of the trunk's wives grow from their mothers' pills: ${JSON.stringify(tu)}`);
-  check(tu.lujain && tu.faisal === tu.lujain, W, `آل البيت: لجين on the trunk, فيصل from her: ${JSON.stringify(tu)}`);
+  check(tu.lujain && tu.faisal === tu.lujain, W, `آل البيت: فيصل does not grow from لجين: ${JSON.stringify(tu)}`);
   await shot(page, 'home-trees-1b-couples');
   await tapChips(page, 'wives');
   check(await page.locator('.ht-leaf:not(.ht-c-man)').count() === 0, W, 'options do not switch off');
@@ -1202,7 +1197,7 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
   await tapChips(page, 'grand');
   check(await grand.getAttribute('aria-pressed') === 'true' && await page.evaluate(() => localStorage.getItem('gft.hometree.grand')) === '1', W, '«أبناء البنات» is not remembered');
   const withThem = await counts();
-  check(before.length >= 3 && before.every((c, i) => withThem[i].startsWith(`${c} · `) && /أبناء البنات/.test(withThem[i].slice(c.length))), W, `the counts of the trees with «أبناء البنات»: ${withThem.join(' | ')}, before: ${before.join(' | ')}`);
+  check(before.length === branches.length && before.every((c, i) => withThem[i].startsWith(`${c} · `) && /أبناء البنات/.test(withThem[i].slice(c.length))), W, `the counts of the trees with «أبناء البنات»: ${withThem.join(' | ')}, before: ${before.join(' | ')}`);
   const kinOf = () => page.locator('.ht-tree').evaluateAll((trees) => trees.map((tree) => {
     const keyOf = (sel, name) => [...tree.querySelectorAll(sel)].find((g) => g.querySelector('title').textContent.split(' ')[0] === name)?.dataset.k;
     const box = (g) => g.querySelector('.ht-tag-bg').getBoundingClientRect();
@@ -1226,7 +1221,7 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
     };
   }));
   const kin = await kinOf();
-  const kinWant = [...familyTrees(G, { grand: true }).filter(hasCrown), ...homeSpecials(G, BASE_CONFIG, { grand: true })].map((f) => [f.head.id, f.stats.grand]);
+  const kinWant = [...familyTrees(G, { grand: true }).filter(hasCrown).map((f) => [f.head.id, f.stats.grand]), ...(SP ? [[SP.root.id, 4]] : [])];
   check(kinWant.every(([head, n]) => n > 0 && kin.find((x) => x.head === head)?.kin === n) && kin.every((x) => x.mothers > 0 && x.bare === 0 && x.husbands === 0), W, `the daughters' children: ${JSON.stringify(kin)}, ${JSON.stringify(kinWant)} in the data`);
   const zk = kin.find((x) => x.head === SP?.root.id);
   check(zk?.hers && Object.values(zk.zulfa).every((k) => k === zk.hers), W, `زلفى's children do not grow from her: ${JSON.stringify(zk)}`);
@@ -1349,11 +1344,10 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
   }
   await page.keyboard.press('Escape');
   check(await page.locator('dialog.ht-viewer').count() === 0, W, 'Esc does not close the viewer');
-  // «شجرة السادة آل البيت», drawn by the same engine: its own title and count; every man of its line a name on a trunk,
-  // a leaf or a tag (counted against the data — none grouped, no link cards); a base trunk forking into the trunks of
-  // الحسن and الحسين, الحسين's forking again (three trunks with crowns); علي and فاطمة one couple box in the men's blue
-  // at the top of the base, whatever the options; the Imams' numbers (Arabic-Indic digits) on their names; nothing
-  // overlapping or cut off.
+  // «شجرة السادة آل البيت», drawn by the same engine: its own title, with no count of its people and no key of its
+  // generations; one trunk of two names — علي and فاطمة one couple box in the men's blue on its top, whatever the options —
+  // and one crown with every other man of its line, a leaf or a tag (counted against the data — none grouped, no link
+  // cards); the Imams' numbers (Arabic-Indic digits) on their names; nothing overlapping or cut off.
   if (check(SP, W, 'config.json "specialTrees": no special tree found in the data')) {
     const spTree = page.locator('.ht-tree.ht-special');
     await spTree.scrollIntoViewIfNeeded();
@@ -1378,39 +1372,32 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
       return {
         head: tree.dataset.head,
         title: tree.querySelector('.ht-name').textContent,
-        count: tree.querySelector('.ht-count').textContent,
-        forks: svg.getAttribute('data-forks'),
+        banner: tree.querySelector('.ht-banner').textContent.trim(),
         trunks: svg.querySelectorAll('.ht-wood .ht-trunk').length,
+        crowns: svg.querySelectorAll('.ht-canopy .ht-canopy-0').length,
         names: svg.querySelectorAll('.ht-trunk-name').length,
-        trunkNames: [...svg.querySelectorAll('.ht-trunk-name')].map((g) => g.querySelector('title').textContent),
+        tagNames: [...svg.querySelectorAll('.ht-tag.ht-c-man')].map((g) => g.querySelector('title').textContent),
         menLeaves: svg.querySelectorAll('.ht-leaf.ht-c-man, .ht-tag.ht-c-man').length,
         halves: halves.map((g) => [g.getAttribute('data-k'), g.querySelector('.ht-tag-text').textContent, fill(g) === blue]),
         couples: svg.querySelectorAll('.ht-couple').length,
-        // (the top of each part: the couple box tops the base; each trunk of a fork its top name)
         topCouple: svg.querySelectorAll('.ht-couple.is-top').length,
-        tops: [...svg.querySelectorAll('.ht-trunk-name.is-top title')].map((x) => x.textContent),
         nums: [...svg.querySelectorAll('.ht-num text')].map((x) => x.textContent),
         imams: [...svg.querySelectorAll('[data-k]')].map((g) => g.getAttribute('aria-label') || '').filter((x) => /^الإمام/.test(x)),
         links: svg.querySelectorAll('.hs-link').length + (/جيلاً/.test(svg.textContent) ? 1 : 0),
+        spokenGens: [...svg.querySelectorAll('[data-k]')].map((g) => g.getAttribute('aria-label') || '').filter((x) => /الجيل/.test(x)).length,
         root: [...svg.querySelectorAll('.ht-trunk-name.is-root text')].map((x) => x.textContent).join(' '),
         buttons: [...svg.querySelectorAll('.ht-trunk-name, .ht-couple-half, .ht-tag')].every((g) => g.getAttribute('role') === 'button' && g.getAttribute('tabindex') === '0' && g.getAttribute('aria-label')),
         clipped: [...svg.querySelectorAll('.ht-trunk-name text, .ht-couple-half .ht-tag-bg, .ht-leaf-shape, .ht-tag-bg')].filter((r) => !inView(r)).length,
         tall: svg.getBoundingClientRect().height > 680,
-        // the side branch beside علي الهادي (a short family): الحسن العسكري a name tag (11) — he has a child, so not a leaf —
-        // and محمد المهدي (12), a leaf or a name tag, on a twig of his; the trunk they grow from goes on up to أحمد صدقي
+        // (علي الهادي's two sons: الحسن العسكري (11), and محمد المهدي (12) on a twig out of his tag; جعفر الزكي, whose line goes on)
         branch: (() => {
           const [a, m] = [svg.querySelector('.ht-tag[data-num="11"]'), svg.querySelector(':is(.ht-leaf, .ht-tag)[data-num="12"]')];
-          const twigs = [...svg.querySelectorAll('.ht-twig')];
-          const stalk = a && twigs.find((t) => t.getAttribute('data-to') === a.dataset.k);
-          const twig = a && m && twigs.find((t) => t.getAttribute('data-from') === a.dataset.k && t.getAttribute('data-to') === m.dataset.k);
-          const from = stalk && svg.querySelector(`.ht-trunk-name[data-k="${stalk.getAttribute('data-from')}"]`);
-          const trunk = from ? [...from.parentNode.querySelectorAll('.ht-trunk-name title')].map((x) => x.textContent) : [];
+          const from = (g) => { const k = g && [...svg.querySelectorAll('.ht-wood path')].find((t) => t.getAttribute('data-to') === g.dataset.k)?.getAttribute('data-from'); return k ? svg.querySelector(`[data-k="${k}"]`)?.querySelector('title')?.textContent || '' : ''; };
+          const bottom = (g) => g?.getBoundingClientRect().bottom;
           return {
             names: [a, m].map((g) => g?.querySelector('title')?.textContent || ''),
             discs: [a, m].map((g) => g?.querySelector('.ht-num text')?.textContent || ''),
-            twig: !!twig,
-            from: from?.querySelector('title')?.textContent || '',
-            trunk: [trunk[0] || '', trunk.length],
+            from: from(a), above: bottom(m) < bottom(a),
           };
         })(),
       };
@@ -1419,25 +1406,23 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
     const digits = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
     const n = SP.imams.length;
     const men = specialMen(SP);
-    // (under the title the line's men and women, as on every tree — not a count of the Imams)
-    check(sp.head === SP.root.id && sp.title === 'شجرة السادة آل البيت' && sp.count === `${men.size} رجلاً · ${specialWomen(SP, men).size} امرأة`, W, `special tree card: ${JSON.stringify([sp.head, sp.title, sp.count])}`);
-    // (and so does its screen-reader summary: from its root, its men and women — no generations, no count of the Imams)
+    // (under the title nothing: neither how many they are nor the generations — the keeper's wish)
+    check(sp.head === SP.root.id && sp.title === 'شجرة السادة آل البيت' && sp.banner === sp.title && await spTree.locator('.ht-count, .ht-gens').count() === 0, W, `special tree card: ${JSON.stringify([sp.head, sp.title, sp.banner])}`);
+    // (and so does its screen-reader summary: from its root)
     const spSum = await page.locator('.sr-only p').filter({ hasText: 'شجرة السادة آل البيت:' }).first().textContent().catch(() => '');
-    check(spSum.includes(`وتضمّ ${men.size} رجلاً و${specialWomen(SP, men).size} امرأة.`) && !/جيل|إمام/.test(spSum), W, `the summary of «شجرة السادة آل البيت»: ${spSum}`);
-    // every man of the line: the trunks' names (فاطمة's row is the couple box), علي's half of it, the men's leaves and tags
+    check(/^شجرة السادة آل البيت: تبدأ من محمد/.test(spSum) && !/جيل|إمام|رجل|امرأة|[\d٠-٩]/.test(spSum), W, `the summary of «شجرة السادة آل البيت»: ${spSum}`);
+    // every man of the line: the root's name on the trunk, علي's half of the couple box, the men's leaves and tags
     const drawnMen = sp.names + sp.halves.filter(([k]) => /h$/.test(k)).length + sp.menLeaves;
     check(men.size === 117 && drawnMen === men.size, W, `the men of «شجرة السادة آل البيت»: ${drawnMen} drawn for ${men.size} in the data (${sp.names} names, ${sp.menLeaves} leaves)`);
-    check(['أحمد صدقي', 'علي العريضي', 'جعفر الزكي', 'موسى الكاظم', 'جعفر الصادق', 'الحسن المجتبى', 'إدريس الأكبر', 'أحمد المهاجر'].every((x) => sp.trunkNames.some((t) => t.startsWith(x))), W, `names on the trunks: ${sp.trunkNames.slice(0, 8).join(' | ')}…`);
-    // three trunks with crowns (الحسن … محمد الزواوي; موسى الكاظم … أحمد صدقي; علي العريضي … عبدالله) and the trunk of
-    // الحسين up to جعفر الصادق carrying the last two: five trunk pieces with the base
-    const topsOk = sp.tops.length === 4 && ['محمد', 'جعفر الصادق', 'أحمد صدقي', 'عبدالله'].every((x) => sp.tops.some((t) => t.startsWith(x)));
-    check(sp.forks === '3' && sp.trunks === 5 && topsOk, W, `the forks: data-forks=${sp.forks} (3 trunks with crowns), ${sp.trunks} trunk pieces (5), the tops of the trunks: ${sp.tops.join(' | ')}`);
+    check(['أحمد صدقي', 'علي العريضي', 'جعفر الزكي', 'موسى الكاظم', 'جعفر الصادق', 'الحسن المجتبى', 'إدريس الأكبر', 'أحمد المهاجر'].every((x) => sp.tagNames.some((t) => t.startsWith(x))), W, `the tags of the crown: ${sp.tagNames.slice(0, 8).join(' | ')}…`);
+    check(sp.trunks === 1 && sp.crowns === 1 && sp.names === 1, W, `one trunk and one crown: ${sp.trunks} trunks, ${sp.crowns} crowns, ${sp.names} names on the trunk under the couple box`);
     check(sp.couples === 1 && sp.topCouple === 1 && sp.halves.length === 2 && sp.halves.every((x) => x[2]) && /علي بن أبي طالب/.test(sp.halves[0][1]) && /فاطمة الزهراء/.test(sp.halves[1][1]), W, `the blue علي | فاطمة box: ${JSON.stringify(sp.halves)}`);
     check(n === 12 && JSON.stringify([...sp.nums].sort()) === JSON.stringify(SP.imams.map((x) => digits(x.n)).sort()), W, `the Imams' numbers: ${sp.nums.join(' ')}`);
     check(/^الإمام الأول، علي بن أبي طالب/.test(sp.imams.find((x) => /الأول/.test(x)) || '') && sp.imams.some((x) => /^الإمام الرابع، علي السجاد/.test(x)) && sp.imams.some((x) => /^الإمام العاشر، علي الهادي/.test(x)), W, `screen-reader labels of the Imams: ${sp.imams.join(' | ')}`);
     check(sp.links === 0, W, 'link cards («إلى … — N جيلاً») are still drawn');
+    check(sp.spokenGens === 0, W, `a generation is said of ${sp.spokenGens} names of the special tree`);
     const br = sp.branch;
-    check(/^الحسن العسكري/.test(br.names[0]) && /^محمد المهدي/.test(br.names[1]) && br.discs.join(' ') === '١١ ١٢' && br.twig && /^علي الهادي/.test(br.from) && /^أحمد صدقي/.test(br.trunk[0]) && br.trunk[1] === 32, W, `the side branch beside علي الهادي (العسكري ١١ → المهدي ١٢), the trunk on up to أحمد صدقي: ${JSON.stringify(br)}`);
+    check(/^الحسن العسكري/.test(br.names[0]) && /^محمد المهدي/.test(br.names[1]) && br.discs.join(' ') === '١١ ١٢' && /^علي الهادي/.test(br.from) && br.above, W, `علي الهادي's son الحسن العسكري (١١) and his محمد المهدي (١٢) over him: ${JSON.stringify(br)}`);
     check(sp.root.includes('محمد') && sp.root.includes('صلى الله عليه') && sp.buttons, W, `the trunk «${sp.root}» / every name a button`);
     check(sp.clipped === 0 && sp.tall, W, `special tree: ${sp.clipped} cut off; a tall card: ${sp.tall}`);
     check(await page.locator(`.ht-other[data-head="${SP.root.id}"]`).count() === 0 && !/عائلة محمد/.test(await page.locator('.home-trees').innerText()), W, 'the plain family «السادة آل البيت» is named again under «عائلات أخرى» (or a «عائلة محمد» title)');
@@ -1445,22 +1430,22 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
     // The blue box stays with every option (علي and فاطمة are not wives' or daughters' leaves).
     await tapChips(page, 'wives', 'daughters', 'grand');
     const both = await spOf();
-    check(both.halves.length === 2 && both.topCouple === 1 && both.halves.every((x) => x[2]) && both.names === sp.names && both.forks === '3' && both.trunks === 5 && both.clipped === 0, W, `with every option: the box ${JSON.stringify(both.halves)}, ${both.names} names, ${both.clipped} cut off`);
+    check(both.halves.length === 2 && both.topCouple === 1 && both.halves.every((x) => x[2]) && both.names === 1 && both.trunks === 1 && both.crowns === 1 && both.clipped === 0, W, `with every option: the box ${JSON.stringify(both.halves)}, ${both.names} names, ${both.clipped} cut off`);
     await tapChips(page, 'wives', 'daughters', 'grand');
     // A name opens the popover there: «الإمام الرابع», his profile, the detailed tree from the root focused on him.
     await spTree.locator('[data-k][aria-label^="الإمام الرابع"]').click();
     await page.waitForSelector('.ht-special .ht-pop', { timeout: 3000 });
     const four = SP.imams.find((x) => x.n === 4).p.id;
     const popLinks = await page.locator('.ht-pop a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
-    check(/الإمام الرابع/.test(await page.locator('.ht-pop .ht-pop-role').innerText().catch(() => '')) && popLinks.includes(`#/p/${four}`) && popLinks.includes(`#/tree/${SP.root.id}?focus=${four}`), W, `special tree popover: ${popLinks.join(' ')}`);
+    check(await page.locator('.ht-pop .ht-pop-role').innerText().catch(() => '') === 'الإمام الرابع' && popLinks.includes(`#/p/${four}`) && popLinks.includes(`#/tree/${SP.root.id}?focus=${four}`), W, `special tree popover: ${popLinks.join(' ')}`);
     await page.keyboard.press('Escape');
-    // The side branch's leaves open theirs too: «الإمام الحادي عشر», «الإمام الثاني عشر».
+    // These two open theirs, too: «الإمام الحادي عشر», «الإمام الثاني عشر».
     for (const [num, role] of [[11, 'الإمام الحادي عشر'], [12, 'الإمام الثاني عشر']]) {
       await spTree.locator(`.ht-leaf[data-num="${num}"], .ht-tag[data-num="${num}"]`).first().click();
       await page.waitForSelector('.ht-special .ht-pop', { timeout: 3000 }).catch(() => {});
       const id = SP.imams.find((x) => x.n === num).p.id;
       const links = await page.locator('.ht-pop a').evaluateAll((as) => as.map((a) => a.getAttribute('href'))).catch(() => []);
-      check(new RegExp(role).test(await page.locator('.ht-pop .ht-pop-role').innerText().catch(() => '')) && links.includes(`#/p/${id}`), W, `the side branch: ${num}'s leaf does not open «${role}»`);
+      check(new RegExp(role).test(await page.locator('.ht-pop .ht-pop-role').innerText().catch(() => '')) && links.includes(`#/p/${id}`), W, `${num}'s name does not open «${role}»`);
       await page.keyboard.press('Escape');
     }
     // فاطمة's half of the box: «زوجة علي …».
@@ -1478,7 +1463,7 @@ flow('home family trees: options, popover, keyboard, viewer, other families (ar 
     await spTree.locator('.ht-enlarge').click();
     await page.waitForSelector('dialog.ht-viewer.ht-special[open]', { timeout: 3000 });
     await page.waitForTimeout(200);
-    check(await page.locator('dialog.ht-viewer .ht-num').count() === n && await page.locator('dialog.ht-viewer .ht-trunk-name').count() === sp.names, W, 'the viewer does not show the special tree');
+    check(await page.locator('dialog.ht-viewer .ht-num').count() === n && await page.locator('dialog.ht-viewer .ht-trunk-name').count() === sp.names && await page.locator('dialog.ht-viewer .ht-gens').count() === 0, W, 'the viewer does not show the special tree, without a generations key');
     await page.locator('dialog.ht-viewer button[aria-label="ملاءمة الشاشة"]').click();
     const eleven = SP.imams.find((x) => x.n === 11).p.id;
     await page.locator('dialog.ht-viewer [data-k][aria-label^="الإمام الحادي عشر"]').click();

@@ -766,23 +766,23 @@ Any route with `?rev=N` where N > loaded `meta.revision` shows "Publishing your 
   * Somebody of the tree who is also a wife or a husband on it (cousins who married, a man who married two sisters) has a pill there,
     too.
   * There is no "others" option, and a child with no gender recorded is not drawn.
-* **Trunks.** A trunk carries the names of the founder and the single line of sons above him, up to the man whose sons are the crown.
-  A man whose other sons have no children does not end it — they stand beside his name (`trunkLine`; a line that runs out in a
-  single man ends at the last man passed who had other sons) —, nor does a short side family beside a line that goes on long: a
-  son with a family of two generations and 4 people at the most stands there with his children, the Imams among them with their
-  discs (`shortFamily`). Where the man at the top has two or more sons with children, each carrying a single line on for at least 4
-  generations before it branches, the trunk forks (`forkOf`): a trunk for each, in birth order, with its own names and its own
-  crown, and it may fork again. On a trunk of 8 names or more a name that would make it — and so the whole tree — wider goes on in a
-  second line, before an epithet («محمد / الفقيه المقدم»: never where a reader would take it for two men), its lines closer together
-  than two names are.
+* **Trunk and crown.** The trunk carries the names of the founder and the single line of sons above him, up to the man whose sons are
+  the crown. A man whose other sons have no children does not end it — they stand beside his name (`trunkLine`; a line that runs out in
+  a single man ends at the last man passed who had other sons) —, nor does a short side family beside a line that goes on long, 4
+  generations or more: a son with a family of two generations and 4 people at the most stands there with his children (`shortFamily`).
+  Where two or more sons have lines that go on, the crown begins: ONE crown with everybody else in it, whoever is added and however
+  long a line climbs there, every man a tag over his father's. On a trunk of 8 names or more a name that would make it — and so the
+  whole tree — wider goes on in a second line, before an epithet («محمد / الفقيه المقدم»: never where a reader would take it for two
+  men), its lines closer together than two names are; so does a long name in a crown on a phone or in a column.
 * **Generations.** Generation 1 is the children of the man at the top of the trunk; a wife is of her husband's. Six colours, cycled
   (gold, teal, copper, periwinkle, lime, rose: two neighbours stay apart for colour-blind readers too; tokens for both themes in
   `css/home-tree.css`), on the border and tint of a tag, the pip of a leaf and the ground behind a set of brothers. Not by colour
   alone: a tag steps down in size (text / height 14/26, 13/24, 12.5/22, 12/21) and border (2.8, 2.2, 1.8, 1.6), so a father and his
-  son never look alike; screen readers hear it («عصام، الجيل الثاني» / "Essam, 2nd generation"). Under the counts («N رجلاً · M
-  امرأة», the same whatever the options), a key: «الجيل: ● الأول ● الثاني …» / "Generations: ● 1st ● 2nd …".
+  son never look alike; screen readers hear it («عصام، الجيل الثاني» / "Essam, 2nd generation"), and the popover says it. Under the
+  counts («N رجلاً · M امرأة», the same whatever the options), a key: «الجيل: ● الأول ● الثاني …» / "Generations: ● 1st ● 2nd …". A
+  special tree has the colours, and none of the words.
 * **The card.** A tree is laid out for the screen that shows it — a phone (or one of three columns), one of two columns, or a wide
-  one — and again when that changes. On a wide screen (≥ 980 px) two or three trees stand side by side, but each in a row of its own
+  one, where a tree of more than 12 generations is a column, too: a wide crown would only be emptier — and again when that changes. On a wide screen (≥ 980 px) two or three trees stand side by side, but each in a row of its own
   as soon as one of them has more names than its column would show at a good size. A phone scrolls down, not sideways: every tree is fitted to the width of its card, as tall as
   that needs, never more than 1.5 × its own size; on a wide screen (≥ 701 px) at most 1.25 ×. A phone shows one tree at a time
   (the family switch: drawn trees only) and lays the others out when they are picked or the browser is idle; a layout is kept while
@@ -812,15 +812,15 @@ Any route with `?rev=N` where N > loaded `meta.revision` shows "Publishing your 
   customise button and a one-line note. The keeper's «تخصيص الصفحة الرئيسية» panel is §5.1.
 * **Special trees** (`config.specialTrees`, §6.1; `js/core/special-trees.js`, built by `homeSpecials` with the same rules, the line
   passing through the daughters of `through`): «شجرة السادة آل البيت» / "The Ahl al-Bayt tree" is one more card, in deep green and
-  gold, in a row of its own on wide screens (wherever the order puts it; unlisted, first). Counts as on every tree, of the people it
-  draws — the line's men, the husbands in its couple boxes included, its women and, with the option, its daughters' children; a
-  longer family beside one of its trunks is neither drawn nor counted —, and no count of the Imams or of generations. The base trunk
-  carries «محمد» (with «صلى الله عليه وآله وسلم» under it), then علي بن أبي طالب and فاطمة الزهراء as ONE couple box across the trunk
-  (his half read first, both in the men's blue, each a target, always shown). There the trunk forks into those of her sons: الحسن
-  المجتبى … محمد الزواوي (the crown فيصل) and الحسين الشهيد … جعفر الصادق, which forks again into موسى الكاظم … أحمد صدقي (beside علي
-  الهادي the side branch الحسن العسكري with محمد المهدي; the crown طارق, هشام and, with «البنات», their sisters) and علي العريضي …
-  عبدالله (the crown خالد). The Imams carry their number in a dark disc on their names (Arabic-Indic digits in Arabic, Western in
-  English); role lines «الإمام الرابع», «زوجة علي بن أبي طالب»; screen readers hear «الإمام الرابع، علي السجاد». Its short name on
+  gold, in a row of its own on wide screens (wherever the order puts it; unlisted, first). Its title stands alone: it says nothing of
+  how many people or generations are on it — no counts, no key, not in the summary for screen readers or in a popover either. The
+  trunk carries «محمد» (with «صلى الله عليه وآله وسلم» under it), then علي بن أبي طالب and فاطمة الزهراء as ONE couple box across its
+  top (his half read first, both in the men's blue, each a target, always shown; no limb leaves the trunk beside it). Everybody else
+  is in its one crown: الحسن المجتبى … محمد الزواوي and his children on the side read first, and in the middle الحسين الشهيد … جعفر
+  الصادق, whose line parts in موسى الكاظم … أحمد صدقي (from علي الهادي the short branch الحسن العسكري with محمد المهدي) and علي
+  العريضي … عبدالله. A child of the root with a longer family stands beside his name without it. The Imams carry their number in a
+  dark disc on their names (Arabic-Indic digits in Arabic, Western in English); role lines «الإمام الرابع», «زوجة علي بن أبي طالب»;
+  screen readers hear «الإمام الرابع، علي السجاد». Its short name on
   the switch is «آل البيت». Its root's own family branch («السادة آل البيت») is never also named in «عائلات أخرى», and its «يلتقي»
   lines follow the special tree's switch. The panel lists it as a row of the trees (hide → `home.hiddenTrees` "ahl-al-bayt"; order →
   `home.order` "tree:ahl-al-bayt"). The title is the configured one, never «عائلة محمد …». No suggestions list (it lives on
@@ -851,23 +851,24 @@ its own.
 6. The trunk is the first stem. Where the man at its top has wives with children on the tree it grows on, and they stand up it in the
    order of the marriages, in turn on the side read first and on the other, the last on its top (or the mother of all his children, or
    his children of no drawn mother). An ancestor's wives stand on the bark beside his name, each with her children, and his other
-   children beside it. Where long lines part, it forks.
+   children beside it.
 7. Wood is as thick as the people it carries, and thins at every child that leaves it.
-8. Round everybody on a trunk stands ONE crown: a full dome, its sides straight down, rounded in under to the trunk it stands on,
-   green where nobody stands too, and no wider than it is high where that costs no name its size. Each trunk of a fork has its own,
-   clear of its neighbours' where the screen has the room: its trunk stands taller for that. Behind each set of brothers lies one
+8. Round everybody over the trunk stands ONE crown: a full dome, its sides straight down, rounded in under to the trunk it stands on,
+   green where nobody stands too, and no wider than it is high where that costs no name its size. Behind each set of brothers lies one
    ground in their generation's colour, round exactly these people.
+9. Long lines climb beside each other: each stands as low as it can beside the last one, never on top of a long bare pole.
 
 Of all the trees these rules allow, the layout takes the one whose names read best on the screen it is for: on a phone, where the
 width decides the size of the names, a tree climbs; on a wide screen its main branches spread.
 
-`tests/home-tree-rules.mjs` measures the finished layout — where every name stands, how big its shape is and what is written there,
-the outlines of the wood, the trunks, the grounds and the crowns that are drawn — and holds it against the family itself: who is whose
+`tests/home-tree-rules.mjs` measures the finished layout — where every name stands, how big its shape is and what is written there, the
+outlines of the wood, the trunk, the grounds and the crown that are drawn — and holds it against the family itself: who is whose
 child, by which mother, in which order. (Whose wood a branch is, the layout says; that is held against where it starts and ends. That
-tags and leaves are drawn at those sizes, the browser checks see.) Its head lists what it asks: the rules above, but for how tightly a
-tree is packed and how clear the crowns of a fork stand of each other; that every name is the person's own; that a trunk is no taller
-than its names and those beside it need, and the frame no bigger than the drawing. `treeProblems(layout)` is `{}` when all of it is
-kept: no list of exceptions, the same for the real trees and the made-up ones, every option, language and screen (§8).
+tags and leaves are drawn at those sizes, and that the names fit them in the page's own letters, the browser checks see.) Its head lists
+what it asks: the rules above, but for how tightly a tree is packed; that every name is the person's own; that the trunk is no taller
+than its names and those beside it need, and the frame no bigger than the drawing.
+`treeProblems(layout)` is `{}` when all of it is kept: no list of exceptions, the same for the real trees and the made-up ones, every
+option, language and screen (§8).
 
 ### 7.3 Draft, sent queue, overlay
 * Draft (`localStorage gft.draft.v1`): ops + submitter + note + proposal id + `dependsOn`. `store.addOps()` trial-applies; failing ops are
@@ -1080,10 +1081,10 @@ links) and "weekly family news" generator from the changelog · photo tool: pick
   customise panel's patch: several changes + `setOrder` in ONE commit, the order replaced as a whole and dropped by `[]`, key order
   kept; a reload right after a save shows the saved settings before any GitHub request, not after 10 minutes, forgotten on sign-out).
   `tests/special-trees.test.mjs`: «شجرة السادة آل البيت» on the real data — the Imams in order with their numbers, the line through
-  فاطمة, the base trunk (محمد, then the علي | فاطمة box) forking into الحسن's trunk (35 names) and الحسين's up to جعفر الصادق, which
-  forks again into two long trunks (32 and 34 names), with their crowns, every one of the 117 men of the line drawn once (counted
-  against the data) and the header's count of the line's men and women (not of the Imams), the trunks of a fork clear of each other
-  and in birth order, الحسن العسكري's side branch, one more son or daughter of فاطمة with children beside the first fork, missing /
+  فاطمة, the trunk (محمد, then the علي | فاطمة box) and the one crown over it: الحسن's line of 35 men on the side read first, الحسين's
+  up to جعفر الصادق, where two lines (32 and 34 men) go on, every one of the 117 men of the line drawn once (checked against the
+  data), الحسن العسكري and his son with their numbers; sons and families added along the lines, and one more son or daughter of فاطمة
+  with children: still one trunk of the same two names and one crown, every rule kept; no count of its people, missing /
   wrong ids left out (numbers kept), a synthetic 12th Imam, the config warnings; on the home page: its own title and keys, first when
   unlisted, its root's family never named again, hidden by "ahl-al-bayt" (not its root), placed by "tree:ahl-al-bayt" (or its root's
   id), `patchHome` writing its id.
@@ -1095,16 +1096,16 @@ links) and "weekly family news" generator from the changelog · photo tool: pick
   tree or re-arranging «عائلات أخرى» keeps a phone's pick, re-arranging the trees resets it) and `patchHome(from, homeDiff(from, to))`.
 * The drawing of the trees (§7.2 «How the trees grow»): `tests/home-tree-rules.mjs` measures the rules on a finished layout, and
   - `tests/home-tree-{phone,half,wide}.test.mjs`: every real tree with each of the 8 sets of options, in both languages, on each
-    screen keeps every rule with everybody on it once, أحمد (آل عالم) always on the side read first of علي, the crowns of «شجرة
-    السادة آل البيت» clear of each other; on the phone no name is drawn smaller than the listed least;
+    screen keeps every rule with everybody on it once, أحمد (آل عالم) always on the side read first of علي, «شجرة السادة آل البيت»
+    with two names on its trunk; on the phone no name is drawn smaller than the listed least;
   - `tests/home-tree-layout.test.mjs`: the family by name (أحمد keeps his side when his mother is added to the data, one or two
     of them; the capsule حسن / إلهام; عصام and زلفى a gap apart; زلفى's children each from their own father; men with several wives;
     the founder of آل محمود and his five), a marriage that ended in every place a couple can stand in, 1 to 6 wives, the width of a
-    trunk, the crown's full shape and its small leaves, the same places when laid out again — and that the checker sees a fault: a
+    trunk, long lines beside each other with no bare pole, a long name on two lines, the crown's full shape and its small leaves, the same places when laid out again — and that the checker sees a fault: a
     table of trees broken on purpose, one or more for each rule, each clean before and caught after, for that fault;
   - `tests/home-tree-big.test.mjs`: 300 men, lopsided and deep families, in time; no tree comes out empty;
   - `tests/home-tree-{seeded,wives,mixed}.test.mjs`: made-up families — random ones, men with several wives or with many, everything
-    at once, many people beside the trunk, trunks that fork — keep the same rules, each kind in two ways of showing it (options,
+    at once, many people beside the trunk, long lines son after son — keep the same rules, each kind in two ways of showing it (options,
     language, screen); when the slow tests are asked for (an environment variable, at the head of `tests/home-tree-madeup.mjs`; the
     three files side by side) eight times as many families, each with every one of the 8 sets of options, turn by turn in the two
     languages and on the three screens.
