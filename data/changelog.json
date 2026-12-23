@@ -2,6 +2,45 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "vrcvl0nrci",
+      "hash": "",
+      "commit": "",
+      "rev": 139,
+      "at": "2026-12-23T20:12:30.808Z",
+      "title": "Add “Ghaida Al-Tasan” as mother of Khalid Abdullah Al-Aqeel (and also of Talal)",
+      "summary": {
+        "en": [
+          "Add “Ghaida Al-Tasan” as mother of Khalid Abdullah Al-Aqeel (and also of Talal)"
+        ],
+        "ar": [
+          "إضافة «غيداء الطاسان» والدةً لـ خالد عبدالله العقيل (وكذلك طلال)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "p50baalh"
+      ],
+      "touched": {
+        "people": [
+          "p50baalh"
+        ],
+        "unions": [
+          "uinwbuxj"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new310": "p50baalh",
+        "newu311": "uinwbuxj"
+      }
+    },
+    {
+      "issue": null,
       "proposalId": "4qybyqbpgf",
       "hash": "",
       "commit": "",

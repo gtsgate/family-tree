@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 138,
-    "updatedAt": "2026-12-23T20:07:52.933Z"
+    "revision": 139,
+    "updatedAt": "2026-12-23T20:12:30.808Z"
   },
   "people": {
     "pg8caja6": {
@@ -8353,6 +8353,25 @@
           "action": "add-person"
         }
       ]
+    },
+    "p50baalh": {
+      "id": "p50baalh",
+      "name": {
+        "ar": "غيداء"
+      },
+      "surname": {
+        "ar": "الطاسان"
+      },
+      "gender": "f",
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 139,
+          "at": "2026-12-23T20:12:30.808Z",
+          "action": "add-person"
+        }
+      ]
     }
   },
   "unions": {
@@ -9830,7 +9849,8 @@
     "uinwbuxj": {
       "id": "uinwbuxj",
       "partners": [
-        "p4un24wu"
+        "p4un24wu",
+        "p50baalh"
       ],
       "children": [
         "p9s9zfao",
