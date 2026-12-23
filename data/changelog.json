@@ -2,6 +2,39 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "boosvq3e4w",
+      "hash": "",
+      "commit": "",
+      "rev": 147,
+      "at": "2026-12-23T20:19:26.934Z",
+      "title": "Merge Adnan into Adnan Abdulzaraq Al-Fawaz (the same person; reason: duplicate entry; keeping the p…",
+      "summary": {
+        "en": [
+          "Merge Adnan into Adnan Abdulzaraq Al-Fawaz (the same person; reason: duplicate entry; keeping the parents of Adnan Abdulzaraq Al-Fawaz)"
+        ],
+        "ar": [
+          "دمج عدنان في عدنان عبدالزراق الفواز (الشخص نفسه؛ السبب: إدخال مكرر؛ مع اعتماد والدَي عدنان عبدالزراق الفواز)"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [],
+      "touched": {
+        "people": [
+          "ptcb9lm1"
+        ],
+        "unions": [
+          "uac8yo2q"
+        ]
+      },
+      "destructive": true,
+      "action": "owner-edit"
+    },
+    {
+      "issue": null,
       "proposalId": "6r9zqkgx85",
       "hash": "",
       "commit": "",
