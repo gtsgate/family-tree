@@ -2,6 +2,45 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "nr9kn2btzt",
+      "hash": "",
+      "commit": "",
+      "rev": 145,
+      "at": "2026-12-23T20:18:11.665Z",
+      "title": "Add “Abdulaziz” as father of Myada",
+      "summary": {
+        "en": [
+          "Add “Abdulaziz” as father of Myada"
+        ],
+        "ar": [
+          "إضافة «عبدالعزيز» والداً لـ ميادة"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "peonred7"
+      ],
+      "touched": {
+        "people": [
+          "peonred7"
+        ],
+        "unions": [
+          "uji42s47"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new318": "peonred7",
+        "newu319": "uji42s47"
+      }
+    },
+    {
+      "issue": null,
       "proposalId": "lsba8qhyw1",
       "hash": "",
       "commit": "",
