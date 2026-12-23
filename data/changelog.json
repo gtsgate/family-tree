@@ -2,6 +2,45 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "847gcxv1y3",
+      "hash": "",
+      "commit": "",
+      "rev": 135,
+      "at": "2026-12-23T20:05:05.728Z",
+      "title": "Add “Hessa” as sister of Abdullah Talal Al-Aqeel (same father and mother)",
+      "summary": {
+        "en": [
+          "Add “Hessa” as sister of Abdullah Talal Al-Aqeel (same father and mother)"
+        ],
+        "ar": [
+          "إضافة «حصة» شقيقةً لـ عبدالله طلال العقيل"
+        ]
+      },
+      "submitter": {
+        "name": "",
+        "relation": ""
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pem8bfz7"
+      ],
+      "touched": {
+        "people": [
+          "pem8bfz7"
+        ],
+        "unions": [
+          "uobz5r8o"
+        ]
+      },
+      "destructive": false,
+      "action": "owner-edit",
+      "idMap": {
+        "new306": "pem8bfz7",
+        "newu307": "uobz5r8o"
+      }
+    },
+    {
+      "issue": null,
       "proposalId": "mu7m4zo98e",
       "hash": "",
       "commit": "",
