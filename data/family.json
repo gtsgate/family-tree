@@ -6,8 +6,8 @@
       "en": "The Grand Family Tree"
     },
     "rootPersonId": "pg8caja6",
-    "revision": 153,
-    "updatedAt": "2026-12-23T20:23:08.650Z"
+    "revision": 154,
+    "updatedAt": "2026-12-24T17:48:07.567Z"
   },
   "people": {
     "pg8caja6": {
@@ -402,7 +402,8 @@
     "pffs1ntp": {
       "id": "pffs1ntp",
       "name": {
-        "ar": "أحمد"
+        "ar": "أحمد",
+        "en": "Ahmed"
       },
       "gender": "m",
       "privacy": "year",
@@ -411,6 +412,12 @@
           "issue": null,
           "at": "2026-11-25T00:00:00Z",
           "action": "import"
+        },
+        {
+          "issue": null,
+          "rev": 154,
+          "at": "2026-12-24T17:48:07.567Z",
+          "action": "edit-person"
         }
       ]
     },
@@ -8522,6 +8529,111 @@
           "action": "add-person"
         }
       ]
+    },
+    "pl5zofh5": {
+      "id": "pl5zofh5",
+      "name": {
+        "ar": "لندا",
+        "en": "Linda"
+      },
+      "surname": {
+        "ar": "دخاخني"
+      },
+      "gender": "f",
+      "privacy": "hidden",
+      "history": [
+        {
+          "issue": null,
+          "rev": 154,
+          "at": "2026-12-24T17:48:07.567Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "p0jmyjap": {
+      "id": "p0jmyjap",
+      "name": {
+        "ar": "محمد",
+        "en": "Mohammed"
+      },
+      "gender": "m",
+      "birth": {
+        "date": "1996"
+      },
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 154,
+          "at": "2026-12-24T17:48:07.567Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pcpvctcg": {
+      "id": "pcpvctcg",
+      "name": {
+        "ar": "حسان"
+      },
+      "gender": "m",
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 154,
+          "at": "2026-12-24T17:48:07.567Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "p5g4vaq7": {
+      "id": "p5g4vaq7",
+      "name": {
+        "ar": "أماني"
+      },
+      "gender": "f",
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 154,
+          "at": "2026-12-24T17:48:07.567Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "pj3hxi7q": {
+      "id": "pj3hxi7q",
+      "name": {
+        "ar": "تهاني"
+      },
+      "gender": "f",
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 154,
+          "at": "2026-12-24T17:48:07.567Z",
+          "action": "add-person"
+        }
+      ]
+    },
+    "p9t7wz11": {
+      "id": "p9t7wz11",
+      "name": {
+        "ar": "حبيبة",
+        "en": "Habeba"
+      },
+      "gender": "f",
+      "privacy": "year",
+      "history": [
+        {
+          "issue": null,
+          "rev": 154,
+          "at": "2026-12-24T17:48:07.567Z",
+          "action": "add-person"
+        }
+      ]
     }
   },
   "unions": {
@@ -10545,6 +10657,21 @@
         "by": "gtsgate",
         "auto": true
       }
+    },
+    "ujq4notj": {
+      "id": "ujq4notj",
+      "partners": [
+        "pffs1ntp",
+        "pl5zofh5"
+      ],
+      "children": [
+        "p0jmyjap",
+        "pcpvctcg",
+        "p5g4vaq7",
+        "pj3hxi7q",
+        "p9t7wz11"
+      ],
+      "status": "married"
     }
   }
 }

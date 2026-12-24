@@ -106,5 +106,26 @@
     },
     "at": "2026-12-02T14:58:00.901Z",
     "rev": 95
+  },
+  "b807c3398d658931466f6c138109b687932bd85c3a1b4454b0413294c8f4c412": {
+    "issue": null,
+    "proposalId": "qqval7xh9x",
+    "commit": "",
+    "idMap": {
+      "new1": "pl5zofh5",
+      "new3": "p0jmyjap",
+      "new5": "pcpvctcg",
+      "new7": "p5g4vaq7",
+      "new9": "pj3hxi7q",
+      "new11": "p9t7wz11",
+      "newu2": "ujq4notj",
+      "newu4": "ujq4notj",
+      "newu6": "ujq4notj",
+      "newu8": "ujq4notj",
+      "newu10": "ujq4notj",
+      "newu12": "ujq4notj"
+    },
+    "at": "2026-12-24T17:48:07.567Z",
+    "rev": 154
   }
 }

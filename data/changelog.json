@@ -2,6 +2,65 @@
   "entries": [
     {
       "issue": null,
+      "proposalId": "qqval7xh9x",
+      "hash": "b807c3398d658931466f6c138109b687932bd85c3a1b4454b0413294c8f4c412",
+      "commit": "",
+      "rev": 154,
+      "at": "2026-12-24T17:48:07.567Z",
+      "title": "6 new people, 1 correction — family of Ahmad Muhammad Alam",
+      "summary": {
+        "en": [
+          "Add “Linda Dakhakhni” as wife of Ahmad Muhammad Alam",
+          "Add “Mohammed” as son of Ahmad Muhammad Alam and “Linda Dakhakhni” (b. 1996)",
+          "Add “Hassan” as son of Ahmad Muhammad Alam and “Linda Dakhakhni”",
+          "Add “Amani” as daughter of Ahmad Muhammad Alam and “Linda Dakhakhni”",
+          "Add “Tahani” as daughter of Ahmad Muhammad Alam and “Linda Dakhakhni”",
+          "Add “Habeba” as daughter of Ahmad Muhammad Alam and “Linda Dakhakhni”",
+          "Edit Ahmad Muhammad Alam: English name: “Ahmed”"
+        ],
+        "ar": [
+          "إضافة «لندا دخاخني» زوجةً لـ أحمد محمد عالم",
+          "إضافة «محمد» ابناً لـ أحمد محمد عالم و«لندا دخاخني» (م 1996)",
+          "إضافة «حسان» ابناً لـ أحمد محمد عالم و«لندا دخاخني»",
+          "إضافة «أماني» ابنةً لـ أحمد محمد عالم و«لندا دخاخني»",
+          "إضافة «تهاني» ابنةً لـ أحمد محمد عالم و«لندا دخاخني»",
+          "إضافة «حبيبة» ابنةً لـ أحمد محمد عالم و«لندا دخاخني»",
+          "تعديل بيانات أحمد محمد عالم: الاسم بالإنجليزية: «Ahmed»"
+        ]
+      },
+      "submitter": {
+        "name": "محمد احمد محمد عالم",
+        "relation": "ابن"
+      },
+      "approvedBy": "gtsgate",
+      "people": [
+        "pl5zofh5",
+        "p0jmyjap",
+        "pcpvctcg",
+        "p5g4vaq7",
+        "pj3hxi7q",
+        "p9t7wz11",
+        "pffs1ntp"
+      ],
+      "touched": {
+        "people": [
+          "pl5zofh5",
+          "p0jmyjap",
+          "pcpvctcg",
+          "p5g4vaq7",
+          "pj3hxi7q",
+          "p9t7wz11",
+          "pffs1ntp"
+        ],
+        "unions": [
+          "ujq4notj"
+        ]
+      },
+      "destructive": false,
+      "action": "apply"
+    },
+    {
+      "issue": null,
       "proposalId": "gj1054k0vu",
       "hash": "",
       "commit": "",
